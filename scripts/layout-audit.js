@@ -37,7 +37,30 @@ app.whenReady().then(async () => {
     const r = await win.webContents.executeJavaScript(`(async () => {
       const sleep = ms => new Promise(r => setTimeout(r, ms));
       ${code}
-      await sleep(450);
+      /* L'adattamento alla finestra è asincrono: lo zoom viene rifatto quando
+         arrivano il font e le figure decodificate. Misurare dopo un tempo
+         fisso è fragile (in CI l'illustrazione arrivava dopo la misura e la
+         barra sembrava coprire le tessere): si aspetta che due misure
+         consecutive coincidano, al massimo per 2,5 s. */
+      const firma = () => {
+        const a = document.querySelector('.screen.active');
+        const b = a ? a.querySelector('.bottombar') : null;
+        const p = ['#tilePool', '#wordsTilePool', '#syllTilePool']
+          .map(s => document.querySelector(s)).find(n => n && n.offsetParent);
+        const ar = a ? a.getBoundingClientRect() : { height: 0 };
+        const br = b ? b.getBoundingClientRect() : { height: 0, top: 0 };
+        const pr = p ? p.getBoundingClientRect() : { bottom: 0 };
+        return [document.querySelector('.app').style.zoom || '1',
+          Math.round(ar.height), Math.round(br.height), Math.round(br.top),
+          Math.round(pr.bottom), window.innerHeight].join('|');
+      };
+      let prec = firma(), quieto = 0;
+      for (let giro = 0; giro < 25 && quieto < 2; giro++) {
+        await sleep(100);
+        const ora = firma();
+        if (ora === prec) quieto++; else { quieto = 0; prec = ora; }
+      }
+      await sleep(80);
       const doc = document.documentElement;
       const appEl = document.querySelector('.app');
       const active = document.querySelector('.screen.active');
