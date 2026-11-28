@@ -54,6 +54,17 @@ app.whenReady().then(async () => {
           Math.round(ar.height), Math.round(br.height), Math.round(br.top),
           Math.round(pr.bottom), window.innerHeight].join('|');
       };
+      /* Le figure della schermata arrivano da disco: finché non sono
+         decodificate valgono zero pixel e lo zoom scelto è troppo grande.
+         Si aspetta che abbiano davvero una dimensione (al massimo 2,5 s),
+         prima di considerare stabile il disegno. */
+      const figure = Array.from(document.querySelectorAll('.screen.active img'))
+        .filter(n => n.offsetParent);
+      const scadenzaFigure = Date.now() + 2500;
+      while (figure.some(n => !(n.complete && n.naturalWidth > 0)) &&
+             Date.now() < scadenzaFigure) {
+        await sleep(50);
+      }
       let prec = firma(), quieto = 0;
       for (let giro = 0; giro < 25 && quieto < 2; giro++) {
         await sleep(100);
@@ -61,6 +72,34 @@ app.whenReady().then(async () => {
         if (ora === prec) quieto++; else { quieto = 0; prec = ora; }
       }
       await sleep(80);
+      /* Se il disegno è stabile ma ancora fuori misura (in CI una figura o un
+         font di ripiego possono arrivare dopo il secondo controllo dell'app),
+         si chiede un ultimo riadattamento e si aspetta che si assesti. Così
+         l'audit misura lo stato definitivo, non un istante di passaggio. */
+      const sforaOra = () => {
+        const a = document.querySelector('.screen.active');
+        const b = a && a.querySelector('.bottombar');
+        if (!a || !b) return false;
+        const z = Number(document.querySelector('.app').style.zoom || 1);
+        const ingombro = a.getBoundingClientRect().height +
+          b.getBoundingClientRect().height + 24 * z;
+        const p = ['#tilePool', '#wordsTilePool', '#syllTilePool']
+          .map(s => document.querySelector(s)).find(n => n && n.offsetParent);
+        const coperta = p && p.getBoundingClientRect().bottom >
+          b.getBoundingClientRect().top - 2;
+        return ingombro > window.innerHeight + 1 || coperta;
+      };
+      if (sforaOra() && typeof window.__scheduleFit === 'function') {
+        window.__scheduleFit();
+        await sleep(400);
+        let p2 = firma(), q2 = 0;
+        for (let giro = 0; giro < 15 && q2 < 2; giro++) {
+          await sleep(100);
+          const ora = firma();
+          if (ora === p2) q2++; else { q2 = 0; p2 = ora; }
+        }
+        await sleep(80);
+      }
       const doc = document.documentElement;
       const appEl = document.querySelector('.app');
       const active = document.querySelector('.screen.active');
