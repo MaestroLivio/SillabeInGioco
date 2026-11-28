@@ -360,9 +360,58 @@ usa il [Versionamento Semantico](https://semver.org/lang/it/).
 - Download e calcolo dell'hash provati **contro la release vera** su GitHub
   (`scripts/test-updater-net.js`): hash calcolato = hash dichiarato.
 
-## [Non pubblicato]
+## [2.7.0] — 2026-11-28
+
+### Aggiunto
+- **Verifiche dei suoni fra una tappa e l'altra.** In fondo alle tappe dalla 1
+  alla 11 del percorso «La prima parola» arriva «Ascolta e scegli»: si sente un suono e lo
+  si riconosce fra quattro, mescolando la consonante nuova con quelle già
+  studiate (per esempio *li* con *la, le* e con *mi*). Solo chi ha già confuso
+  due suoni simili impara a distinguerli: la verifica non è un quiz in più, è il
+  passaggio che separa la consonante nuova da quella vecchia.
+- **Parole di raccordo con le sillabe già imparate.** Nelle tappe 2–8 e nella 10
+  compare anche una parola vera composta *solo* con sillabe già viste —
+  *mimo, mela, sole, naso, vela, tela, dito, cima* — con il suo clip e la sua
+  figura: l'apprendimento precedente non resta in un cassetto, serve subito a
+  leggere e a scrivere. Il percorso passa così da 101 a **120 esercizi**, con
+  contatore, progressi e stampa aggiornati.
+- **La verifica dei suoni ha una disposizione propria**: TV con l'invito ad
+  ascoltare, quattro pulsanti grandi al posto delle tessere, nessuna risposta
+  scritta da copiare. L'errore fa riascoltare la scelta sbagliata, il suggerimento
+  (💡) illumina la risposta giusta e il progresso viene salvato come per gli
+  altri esercizi.
+
+### Corretto
+- **Su iPhone e iPad in modalità PWA la home non mostrava il menu «Imparare a
+  leggere».** Le schede della home erano impacchettate con `column-count`; in
+  alcune versioni di WebKit iOS la seconda colonna (quella con i due menu) non
+  veniva disegnata. La home ora usa una griglia con aree esplicite — eroe,
+  viaggio, «Imparare a leggere», «Giochi e strumenti» — così ogni scheda ha una
+  posizione fissa e resta sempre visibile; l'adattamento alla finestra continua
+  a ridurre la pagina senza scorrimento.
 
 ### Cambiato
+- **L'app ora è pensata anche per il telefono.** Sotto i 680 px di larghezza
+  (e sui telefoni coricati, finestra molto bassa) la home non viene più
+  rimpicciolita per entrare in una schermata: resta a caratteri pieni, le
+  schede vanno una per riga, i menu occupano tutta la larghezza e la pagina si
+  scorre col dito. Anche la mappa del viaggio delle sillabe, che con quaranta
+  livelli si riduceva a un francobollo, ora resta a caratteri pieni e scorre,
+  con l'intestazione (profilo, Home, Chiudi) agganciata in alto. Le schermate
+  di gioco continuano invece a entrare tutte senza scorrimento, ma con meno
+  ingombro: sul telefono la TV perde cornice e decorazioni e ASCOLTA/avanzamento
+  stanno su una riga sola, così l'adattamento riduce molto meno (per esempio un
+  livello passa da scala 0,70 a 0,97 su iPhone).
+- **Sul telefono i pannelli restano leggibili.** Impostazioni, aiuto e tappe
+  non vengono più rimpiccioliti per entrare in una schermata: si aprono a
+  caratteri pieni e si scorrono col dito, con l'intestazione e la ✕ agganciate
+  in alto. Slider e pulsanti tornano grandi abbastanza da essere presi al primo
+  tocco (prima lo zoom li riduceva anche sotto i 20 px).
+- **«Tutto maiuscolo» ora è davvero tutto maiuscolo.** Prima la regola
+  raggiungeva solo tessere, caselle e parole; menu, pulsanti, tastiera e lettere
+  digitate restavano minuscoli. Ora il maiuscolo si applica a ogni testo visibile,
+  comprese le lettere scritte con la tastiera sullo schermo.
+
 - **Licenza: da MIT a CC BY 4.0** (Creative Commons Attribuzione 4.0
   Internazionale), su tutto il progetto — codice sorgente, illustrazioni,
   registrazioni audio e testi didattici. Il testo legale integrale è in

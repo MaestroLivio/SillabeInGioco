@@ -4,7 +4,7 @@ App didattica per l'apprendimento della letto‑scrittura in italiano: si compon
 trascinando tessere sillabiche, con sintesi vocale, illustrazioni generate al volo,
 esercizi, schede stampabili e trofei.
 
-**5 percorsi storici · 101 esercizi suoni e sillabe · 40 livelli di frasi · 20 parole da comporre · 20 suoni difficili · e il nuovo «Viaggio delle sillabe» con 136 unità, 469 parole illustrate, 109 frasi e oltre 1.900 esercizi generati · nessun dato che lascia il dispositivo.**
+**5 percorsi storici · 120 esercizi suoni e sillabe · 40 livelli di frasi · 20 parole da comporre · 20 suoni difficili · e il nuovo «Viaggio delle sillabe» con 136 unità, 469 parole illustrate, 109 frasi e oltre 1.900 esercizi generati · nessun dato che lascia il dispositivo.**
 
 ![Home](build/screenshots/01-home.png)
 
@@ -173,7 +173,7 @@ Dettagli, limiti dichiarati e guida all'estensione: [`docs/VIAGGIO.md`](docs/VIA
 ### La prima parola — dal suono alla sillaba alla parola
 
 Il percorso che viene *prima* della lettura. Ha una numerazione propria, fuori dai 40
-livelli delle frasi: **12 tappe, 101 esercizi**. La sillaba non arriva già composta —
+livelli delle frasi: **12 tappe, 120 esercizi**. La sillaba non arriva già composta —
 la consonante e la vocale stanno in due caselle diverse e il bambino le unisce.
 
 | Tappa | Contenuto | Esercizi |
@@ -250,8 +250,8 @@ npm run build:mac
 
 Genera in `dist/`:
 
-- `Sillabe in Gioco-2.6.0-arm64.dmg` (Apple Silicon)
-- `Sillabe in Gioco-2.6.0-arm64-mac.zip` per l'aggiornamento automatico
+- `Sillabe in Gioco-2.7.0-arm64.dmg` (Apple Silicon)
+- `Sillabe in Gioco-2.7.0-arm64-mac.zip` per l'aggiornamento automatico
 
 Le release ufficiali includono **macOS Apple Silicon**, **Windows x64** e la
 **versione web / PWA** (`sillabe-web-<versione>.zip`, con l'estensione ChromeOS).
@@ -280,8 +280,8 @@ npm run build:win
 
 Genera in `dist/`:
 
-- `SillabeInGioco-Setup-2.6.0.exe` — installer NSIS (installazione per utente, scelta della cartella, collegamenti a Desktop e Start Menu, disinstallazione pulita)
-- `SillabeInGioco-Portable-2.6.0.exe` — versione portabile su chiavetta USB
+- `SillabeInGioco-Setup-2.7.0.exe` — installer NSIS (installazione per utente, scelta della cartella, collegamenti a Desktop e Start Menu, disinstallazione pulita)
+- `SillabeInGioco-Portable-2.7.0.exe` — versione portabile su chiavetta USB
 
 Requisiti: Windows 10/11 a 64 bit.
 
@@ -324,7 +324,7 @@ non `file://`.
 | `npm run test:viaggio:ui` | Audit Electron del viaggio: mappa, unità, esercizi, memoria, treno, frasi, pannello docente |
 | `npm run test:audio` | Verifica i clip: copertura di sillabe/frasi/parole, durate, file orfani |
 | `npm run test:pronuncia` | Controlla che le sillabe critiche non siano compitate lettera per lettera |
-| `npm run test:release -- v2.6.0` | Scarica gli artefatti pubblicati e verifica che contengano le 67 illustrazioni e i clip audio dichiarati dal manifest |
+| `npm run test:release -- v2.7.0` | Scarica gli artefatti pubblicati e verifica che contengano le 67 illustrazioni e i clip audio dichiarati dal manifest |
 | `npm run test:smoke` | Smoke test headless Electron: schermate, laboratorio parole, suoni, impostazioni e accesso al viaggio |
 | `npm run test:levels` | Audit dei 40 livelli: illustrazione, caselle, tessere, distrattori |
 | `npm run test:layout` | Audit di layout: overflow, barra inferiore, target ≥ 40 px, resa illustrazione |

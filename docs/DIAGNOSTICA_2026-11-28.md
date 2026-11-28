@@ -2,7 +2,7 @@
 
 **Data:** 28 novembre 2026
 **Progetto:** `/Volumes/Livio/Sviluppo/AppItaliano`
-**Versione analizzata:** 2.6.0 (`package.json`)
+**Versione analizzata:** 2.6.0 e 2.7.0 (`package.json`)
 **Branch:** `main`
 **Autore della diagnostica:** agente OpenCode (test automatici + browser reali)
 
@@ -116,3 +116,58 @@ Il test è inserito in `npm test` fra `test:smoke` e `test:levels`.
   basta toccare ▸ per riaprirla.
 - La posizione della tastiera è personale e resta sul dispositivo; per
   riportarla al centro basta cancellare `sillabe.osk.v1` dai dati del sito.
+
+---
+
+## 7. Aggiornamento 2.7.0 — telefono, maiuscolo e verifiche dei suoni
+
+### Che cosa è cambiato
+
+| Area | Intervento |
+|---|---|
+| Verifiche dei suoni | In fondo a 11 tappe compare «Ascolta e scegli»: il suono nuovo si riconosce fra quattro, mescolato con quelli delle tappe precedenti. Nessuna risposta scritta; l'errore fa riascoltare la scelta e il suggerimento illumina quella giusta |
+| Parole di raccordo | 8 parole vere (*mimo, mela, sole, naso, vela, tela, dito, cima*) composte solo con sillabe già imparate, con clip e figura; il percorso passa a **120 esercizi** |
+| Tutto maiuscolo | La regola ora raggiunge ogni testo visibile: menu, pulsanti, tastiera e lettere digitate, non solo tessere e caselle |
+| Pannelli su telefono | Impostazioni, aiuto e tappe non vengono più rimpiccioliti per entrare: restano a caratteri pieni e scorrono, con intestazione e ✕ agganciate |
+| Controlli su telefono | Slider con thumb da 28 px e ✕ da 42×42: prima lo zoom dei pannelli li riduceva sotto i 20 px |
+
+### Misure (Playwright, Chromium e WebKit)
+
+Tutte le 19 nuove attività (11 verifiche + 8 parole di raccordo) sono state
+aperte a 360×640, 390×844 e 430×932 su **entrambi i motori**:
+
+- nessuno scorrimento della pagina e nessun overflow orizzontale;
+- opzioni della verifica alte almeno **56 px** e larghe almeno **154 px**;
+- tessere della parola di raccordo alte almeno **49 px** (WebKit 52 px);
+- niente sovrapposizione con la barra inferiore, nessun errore di console;
+- contatore coerente (`24 / 120` per la verifica della tappa 3, `25 / 120`
+  per la parola di raccordo).
+
+Pannelli a 360×640, prima e dopo:
+
+| Misura | Prima (zoom) | Dopo (2.7.0) |
+|---|---:|---:|
+| Zoom del foglio | 0,63 | 1 |
+| Testo delle etichette | ~9 px | 14,08 px |
+| ✕ di chiusura | ~21 px | 42×42 px, agganciata in alto |
+| Slider | ~12 px | thumb 28 px |
+| Scorrimento interno | assente (tutto rimpicciolito) | 1.001 px su 596, col dito |
+
+La modalità «Tutto maiuscolo» è stata verificata con `text-transform`
+calcolato su corpo pagina, menu, pulsanti degli strumenti, tessere, caselle
+della tastiera e celle digitate: `uppercase` in Chromium e WebKit.
+
+### Test di progetto (2.7.0)
+
+| Comando | Esito |
+|---|---|
+| `npm run validate` | ✔ 12 tappe, 120 esercizi, verifiche con una sola risposta giusta |
+| `npm run test:smoke` | ✔ verifiche, parole di raccordo e maiuscolo compresi |
+| `npm run test:typing` | ✔ tastiera e scrittura invariate |
+| `npm run test:levels` | ✔ 40/40 livelli |
+| `npm run test:layout` | ✔ nessun overflow, nessuna copertura della barra |
+
+> **Nota.** `test:levels` controlla che il clip della frase sia caricabile;
+> su una macchina molto carica il primo clip può superare i 3 secondi di
+> attesa e il livello 1 viene segnato. Ripetuto a macchina libera il test
+> passa: è un limite dell'audit, non dell'app.

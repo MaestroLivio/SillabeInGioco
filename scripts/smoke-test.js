@@ -287,10 +287,72 @@ app.whenReady().then(async () => {
     const hasClip = s => !!audioFileFor(s, 'syl') ||
       !!(window.Fonemi && window.Fonemi.fonemaPerLettera(s, '').file);
     await loadAudioManifest();
-    out.syllAudioSyl = SYLL_ITEMS.every(it =>
-      it.kind === 'word' ? it.units.every(hasClip) : hasClip(it.say));
+    out.syllAudioSyl = SYLL_ITEMS.every(it => {
+      if (it.kind === 'word') return it.units.every(hasClip);
+      if (it.kind === 'discrimina') {
+        return it.group === 'parole' ? !!audioFileFor(it.say, 'parole') : hasClip(it.say);
+      }
+      return hasClip(it.say);
+    });
     out.syllAudioWords = SYLL_ITEMS.filter(it => it.kind === 'word')
       .every(it => audioFileFor(it.say, 'parole'));
+
+    /* VERIFICA DEI SUONI e PAROLA DI RACCOPPIO: le due attività nuove in
+       fondo alla tappa. La verifica deve mischiare un suono vecchio con
+       quelli nuovi; la parola di raccordo deve comporsi con le sillabe. */
+    settings.autoRead = false;
+    const discStep = SYLL_STEPS[2];
+    const disc = discStep.items.find(it => it.kind === 'discrimina');
+    startSyll(SYLL_ITEMS.indexOf(disc));
+    await sleep(220);
+    out.discOptions = document.querySelectorAll('#syllSlotsWrap .disc-opt').length;
+    out.discTilesHidden = document.querySelector('#syllTilesWrap').hidden;
+    const stepSays = new Set(discStep.items.filter(it => !it.check).map(it => it.say));
+    out.discHasOld = disc.options.some(o => !stepSays.has(o.text));
+    const discWrong = [...document.querySelectorAll('#syllSlotsWrap .disc-opt')]
+      .find(b => b.textContent !== disc.say);
+    if (discWrong) discWrong.click();
+    await sleep(80);
+    out.discMistake = SY.mistakes === 1;
+    const discRight = [...document.querySelectorAll('#syllSlotsWrap .disc-opt')]
+      .find(b => b.textContent === disc.say);
+    if (discRight) discRight.click();
+    await sleep(140);
+    out.discCompleted = SY.completed;
+    out.discSaved = !!(progress.syll && progress.syll[disc.key]);
+
+    const mix = SYLL_STEPS[2].items.find(it => it.mix);
+    startSyll(SYLL_ITEMS.indexOf(mix));
+    await sleep(220);
+    out.mixSay = mix.say;
+    out.mixUnits = mix.units.length;
+    out.mixSlots = document.querySelectorAll('#syllSlotsWrap .slot').length;
+    out.mixTiles = document.querySelectorAll('#syllTilePool .tile').length;
+    out.mixTilesVisible = !document.querySelector('#syllTilesWrap').hidden;
+    SY.slots.filter(s => !s.filled).forEach(s => {
+      const node = document.querySelector('#syllSlotsWrap .slot[data-index="' + s.index + '"]');
+      const tile = Array.from(document.querySelectorAll('#syllTilePool .tile')).find(t => t.textContent === s.unit);
+      if (tile && node) { SY.selectedTile = { tile, data: SY.tiles[Number(tile.dataset.tile)] }; onSyllSlotClick(node); }
+    });
+    await sleep(220);
+    out.mixCompleted = SY.completed;
+    out.mixSaved = !!(progress.syll && progress.syll[mix.key]);
+
+    /* TUTTO MAIUSCOLO: non basta il corpo pagina: i <button> hanno
+       text-transform:none di loro, quindi si controllano menu, tessere,
+       tastiera e caselle di scrittura uno per uno. */
+    settings.allCaps = true; applySettings();
+    out.capsBody = getComputedStyle(document.body).textTransform === 'uppercase';
+    out.capsMenu = getComputedStyle(document.querySelector('.menu-btn .mb')).textTransform === 'uppercase';
+    out.capsTool = getComputedStyle(document.querySelector('.tool .tl')).textTransform === 'uppercase';
+    out.capsTile = getComputedStyle(document.querySelector('#syllTilePool .tile')).textTransform === 'uppercase';
+    out.capsOsk = getComputedStyle(document.querySelector('#oskBody .osk-key')).textTransform === 'uppercase';
+    typingPrepare({ target: 'mela', area: 'syll', img: 0, emoji: '🍎', label: 'parola', group: 'parole' });
+    await sleep(120);
+    typeChar('m');
+    out.capsDisplay = getComputedStyle(document.querySelector('#tlDisplay .tl-cell')).textTransform === 'uppercase';
+    stopTyping(true);
+    settings.allCaps = false; applySettings();
     settings.autoRead = autoReadBefore;
 
 
@@ -446,11 +508,11 @@ app.whenReady().then(async () => {
 
   console.log("\n— PERCORSO «LA PRIMA PAROLA» —");
   expect("12 tappe", results.syllSteps === 12, results.syllSteps);
-  expect("101 esercizi", results.syllItems === 101, results.syllItems);
+  expect("120 esercizi", results.syllItems === 120, results.syllItems);
   expect("schermata sillabica attiva", results.syllActive);
   expect("vocale: una casella", results.syllVowelSlots === results.syllVowelUnits, `${results.syllVowelSlots}/${results.syllVowelUnits}`);
   expect("vocale: cinque vocali fra le tessere", results.syllVowelTiles === 5, results.syllVowelTiles);
-  expect("contatore sul totale degli esercizi", /^1 \/ 101$/.test(results.syllCounter), results.syllCounter);
+  expect("contatore sul totale degli esercizi", /^1 \/ 120$/.test(results.syllCounter), results.syllCounter);
   expect("vocale completabile", results.syllCompleted);
   expect("progresso della vocale salvato", results.syllSaved);
   expect("sillaba: due caselle", results.syllConsSlots === 2, results.syllConsSlots);
@@ -463,6 +525,26 @@ app.whenReady().then(async () => {
   expect("la parola cresce sotto le caselle", results.syllWordBig.length > 0, results.syllWordBig);
   expect("ogni sillaba del percorso ha il clip", results.syllAudioSyl);
   expect("ogni parola del percorso ha il clip", results.syllAudioWords);
+
+  console.log("\n— VERIFICHE E PAROLE DI RACCORDO —");
+  expect("verifica: quattro opzioni", results.discOptions === 4, results.discOptions);
+  expect("verifica: c'è un suono delle tappe precedenti", results.discHasOld);
+  expect("verifica: niente tessere da trascinare", results.discTilesHidden);
+  expect("verifica: l'errore viene contato", results.discMistake);
+  expect("verifica: si chiude con la risposta giusta", results.discCompleted);
+  expect("verifica: progresso salvato", results.discSaved);
+  expect("parola di raccordo: una casella per sillaba", results.mixSlots === results.mixUnits, `${results.mixSlots}/${results.mixUnits}`);
+  expect("parola di raccordo: tessere con distrattori", results.mixTiles > results.mixUnits, results.mixTiles);
+  expect("parola di raccordo: si compone", results.mixCompleted);
+  expect("parola di raccordo: progresso salvato", results.mixSaved);
+
+  console.log("\n— TUTTO MAIUSCOLO —");
+  expect("pagina in maiuscolo", results.capsBody);
+  expect("menu in maiuscolo", results.capsMenu);
+  expect("pulsanti degli strumenti in maiuscolo", results.capsTool);
+  expect("tessere in maiuscolo", results.capsTile);
+  expect("tastiera in maiuscolo", results.capsOsk);
+  expect("lettere digitate in maiuscolo", results.capsDisplay);
 
   console.log("\n— SUONI DIFFICILI —");
   expect("20 schede", results.soundItems === 20, results.soundItems);

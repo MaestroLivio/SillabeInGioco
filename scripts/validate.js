@@ -153,6 +153,7 @@ if (SYLL_ITEMS.length !== SYLL_STEPS.reduce((a, s) => a + s.items.length, 0)) {
 }
 const syllKeys = new Set();
 const syllSay = new Set();
+const learnedSyllables = new Set();
 SYLL_STEPS.forEach((step, i) => {
   const n = i + 1;
   if (step.index !== i) errors.push(`Tappa ${n}: indice errato (${step.index})`);
@@ -172,10 +173,33 @@ SYLL_STEPS.forEach((step, i) => {
     if (it.units.join("") !== it.say) {
       errors.push(`Tappa ${n}: «${it.say}» non si ricompone dai pezzi (${it.units.join("-")})`);
     }
-    if (syllSay.has(it.say)) errors.push(`Tappa ${n}: «${it.say}» ripetuto in un'altra tappa`);
-    syllSay.add(it.say);
+    /* le verifiche ripetono apposta suoni già visti: non entrano nel
+       controllo dei doppioni, che vale per gli esercizi di apprendimento */
+    if (!it.check) {
+      if (syllSay.has(it.say)) errors.push(`Tappa ${n}: «${it.say}» ripetuto in un'altra tappa`);
+      syllSay.add(it.say);
+    }
     if (it.kind === "syl" && it.units.length !== 2) {
       errors.push(`Tappa ${n}: la sillaba «${it.say}» non è consonante + vocale`);
+    }
+    if (it.kind === "discrimina") {
+      const opts = it.options || [];
+      if (opts.length < 2) errors.push(`Tappa ${n}: la verifica «${it.say}» ha meno di due opzioni`);
+      const right = opts.filter(o => o.correct);
+      if (right.length !== 1) errors.push(`Tappa ${n}: la verifica «${it.say}» ha ${right.length} risposte corrette`);
+      if (!right.some(o => o.text === it.say)) errors.push(`Tappa ${n}: la verifica non contiene «${it.say}» fra le risposte`);
+      const texts = opts.map(o => o.text.toLowerCase());
+      if (new Set(texts).size !== texts.length) errors.push(`Tappa ${n}: opzioni ripetute nella verifica «${it.say}»`);
+    }
+    if (it.mix) {
+      const missing = it.units.filter(u => !learnedSyllables.has(u));
+      if (missing.length) errors.push(`Tappa ${n}: la parola di raccordo «${it.say}» usa sillabe non ancora imparate (${missing.join(", ")})`);
+      if (!it.distractors || it.distractors.length < 2) errors.push(`Tappa ${n}: la parola di raccordo «${it.say}» non ha distrattori`);
+    }
+    /* le sillabe imparate crescono tappa dopo tappa: le verifiche finali
+       possono usarle, ma nessuna può anticipare una tappa successiva */
+    if (!it.check && (it.kind === "syl" || it.kind === "syl1" || it.kind === "vowel")) {
+      learnedSyllables.add(it.say);
     }
   });
 });

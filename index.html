@@ -106,25 +106,28 @@ button:disabled{opacity:.45;cursor:not-allowed}
 /* ==========================================================================
    3. HOME / DASHBOARD
    ========================================================================== */
-/* Home a colonne: le schede si incolonnano riempiendo l'altezza disponibile
-   (una griglia lascerebbe buchi e allungherebbe la pagina), così la schermata
-   entra nella finestra senza dover scorrere. */
-.home-grid{column-count:3;column-gap:16px;margin-top:16px}
-.home-grid > .card{
-  break-inside:avoid;page-break-inside:avoid;display:inline-block;width:100%;
-  vertical-align:top;margin-bottom:16px
+/* Home a griglia esplicita: ogni scheda ha la sua area, così la posizione non
+   dipende dal bilanciamento delle colonne. Con il vecchio `column-count` su
+   iPhone/iPad in modalità PWA le schede della seconda colonna (i due menu) non
+   comparivano: in alcune versioni di WebKit il multicolonne non le disegnava.
+   Con la griglia le aree sono fisse e tutte le schede sono sempre presenti;
+   l'adattamento alla finestra (sezione 9b) riduce la pagina se serve, senza
+   scorrimento. */
+.home-grid{
+  display:grid;gap:16px;margin-top:16px;align-items:start;
+  grid-template-columns:repeat(3,minmax(0,1fr));
+  grid-template-areas:"hero viaggio learn" "hero viaggio tools";
 }
-@media (max-width:980px){.home-grid{column-count:2}}
-/* telefono: due colonne strette e gettoni più compatti, perché la pagina deve
-   entrare in una schermata sola */
-@media (max-width:680px){
-  .home-grid{column-count:2;column-gap:10px;margin-top:10px}
-  .home-grid > .card{margin-bottom:10px}
-  .wordlist{grid-template-columns:repeat(auto-fill,minmax(72px,1fr));gap:6px}
-  .wordchip{padding:6px 4px}
-  .hero{flex-wrap:wrap;gap:10px}
-  .hero .mascot{font-size:2.6rem}
-  .progress-ring{width:64px;height:64px}
+.home-grid > .card{margin:0;min-width:0}
+.home-grid > .hero{grid-area:hero}
+.home-grid > #viaggioHomeCard{grid-area:viaggio}
+.home-grid > .menu-learn{grid-area:learn}
+.home-grid > .menu-tools{grid-area:tools}
+@media (max-width:980px){
+  .home-grid{
+    grid-template-columns:repeat(2,minmax(0,1fr));
+    grid-template-areas:"hero learn" "viaggio tools";
+  }
 }
 /* Menu della home: poche voci, e ogni voce apre il suo sottomenu.
    Gli elenchi lunghi (percorsi, tappe, parole) non stanno più sparsi nella
@@ -315,6 +318,31 @@ body.theme-night .slot.prefilled{background:#31435c;border-color:#4a6484;color:#
 body.theme-night .slot.filled{background:#22402c;border-color:#4ec173;color:#a9efbd}
 .slot.target{box-shadow:0 0 0 4px rgba(245,154,42,.45);animation:pulseSoft 1s infinite}
 .slot.wrong{animation:shake .4s}
+
+/* VERIFICA DEI SUONI — la discriminazione fra la sillaba nuova e quelle
+   già imparate. Le opzioni sono grandi come le tessere, così il dito non
+   sbaglia mira e la lettera si legge da lontano. */
+.disc-grid{
+  display:flex;flex-wrap:wrap;justify-content:center;gap:10px;
+  background:linear-gradient(180deg,#eaf6ff,#dcefff);border:3px solid #b9dcf7;
+  border-radius:16px;padding:14px 12px;min-height:86px;
+  box-shadow:inset 0 2px 8px rgba(74,144,226,.12)
+}
+body.theme-night .disc-grid{background:#1e2c3e;border-color:#33506e}
+.disc-opt{
+  flex:1 1 38%;min-width:calc(92px * var(--sz,1));max-width:220px;
+  min-height:calc(62px * var(--sz,1));padding:8px 16px;border-radius:15px;
+  background:linear-gradient(180deg,#ffffff,#eef7ff);border:3px solid #a9d2f2;
+  font-size:calc(1.4rem * var(--sz,1));font-weight:800;color:var(--blue-d);
+  display:grid;place-items:center;box-shadow:0 4px 0 #cfe4f5;
+  transition:transform .1s,background .18s,border-color .18s
+}
+.disc-opt:hover{transform:translateY(-2px)}
+.disc-opt:active{transform:translateY(2px);box-shadow:none}
+.disc-opt.good{background:#eaf9ee;border-color:var(--green);color:var(--green-d);box-shadow:0 4px 0 rgba(63,174,90,.4)}
+.disc-opt.bad{background:#fdecea;border-color:var(--red);color:var(--red-d);animation:shake .4s}
+.disc-opt.dim{opacity:.5}
+body.theme-night .disc-opt{background:linear-gradient(180deg,#2f4660,#26374b);border-color:#43648a;color:#dbeeff;box-shadow:0 4px 0 #1c2a3a}
 @keyframes pop{0%{transform:scale(.86)}60%{transform:scale(1.06)}100%{transform:scale(1)}}
 @keyframes shake{0%,100%{transform:translateX(0)}25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
 @keyframes pulseSoft{0%,100%{box-shadow:0 0 0 3px rgba(245,154,42,.35)}50%{box-shadow:0 0 0 9px rgba(245,154,42,.12)}}
@@ -441,7 +469,7 @@ body.theme-night .bottombar{background:linear-gradient(180deg,#26374b,#1d2a3b)}
   background:var(--paper);border-radius:22px;max-width:620px;width:100%;max-height:88vh;overflow:auto;
   padding:20px;box-shadow:0 24px 60px rgba(0,0,0,.35);border:3px solid var(--line)
 }
-/* fogli con elenchi lunghi (le 101 tappe): più larghi, così le colonne
+/* fogli con elenchi lunghi (le tappe del percorso): più larghi, così le colonne
    stanno tutte e la lista non ha bisogno di scorrere */
 .sheet.wide{max-width:min(1100px,94vw)}
 .sheet-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:14px;gap:10px}
@@ -461,14 +489,14 @@ select{font-family:inherit;padding:8px;border-radius:10px;border:2px solid var(-
 .switch input:checked+span::before{transform:translateX(22px)}
 .switch input:focus-visible+span{outline:3px solid var(--orange);outline-offset:2px}
 
-/* Tutto maiuscolo: si applica solo ai testi che il bambino deve leggere,
-   non alle etichette dell'interfaccia, così i pulsanti restano riconoscibili. */
-body.all-caps .tile,
-body.all-caps .slot,
-body.all-caps .opt,
-body.all-caps .hintline b,
-body.all-caps .wordbig,
-body.all-caps .quiz-q b{text-transform:uppercase}
+/* Tutto maiuscolo: quando l'insegnante lo attiva, OGNI testo dello schermo
+   passa in maiuscolo — tessere, caselle, menu, pulsanti, tastiera e lettere
+   digitate — così il bambino non incontra due forme della stessa lettera.
+   Il selettore arriva a tutti i discendenti perché il browser, di suo, sui
+   <button> mette `text-transform:none`: senza `*` i menu e i tasti
+   resterebbero minuscoli pur avendo il corpo pagina in maiuscolo. */
+body.all-caps,
+body.all-caps *{text-transform:uppercase!important}
 
 /* Riquadro della TV negli esercizi senza figura: contiene solo il simbolo
    dell'ascolto. Il gruppo o la parola non si scrivono, altrimenti la risposta
@@ -797,8 +825,95 @@ body.theme-night .osk-key{background:linear-gradient(180deg,#33475f,#2a3b50);bor
   .tool{min-height:56px}
   .tl-cell{min-width:54px;height:70px;font-size:1.95rem}
 }
-@media (min-width:900px) and (orientation:landscape){
-  .home-grid{column-count:3}
+/* ==========================================================================
+   7c. TELEFONO — home a piena dimensione che scorre, esercizi compatti
+
+   Sul telefono non si prova più a far entrare tutto con lo zoom: la home
+   diventa una colonna sola a grandezza naturale e si scorre col dito. Vale
+   anche per i telefoni coricati (finestra molto bassa). Lo zoom di
+   adattamento resta per le schermate di gioco, dove contenuto e vassoio
+   devono restare sotto gli occhi mentre si trascina.
+   ========================================================================== */
+@media (max-width:680px), (max-height:520px){
+  #screen-home,#screen-viaggio{
+    height:100vh;height:100dvh;
+    overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;
+    padding-bottom:calc(16px + env(safe-area-inset-bottom,0px));
+  }
+}
+@media (max-width:680px){
+  .home-grid{
+    grid-template-columns:1fr;
+    grid-template-areas:"hero" "learn" "tools" "viaggio";
+    gap:12px;margin-top:12px;
+  }
+  .menu-btn{padding:14px 16px;min-height:56px}
+  .menu-btn .mi{font-size:1.55rem}
+  .menu-btn .mb{font-size:1rem}
+  .menu-btn .ms{font-size:.8rem;line-height:1.35}
+  .tool-btn{padding:18px 8px}
+  .tool-btn .tl{font-size:.82rem}
+  .btn.small{min-height:44px}
+  .hero .mascot{font-size:2.8rem}
+}
+/* Esercizi: via le decorazioni della TV e ASCOLTA/avanzamento su una riga
+   sola, così l'adattamento riduce meno e il testo resta più grande. */
+@media (max-width:680px), (max-height:520px){
+  .tv{padding:8px 8px 10px;border-radius:18px}
+  .tv-knobs,.tv-label,.tv-legs{display:none}
+  .tv-screen svg{max-height:min(30vh,250px)}
+  .tv-screen img{max-height:min(28vh,220px)}
+  .stage{gap:8px;margin-top:8px}
+  .radio-panel{flex-direction:row;align-items:stretch;gap:8px}
+  .radio{
+    flex:0 0 auto;display:flex;align-items:center;gap:8px;padding:8px 12px;
+    border-radius:14px;text-align:left
+  }
+  .speaker{width:34px;height:34px;margin:0;font-size:.95rem;border-width:2px}
+  .radio .rlabel{font-size:.68rem;letter-spacing:1px}
+  .radio .rsub{display:none}
+  .info-card{
+    flex:1;min-width:0;padding:8px 10px;font-size:.72rem;
+    display:flex;flex-direction:column;justify-content:center
+  }
+  .info-card strong{margin-bottom:2px}
+  #slotsWrap{margin-top:8px}
+  .slotrow{padding:8px;min-height:0;gap:6px}
+  #tilesWrap{margin-top:8px}
+  .tile-pool{padding:8px;min-height:0;gap:8px}
+  .part{margin-bottom:8px}
+  .part-head{margin-bottom:4px}
+
+  /* Pannelli (impostazioni, aiuto, tappe): a grandezza piena e scorrevoli.
+     Slider e crocetta crescono, altrimenti sul telefono non si prendono. */
+  .overlay{
+    padding:8px;
+    padding-top:max(8px,env(safe-area-inset-top,0px));
+    padding-bottom:max(8px,env(safe-area-inset-bottom,0px))
+  }
+  .sheet{padding:16px;border-radius:18px;max-height:94vh;max-height:94dvh}
+  .sheet-head{
+    position:sticky;top:0;z-index:2;margin:-16px -16px 12px;
+    padding:16px;background:var(--paper);border-radius:18px 18px 0 0
+  }
+  .field{padding:12px 0}
+  input[type=range]{
+    width:112px;height:30px;-webkit-appearance:none;appearance:none;
+    background:transparent
+  }
+  input[type=range]::-webkit-slider-runnable-track{
+    height:8px;border-radius:99px;background:#cbd8e4
+  }
+  input[type=range]::-webkit-slider-thumb{
+    -webkit-appearance:none;width:28px;height:28px;margin-top:-10px;border-radius:50%;
+    background:var(--blue);border:3px solid #fff;box-shadow:0 2px 6px rgba(0,0,0,.25)
+  }
+  input[type=range]::-moz-range-track{height:8px;border-radius:99px;background:#cbd8e4}
+  input[type=range]::-moz-range-thumb{
+    width:24px;height:24px;border-radius:50%;background:var(--blue);border:3px solid #fff
+  }
+  .close-x{width:42px;height:42px;font-size:1.05rem}
+  .steprow{min-height:56px}
 }
 
 /* ==========================================================================
@@ -858,9 +973,9 @@ body.theme-night .osk-key{background:linear-gradient(180deg,#33475f,#2a3b50);bor
       <div class="stat-grid mini" id="homeStats"></div>
     </div>
 
-    <div class="card" id="viaggioHomeCard" style="grid-column:1/-1"></div>
+    <div class="card" id="viaggioHomeCard"></div>
 
-    <div class="card menu-card">
+    <div class="card menu-card menu-learn">
       <h2>Imparare a leggere</h2>
       <button class="menu-btn" id="menuFrasi" aria-expanded="false">
         <span class="mi" aria-hidden="true">📚</span>
@@ -889,7 +1004,7 @@ body.theme-night .osk-key{background:linear-gradient(180deg,#33475f,#2a3b50);bor
       </div>
     </div>
 
-    <div class="card menu-card">
+    <div class="card menu-card menu-tools">
       <h2>Giochi e strumenti</h2>
       <button class="menu-btn" id="menuGiochi" aria-expanded="false">
         <span class="mi" aria-hidden="true">👂</span>
@@ -1124,7 +1239,7 @@ body.theme-night .osk-key{background:linear-gradient(180deg,#33475f,#2a3b50);bor
       </div>
       <div class="navrow">
         <button class="nav-btn" id="syllPrevBtn" aria-label="Esercizio precedente">←</button>
-        <span class="counter" id="syllCounter">1 / 101</span>
+        <span class="counter" id="syllCounter">1 / 120</span>
         <button class="nav-btn" id="syllNextBtn" aria-label="Esercizio successivo">→</button>
       </div>
     </div>
@@ -1767,6 +1882,151 @@ const SYLL_STEPS = SYLL_SERIES.map((s, stepIdx) => {
   };
 });
 
+/* ------------------------------------------------------------------
+   VERIFICHE FRA LE TAPPE
+   In fondo a ogni tappa entrano due attività che non sono composizione:
+     · «discrimina» — si ascolta una sillaba e la si sceglie fra suoni
+       vicini, compresi quelli delle tappe precedenti. È il momento in cui
+       la consonante nuova si stacca dalle vecchie.
+     · «mix» — una parola vera composta solo con sillabe già imparate:
+       l'apprendimento precedente serve, non resta in un cassetto.
+   Le parole di raccordo sono scelte a mano, con il loro clip in
+   audio/parole: inventarne una a caso insegnerebbe una sillabazione
+   sbagliata, che è il danno peggiore per chi sta imparando a leggere.
+   ------------------------------------------------------------------ */
+const SYLL_MIX_WORDS = {
+  1: { say: "mimo", units: ["mi", "mo"], emoji: "🎭" },
+  2: { say: "mela", units: ["me", "la"], emoji: "🍎" },
+  3: { say: "sole", units: ["so", "le"], emoji: "☀️" },
+  4: { say: "naso", units: ["na", "so"], emoji: "👃" },
+  5: { say: "vela", units: ["ve", "la"], emoji: "⛵" },
+  6: { say: "tela", units: ["te", "la"], emoji: "🖼️" },
+  7: { say: "dito", units: ["di", "to"], emoji: "👆" },
+  9: { say: "cima", units: ["ci", "ma"], emoji: "⛰️" }
+};
+
+/** Sillabe e gruppi già incontrati fino alla tappa indicata (le verifiche
+    e le parole di raccordo restano fuori: non insegnano suoni nuovi). */
+function syllLearnedSay(stepIdx) {
+  const out = [];
+  for (let i = 0; i <= stepIdx; i++) {
+    const step = SYLL_STEPS[i];
+    if (!step || step.kind === "word") continue;
+    step.items.forEach(it => {
+      if (!it.check && !out.includes(it.say)) out.push(it.say);
+    });
+  }
+  return out;
+}
+
+/** Sceglie `n` voci da `pool` a partire da `start`, senza caso: la stessa
+    tappa mostra sempre la stessa verifica, anche dopo un riavvio. */
+function syllPick(pool, n, start) {
+  const out = [];
+  if (!pool.length) return out;
+  for (let k = 0; out.length < n && k < pool.length * 2; k++) {
+    const v = pool[(start + k) % pool.length];
+    if (v && !out.includes(v)) out.push(v);
+  }
+  return out;
+}
+
+/** Costruisce la verifica di ascolto di una tappa. */
+function makeSyllDiscrimina(stepIdx) {
+  const step = SYLL_STEPS[stepIdx];
+  const current = step.items.filter(it => !it.check);
+  const target = current[stepIdx % current.length];
+  const say = target.say;
+  const t = say.toLowerCase();
+  const candidates = [];
+
+  if (step.kind === "vowel") {
+    ["a", "e", "i", "o", "u"].forEach(v => candidates.push(v));
+  } else if (step.kind === "word") {
+    current.forEach(it => { if (it.say !== say) candidates.push(it.say); });
+  } else {
+    /* La discriminazione più utile è doppia:
+       · stessa vocale, consonante diversa (si sente la consonante);
+       · stessa consonante, vocale diversa (si sente la vocale).
+       Nella tappa dei digrammi il confronto resta dentro la famiglia; in
+       quella dei suoni dolci si aggiunge la coppia CE/CHE, GI/GHI. */
+    const prevStep = stepIdx > 0 ? SYLL_STEPS[stepIdx - 1] : null;
+    const prevStepItems = prevStep ? prevStep.items.filter(it => !it.check) : [];
+    const prevSays = stepIdx > 0 ? syllLearnedSay(stepIdx - 1) : [];
+    const crossOld = !!prevStep && (
+      (step.kind === "syl" && (prevStep.kind === "syl" || prevStep.kind === "vowel")) ||
+      (step.kind === "syl1" && prevStep.kind === "syl1")
+    );
+    if (crossOld) {
+      const old = prevStep.kind === "syl1"
+        ? prevStepItems.map(it => it.say)
+        : prevSays;
+      old.filter(s => s !== say && s.length > 1 && s.slice(-1) === t.slice(-1))
+        .slice(prevStep.kind === "syl1" ? 0 : -1, prevStep.kind === "syl1" ? 2 : undefined)
+        .forEach(s => candidates.push(s));
+    }
+    const sameCons = current.find(it => it.say !== say &&
+      it.say[0].toLowerCase() === t[0].toLowerCase());
+    if (sameCons) candidates.push(sameCons.say);
+    current.forEach(it => { if (it.say !== say) candidates.push(it.say); });
+    prevSays.forEach(s => { if (s.length > 1) candidates.push(s); });
+  }
+
+  const options = [say];
+  const maxOpts = step.kind === "vowel" ? 5 : 4;
+  candidates.forEach(o => {
+    if (o && o !== say && !options.includes(o) && options.length < maxOpts) options.push(o);
+  });
+  return {
+    key: `${stepIdx}-discrimina`,
+    step: stepIdx,
+    index: -1,
+    kind: "discrimina",
+    check: true,
+    units: [say],
+    say,
+    title: "Ascolta e scegli",
+    group: step.kind === "word" ? "parole" : "syl",
+    options: options.map(text => ({ text, correct: text === say }))
+  };
+}
+
+/** Costruisce la parola di raccordo di una tappa. */
+function makeSyllMix(stepIdx, spec) {
+  const learned = syllLearnedSay(stepIdx).filter(s => s.length <= 3);
+  const distractors = syllPick(learned.filter(s => !spec.units.includes(s)), 2, stepIdx + 1);
+  return {
+    key: `${stepIdx}-mix`,
+    step: stepIdx,
+    index: -1,
+    kind: "word",
+    mix: true,
+    check: true,
+    units: spec.units.slice(),
+    say: spec.say,
+    title: spec.say,
+    emoji: spec.emoji,
+    img: SYLL_WORD_IMG[spec.say] || 0,
+    distractors
+  };
+}
+
+/* Le verifiche si aggiungono DOPO gli esercizi della tappa: la tappa resta
+   un blocco unico e la numerazione piatta continua a funzionare. Prima si
+   riconosce il suono, poi lo si usa nella parola. */
+SYLL_STEPS.forEach((step, stepIdx) => {
+  if (stepIdx <= 10) {
+    const disc = makeSyllDiscrimina(stepIdx);
+    disc.index = step.items.length;
+    step.items.push(disc);
+  }
+  if (SYLL_MIX_WORDS[stepIdx]) {
+    const mix = makeSyllMix(stepIdx, SYLL_MIX_WORDS[stepIdx]);
+    mix.index = step.items.length;
+    step.items.push(mix);
+  }
+});
+
 /** Tutti gli item, in fila: serve al contatore e al pulsante «continua». */
 const SYLL_ITEMS = SYLL_STEPS.flatMap(s => s.items);
 
@@ -2268,7 +2528,13 @@ function showScreen(name) {
   // la variabile --bar-h dopo lo scambio, altrimenti il padding resta quello
   // della schermata precedente e l'ultima tessera finisce sotto la barra
   syncBottomBarHeight();
-  if (name === "home") { closeMenus(null); renderHome(); }
+  if (name === "home" || name === "viaggio") {
+    closeMenus(null);
+    if (name === "home") renderHome();
+    // sul telefono queste schermate scorrono: si riparte dall'alto
+    const lunga = $("#screen-" + name);
+    if (lunga) lunga.scrollTop = 0;
+  }
   if (name === "trophies") renderTrophies();
 }
 
@@ -2704,11 +2970,36 @@ function chooseSlotLevel(app, active, widthMax) {
   return "3";
 }
 
+/** Vero sul telefono (in verticale o coricato) per le schermate che scorrono
+    a scala piena invece di essere rimpicciolite: la home e la mappa del
+    viaggio, che sono elenchi lunghi e non entrerebbero mai leggibili. */
+function schermataCheScorre() {
+  const active = document.querySelector(".screen.active");
+  const lunga = active && (active.id === "screen-home" || active.id === "screen-viaggio");
+  return !!lunga && window.matchMedia("(max-width:680px), (max-height:520px)").matches;
+}
+
 /** Riduce l'app quanto basta perché la schermata attiva entri nella finestra. */
 function fitScreen() {
   const app = document.querySelector(".app");
   const active = document.querySelector(".screen.active");
   if (!app || !active) return;
+  /* Telefono: la home resta a scala 1 e si scorre (vedi sezione 7c). Lo zoom
+     di adattamento tornerebbe a rimpicciolire i menu fino a renderli
+     illeggibili, che è esattamente il problema da evitare. */
+  if (schermataCheScorre()) {
+    app.style.zoom = "";
+    app.style.height = "";
+    app.style.width = "";
+    app.style.maxWidth = "";
+    app.style.removeProperty("--stage-max");
+    app.dataset.slots = "0";
+    syncBottomBarHeight(1);
+    fitZoom = 1;
+    window.__fitZoom = 1;
+    applyOskReserve(1);
+    return;
+  }
   const widthMax = Math.min(1080, document.documentElement.clientWidth);
   app.style.zoom = "";
   app.style.height = "";
@@ -2755,6 +3046,16 @@ function fitScreen() {
 function fitSheet() {
   const sheet = document.querySelector("#overlay.open .sheet");
   if (!sheet) return;
+  /* Sul telefono i pannelli NON si rimpiccioliscono: ridurre tutto per far
+     entrare l'elenco porterebbe i pulsanti sotto i 20 px, cioè fuori portata
+     per un dito. Restano a grandezza piena e si scorrono: il foglio ha già
+     `overflow:auto`, quindi basta togliere lo zoom. */
+  if (window.matchMedia("(max-width:680px), (max-height:520px)").matches) {
+    sheet.style.zoom = "";
+    sheet.style.width = "";
+    sheet.style.maxHeight = "";
+    return;
+  }
   const H = window.innerHeight;
   const larghezza = sheet.classList.contains("wide") ? 1100 : 620;
   const widthMax = Math.min(larghezza, sheet.parentElement.clientWidth - 32);
@@ -2810,6 +3111,9 @@ function scheduleFit() {
     clearTimeout(fitVerificaTimer);
     fitVerificaTimer = setTimeout(() => {
       if (typeof drag !== "undefined" && drag && drag.moved) return;
+      /* Home e mappa del viaggio sul telefono scorrono apposta: sforare è
+         normale e rimpicciolire no. */
+      if (schermataCheScorre()) return;
       if (fitSfora()) fitScreen();
     }, 240);
   }, 0);
@@ -3171,15 +3475,16 @@ function syllFlatIndex() {
   return SYLL_ITEMS.findIndex(it => it.step === SY.step && it.index === SY.index);
 }
 
-/** Fa sentire il bersaglio: la sillaba intera, o la parola intera. */
+/** Fa sentire il bersaglio: la sillaba intera, la parola o l'opzione da
+    riconoscere. `group` decide il registro giusto (sillabe o parole). */
 function speakSyllTarget() {
   const item = currentSyll();
   if (!item) return;
-  if (item.kind === "word") {
-    speak(item.say, { group: "parole", rate: Math.max(0.6, settings.rate - 0.1) });
-  } else {
-    speak(item.say, { group: "syl", rate: Math.max(0.55, settings.rate - 0.2) });
-  }
+  const group = item.group || (item.kind === "word" ? "parole" : "syl");
+  speak(item.say, {
+    group,
+    rate: Math.max(group === "parole" ? 0.6 : 0.55, settings.rate - (group === "parole" ? 0.1 : 0.2))
+  });
 }
 
 /** Consonanti della serie in corso (per i distrattori delle vocali). */
@@ -3208,6 +3513,14 @@ function buildSyllLab() {
   $("#syllPrevBtn").disabled = syllFlatIndex() === 0;
   $("#syllNextBtn").disabled = syllFlatIndex() === SYLL_ITEMS.length - 1;
 
+  /* La verifica dei suoni non si compone: si ascolta e si sceglie. Ha una
+     disposizione propria, quindi si stacca subito dopo l'intestazione. */
+  if (item.kind === "discrimina") {
+    buildDiscriminaLab(item, step);
+    return;
+  }
+  $("#syllTilesWrap").hidden = false;
+
   // Illustrazione: per le parole la TV mostra la scena disegnata della parola
   // (la stessa del laboratorio «Formazione di parole»); per sillabe e vocali
   // mostra le caselle, che sono il vero contenuto dell'esercizio.
@@ -3215,8 +3528,8 @@ function buildSyllLab() {
   tv.innerHTML = "";
   if (item.kind === "word") {
     const box = el("div", "syllfigure");
-    const emo = SYLL_WORD_EMO[item.say] || "🔤";
-    const num = SYLL_WORD_IMG[item.say];
+    const emo = item.emoji || SYLL_WORD_EMO[item.say] || "🔤";
+    const num = item.img || SYLL_WORD_IMG[item.say] || 0;
     if (num) {
       const img = el("img", "fimg");
       img.src = `illustrations/${String(num).padStart(2, "0")}.png`;
@@ -3281,6 +3594,91 @@ function buildSyllLab() {
   syncBottomBarHeight();
 }
 
+/* ------------------------------------------------------------------
+   VERIFICA DEI SUONI — si ascolta e si sceglie
+   ------------------------------------------------------------------ */
+function buildDiscriminaLab(item, step) {
+  // TV: solo l'invito ad ascoltare. La risposta non si scrive, altrimenti
+  // si copierebbe invece di riconoscerla.
+  const tv = $("#syllImage");
+  tv.innerHTML = "";
+  const card = el("div", "soundcard");
+  card.innerHTML = `<span class="focus" aria-hidden="true">🔊</span>
+    <div class="cap">${step.kind === "word" ? "una parola da riconoscere" : "una sillaba da riconoscere"}</div>`;
+  tv.appendChild(card);
+
+  const wrap = $("#syllSlotsWrap");
+  wrap.innerHTML = "";
+  const grid = el("div", "disc-grid");
+  grid.setAttribute("role", "group");
+  grid.setAttribute("aria-label", "Scegli il suono che hai sentito");
+  const opts = item.options.slice();
+  shuffleArr(opts);
+  opts.forEach(opt => {
+    const b = el("button", "disc-opt", opt.text);
+    b.type = "button";
+    b.dataset.answer = opt.text;
+    b.setAttribute("aria-label", `Risposta ${opt.text}`);
+    b.addEventListener("click", () => answerDiscrimina(b, opt));
+    grid.appendChild(b);
+  });
+  wrap.appendChild(grid);
+
+  $("#syllTilesWrap").hidden = true;
+  $("#syllWordBig").textContent = "";
+  $("#syllProgressText").textContent = "Scegli il suono giusto";
+  $("#syllMascotText").textContent = "Ascolta con attenzione: quale hai sentito?";
+  $("#syllRadioSub").textContent = "il suono da riconoscere";
+  syncBottomBarHeight();
+}
+
+function answerDiscrimina(btn, opt) {
+  const item = currentSyll();
+  if (!item || item.kind !== "discrimina" || SY.completed) return;
+  if (opt.correct) { finishDiscrimina(btn); return; }
+  SY.mistakes++;
+  fx("wrong");
+  btn.classList.add("bad");
+  setTimeout(() => btn.classList.remove("bad"), 900);
+  speak(opt.text, { group: item.group || "syl", rate: Math.max(0.55, settings.rate - 0.15) });
+  $("#syllMascotText").textContent =
+    `Hai scelto «${opt.text}»: non è quello che hai sentito. Riascolta e riprova.`;
+  announce(`Risposta ${opt.text} non corretta. Riascolta.`);
+}
+
+function finishDiscrimina(btn) {
+  const item = currentSyll();
+  if (!item || SY.completed) return;
+  SY.completed = true;
+  const correct = $$("#syllSlotsWrap .disc-opt")
+    .find(b => b.dataset.answer.toLowerCase() === item.say.toLowerCase()) || btn;
+  correct.classList.add("good");
+  $$("#syllSlotsWrap .disc-opt").forEach(b => {
+    if (b !== correct) b.classList.add("dim");
+  });
+  fx("win");
+  confetti();
+  recordSyllResult(item);
+  $("#syllWordBig").textContent = item.say;
+  $("#syllMascotText").textContent = `Esatto: «${item.say}»! Premi → per continuare.`;
+  announce(`Esatto: ${item.say}.`);
+  setTimeout(() => speakSyllTarget(), 260);
+  scheduleFit();
+}
+
+/** Salva stelle ed errori dell'esercizio appena chiuso. */
+function recordSyllResult(item) {
+  progress.syll = progress.syll || {};
+  const prev = progress.syll[item.key];
+  const stars = SY.mistakes === 0 ? 3 : SY.mistakes <= 2 ? 2 : 1;
+  progress.syll[item.key] = {
+    stars: Math.max(stars, prev ? prev.stars : 0),
+    mistakes: SY.mistakes
+  };
+  saveJSON(STORE_KEY, progress);
+  return stars;
+}
+
 /**
  * Tessere dell'esercizio. Contengono sempre tutti i pezzi corretti più
  * distrattori plausibili:
@@ -3311,12 +3709,16 @@ function buildSyllTiles(item, step) {
     const own = seriesConsonants(step);
     shuffleArr(SYLL_CONS_POOL.filter(c => !own.includes(c))).slice(0, 2).forEach(add);
   } else if (item.kind === "syl1") {
-    const family = step.items.map(it => it.say).filter(s => s !== item.say);
+    const family = step.items.filter(it => !it.check).map(it => it.say).filter(s => s !== item.say);
     shuffleArr(family).slice(0, 3).forEach(add);
   } else {
-    // parole: si pescano sillabe vere da altre parole della stessa tappa
-    const other = step.items.filter(it => it.say !== item.say)
-      .flatMap(it => it.units);
+    /* Parole: si pescano sillabe vere. Le parole di raccordo portano con
+       sé i distrattori scelti quando sono state create, così la scelta non
+       resta mai senza alternative. */
+    const other = item.distractors && item.distractors.length
+      ? item.distractors
+      : step.items.filter(it => !it.check && it.say !== item.say)
+        .flatMap(it => it.units || []);
     shuffleArr(Array.from(new Set(other))).slice(0, 2).forEach(add);
   }
   return shuffleArr(tiles);
@@ -3426,11 +3828,7 @@ function checkSyllCompletion() {
   $$("#syllSlotsWrap .slot.filled").forEach(s => s.classList.add("done"));
   fx("win");
   confetti();
-  progress.syll = progress.syll || {};
-  const prev = progress.syll[item.key];
-  const stars = SY.mistakes === 0 ? 3 : SY.mistakes <= 2 ? 2 : 1;
-  progress.syll[item.key] = { stars: Math.max(stars, prev ? prev.stars : 0), mistakes: SY.mistakes };
-  saveJSON(STORE_KEY, progress);
+  recordSyllResult(item);
   $("#syllWordBig").textContent = item.say;
   $("#syllMascotText").textContent = item.kind === "word"
     ? `Hai formato «${item.say}»! Complimenti.`
@@ -3441,10 +3839,10 @@ function checkSyllCompletion() {
     {
       target: item.say,
       area: "syll",
-      img: SYLL_WORD_IMG[item.say] || 0,
-      emoji: SYLL_WORD_EMO[item.say] || "🔤",
-      label: item.kind === "word" ? "parola" : "sillaba",
-      group: item.kind === "word" ? "parole" : "syl"
+      img: item.img || SYLL_WORD_IMG[item.say] || 0,
+      emoji: item.emoji || SYLL_WORD_EMO[item.say] || "🔤",
+      label: item.kind === "word" || item.group === "parole" ? "parola" : "sillaba",
+      group: item.group || (item.kind === "word" ? "parole" : "syl")
     },
     () => SY.completed && currentSyll() === item &&
       document.querySelector("#screen-syll").classList.contains("active")
@@ -3454,6 +3852,20 @@ function checkSyllCompletion() {
 
 function syllHint() {
   if (SY.completed) { toast("Esercizio già completato! 🎉"); return; }
+  const item = currentSyll();
+  if (item && item.kind === "discrimina") {
+    SY.hints++;
+    fx("hint");
+    const right = $$("#syllSlotsWrap .disc-opt")
+      .find(b => b.dataset.answer.toLowerCase() === item.say.toLowerCase());
+    if (right) {
+      right.classList.add("target");
+      setTimeout(() => right.classList.remove("target"), 2600);
+    }
+    speakSyllTarget();
+    $("#syllMascotText").textContent = "Riascolta il suono: la risposta giusta si illumina.";
+    return;
+  }
   const slot = SY.slots.find(s => !s.filled);
   if (!slot) return;
   SY.hints++;
@@ -3948,9 +4360,10 @@ function typingOptionsForCurrent() {
     return {
       target: item.say,
       area: "syll",
-      img: SYLL_WORD_IMG[item.say] || 0,
-      emoji: SYLL_WORD_EMO[item.say] || "🔤",
-      label: item.kind === "word" ? "parola" : "sillaba"
+      img: item.img || SYLL_WORD_IMG[item.say] || 0,
+      emoji: item.emoji || SYLL_WORD_EMO[item.say] || "🔤",
+      label: item.kind === "word" || item.group === "parole" ? "parola" : "sillaba",
+      group: item.group || (item.kind === "word" ? "parole" : "syl")
     };
   }
   return null;
@@ -3960,6 +4373,15 @@ function typingOptionsForCurrent() {
     altrimenti spiega perché la tastiera non serve ancora. */
 function openTypingOrKeyboard() {
   if (TYPE.active) { toggleOsk(); return; }
+  /* La verifica dei suoni non si scrive: è un ascolto, non una composizione.
+     Aprire la tastiera mostrerebbe la parola da copiare e toglierebbe senso
+     all'esercizio. */
+  const disc = L.screen === "syll" && currentSyll() && currentSyll().kind === "discrimina";
+  if (disc) {
+    toast("Qui si ascolta e si sceglie: la tastiera arriva negli esercizi da comporre.");
+    speak("Ascolta il suono e scegli quello giusto.", { group: "ui" });
+    return;
+  }
   const done = L.screen === "words" ? W.completed : L.screen === "syll" ? SY.completed : false;
   if (!done) {
     toast("Prima metti tutti i pezzi al posto giusto: poi si scrive.");
@@ -4593,8 +5015,8 @@ function applySettings() {
   document.documentElement.style.setProperty("--font-scale", settings.fontScale);
   document.body.classList.toggle("theme-night", settings.theme === "night");
   document.body.classList.toggle("reduce-motion", !!settings.reduceMotion);
-  // tutto maiuscolo: agisce solo sui testi da leggere (tessere, caselle,
-  // opzioni), non sulle etichette dei pulsanti
+  // tutto maiuscolo: agisce su ogni testo visibile (tessere, caselle,
+  // menu, pulsanti, tastiera e lettere digitate)
   document.body.classList.toggle("all-caps", !!settings.allCaps);
 }
 
@@ -4630,7 +5052,7 @@ function openSettings() {
       <input id="setFonemeGap" type="range" min="0.1" max="0.6" step="0.02" value="${settings.fonemeGap}"></div>
     <div class="field"><label for="setVoice">Voce italiana<span class="hint">Dipende dal sistema</span></label>
       <select id="setVoice"><option value="">Automatica</option>${voiceOpts}</select></div>
-    <div class="field"><label for="setCaps">Tutto maiuscolo<span class="hint">Tessere, caselle e parole in MAIUSCOLO</span></label>
+    <div class="field"><label for="setCaps">Tutto maiuscolo<span class="hint">Tutti i testi in MAIUSCOLO, tastiera compresa</span></label>
       <label class="switch"><input id="setCaps" type="checkbox" ${settings.allCaps ? "checked" : ""}><span></span></label></div>
     <div class="field"><label for="setReadWords">Leggi le parole<span class="hint">La voce legge la parola intera</span></label>
       <label class="switch"><input id="setReadWords" type="checkbox" ${settings.readWords ? "checked" : ""}><span></span></label></div>
@@ -4718,13 +5140,14 @@ function openHelp() {
       <li><b>2. Trascina</b> ogni tessera nella casella giusta (con il dito o con il mouse).</li>
       <li><b>3. Tocca</b> una tessera per ascoltarne il suono; toccala e poi tocca la casella per inserirla.</li>
       <li><b>4. Suggerimento</b> fa lampeggiare la sillaba giusta; <b>Rifai</b> ricomincia il livello.</li>
-      <li><b>5. La prima parola</b>: il percorso che viene prima di tutti, in 101 esercizi
+      <li><b>5. La prima parola</b>: il percorso che viene prima di tutti, in 120 esercizi
         divisi in 12 tappe. Si parte dalle cinque vocali, si aggiunge una consonante alla
         volta (M, L, R, S, Z, N, F…), poi i digrammi <i>che, chi, ghe, ghi</i> e i suoni
         dolci <i>ce, ci, ge, gi, cia, cio, giu</i>. Quindi i gruppi difficili e infine le
         parole vere da comporre con le sillabe. La tessera della consonante e quella della
         vocale si mettono in due caselle diverse: la sillaba non arriva già fatta, si
-        costruisce.</li>
+        costruisce. In fondo a ogni tappa si ascolta un suono e lo si sceglie fra quelli
+        già studiati, poi si legge una parola di raccordo composta solo con sillabe note.</li>
       <li><b>6. Formazione di parole</b>: 20 parole da comporre, prima con le lettere poi con le sillabe.</li>
       <li><b>7. Suoni difficili</b>: 20 schede finali su <i>che, chi, ce, ci, cia, cio, sci, sce, gn, gli, str, spr…</i></li>
       <li><b>8. Esercizi</b> propone 8 domande su sillabe, parole e conteggi; il docente può

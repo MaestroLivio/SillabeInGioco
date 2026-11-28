@@ -229,6 +229,15 @@ body.reduce-motion .v-shell *{animation:none!important;transition:none!important
   .v-stage{gap:10px}
 }
 
+/* Telefono (in verticale o coricato): la mappa scorre a scala piena, quindi
+   l'intestazione resta agganciata in alto per avere sempre Home e Chiudi a
+   portata di pollice, e i gettoni delle sillabe si ingrandiscono un po'. */
+@media (max-width:680px), (max-height:520px){
+  #screen-viaggio .topbar{position:sticky;top:0;z-index:20;border-radius:0 0 16px 16px}
+  #screen-viaggio .v-chip{min-height:44px;font-size:.92rem}
+  #screen-viaggio .v-family-name{font-size:.82rem}
+}
+
 /* Dettagli usati dal renderer degli esercizi */
 .v-syllable-row{display:flex;gap:8px;flex-wrap:wrap;justify-content:center;margin-top:6px}
 .v-syl-static{font-size:1.2rem;font-weight:900;background:var(--paper);border:2px solid var(--line);border-radius:10px;padding:6px 12px}

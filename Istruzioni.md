@@ -11,7 +11,7 @@ Per l'installazione tecnica vedi [README.md](README.md).
 |---|---|
 | **Browser** | Doppio clic su `index.html` (uso locale, senza installazione) |
 | **macOS Apple Silicon** | Apri il `.dmg` da `dist/`, trascina l'app in *Applicazioni*, avviala |
-| **Windows x64** | Esegui `SillabeInGioco-Setup-2.6.0.exe` e segui la procedura |
+| **Windows x64** | Esegui `SillabeInGioco-Setup-2.7.0.exe` e segui la procedura |
 | **PWA / Chromebook** | Apri https://maestrolivio.github.io/SillabeInGioco/ → menu Chrome o Edge → *Installa app* (offline dal secondo avvio) |
 
 > [!TIP]
@@ -31,7 +31,7 @@ Per l'installazione tecnica vedi [README.md](README.md).
   - **Le frasi**: i quattro percorsi delle frasi, 10 livelli ciascuno con le stelle
     ottenute; tocca un percorso per aprire il primo livello non ancora completato.
   - **La prima parola**: il percorso dal suono alla sillaba alla parola (12 tappe,
-    101 esercizi).
+    120 esercizi).
   - **Formazione di parole**: le 20 parole da comporre, con la figura e lo stato di
     completamento; in cima c'è «Continua dal laboratorio».
 - **Giochi e strumenti**: l'altro menu —
@@ -39,6 +39,12 @@ Per l'installazione tecnica vedi [README.md](README.md).
   - **Strumenti**: Stampa, Trofei, Aiuto.
 - Le voci dei menu si aprono una alla volta e si richiudono toccandole di nuovo:
   la home resta corta e ogni elenco compare solo quando serve.
+- **Sul telefono** la home resta a caratteri pieni e si scorre col dito: in
+  verticale le schede vanno una per riga, in orizzontale due, e i menu restano
+  ampi e leggibili senza rimpicciolire il testo. Anche la mappa del viaggio
+  scorre a caratteri pieni, con l'intestazione agganciata in alto; impostazioni,
+  aiuto e tappe restano alla stessa misura e si scorrono, con la ✕ sempre a
+  portata di dito.
 - L'ingranaggio in alto a destra apre le **impostazioni**; la ✕ chiude l'app (nel browser torna alla scheda precedente).
 
 ---
@@ -124,7 +130,7 @@ In alto a destra: 🏠 torna alla home, ✕ chiude il livello.
 
 ### 🌱 La prima parola — suoni, sillabe, prima parola
 
-Il percorso che viene prima della lettura. Dodici tappe, 101 esercizi, numerazione propria:
+Il percorso che viene prima della lettura. Dodici tappe, 120 esercizi, numerazione propria:
 non fa parte dei 40 livelli delle frasi.
 
 | Tappa | Cosa si impara |
@@ -138,6 +144,14 @@ non fa parte dei 40 livelli delle frasi.
 
 Le tappe precedenti non spariscono: le consonanti già imparate tornano come distrattori,
 così la scelta è una scelta e non un riconoscimento.
+
+**In fondo alle tappe ci sono due tipi di verifica.** Il primo è «Ascolta e scegli»: si
+sente un suono e lo si riconosce fra quattro, mescolando la consonante nuova con quelle
+delle tappe precedenti (per esempio *li* con *la, le* e con *mi* già imparata). È il
+momento in cui il bambino stacca davvero il suono nuovo dai vecchi. Il secondo, dove le
+sillabe già studiate lo permettono, è una **parola di raccordo** composta solo con quelle
+sillabe — *mimo, mela, sole, naso, vela, tela, dito, cima* — così ciò che si è imparato
+prima serve subito a leggere una parola vera.
 
 Come nella formazione di parole, **finita la composizione si scrive l'esercizio** con la
 tastiera flottante (vedi 5c).
@@ -278,7 +292,7 @@ Apri l'ingranaggio ⚙️ dalla home.
 | **Dimensione testo** 90–150% | Ingrandisce tutto il testo senza rompere il layout |
 | **Velocità voce** | Rallenta la sintesi per chi ha bisogno di più tempo |
 | **Voce** | Sceglie la voce di sistema usata come riserva (i clip registrati restano quelli della voce neurale) |
-| **Tutto maiuscolo** | Tessere, caselle e parole in MAIUSCOLO; le etichette dei pulsanti restano normali |
+| **Tutto maiuscolo** | Tutti i testi in MAIUSCOLO: tessere, caselle, menu, pulsanti, tastiera e lettere digitate |
 | **Leggi le parole** | Accende o spegne la voce sulle parole intere (le sillabe restano leggibili) |
 | **Tema scuro** | Riduce l'affaticamento visivo e l'abbagliamento |
 | **Effetti sonori** | Disattiva i suoni sintetici (la voce resta attiva) |

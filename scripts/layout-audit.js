@@ -90,10 +90,16 @@ app.whenReady().then(async () => {
 
       /* nessun riquadro deve scorrere: se un contenitore ha overflow auto o
          scroll ed è più alto del suo spazio, il bambino deve trascinare dentro
-         un riquadro — è proprio quello che vogliamo evitare */
+         un riquadro — è proprio quello che vogliamo evitare. Uniche eccezioni
+         volute, sul telefono: la home e la mappa del viaggio, che sono elenchi
+         lunghi a grandezza piena e scorrono col dito (sezione 7c). */
       const scrollers = [];
+      const scorreVoluto = active && (active.id === 'screen-home' || active.id === 'screen-viaggio') &&
+        window.matchMedia('(max-width:680px), (max-height:520px)').matches;
+      const scrollVoluto = scorreVoluto ? active : null;
       document.querySelectorAll('.app *, #overlay *').forEach(el => {
         if (!el.offsetParent) return;
+        if (el === scrollVoluto) return;
         const cs = getComputedStyle(el);
         if (!/(auto|scroll)/.test(cs.overflowY)) return;
         const oltre = el.scrollHeight - el.clientHeight;
@@ -135,9 +141,49 @@ app.whenReady().then(async () => {
     await new Promise(r => setTimeout(r, 450));
   };
 
+  /* Tutte le schede della home devono essere disegnate e dentro la finestra.
+     Con le vecchie colonne CSS la seconda colonna (i due menu) poteva sparire
+     del tutto su WebKit iOS, senza errori né misure fuori norma: qui si
+     controlla che ogni scheda abbia davvero un riquadro visibile. */
+  const checkHomeCards = async label => {
+    const schede = await win.webContents.executeJavaScript(`(() => {
+      const attese = [
+        ["benvenuto", ".home-grid > .hero"],
+        ["Il viaggio delle sillabe", "#viaggioHomeCard"],
+        ["Imparare a leggere", ".home-grid > .menu-learn"],
+        ["Giochi e strumenti", ".home-grid > .menu-tools"]
+      ];
+      /* Sul telefono la home scorre di proposito: in quel caso conta che la
+         scheda sia dentro l'area scorrevole, non dentro la finestra. */
+      const home = document.getElementById('screen-home');
+      const scorre = !!home && /(auto|scroll)/.test(getComputedStyle(home).overflowY) &&
+        home.scrollHeight > home.clientHeight + 2;
+      return attese.map(([nome, sel]) => {
+        const el = document.querySelector(sel);
+        if (!el) return { nome, disegnata: false, dentro: false };
+        const b = el.getBoundingClientRect();
+        const dentro = scorre
+          ? b.left >= -1 && b.right <= document.documentElement.clientWidth + 1 &&
+            b.top + home.scrollTop >= -1 && b.bottom + home.scrollTop <= home.scrollHeight + 1
+          : b.top >= -1 && b.bottom <= window.innerHeight + 1 &&
+            b.left >= -1 && b.right <= document.documentElement.clientWidth + 1;
+        return {
+          nome,
+          disegnata: el.offsetParent !== null && b.width > 0 && b.height > 0,
+          dentro
+        };
+      });
+    })()`);
+    for (const s of schede) {
+      if (!s.disegnata) problems.push(`${label}: la scheda «${s.nome}» non è disegnata`);
+      else if (!s.dentro) problems.push(`${label}: la scheda «${s.nome}» esce dalla finestra`);
+    }
+  };
+
   /* --- finestra desktop --- */
   const home = await audit("HOME desktop", `showScreen('home');`);
   if (home.smallCount > 6) problems.push(`home: ${home.smallCount} target sotto 40px`);
+  await checkHomeCards("HOME desktop");
 
   const lvl = await audit("LIVELLO 1 desktop", `startLevel(0);`);
   await audit("LIVELLO 40 desktop", `startLevel(39);`);
@@ -153,7 +199,7 @@ app.whenReady().then(async () => {
   /* --- pannelli: impostazioni, aiuto, elenco delle tappe --- */
   await audit("PANNELLO impostazioni", `openSettings();`);
   await audit("PANNELLO aiuto", `closeSheet(); openHelp();`);
-  const steps = await audit("PANNELLO tappe (101 esercizi)", `closeSheet(); startSyll(5); document.querySelector('#syllListBtn').click();`);
+  const steps = await audit("PANNELLO tappe (120 esercizi)", `closeSheet(); startSyll(5); document.querySelector('#syllListBtn').click();`);
   if (!steps.nodes) problems.push("tappe: pannello vuoto");
   await win.webContents.executeJavaScript(`closeSheet();`);
 
@@ -186,6 +232,7 @@ app.whenReady().then(async () => {
   if (!phone.tileCleared) problems.push("telefono: la barra inferiore copre le tessere");
   await audit("PRIMA PAROLA telefono 390x844", `startSyll(93);`);
   await audit("HOME telefono 390x844", `showScreen('home');`);
+  await checkHomeCards("HOME telefono 390x844");
 
   /* --- resa delle illustrazioni: quanti colori distinti nell'area TV --- */
   await fit(1180, 860);
