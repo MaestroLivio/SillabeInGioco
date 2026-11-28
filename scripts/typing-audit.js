@@ -5,7 +5,7 @@
  * Verifica, a dimensione desktop e tablet (orizzontale e verticale):
  *  · dopo la composizione compare il pannello di scrittura;
  *  · la tastiera si apre, sta dentro lo schermo e non copre le caselle;
- *  · i 33 tasti ci sono e sono grandi abbastanza;
+ *  · i 28 tasti ci sono e sono grandi abbastanza;
  *  · una lettera sbagliata viene segnalata e si può correggere;
  *  · la parola giusta chiude l'esercizio e salva il progresso;
  *  · la tastiera si riduce, si trascina e resta dentro lo schermo.
