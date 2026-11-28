@@ -50,6 +50,10 @@ Una sezione propedeutica in due tappe, con **20 parole illustrate**:
 - Ogni parola ha la sua **figura** (nessun testo nel disegno) e la sua voce.
 - 3 distrattori per parola, sempre diversi dai pezzi corretti.
 - Tappa successiva/precedente, mescola, suggerimento, rifai.
+- **Dopo la composizione si scrive la parola**: si apre l'esercizio «scrivila» con
+  una tastiera flottante (a–z, ⌫, Pulisci) che si trascina, si riduce a barretta e
+  ricorda la posizione. Le lettere giuste diventano verdi, quelle sbagliate rosse;
+  la scrittura riuscita entra nei progressi. Funziona anche la tastiera fisica.
 
 ### Suoni difficili
 **20 esercizi finali** sui gruppi ortografici che creano più errori:
@@ -246,8 +250,8 @@ npm run build:mac
 
 Genera in `dist/`:
 
-- `Sillabe in Gioco-2.5.3-arm64.dmg` (Apple Silicon)
-- `Sillabe in Gioco-2.5.3-arm64-mac.zip` per l'aggiornamento automatico
+- `Sillabe in Gioco-2.6.0-arm64.dmg` (Apple Silicon)
+- `Sillabe in Gioco-2.6.0-arm64-mac.zip` per l'aggiornamento automatico
 
 Le release ufficiali includono **macOS Apple Silicon**, **Windows x64** e la
 **versione web / PWA** (`sillabe-web-<versione>.zip`, con l'estensione ChromeOS).
@@ -276,8 +280,8 @@ npm run build:win
 
 Genera in `dist/`:
 
-- `SillabeInGioco-Setup-2.5.3.exe` — installer NSIS (installazione per utente, scelta della cartella, collegamenti a Desktop e Start Menu, disinstallazione pulita)
-- `SillabeInGioco-Portable-2.5.3.exe` — versione portabile su chiavetta USB
+- `SillabeInGioco-Setup-2.6.0.exe` — installer NSIS (installazione per utente, scelta della cartella, collegamenti a Desktop e Start Menu, disinstallazione pulita)
+- `SillabeInGioco-Portable-2.6.0.exe` — versione portabile su chiavetta USB
 
 Requisiti: Windows 10/11 a 64 bit.
 
@@ -320,7 +324,7 @@ non `file://`.
 | `npm run test:viaggio:ui` | Audit Electron del viaggio: mappa, unità, esercizi, memoria, treno, frasi, pannello docente |
 | `npm run test:audio` | Verifica i clip: copertura di sillabe/frasi/parole, durate, file orfani |
 | `npm run test:pronuncia` | Controlla che le sillabe critiche non siano compitate lettera per lettera |
-| `npm run test:release -- v2.5.3` | Scarica gli artefatti pubblicati e verifica che contengano le 67 illustrazioni e i clip audio dichiarati dal manifest |
+| `npm run test:release -- v2.6.0` | Scarica gli artefatti pubblicati e verifica che contengano le 67 illustrazioni e i clip audio dichiarati dal manifest |
 | `npm run test:smoke` | Smoke test headless Electron: schermate, laboratorio parole, suoni, impostazioni e accesso al viaggio |
 | `npm run test:levels` | Audit dei 40 livelli: illustrazione, caselle, tessere, distrattori |
 | `npm run test:layout` | Audit di layout: overflow, barra inferiore, target ≥ 40 px, resa illustrazione |

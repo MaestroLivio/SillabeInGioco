@@ -4,9 +4,37 @@ Tutte le modifiche rilevanti di questo progetto sono documentate in questo file.
 Il formato segue [Keep a Changelog](https://keepachangelog.com/it/1.1.0/) e il progetto
 usa il [Versionamento Semantico](https://semver.org/lang/it/).
 
-## [Non pubblicato]
+## [2.6.0] — 2026-11-28
 
 ### Aggiunto
+- **Dopo la composizione si scrive la parola.** Finito di mettere a posto le
+  lettere o le sillabe, l'esercizio prosegue da solo: compare «Scrivi la
+  parola» con una casella per lettera, la figura e il pulsante di ascolto. La
+  lettera giusta diventa verde, quella sbagliata rossa; ⌫ cancella l'ultima,
+  Pulisci ricomincia. La parola giusta fa i coriandoli, viene letta ad alta voce
+  e apre AVANTI per il passo successivo. Funziona anche con la tastiera fisica
+  (lettere, Backspace, Invio, Esc). Vale per Formazione di parole e per «La
+  prima parola», e la scrittura riuscita viene salvata nei progressi.
+- **Tastiera flottante, spostabile e riducibile.** La tastiera a schermo (a–z,
+  ⌫, Pulisci) è un pannello che si trascina per l'intestazione, si riduce a una
+  barretta con ▾ e si riapre con ▸. La posizione resta memorizzata sul
+  dispositivo; la schermata riserva lo spazio in fondo così le caselle non
+  finiscono mai sotto la tastiera.
+- **Pulsante ⌨️ TASTIERA** nelle barre di Formazione di parole e de «La prima
+  parola»: prima della composizione spiega che si scrive dopo, poi riapre
+  l'esercizio di scrittura.
+
+### Cambiato
+- **Il menu della home e le parole hanno una veste grafica nuova.** Le voci di
+  menu hanno pastiglie colorate e sfumature, le parole dell'elenco mostrano la
+  miniatura della stessa illustrazione del laboratorio (con l'emoji come
+  riserva) e la scena TV ha bordi e ombre più curati.
+- **Zoom e ridimensionamento del browser bloccati.** Il viewport è fissato
+  (`user-scalable=no`, scala minima e massima 1) e un controllo JavaScript
+  intercetta pizzico, Ctrl/Cmd + rotella e Ctrl/Cmd + `+` `-` `0`: l'interfaccia
+  non si deforma più su tablet e telefono.
+
+### Aggiunto (build)
 - **La release torna a includere la versione web / PWA.** La 2.5.3 era uscita
   senza `sillabe-web-2.5.3.zip`, perché la build web era stata tolta dalla CI
   insieme a Linux e macOS Intel. Ora un job `web` impacchetta PWA ed estensione

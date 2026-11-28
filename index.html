@@ -2,7 +2,8 @@
 <html lang="it">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, minimum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="format-detection" content="telephone=no">
 <meta name="theme-color" content="#4a90e2">
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' data:; style-src 'self' 'unsafe-inline'; script-src 'self' 'unsafe-inline'; media-src 'self' data: blob:; connect-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
 <meta name="description" content="Laboratorio di letto-scrittura: impara a leggere e scrivere giocando con le sillabe. App didattica accessibile con sintesi vocale italiana.">
@@ -29,7 +30,7 @@
   --font-scale:1;
 }
 *{box-sizing:border-box;margin:0;padding:0}
-html,body{height:100%;overflow:hidden}
+html,body{height:100%;overflow:hidden;touch-action:manipulation}
 body{
   font-family:var(--font);
   color:var(--ink);
@@ -588,6 +589,219 @@ body.theme-night .trophy.unlocked{background:#3a3222}
 @keyframes fall{to{transform:translateY(110vh) rotate(720deg);opacity:.9}}
 
 /* ==========================================================================
+   7b. RITOCCO GRAFICO — MENU, PAROLE, TASTIERA
+   ========================================================================== */
+
+/* --- Menu della home -------------------------------------------------------
+   L'icona sta in un gettone colorato e una barretta laterale dà il colore
+   alla voce: ogni menu si riconosce a colpo d'occhio, anche senza leggere. */
+.menu-btn{
+  position:relative;overflow:hidden;padding:12px 14px;gap:12px;
+  background:linear-gradient(180deg,#ffffff,#f5faff);
+  border:2px solid #dbe8f5;
+  box-shadow:0 3px 0 rgba(37,56,77,.07)
+}
+.menu-btn::before{
+  content:"";position:absolute;left:0;top:0;bottom:0;width:5px;
+  background:var(--accent,var(--blue));opacity:.9
+}
+.menu-btn .mi{
+  width:42px;height:42px;flex:0 0 42px;display:grid;place-items:center;
+  border-radius:13px;background:var(--accent-soft,#eaf4ff);font-size:1.3rem;
+  box-shadow:inset 0 0 0 2px rgba(255,255,255,.75)
+}
+.menu-btn .mb{font-size:.95rem}
+.menu-btn .ms{font-size:.72rem;margin-top:2px}
+.menu-btn:hover{transform:translateY(-2px);box-shadow:0 7px 18px rgba(37,56,77,.13)}
+.menu-btn[aria-expanded="true"]{
+  background:linear-gradient(180deg,#f8fcff,#e9f3ff);
+  border-color:var(--accent,var(--blue));
+  box-shadow:0 4px 16px rgba(74,144,226,.18)
+}
+#menuFrasi{--accent:#4a90e2;--accent-soft:#e6f0fd}
+#menuSillabe{--accent:#2f8a7e;--accent-soft:#e2f5f1}
+#menuParole{--accent:#ef8c1a;--accent-soft:#fff1dd}
+#menuGiochi{--accent:#8b5cf6;--accent-soft:#f0eaff}
+#menuStrumenti{--accent:#0f9f9f;--accent-soft:#e0f7f7}
+body.theme-night .menu-btn{background:linear-gradient(180deg,#22334a,#1c2a3c);border-color:#3a5876;box-shadow:none}
+body.theme-night .menu-btn[aria-expanded="true"]{background:linear-gradient(180deg,#27405c,#213950)}
+body.theme-night .menu-btn .mi{box-shadow:inset 0 0 0 2px rgba(255,255,255,.06)}
+
+/* --- Elenco delle 20 parole: miniatura illustrata ------------------------- */
+.wordlist{grid-template-columns:repeat(auto-fill,minmax(106px,1fr))}
+.wordchip{
+  position:relative;overflow:hidden;padding:0 0 9px;gap:0;border-radius:16px;
+  background:var(--paper);box-shadow:0 3px 0 rgba(37,56,77,.07)
+}
+.wordchip .wthumb-wrap{
+  position:relative;display:block;width:100%;aspect-ratio:16/10;
+  background:linear-gradient(160deg,#eaf6ff,#dceeff);border-bottom:2px solid var(--line);
+  overflow:hidden
+}
+.wordchip .wthumb{
+  position:absolute;inset:0;width:100%;height:100%;object-fit:cover;
+  display:block
+}
+.wordchip .wemo{
+  position:absolute;inset:0;display:grid;place-items:center;font-size:1.7rem;line-height:1
+}
+.wordchip .wn{font-size:.88rem;margin-top:7px;letter-spacing:.2px}
+.wordchip .ws{margin-top:1px}
+.wordchip.done{box-shadow:0 3px 0 rgba(63,174,90,.32)}
+.wordchip.done::after{
+  content:"✓";position:absolute;top:6px;right:6px;width:24px;height:24px;border-radius:50%;
+  display:grid;place-items:center;background:var(--green);color:#fff;font-size:.8rem;font-weight:800;
+  box-shadow:0 2px 6px rgba(0,0,0,.2)
+}
+body.theme-night .wordchip .wthumb-wrap{background:linear-gradient(160deg,#22334a,#1a2839);border-color:#3a5876}
+
+/* --- Figure delle parole: più curate dentro la TV ------------------------- */
+.tv-screen img, .syllfigure .fimg{
+  border-radius:14px;box-shadow:inset 0 0 0 2px rgba(255,255,255,.08),0 6px 18px rgba(0,0,0,.18)
+}
+
+/* --- Esercizio «scrivi la parola» -----------------------------------------
+   Compare dopo che il bambino ha messo a posto tutti i pezzi. In questa fase
+   la scena e il vassoio si nascondono: resta il disegno, la parola composta e
+   le caselle da riempire con la tastiera. */
+.typelab{
+  margin-top:12px;padding:14px 14px 12px;text-align:center;
+  background:linear-gradient(180deg,#fffdf7,#fff5e4);
+  border:3px solid #f2d29a;border-radius:20px;
+  box-shadow:0 8px 22px rgba(37,56,77,.10)
+}
+.typelab[hidden]{display:none!important}
+body.theme-night .typelab{background:linear-gradient(180deg,#2b3730,#26281f);border-color:#6f6236}
+.tl-head{display:flex;align-items:center;justify-content:center;gap:8px;flex-wrap:wrap;margin-bottom:6px}
+.tl-badge{
+  display:inline-flex;align-items:center;gap:6px;padding:5px 12px;border-radius:999px;
+  background:linear-gradient(180deg,#ffd08a,var(--orange));color:#4a2c00;
+  font-size:.74rem;font-weight:800;letter-spacing:.6px;text-transform:uppercase;
+  box-shadow:0 3px 0 var(--orange-d)
+}
+.tl-sub{font-size:.76rem;color:var(--ink-soft)}
+.tl-prompt{display:flex;align-items:center;justify-content:center;gap:14px;margin:6px 0 10px;flex-wrap:wrap}
+.tl-prompt .tl-imgwrap{
+  width:92px;min-width:92px;height:58px;border-radius:12px;overflow:hidden;
+  display:grid;place-items:center;background:#0e1f1d;border:2px solid #cfe2f3
+}
+.tl-prompt .tl-imgwrap img{width:100%;height:100%;object-fit:cover;display:block}
+.tl-prompt .tl-imgwrap span{font-size:1.8rem;line-height:1}
+.tl-word{
+  font-size:clamp(1.5rem,4.4vw,2.3rem);font-weight:800;letter-spacing:.16em;
+  color:var(--blue-d);line-height:1.1
+}
+body.theme-night .tl-word{color:#bcdcff}
+.tl-display{display:flex;justify-content:center;gap:7px;flex-wrap:wrap;min-height:64px}
+.tl-display.shake{animation:shake .4s}
+.tl-cell{
+  min-width:48px;height:62px;padding:0 8px;border-radius:13px;background:#fff;
+  border:3px solid #c7ddf1;display:grid;place-items:center;
+  font-size:1.7rem;font-weight:800;color:var(--blue-d);
+  transition:background .15s,border-color .15s,transform .12s
+}
+body.theme-night .tl-cell{background:#2a3d55;border-color:#43648a;color:#dbeeff}
+.tl-cell.filled{border-color:var(--orange);background:#fff8ea;color:#8a5200;animation:pop .18s ease}
+body.theme-night .tl-cell.filled{background:#4a3a1f;border-color:#c78a2c;color:#ffe0ad}
+.tl-cell.bad{border-color:var(--red);background:#fdecea;color:var(--red-d);animation:shake .35s}
+.tl-cell.good{border-color:var(--green);background:#eaf9ee;color:var(--green-d)}
+body.theme-night .tl-cell.good{background:#22402c;border-color:#4ec173;color:#a9efbd}
+.tl-row{display:flex;justify-content:center;gap:8px;flex-wrap:wrap;margin-top:12px}
+.tl-row .btn{min-height:44px}
+.tl-row .btn[hidden]{display:none!important}
+.tl-feedback{min-height:1.5em;margin-top:8px;font-size:.88rem;font-weight:700;color:var(--ink-soft)}
+.tl-feedback.ok{color:var(--green-d)}
+.tl-feedback.bad{color:var(--red-d)}
+body.theme-night .tl-feedback.ok{color:#8fe0a8}
+body.theme-night .tl-feedback.bad{color:#f3a19c}
+/* Durante la digitazione la scena, i pezzi e la barra degli strumenti non
+   servono più: la tastiera e il pannello hanno già tutto (ascolta, cancella,
+   avanti, salta) e liberano lo spazio che serve alle caselle. */
+.typing-mode .stage,
+.typing-mode #wordsSlotsWrap,
+.typing-mode #wordsWordBig,
+.typing-mode #wordsTilesWrap,
+.typing-mode #syllSlotsWrap,
+.typing-mode #syllWordBig,
+.typing-mode #syllTilesWrap,
+.typing-mode .bottombar{display:none!important}
+/* Spazio per la tastiera flottante, così non copre le caselle da riempire */
+.app.typing-mode .screen.active{padding-bottom:var(--osk-h,0px)}
+
+/* --- Tastiera flottante (fuori dallo zoom dell'app) ----------------------- */
+.osk{
+  position:fixed;left:50%;bottom:calc(14px + env(safe-area-inset-bottom,0px));
+  transform:translateX(-50%);z-index:90;
+  width:min(580px,94vw);padding:0 10px 10px;
+  background:rgba(255,255,255,.98);
+  border:3px solid #cfe2f3;border-radius:20px;
+  box-shadow:0 18px 44px rgba(20,35,50,.30);
+  font-family:var(--font);color:var(--ink);
+  user-select:none;-webkit-user-select:none;touch-action:none
+}
+.osk[hidden]{display:none!important}
+body.theme-night .osk{background:rgba(30,43,59,.98);border-color:#3a5876;color:#eaf3ff}
+.osk-head{
+  display:flex;align-items:center;gap:8px;padding:8px 4px 6px;
+  cursor:grab;touch-action:none
+}
+.osk-head:active{cursor:grabbing}
+.osk-head .grip{font-size:1.05rem;letter-spacing:2px;color:#93a8bd;line-height:1}
+.osk-head .osk-title{
+  flex:1;min-width:0;font-size:.76rem;font-weight:800;letter-spacing:.9px;
+  text-transform:uppercase;color:var(--ink-soft);white-space:nowrap;overflow:hidden;text-overflow:ellipsis
+}
+.osk-btn{
+  width:38px;height:38px;flex:0 0 38px;border-radius:11px;display:grid;place-items:center;
+  background:#eef4fa;border:2px solid #d8e6f2;font-size:1rem;font-weight:800;color:var(--ink)
+}
+.osk-btn:active{transform:translateY(1px)}
+body.theme-night .osk-btn{background:#2b3d52;border-color:#43648a;color:#eaf3ff}
+.osk-body{display:grid;gap:6px}
+.osk-row{display:flex;justify-content:center;gap:5px}
+.osk-key{
+  flex:1 1 0;min-width:0;max-width:66px;height:47px;border-radius:11px;
+  background:linear-gradient(180deg,#ffffff,#eef5fc);border:2px solid #cfdfee;
+  font-size:1.06rem;font-weight:800;color:var(--ink);display:grid;place-items:center;
+  box-shadow:0 2px 0 #cfdfee;touch-action:manipulation;
+  transition:transform .06s,background .06s,box-shadow .06s
+}
+.osk-key:active,.osk-key.press{
+  transform:translateY(2px);box-shadow:none;background:#dceeff
+}
+.osk-key.wide{flex:2.4 1 0;max-width:none;font-size:.72rem;letter-spacing:.5px;padding:0 6px;white-space:nowrap}
+.osk-key.space{flex:4 1 0;max-width:none;font-size:.72rem;letter-spacing:.6px}
+body.theme-night .osk-key{background:linear-gradient(180deg,#33475f,#2a3b50);border-color:#43648a;color:#eaf3ff;box-shadow:0 2px 0 #1e2c3e}
+.osk.min{width:auto;min-width:210px;padding-bottom:0}
+.osk.min .osk-body,.osk.min .osk-foot{display:none}
+.osk.min .osk-head{padding-bottom:8px}
+@media (pointer:coarse) and (min-width:700px){
+  .osk-key{height:56px;font-size:1.2rem}
+  .osk{width:min(680px,92vw)}
+  .osk-btn{width:42px;height:42px;flex-basis:42px}
+}
+@media (max-width:520px){
+  .osk{width:calc(100vw - 12px);padding:0 2px 6px;border-radius:16px}
+  .osk-row{gap:2px}
+  .osk-key{height:48px;font-size:1rem;border-radius:9px}
+  .osk-key.wide{font-size:.64rem}
+}
+
+/* --- Tablet: bersagli più comodi e tipografia più ferma ------------------- */
+@media (pointer:coarse) and (min-width:700px){
+  .menu-btn{padding:14px 16px}
+  .menu-btn .mi{width:46px;height:46px;flex-basis:46px;font-size:1.45rem}
+  .wordchip .wn{font-size:.96rem}
+  .wordchip .ws{font-size:.66rem}
+  .btn.small{min-height:46px;font-size:.9rem}
+  .tool{min-height:56px}
+  .tl-cell{min-width:54px;height:70px;font-size:1.95rem}
+}
+@media (min-width:900px) and (orientation:landscape){
+  .home-grid{column-count:3}
+}
+
+/* ==========================================================================
    8. PRINT SHEET
    ========================================================================== */
 #printSheet{display:none}
@@ -834,6 +1048,7 @@ body.theme-night .trophy.unlocked{background:#3a3222}
         <button class="tool" id="wordsHintBtn" aria-label="Suggerimento"><span class="ti">💡</span><span class="tl">SUGGERIMENTO</span></button>
         <button class="tool" id="wordsReadBtn" aria-label="Ascolta la parola"><span class="ti">🔊</span><span class="tl">ASCOLTA</span></button>
         <button class="tool" id="wordsSoundsBtn" aria-label="Ascolta i suoni delle lettere"><span class="ti">🔤</span><span class="tl">SUONI</span></button>
+        <button class="tool" id="wordsKbdBtn" aria-label="Apri la tastiera sullo schermo"><span class="ti">⌨️</span><span class="tl">TASTIERA</span></button>
         <button class="tool" id="wordsResetBtn" aria-label="Rifai la parola"><span class="ti">🔄</span><span class="tl">RIFAI</span></button>
       </div>
       <div class="navrow">
@@ -904,6 +1119,7 @@ body.theme-night .trophy.unlocked{background:#3a3222}
         <button class="tool" id="syllHintBtn" aria-label="Suggerimento"><span class="ti">💡</span><span class="tl">SUGGERIMENTO</span></button>
         <button class="tool" id="syllReadBtn" aria-label="Ascolta il risultato"><span class="ti">🔊</span><span class="tl">ASCOLTA</span></button>
         <button class="tool" id="syllListBtn" aria-label="Vedi tutte le tappe"><span class="ti">🗂️</span><span class="tl">TAPPE</span></button>
+        <button class="tool" id="syllKbdBtn" aria-label="Apri la tastiera sullo schermo"><span class="ti">⌨️</span><span class="tl">TASTIERA</span></button>
         <button class="tool" id="syllResetBtn" aria-label="Rifai l'esercizio"><span class="ti">🔄</span><span class="tl">RIFAI</span></button>
       </div>
       <div class="navrow">
@@ -1004,6 +1220,40 @@ body.theme-night .trophy.unlocked{background:#3a3222}
 </section>
 </div>
 
+<!-- Esercizio di digitazione: un solo pannello, spostato nella schermata
+     attiva quando serve (così entra nel calcolo dell'adattamento). -->
+<div class="typelab" id="typelab" hidden role="region" aria-label="Scrivi la parola con la tastiera">
+  <div class="tl-head">
+    <span class="tl-badge">✍️ Adesso scrivi</span>
+    <span class="tl-sub" id="tlSub">Una lettera dopo l'altra</span>
+  </div>
+  <div class="tl-prompt">
+    <span class="tl-imgwrap" id="tlImgWrap" aria-hidden="true"></span>
+    <span class="tl-word" id="tlWord">…</span>
+  </div>
+  <div class="tl-display" id="tlDisplay" aria-live="polite" aria-label="Lettere scritte"></div>
+  <div class="tl-row">
+    <button class="btn ghost small" id="tlListen" aria-label="Ascolta di nuovo">🔊 Ascolta</button>
+    <button class="btn ghost small" id="tlBack" aria-label="Cancella l'ultima lettera">⌫ Cancella</button>
+    <button class="btn ghost small" id="tlKbd" aria-label="Mostra o nascondi la tastiera">⌨️ Tastiera</button>
+    <button class="btn primary small" id="tlNext" aria-label="Vai alla parola successiva" hidden>Avanti →</button>
+    <button class="btn ghost small" id="tlSkip" aria-label="Salta l'esercizio di scrittura">Salta</button>
+  </div>
+  <div class="tl-feedback" id="tlFeedback" aria-live="polite"></div>
+</div>
+
+<!-- Tastiera flottante: si trascina dall'intestazione, si riduce con ▾ e
+     ricorda posizione e stato. Sta fuori dallo zoom dell'app, così i tasti
+     restano sempre della stessa misura. -->
+<div class="osk" id="osk" hidden role="group" aria-label="Tastiera sullo schermo">
+  <div class="osk-head" id="oskHead">
+    <span class="grip" aria-hidden="true">⠿</span>
+    <span class="osk-title" id="oskTitle">Tastiera</span>
+    <button class="osk-btn" id="oskMinBtn" aria-label="Riduci la tastiera" aria-expanded="true">▾</button>
+  </div>
+  <div class="osk-body" id="oskBody"></div>
+</div>
+
 <div class="overlay" id="overlay" role="dialog" aria-modal="true" aria-labelledby="overlayTitle">
   <div class="sheet">
     <div class="sheet-head">
@@ -1023,6 +1273,33 @@ body.theme-night .trophy.unlocked{background:#3a3222}
 <script src="js/fonemi.js"></script>
 <script>
 "use strict";
+
+/* ------------------------------------------------------------------
+   0. BLOCCO DI ZOOM E GESTI DI INGRANDIMENTO
+
+   L'app deve restare della misura decisa da `fitScreen()`: lo zoom del
+   browser (pinch, doppio tocco, Ctrl+rotella, Ctrl +/−) romperebbe il
+   calcolo e farebbe uscire i contenuti dallo schermo. Il viewport è già
+   `user-scalable=no`; qui si chiudono le altre strade, senza toccare i
+   gesti normali (tocco, trascinamento delle tessere, scorrimento dei
+   pannelli).
+   ------------------------------------------------------------------ */
+(function bloccaZoom() {
+  const stop = e => { if (e.cancelable) e.preventDefault(); };
+  // pinch su Safari (iOS e macOS)
+  ["gesturestart", "gesturechange", "gestureend"].forEach(t =>
+    document.addEventListener(t, stop, { passive: false }));
+  // zoom da trackpad/browser: Ctrl o Cmd + rotella
+  window.addEventListener("wheel", e => {
+    if (e.ctrlKey || e.metaKey) stop(e);
+  }, { passive: false });
+  // scorciatoie da tastiera del browser
+  window.addEventListener("keydown", e => {
+    if (!(e.ctrlKey || e.metaKey) || e.altKey) return;
+    if (["+", "-", "=", "_", "0"].includes(e.key)) stop(e);
+  }, { passive: false });
+})();
+
 /* ==========================================================================
    SILLABE IN GIOCO — logica applicativa
    Sezioni: dati · stato · voce · suoni · illustrazioni · schermate ·
@@ -1975,6 +2252,10 @@ function illustrationSVG(level) {
    ------------------------------------------------------------------ */
 const SCREENS = ["home", "words", "syll", "level", "exercises", "results", "trophies", "viaggio"];
 function showScreen(name) {
+  // cambiando schermata l'esercizio di scrittura non è più quello in corso
+  if (document.body.classList.contains("typing-mode") || document.querySelector(".app.typing-mode")) {
+    stopTyping(true);
+  }
   SCREENS.forEach(s => {
     const node = $("#screen-" + s);
     if (node) node.classList.toggle("active", s === name);
@@ -2085,13 +2366,22 @@ function renderHome() {
   wl.innerHTML = "";
   progress.words = progress.words || {};
   WORDS.forEach(w => {
-    const done = !!progress.words[w.id];
+    const rec = progress.words[w.id];
+    const done = !!rec;
     const b = el("button", "wordchip" + (done ? " done" : ""));
     b.type = "button";
-    b.innerHTML = `<span class="we" aria-hidden="true">${w.emo[0]}</span>
+    b.innerHTML = `<span class="wthumb-wrap"><span class="wemo" aria-hidden="true">${w.emo[0]}</span></span>
       <span class="wn">${w.word}</span>
       <span class="ws">${w.stage === "letters" ? "lettere" : "sillabe"}</span>`;
-    b.setAttribute("aria-label", `${w.word}, ${w.stage === "letters" ? "lettere" : "sillabe"}${done ? ", completata" : ""}. Apri il laboratorio.`);
+    /* miniatura della stessa illustrazione della parola: il riquadro mostra
+       subito di cosa si parla, anche a chi non legge ancora la parola */
+    const thumb = new Image();
+    thumb.className = "wthumb";
+    thumb.alt = "";
+    thumb.src = `illustrations/${String(w.img).padStart(2, "0")}.png`;
+    thumb.addEventListener("error", () => thumb.remove());
+    b.querySelector(".wthumb-wrap").appendChild(thumb);
+    b.setAttribute("aria-label", `${w.word}, ${w.stage === "letters" ? "lettere" : "sillabe"}${done ? ", completata" : ""}${rec && rec.typed ? " e scritta" : ""}. Apri il laboratorio.`);
     b.addEventListener("click", () => { fx("click"); startWord(w.index); });
     wl.appendChild(b);
   });
@@ -2440,6 +2730,7 @@ function fitScreen() {
     applica(valore);
     fitZoom = valore;
     window.__fitZoom = valore;   // lo leggono anche i fantasmi del trascinamento
+    applyOskReserve(valore);     // la riserva per la tastiera scala con lo zoom
   };
   applica(1);
   if (!nonEntra()) return chiudi(1);
@@ -2586,6 +2877,7 @@ function speakWord(w) {
 
 function buildWordLab() {
   const w = currentWord();
+  stopTyping(true);
   W.slots = [];
   W.tiles = [];
   W.selectedTile = null;
@@ -2764,6 +3056,12 @@ function checkWordCompletion() {
   $("#wordsWordBig").textContent = w.word;
   $("#wordsMascotText").textContent = `Hai formato «${w.word}»! Complimenti.`;
   setTimeout(() => speakWord(w), 420);
+  /* finita la composizione, si scrive: è il passo successivo dell'esercizio */
+  scheduleTyping(
+    { target: w.word, area: "words", img: w.img, emoji: w.emo[0], label: "parola" },
+    () => W.completed && currentWord() === w &&
+      document.querySelector("#screen-words").classList.contains("active")
+  );
 }
 
 /**
@@ -2896,6 +3194,7 @@ function buildSyllLab() {
   const step = currentSyllStep();
   if (!item || !step) return;
 
+  stopTyping(true);
   SY.slots = [];
   SY.tiles = [];
   SY.selectedTile = null;
@@ -3137,6 +3436,19 @@ function checkSyllCompletion() {
     ? `Hai formato «${item.say}»! Complimenti.`
     : `Hai formato «${item.say}»! Adesso si legge.`;
   setTimeout(() => speakSyllTarget(), 380);
+  /* dopo la composizione arriva la scrittura con la tastiera */
+  scheduleTyping(
+    {
+      target: item.say,
+      area: "syll",
+      img: SYLL_WORD_IMG[item.say] || 0,
+      emoji: SYLL_WORD_EMO[item.say] || "🔤",
+      label: item.kind === "word" ? "parola" : "sillaba",
+      group: item.kind === "word" ? "parole" : "syl"
+    },
+    () => SY.completed && currentSyll() === item &&
+      document.querySelector("#screen-syll").classList.contains("active")
+  );
   return true;
 }
 
@@ -3209,6 +3521,495 @@ function openSyllSteps() {
   if (done) done.onclick = closeSheet;
 }
 
+
+/* ------------------------------------------------------------------
+   8d. «SCRIVI LA PAROLA» — digitazione dopo la composizione
+
+   La progressione dell'esercizio è: prima si mettono a posto le lettere (o le
+   sillabe), poi si scrive la parola con la tastiera. La tastiera è un pannello
+   flottante: si apre dal pulsante TASTIERA, si trascina dall'intestazione e si
+   riduce a una barretta, senza mai coprire le caselle da riempire.
+   ------------------------------------------------------------------ */
+const TYPE = {
+  active: false,
+  target: "",
+  typed: "",
+  area: null,          // "words" | "syll"
+  done: false,
+  mistakes: 0,
+  img: 0,
+  emoji: "🔤",
+  label: "parola",
+  group: "parole"      // gruppo audio per rileggere il bersaglio
+};
+
+/* ===== Tastiera flottante ===== */
+const OSK_KEY = "sillabe.osk.v1";
+const OSK = { open: false, min: false, left: null, top: null, drag: null };
+
+function buildOsk() {
+  const body = $("#oskBody");
+  if (!body || body.children.length) return;
+  ["qwertyuiop", "asdfghjkl", "zxcvbnm"].forEach(letters => {
+    const row = el("div", "osk-row");
+    letters.split("").forEach(ch => {
+      const b = el("button", "osk-key", ch.toUpperCase());
+      b.type = "button";
+      b.dataset.key = ch;
+      b.setAttribute("aria-label", `Lettera ${ch}`);
+      b.addEventListener("click", () => pressOsk(ch));
+      row.appendChild(b);
+    });
+    body.appendChild(row);
+  });
+  const last = el("div", "osk-row");
+  const back = el("button", "osk-key wide", "⌫ Cancella");
+  back.type = "button";
+  back.setAttribute("aria-label", "Cancella l'ultima lettera");
+  back.addEventListener("click", typeBackspace);
+  last.appendChild(back);
+  const clear = el("button", "osk-key wide", "Pulisci");
+  clear.type = "button";
+  clear.setAttribute("aria-label", "Cancella tutte le lettere");
+  clear.addEventListener("click", clearTyped);
+  last.appendChild(clear);
+  body.appendChild(last);
+}
+
+function pressOsk(ch) {
+  const key = document.querySelector(`#oskBody .osk-key[data-key="${ch}"]`);
+  if (key) {
+    key.classList.add("press");
+    setTimeout(() => key.classList.remove("press"), 110);
+  }
+  if (!TYPE.active) {
+    toast("La tastiera serve quando scrivi la parola.");
+    return;
+  }
+  typeChar(ch);
+}
+
+function loadOskPrefs() {
+  try {
+    const p = JSON.parse(localStorage.getItem(OSK_KEY) || "null");
+    if (p && typeof p === "object") {
+      if (Number.isFinite(p.left)) OSK.left = p.left;
+      if (Number.isFinite(p.top)) OSK.top = p.top;
+      OSK.min = !!p.min;
+    }
+  } catch (e) { /* preferenze illeggibili: si riparte dalla posizione comoda */ }
+}
+function saveOskPrefs() {
+  try {
+    localStorage.setItem(OSK_KEY, JSON.stringify({ left: OSK.left, top: OSK.top, min: OSK.min }));
+  } catch (e) { /* storage pieno o disattivato: la tastiera funziona lo stesso */ }
+}
+
+function applyOskPos() {
+  const osk = $("#osk");
+  if (!osk) return;
+  if (OSK.left == null || OSK.top == null) {
+    osk.style.left = "";
+    osk.style.top = "";
+    osk.style.bottom = "";
+    osk.style.transform = "";
+  } else {
+    osk.style.transform = "none";
+    osk.style.left = OSK.left + "px";
+    osk.style.top = OSK.top + "px";
+    osk.style.bottom = "auto";
+  }
+  clampOsk();
+}
+
+function clampOsk() {
+  const osk = $("#osk");
+  if (!osk || osk.hidden || OSK.left == null || OSK.top == null) return;
+  const r = osk.getBoundingClientRect();
+  const m = 6;
+  const maxL = Math.max(m, window.innerWidth - r.width - m);
+  const maxT = Math.max(m, window.innerHeight - r.height - m);
+  const l = Math.min(Math.max(m, OSK.left), maxL);
+  const t = Math.min(Math.max(m, OSK.top), maxT);
+  if (l !== OSK.left || t !== OSK.top) {
+    OSK.left = Math.round(l);
+    OSK.top = Math.round(t);
+    osk.style.left = OSK.left + "px";
+    osk.style.top = OSK.top + "px";
+  }
+}
+
+function startOskDrag(e) {
+  if (e.pointerType === "mouse" && e.button !== 0) return;
+  const osk = $("#osk");
+  if (!osk) return;
+  const r = osk.getBoundingClientRect();
+  if (OSK.left == null || OSK.top == null || osk.style.transform !== "none") {
+    OSK.left = Math.round(r.left);
+    OSK.top = Math.round(r.top);
+    osk.style.transform = "none";
+    osk.style.left = OSK.left + "px";
+    osk.style.top = OSK.top + "px";
+    osk.style.bottom = "auto";
+  }
+  OSK.drag = { dx: e.clientX - OSK.left, dy: e.clientY - OSK.top };
+  try {
+    if (e.currentTarget.setPointerCapture) e.currentTarget.setPointerCapture(e.pointerId);
+  } catch (err) { /* un pointer sintetico non ha cattura: il trascinamento continua */ }
+  document.addEventListener("pointermove", moveOskDrag);
+  document.addEventListener("pointerup", endOskDrag);
+  document.addEventListener("pointercancel", endOskDrag);
+  e.preventDefault();
+}
+
+function moveOskDrag(e) {
+  if (!OSK.drag) return;
+  OSK.left = e.clientX - OSK.drag.dx;
+  OSK.top = e.clientY - OSK.drag.dy;
+  const osk = $("#osk");
+  osk.style.left = OSK.left + "px";
+  osk.style.top = OSK.top + "px";
+  clampOsk();
+}
+
+function endOskDrag() {
+  document.removeEventListener("pointermove", moveOskDrag);
+  document.removeEventListener("pointerup", endOskDrag);
+  document.removeEventListener("pointercancel", endOskDrag);
+  if (!OSK.drag) return;
+  OSK.drag = null;
+  saveOskPrefs();
+  refreshOskReserve();
+}
+
+/** Riserva spazio in fondo alla schermata per la tastiera (in px di progetto). */
+function applyOskReserve(zoom) {
+  const osk = $("#osk");
+  const app = document.querySelector(".app");
+  const on = !!(osk && !osk.hidden && app && app.classList.contains("typing-mode"));
+  const z = zoom || fitZoom || 1;
+  const h = on ? Math.ceil(osk.getBoundingClientRect().height / z) + 14 : 0;
+  const value = h ? h + "px" : "0px";
+  if (document.documentElement.style.getPropertyValue("--osk-h") !== value) {
+    document.documentElement.style.setProperty("--osk-h", value);
+  }
+}
+function refreshOskReserve() {
+  applyOskReserve();
+  scheduleFit();
+}
+
+function openOsk() {
+  const osk = $("#osk");
+  if (!osk) return;
+  buildOsk();
+  osk.hidden = false;
+  OSK.open = true;
+  osk.classList.toggle("min", OSK.min);
+  const btn = $("#oskMinBtn");
+  if (btn) {
+    btn.textContent = OSK.min ? "▸" : "▾";
+    btn.setAttribute("aria-expanded", OSK.min ? "false" : "true");
+    btn.setAttribute("aria-label", OSK.min ? "Ingrandisci la tastiera" : "Riduci la tastiera");
+  }
+  applyOskPos();
+  refreshOskReserve();
+}
+
+function hideOskPanel() {
+  const osk = $("#osk");
+  if (!osk) return;
+  osk.hidden = true;
+  OSK.open = false;
+  document.documentElement.style.setProperty("--osk-h", "0px");
+  scheduleFit();
+}
+
+function toggleOsk() {
+  if (OSK.open) hideOskPanel();
+  else openOsk();
+}
+
+function toggleOskMin() {
+  OSK.min = !OSK.min;
+  const osk = $("#osk");
+  if (!osk) return;
+  osk.classList.toggle("min", OSK.min);
+  const btn = $("#oskMinBtn");
+  if (btn) {
+    btn.textContent = OSK.min ? "▸" : "▾";
+    btn.setAttribute("aria-expanded", OSK.min ? "false" : "true");
+    btn.setAttribute("aria-label", OSK.min ? "Ingrandisci la tastiera" : "Riduci la tastiera");
+  }
+  saveOskPrefs();
+  refreshOskReserve();
+}
+
+/* ===== Esercizio di digitazione ===== */
+function typingPrepare(opts) {
+  const lab = $("#typelab");
+  if (!lab) return;
+  const area = opts.area === "syll" ? "syll" : "words";
+  const screen = document.querySelector(area === "words" ? "#screen-words" : "#screen-syll");
+  if (!screen) return;
+  const bar = screen.querySelector(".bottombar");
+  screen.insertBefore(lab, bar || null);
+
+  TYPE.active = true;
+  TYPE.target = String(opts.target || "").toLowerCase();
+  TYPE.typed = "";
+  TYPE.done = false;
+  TYPE.mistakes = 0;
+  TYPE.area = area;
+  TYPE.img = opts.img || 0;
+  TYPE.emoji = opts.emoji || "🔤";
+  TYPE.label = opts.label || "parola";
+  TYPE.group = opts.group || (area === "words" ? "parole" : "syl");
+
+  const app = document.querySelector(".app");
+  if (app) app.classList.add("typing-mode");
+  lab.hidden = false;
+
+  $("#tlWord").textContent = TYPE.target;
+  $("#tlSub").textContent = "Scrivi quello che hai composto";
+  const iw = $("#tlImgWrap");
+  iw.innerHTML = "";
+  if (TYPE.img) {
+    const im = document.createElement("img");
+    im.alt = "";
+    im.src = `illustrations/${String(TYPE.img).padStart(2, "0")}.png`;
+    im.addEventListener("error", () => {
+      im.remove();
+      const s = document.createElement("span");
+      s.textContent = TYPE.emoji;
+      iw.appendChild(s);
+    });
+    iw.appendChild(im);
+  } else {
+    const s = document.createElement("span");
+    s.textContent = TYPE.emoji;
+    iw.appendChild(s);
+  }
+  const next = $("#tlNext");
+  if (next) next.hidden = true;
+  renderTyped();
+  setTypingFeedback("Tocca le lettere sulla tastiera. Puoi correggere con ⌫.", "");
+  announce(`Adesso scrivi «${TYPE.target}» con la tastiera.`);
+  openOsk();
+  scheduleFit();
+}
+
+function renderTyped() {
+  const disp = $("#tlDisplay");
+  if (!disp) return;
+  disp.innerHTML = "";
+  const n = Math.max(1, TYPE.target.length);
+  for (let i = 0; i < n; i++) {
+    const ch = TYPE.typed[i] || "";
+    const cell = el("span", "tl-cell", ch);
+    if (ch) {
+      cell.classList.add("filled");
+      if (TYPE.target[i] === ch) cell.classList.add("good");
+      else cell.classList.add("bad");
+    }
+    cell.setAttribute("aria-label", ch ? `Lettera ${i + 1}: ${ch}` : `Lettera ${i + 1}: vuota`);
+    disp.appendChild(cell);
+  }
+}
+
+function setTypingFeedback(text, tone) {
+  const node = $("#tlFeedback");
+  if (!node) return;
+  node.textContent = text;
+  node.classList.remove("ok", "bad");
+  if (tone) node.classList.add(tone);
+}
+
+function typeChar(ch) {
+  if (!TYPE.active || TYPE.done) return false;
+  const letter = String(ch || "").toLowerCase();
+  if (!/^[a-z]$/.test(letter)) return false;
+  if (TYPE.typed.length >= TYPE.target.length) return false;
+  TYPE.typed += letter;
+  fx("click");
+  renderTyped();
+  if (TYPE.typed.length === TYPE.target.length) {
+    setTimeout(checkTyping, 120);
+  } else {
+    setTypingFeedback("Continua…", "");
+  }
+  return true;
+}
+
+function typeBackspace() {
+  if (!TYPE.active || TYPE.done || !TYPE.typed) return;
+  TYPE.typed = TYPE.typed.slice(0, -1);
+  renderTyped();
+  setTypingFeedback("Ultima lettera cancellata.", "");
+}
+
+function clearTyped() {
+  if (!TYPE.active || TYPE.done) return;
+  TYPE.typed = "";
+  renderTyped();
+  setTypingFeedback("Ricomincia da capo.", "");
+}
+
+function checkTyping() {
+  if (!TYPE.active || TYPE.done) return;
+  if (TYPE.typed.length < TYPE.target.length) return;
+  const cells = $$("#tlDisplay .tl-cell");
+  if (TYPE.typed === TYPE.target) {
+    TYPE.done = true;
+    cells.forEach(c => { c.classList.remove("bad"); c.classList.add("good"); });
+    fx("win");
+    confetti();
+    setTypingFeedback(`Bravissimo! Hai scritto «${TYPE.target}».`, "ok");
+    const next = $("#tlNext");
+    if (next) next.hidden = false;
+    recordTyped();
+    speak(TYPE.target, {
+      group: TYPE.group,
+      rate: Math.max(0.6, settings.rate - 0.1)
+    });
+    announce(`Hai scritto ${TYPE.target}. Bravissimo!`);
+    scheduleFit();
+  } else {
+    TYPE.mistakes++;
+    fx("wrong");
+    cells.forEach((c, i) => {
+      c.classList.toggle("bad", TYPE.typed[i] !== TYPE.target[i]);
+    });
+    const disp = $("#tlDisplay");
+    disp.classList.add("shake");
+    setTimeout(() => disp.classList.remove("shake"), 420);
+    setTypingFeedback("Quasi! Le lettere rosse non vanno bene: usa ⌫ o Pulisci e riprova.", "bad");
+    speak("Riprova", { group: "ui", rate: 1 });
+  }
+}
+
+function recordTyped() {
+  if (TYPE.area === "words") {
+    const w = currentWord();
+    if (!w) return;
+    progress.words = progress.words || {};
+    const rec = progress.words[w.id] || {};
+    rec.typed = true;
+    rec.typeMistakes = (rec.typeMistakes || 0) + TYPE.mistakes;
+    progress.words[w.id] = rec;
+  } else {
+    const item = currentSyll();
+    if (!item) return;
+    progress.syll = progress.syll || {};
+    const rec = progress.syll[item.key] || {};
+    rec.typed = true;
+    rec.typeMistakes = (rec.typeMistakes || 0) + TYPE.mistakes;
+    progress.syll[item.key] = rec;
+  }
+  saveJSON(STORE_KEY, progress);
+}
+
+function stopTyping(hideOsk) {
+  TYPE.active = false;
+  TYPE.done = false;
+  const app = document.querySelector(".app");
+  if (app) app.classList.remove("typing-mode");
+  const lab = $("#typelab");
+  if (lab) lab.hidden = true;
+  document.documentElement.style.setProperty("--osk-h", "0px");
+  if (hideOsk) hideOskPanel();
+  scheduleFit();
+}
+
+function advanceTyping() {
+  const area = TYPE.area;
+  stopTyping(true);
+  if (area === "words") {
+    if (W.index < WORDS.length - 1) startWord(W.index + 1);
+    else toast("Hai scritto tutte le parole! 🎉");
+  } else if (area === "syll") {
+    const i = syllFlatIndex();
+    if (i < SYLL_ITEMS.length - 1) startSyll(i + 1);
+    else toast("Hai finito il percorso! 🎉");
+  }
+}
+
+/* ===== aggancio dell'esercizio alla fine della composizione ===== */
+/** Opzioni per scrivere l'esercizio in corso (parola o sillaba). */
+function typingOptionsForCurrent() {
+  if (L.screen === "words") {
+    const w = currentWord();
+    if (!w) return null;
+    return { target: w.word, area: "words", img: w.img, emoji: w.emo[0], label: "parola" };
+  }
+  if (L.screen === "syll") {
+    const item = currentSyll();
+    if (!item) return null;
+    return {
+      target: item.say,
+      area: "syll",
+      img: SYLL_WORD_IMG[item.say] || 0,
+      emoji: SYLL_WORD_EMO[item.say] || "🔤",
+      label: item.kind === "word" ? "parola" : "sillaba"
+    };
+  }
+  return null;
+}
+
+/** Il pulsante TASTIERA: apre la scrittura se la composizione è finita,
+    altrimenti spiega perché la tastiera non serve ancora. */
+function openTypingOrKeyboard() {
+  if (TYPE.active) { toggleOsk(); return; }
+  const done = L.screen === "words" ? W.completed : L.screen === "syll" ? SY.completed : false;
+  if (!done) {
+    toast("Prima metti tutti i pezzi al posto giusto: poi si scrive.");
+    speak("Prima completa la parola", { group: "ui" });
+    return;
+  }
+  const opts = typingOptionsForCurrent();
+  if (!opts) { toggleOsk(); return; }
+  typingPrepare(opts);
+}
+
+function scheduleTyping(opts, doneCheck) {
+  setTimeout(() => {
+    if (!doneCheck()) return;
+    typingPrepare(opts);
+  }, 1150);
+}
+
+function initTypingControls() {
+  buildOsk();
+  loadOskPrefs();
+  const head = $("#oskHead");
+  if (head) head.addEventListener("pointerdown", startOskDrag);
+  const min = $("#oskMinBtn");
+  if (min) {
+    min.addEventListener("pointerdown", e => e.stopPropagation());
+    min.addEventListener("click", e => { e.stopPropagation(); toggleOskMin(); });
+  }
+  const bind = (sel, fn) => {
+    const node = $(sel);
+    if (node) node.onclick = fn;
+  };
+  bind("#wordsKbdBtn", () => { fx("click"); openTypingOrKeyboard(); });
+  bind("#syllKbdBtn", () => { fx("click"); openTypingOrKeyboard(); });
+  bind("#tlListen", () => {
+    if (!TYPE.active) return;
+    speak(TYPE.target, {
+      group: TYPE.group,
+      rate: Math.max(0.6, settings.rate - 0.15)
+    });
+  });
+  bind("#tlBack", typeBackspace);
+  bind("#tlKbd", toggleOsk);
+  bind("#tlNext", advanceTyping);
+  bind("#tlSkip", () => {
+    stopTyping(true);
+    toast("Puoi scrivere la parola quando vuoi 🙂");
+  });
+  window.addEventListener("resize", () => { if (OSK.open) { clampOsk(); refreshOskReserve(); } });
+}
 
 function onTileClick(tile, t) {
   if (L.completed) return;
@@ -4167,6 +4968,18 @@ $("#overlayClose").onclick = closeSheet;
 $("#overlay").addEventListener("click", e => { if (e.target.id === "overlay") closeSheet(); });
 
 document.addEventListener("keydown", e => {
+  /* durante l'esercizio di scrittura la tastiera fisica scrive la parola */
+  if (TYPE.active) {
+    if (e.key === "Escape") { stopTyping(true); return; }
+    if (e.key === "Backspace") { e.preventDefault(); typeBackspace(); return; }
+    if (e.key === "Enter") { e.preventDefault(); if (TYPE.done) advanceTyping(); return; }
+    if (!e.ctrlKey && !e.metaKey && !e.altKey && /^[a-zA-Z]$/.test(e.key)) {
+      e.preventDefault();
+      typeChar(e.key);
+      return;
+    }
+    return;
+  }
   if (e.key === "Escape") {
     if ($("#overlay").classList.contains("open")) { closeSheet(); return; }
     if (L.screen === "level" || L.screen === "words" || L.screen === "syll") { switchScreenCleanup(); showScreen("home"); }
@@ -4200,6 +5013,7 @@ document.addEventListener("keydown", e => {
 applySettings();
 initHomeMenu();
 initSlotZoom();
+initTypingControls();
 applySlotScale(settings.slotScale || 1, false);
 renderHome();
 $$(".screen").forEach(s => s.classList.remove("active"));

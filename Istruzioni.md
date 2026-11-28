@@ -11,7 +11,7 @@ Per l'installazione tecnica vedi [README.md](README.md).
 |---|---|
 | **Browser** | Doppio clic su `index.html` (uso locale, senza installazione) |
 | **macOS Apple Silicon** | Apri il `.dmg` da `dist/`, trascina l'app in *Applicazioni*, avviala |
-| **Windows x64** | Esegui `SillabeInGioco-Setup-2.5.3.exe` e segui la procedura |
+| **Windows x64** | Esegui `SillabeInGioco-Setup-2.6.0.exe` e segui la procedura |
 | **PWA / Chromebook** | Apri https://maestrolivio.github.io/SillabeInGioco/ → menu Chrome o Edge → *Installa app* (offline dal secondo avvio) |
 
 > [!TIP]
@@ -139,6 +139,9 @@ non fa parte dei 40 livelli delle frasi.
 Le tappe precedenti non spariscono: le consonanti già imparate tornano come distrattori,
 così la scelta è una scelta e non un riconoscimento.
 
+Come nella formazione di parole, **finita la composizione si scrive l'esercizio** con la
+tastiera flottante (vedi 5c).
+
 ### I quattro percorsi delle frasi
 
 | Percorso | Livelli | Cosa si impara |
@@ -191,9 +194,10 @@ laboratorio» apre la prima parola non completata, oppure tocca una parola dell'
   (`/s/ · /o/ · /l/ · /e/`): non è una fusione, è l'ascolto dei singoli suoni. La
   pausa fra un suono e l'altro si regola dalle impostazioni; la parola intera resta
   la registrazione naturale (ASCOLTA).
-- Pulsanti in basso: **SUGGERIMENTO**, **ASCOLTA**, **SUONI**, **RIFAI**, **← →** per cambiare parola.
+- Pulsanti in basso: **SUGGERIMENTO**, **ASCOLTA**, **SUONI**, **RIFAI**, **⌨️ TASTIERA**, **← →** per cambiare parola.
 - Scorciatoie: `←` `→` cambiano parola, `H` suggerimento, `R` rifai.
 - Se la lettura delle parole è spenta nelle impostazioni, ASCOLTA lo segnala con un avviso.
+- **Appena la parola è composta parte l'esercizio di scrittura** (vedi 5c).
 
 ### 5b. Suoni difficili (20 esercizi finali)
 
@@ -211,6 +215,27 @@ Dal riquadro **SUONI DIFFICILI** in home. Si ascolta una parola e si sceglie **c
 La parola **si ascolta soltanto**: non è scritta a schermo, e nemmeno il gruppo da
 riconoscere lo è — altrimenti basterebbe copiare invece di scegliere. Quattro opzioni:
 una sola grafia è giusta, e dopo la risposta la voce rilegge la parola intera.
+
+### 5c. Scrivere la parola: la tastiera flottante (novità 2.6.0)
+
+L'esercizio non finisce con la composizione: **dopo aver messo a posto le lettere
+(o le sillabe) si scrive la parola**. Il passaggio è automatico, circa un secondo
+dopo il completamento, e si può richiamare in qualsiasi momento con **⌨️ TASTIERA**
+(che, prima della composizione, spiega perché la tastiera non serve ancora).
+
+- Il pannello mostra la figura, la parola da scrivere e una casella per ogni lettera.
+- Si tocca una lettera sulla tastiera e la casella si riempie: **verde** se è giusta,
+  **rossa** se è sbagliata. Con **⌫ Cancella** si toglie l'ultima lettera, con
+  **Pulisci** si ricomincia da capo.
+- Quando tutte le lettere sono giuste l'app legge la parola, fa i coriandoli e mostra
+  **AVANTI** per passare all'esercizio successivo.
+- **La tastiera è un pannello flottante**: si trascina per l'intestazione (barra con
+  il puntino) e si lascia dove si vuole; la posizione resta memorizzata sul
+  dispositivo. Con **▾** si riduce a una barretta e con **▸** si riapre.
+- La tastiera fisica funziona nello stesso modo: lettere per scrivere, `Backspace`
+  per cancellare, `Invio` per andare avanti, `Esc` per uscire dalla scrittura.
+- La scrittura riuscita viene registrata nei progressi (e si vede nella home:
+  la parola risulta «completata e scritta»).
 
 ---
 
@@ -271,7 +296,10 @@ Tutte le scelte sono salvate automaticamente sul dispositivo.
 | `←` `→` | Livello precedente / successivo (o parola precedente / successiva) |
 | `H` | Suggerimento |
 | `R` | Rifai |
-| `Esc` | Torna alla home |
+| `Esc` | Torna alla home (o chiude la scrittura in corso) |
+| Lettere | Durante «scrivi la parola»: scrivono la lettera |
+| `Backspace` | Durante «scrivi la parola»: cancella l'ultima lettera |
+| `Invio` | Durante «scrivi la parola»: passa all'esercizio successivo |
 
 ---
 
