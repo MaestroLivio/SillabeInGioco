@@ -3530,20 +3530,24 @@ function fitSheet() {
     return;
   }
   const H = window.innerHeight;
+  /* 94% dell'altezza, come il CSS del foglio: all'88% il pannello
+     impostazioni sforava di 3 px su una finestra da 649 px e scorreva,
+     tagliando l'ultima riga. Il 6% che resta è il margine dell'overlay. */
+  const QUOTA = 0.94;
   const larghezza = sheet.classList.contains("wide") ? 1100 : 620;
   const widthMax = Math.min(larghezza, sheet.parentElement.clientWidth - 32);
   sheet.style.zoom = "";
   sheet.style.width = "";
   sheet.style.maxHeight = "";
   const applica = valore => {
-    const disponibile = Math.round(H * 0.88) / valore;
+    const disponibile = Math.round(H * QUOTA) / valore;
     sheet.style.zoom = String(valore);
     sheet.style.width = (widthMax / valore) + "px";
     sheet.style.maxHeight = disponibile + "px";
     return disponibile;
   };
   const entraOra = () => {
-    const disponibile = Math.round(H * 0.88) / Number(sheet.style.zoom || 1);
+    const disponibile = Math.round(H * QUOTA) / Number(sheet.style.zoom || 1);
     return sheet.scrollHeight <= disponibile + 1;
   };
   applica(1);
