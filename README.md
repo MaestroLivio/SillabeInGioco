@@ -37,6 +37,10 @@ esercizi, schede stampabili e trofei.
 - **Slider della dimensione** (1×–1,9×) in fondo alle schermate di lavoro: ingrandisce caselle e tessere e fa cedere il posto alla scena, così le caselle restano sempre intere.
 - **Home a menu**: cinque voci con i loro sottomenu (frasi, la prima parola, formazione di parole, giochi, strumenti), un elenco alla volta.
 - Animazioni di conferma, errore (shake), completamento (pop + coriandoli).
+- **La tessera vola nella casella** e lascia dieci scintille: il gesto ha un dove
+  e un perché, non solo un suono.
+- **Mascotte disegnata dall'app**: l'orsetto Lino è un SVG originale, uguale su
+  ogni dispositivo, con una posa di saluto e una di festa.
 
 ### Formazione di parole
 Una sezione propedeutica in due tappe, con **20 parole illustrate**:
@@ -131,6 +135,10 @@ Scheda di lavoro A4 pronta per la classe: frase, caselle da riempire, tessere da
 - **Lettura delle parole on/off**: spegne la voce sulle parole intere (restano le sillabe).
 - **Esercizio scelto dal docente**: dal menu impostazioni si sceglie il quiz misto, tutti e
   20 i suoni difficili oppure un singolo suono, e si avvia subito con ▶.
+- **Quattro ambienti**: Giorno, Notte, Prato e Mare — cambiano cielo e
+  tavolozza, non la struttura né i contrasti verificati.
+- **Modalità concentrazione**: ferma cielo animato, riflessi, pulsazioni e
+  coriandoli per chi si distrae con il movimento.
 - **Tema scuro** per ridurre l'affaticamento visivo.
 - Effetti sonori on/off, lettura automatica on/off, riga suggerimento on/off.
 - Riduzione delle animazioni.
@@ -250,8 +258,8 @@ npm run build:mac
 
 Genera in `dist/`:
 
-- `Sillabe in Gioco-2.7.0-arm64.dmg` (Apple Silicon)
-- `Sillabe in Gioco-2.7.0-arm64-mac.zip` per l'aggiornamento automatico
+- `Sillabe in Gioco-2.9.0-arm64.dmg` (Apple Silicon)
+- `Sillabe in Gioco-2.9.0-arm64-mac.zip` per l'aggiornamento automatico
 
 Le release ufficiali includono **macOS Apple Silicon**, **Windows x64** e la
 **versione web / PWA** (`sillabe-web-<versione>.zip`, con l'estensione ChromeOS).
@@ -280,8 +288,8 @@ npm run build:win
 
 Genera in `dist/`:
 
-- `SillabeInGioco-Setup-2.7.0.exe` — installer NSIS (installazione per utente, scelta della cartella, collegamenti a Desktop e Start Menu, disinstallazione pulita)
-- `SillabeInGioco-Portable-2.7.0.exe` — versione portabile su chiavetta USB
+- `SillabeInGioco-Setup-2.9.0.exe` — installer NSIS (installazione per utente, scelta della cartella, collegamenti a Desktop e Start Menu, disinstallazione pulita)
+- `SillabeInGioco-Portable-2.9.0.exe` — versione portabile su chiavetta USB
 
 Requisiti: Windows 10/11 a 64 bit.
 
@@ -324,10 +332,11 @@ non `file://`.
 | `npm run test:viaggio:ui` | Audit Electron del viaggio: mappa, unità, esercizi, memoria, treno, frasi, pannello docente |
 | `npm run test:audio` | Verifica i clip: copertura di sillabe/frasi/parole, durate, file orfani |
 | `npm run test:pronuncia` | Controlla che le sillabe critiche non siano compitate lettera per lettera |
-| `npm run test:release -- v2.7.0` | Scarica gli artefatti pubblicati e verifica che contengano le 67 illustrazioni e i clip audio dichiarati dal manifest |
+| `npm run test:release -- v2.9.0` | Scarica gli artefatti pubblicati e verifica che contengano le 67 illustrazioni e i clip audio dichiarati dal manifest |
 | `npm run test:smoke` | Smoke test headless Electron: schermate, laboratorio parole, suoni, impostazioni e accesso al viaggio |
 | `npm run test:levels` | Audit dei 40 livelli: illustrazione, caselle, tessere, distrattori |
 | `npm run test:layout` | Audit di layout: overflow, barra inferiore, target ≥ 40 px, resa illustrazione |
+| `npm run test:visual` | Audit visivo strutturale: composizione della home, cielo, mascotte, TV 16:9, ambienti, modalità concentrazione |
 | `npm test` | Esegue validazione + viaggio + illustrazioni + audio + pronuncia + smoke + livelli + layout (usato dalla CI) |
 | `npm run icons` | Rigenera tutte le icone PNG da `build/icon.svg` |
 | `npm run icons:native` | Genera `icon.icns` (macOS) e `icon.ico` (Windows) |

@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, minimum-scale=1, user-scalable=no, viewport-fit=cover">
 <meta name="format-detection" content="telephone=no">
-<meta name="theme-color" content="#4a90e2">
+<meta name="theme-color" content="#3f8ee6">
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' data:; style-src 'self' 'unsafe-inline'; script-src 'self' 'unsafe-inline'; media-src 'self' data: blob:; connect-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
 <meta name="description" content="Laboratorio di letto-scrittura: impara a leggere e scrivere giocando con le sillabe. App didattica accessibile con sintesi vocale italiana.">
 <title>Laboratorio di Letto‑Scrittura · Sillabe in Gioco</title>
@@ -152,11 +152,11 @@ button:disabled{opacity:.45;cursor:not-allowed}
 .hero{display:flex;flex-wrap:wrap;gap:18px;align-items:center;background:linear-gradient(140deg,#fffdf8,#eaf6ff)}
 /* Le statistiche stanno nella scheda di benvenuto, sotto il cerchio del
    progresso: erano una scheda a parte che ripeteva lo stesso dato. */
-.hero .stat-grid.mini{flex:1 0 100%;margin:0;gap:6px;grid-template-columns:repeat(4,1fr)}
+.hero .stat-grid.mini{flex:0 0 100%;width:100%;margin:0;gap:6px;grid-template-columns:repeat(4,minmax(0,180px));justify-content:center}
 .hero .stat-grid.mini .stat{padding:6px 4px;background:transparent;border:none}
 .hero .stat-grid.mini .stat b{font-size:1rem}
 .hero .stat-grid.mini .stat span{font-size:.58rem}
-.hero .mascot{font-size:4.2rem;line-height:1;filter:drop-shadow(0 6px 0 rgba(37,56,77,.12));animation:bob 2.6s ease-in-out infinite}
+.hero .mascot{width:98px;height:98px;line-height:0;animation:bob 2.6s ease-in-out infinite}
 @keyframes bob{0%,100%{transform:translateY(0)}50%{transform:translateY(-7px)}}
 .hero h2{font-size:1.3rem;margin-bottom:6px}
 .hero p{font-size:.88rem;color:var(--ink-soft);margin-bottom:14px}
@@ -854,7 +854,7 @@ body.theme-night .osk-key{background:linear-gradient(180deg,#33475f,#2a3b50);bor
   .tool-btn{padding:18px 8px}
   .tool-btn .tl{font-size:.82rem}
   .btn.small{min-height:44px}
-  .hero .mascot{font-size:2.8rem}
+  .hero .mascot{width:74px;height:74px}
 }
 /* Esercizi: via le decorazioni della TV e ASCOLTA/avanzamento su una riga
    sola, così l'adattamento riduce meno e il testo resta più grande. */
@@ -926,7 +926,11 @@ body.theme-night .osk-key{background:linear-gradient(180deg,#33475f,#2a3b50);bor
   .app,.overlay,.toast,.bottombar,.confetti{display:none!important}
   #printSheet{display:block!important;padding:0}
   .ps-head{text-align:center;border-bottom:3px solid #000;padding-bottom:8px;margin-bottom:16px}
-  .ps-head h1{font-size:18pt}
+  .ps-head h1{font-size:18pt;font-family:var(--font-display)}
+  #printSheet{border-top:10px solid #000;border-radius:0;padding-top:10px!important}
+  .ps-slot{border-radius:10px!important;border-width:2.5px!important}
+  .ps-tile{border-radius:12px!important;border-width:2.5px!important}
+  .ps-foot{border-top:2px dashed #999!important}
   .ps-head p{font-size:10pt}
   .ps-line{margin:14px 0;font-weight:700;font-size:13pt}
   .ps-slots{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0 18px}
@@ -938,10 +942,454 @@ body.theme-night .osk-key{background:linear-gradient(180deg,#33475f,#2a3b50);bor
   .ps-tile{border:2px dashed #333;border-radius:8px;padding:8px 14px;font-size:13pt}
   .ps-foot{margin-top:22px;font-size:9pt;border-top:1px solid #999;padding-top:8px;color:#444}
 }
+
+/* ==========================================================================
+   9. RINNOVO GRAFICO 2.8 — CIELO, COLORE, MOVIMENTO
+
+   Un livello solo decorativo: colori più caldi, superfici con luce e
+   profondità, un cielo animato dietro l'app e micro-movimenti su ciò che si
+   tocca. Non cambia nessuna misura dei blocchi che i test di layout
+   controllano: tutto ciò che si muove lo fa con transform, opacity e shadow,
+   e ogni animazione infinita si spegne con «Riduci animazioni» o con la
+   preferenza di sistema.
+   ========================================================================== */
+
+/* --- 9a. Tavolozza e superfici ------------------------------------------- */
+:root{
+  --sky-1:#a9dcff; --sky-2:#eaf8ff; --sky-3:#d5f4e6;
+  --blue:#3f8ee6; --blue-d:#2a63a8; --blue-l:#8ac4f7;
+  --teal:#2d7d72; --teal-d:#1b4d46; --teal-l:#45a294;
+  --orange:#ffa12e; --orange-d:#d67d09;
+  --red:#e8564e; --red-d:#b83a34;
+  --green:#3cb463; --green-d:#257f42;
+  --cream:#fff8ea; --paper:#ffffff;
+  --ink:#22364d; --ink-soft:#5c7490;
+  --line:#d4e6f5;
+  --sun:#ffd23f; --coral:#ff7f6a; --mint:#41cbb0; --grape:#9b7bf0; --pink:#ff9ec7;
+  --radius:20px;
+  --shadow-soft:0 2px 0 rgba(37,56,77,.05),0 16px 34px -14px rgba(37,56,77,.30);
+  --font-display:"Baloo 2","Fredoka","Arial Rounded MT Bold","Trebuchet MS",system-ui,sans-serif;
+}
+body{
+  background:
+    radial-gradient(circle at 88% 4%, rgba(255,210,63,.50) 0 92px, transparent 93px),
+    radial-gradient(circle at 80% 10%, rgba(255,255,255,.85) 0 118px, transparent 119px),
+    radial-gradient(circle at 6% 94%, rgba(65,203,176,.22), transparent 55%),
+    linear-gradient(180deg,var(--sky-1),var(--sky-2) 42%,var(--sky-3));
+  background-attachment:fixed;
+}
+
+/* --- 9b. Cielo animato dietro l'app -------------------------------------- */
+.skydecor{position:fixed;inset:0;z-index:0;pointer-events:none;overflow:hidden}
+.app{position:relative;z-index:1}
+
+.skydecor .sun{
+  position:absolute;top:-78px;right:-64px;width:270px;height:270px;border-radius:50%;
+  background:radial-gradient(circle at 50% 50%,#fff6c9 0 33%,var(--sun) 34% 61%,rgba(255,210,63,0) 62%);
+  filter:drop-shadow(0 0 44px rgba(255,196,60,.45))
+}
+.skydecor .sun::after{
+  content:"";position:absolute;inset:-72px;border-radius:50%;opacity:.75;
+  background:repeating-conic-gradient(from 0deg,rgba(255,214,90,.45) 0deg 5deg,transparent 5deg 30deg);
+  -webkit-mask:radial-gradient(circle,transparent 0 47%,#000 49% 100%);
+  mask:radial-gradient(circle,transparent 0 47%,#000 49% 100%);
+  animation:sunSpin 140s linear infinite
+}
+.skydecor .cloud{
+  position:absolute;width:150px;height:46px;border-radius:999px;background:rgba(255,255,255,.88);
+  box-shadow:0 12px 30px rgba(120,170,210,.18)
+}
+.skydecor .cloud::before,.skydecor .cloud::after{content:"";position:absolute;border-radius:50%;background:inherit}
+.skydecor .cloud::before{width:68px;height:68px;left:22px;top:-32px}
+.skydecor .cloud::after{width:50px;height:50px;right:24px;top:-22px}
+.skydecor .c1{top:10%;left:-190px;animation:drift 78s linear infinite}
+.skydecor .c2{top:26%;left:-160px;width:108px;height:34px;opacity:.75;animation:drift 108s linear infinite 12s}
+.skydecor .c3{top:58%;left:-220px;width:190px;height:54px;opacity:.55;animation:drift 132s linear infinite 4s}
+.skydecor .balloon{
+  position:absolute;left:5%;top:46%;width:54px;height:62px;
+  border-radius:50% 50% 46% 46%;background:linear-gradient(160deg,#ff9c86,var(--coral) 60%,#e8564e);
+  box-shadow:inset -7px -9px 0 rgba(0,0,0,.08),0 14px 26px -12px rgba(120,60,60,.5);
+  opacity:.9;animation:floaty 11s ease-in-out infinite
+}
+.skydecor .balloon::before{
+  content:"";position:absolute;left:8px;right:8px;bottom:-4px;height:10px;border-radius:0 0 8px 8px;
+  background:#c98a4b
+}
+.skydecor .balloon::after{
+  content:"";position:absolute;left:50%;top:100%;width:2px;height:26px;margin-left:-1px;
+  background:rgba(90,120,140,.5)
+}
+.skydecor .letters span{
+  position:absolute;font-family:var(--font-display);font-weight:800;font-size:1.7rem;
+  color:rgba(42,99,168,.075);animation:floaty 9s ease-in-out infinite
+}
+.skydecor .letters span:nth-child(1){left:9%;top:13%;animation-delay:-1s;transform:rotate(-8deg)}
+.skydecor .letters span:nth-child(2){left:91%;top:41%;animation-delay:-4s;color:rgba(214,125,9,.08)}
+.skydecor .letters span:nth-child(3){left:4%;top:47%;animation-delay:-6s;color:rgba(37,127,66,.07)}
+.skydecor .letters span:nth-child(4){left:95%;top:63%;animation-delay:-2.5s}
+
+/* --- 9c. Barra superiore e schede ---------------------------------------- */
+.topbar{
+  border-radius:0 0 22px 22px;overflow:hidden;
+  background:
+    radial-gradient(circle at 86% -10%, rgba(255,255,255,.38), transparent 46%),
+    linear-gradient(135deg,#6fb8ff,var(--blue) 48%,#2f6fb8);
+  box-shadow:0 3px 0 rgba(42,99,168,.55),0 16px 32px -16px rgba(37,56,77,.5)
+}
+.topbar::after{
+  content:"";position:absolute;top:-60%;left:-25%;width:42%;height:230%;transform:rotate(18deg);
+  background:linear-gradient(90deg,transparent,rgba(255,255,255,.22),transparent);
+  animation:topShine 11s ease-in-out infinite;pointer-events:none
+}
+.topbar h1{font-family:var(--font-display);letter-spacing:.3px}
+.badge{background:rgba(255,255,255,.26);box-shadow:inset 0 0 0 2px rgba(255,255,255,.25)}
+
+.card{
+  background:linear-gradient(180deg,#ffffff,#fdfbff);
+  box-shadow:var(--shadow-soft);
+  transition:box-shadow .25s ease,border-color .25s ease
+}
+.card:hover{box-shadow:0 3px 0 rgba(37,56,77,.06),0 22px 42px -16px rgba(37,56,77,.34)}
+
+/* Ogni scheda della home ha una striscia di colore in alto: si riconosce
+   l'area a colpo d'occhio, senza occupare una riga in più. */
+.home-grid > .card{position:relative}
+.home-grid > .card::before{
+  content:"";position:absolute;left:16px;right:16px;top:0;height:4px;border-radius:0 0 6px 6px;
+  background:linear-gradient(90deg,var(--card-a,var(--blue)),var(--card-b,var(--mint)));opacity:.85
+}
+.home-grid > .hero{--card-a:var(--orange);--card-b:var(--sun)}
+.home-grid > #viaggioHomeCard{--card-a:var(--mint);--card-b:var(--blue-l)}
+.home-grid > .menu-learn{--card-a:var(--blue);--card-b:var(--grape)}
+.home-grid > .menu-tools{--card-a:var(--teal);--card-b:var(--orange)}
+
+/* Home 2.8: la scheda di benvenuto occupa tutta la prima fascia, così il
+   saluto e le istruzioni non si schiacciano in una colonna stretta; sotto
+   stanno il viaggio e i due menu, della stessa altezza. */
+@media (min-width:981px){
+  .home-grid{
+    grid-template-columns:repeat(3,minmax(0,1fr));
+    grid-template-areas:"hero hero hero" "viaggio learn tools";
+    align-items:stretch
+  }
+}
+@media (min-width:681px) and (max-width:980px){
+  .home-grid{
+    grid-template-columns:repeat(2,minmax(0,1fr));
+    grid-template-areas:"hero hero" "viaggio learn" "tools tools";
+    align-items:stretch
+  }
+}
+
+.hero{
+  position:relative;overflow:hidden;
+  background:linear-gradient(135deg,#fffdf5 0%,#eff9ff 55%,#e9fff6 100%);
+  border-color:#d8ecfa
+}
+.hero::after{
+  content:"";position:absolute;right:-70px;bottom:-100px;width:230px;height:230px;border-radius:50%;
+  background:radial-gradient(circle,rgba(255,210,63,.32),transparent 66%);pointer-events:none
+}
+.hero > *{position:relative;z-index:1}
+.hero h2{font-family:var(--font-display)}
+.hero .mascot{position:relative}
+.hero .mascot svg{width:100%;height:100%;display:block;overflow:visible;filter:drop-shadow(0 7px 0 rgba(37,56,77,.13))}
+.mascot-btn .m{width:40px;height:40px;flex:0 0 40px;line-height:0}
+.mascot-btn .m svg{width:100%;height:100%;display:block}
+.bear .bear-head{transform-origin:50px 44px;animation:bearTilt 5s ease-in-out infinite}
+.bear .bear-arm{transition:transform .3s ease}
+@keyframes bearTilt{0%,100%{transform:rotate(-2deg)}50%{transform:rotate(2deg)}}
+.hero .mascot::after{
+  content:"✨";position:absolute;right:-6px;bottom:6px;font-size:1.05rem;
+  animation:twinkle 2.6s ease-in-out infinite
+}
+
+.progress-ring{
+  box-shadow:0 0 0 6px #fff,0 12px 26px -14px rgba(37,127,66,.65);
+  transition:--p .9s ease,box-shadow .3s ease
+}
+@property --p{syntax:"<number>";inherits:false;initial-value:0}
+.progress-ring span{font-family:var(--font-display);font-size:1.08rem}
+
+/* --- 9d. Menu, pulsanti, strumenti --------------------------------------- */
+.menu-card > h2::before{
+  content:"";display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:7px;
+  background:var(--accent,var(--orange));vertical-align:1px
+}
+.menu-btn{transition:transform .16s ease,box-shadow .16s ease,border-color .16s ease,background .2s ease}
+.menu-btn:hover{transform:translateY(-3px);box-shadow:0 10px 24px -10px rgba(37,56,77,.28)}
+.menu-btn .mi{transition:transform .25s ease}
+.menu-btn:hover .mi{transform:rotate(-8deg) scale(1.08)}
+.menu-btn[aria-expanded="true"] .mi{animation:wiggle .55s ease}
+.submenu.open{animation:subIn .28s cubic-bezier(.2,.9,.3,1.12) both}
+
+.btn{
+  position:relative;overflow:hidden;font-family:var(--font-display);letter-spacing:.2px;
+  transition:transform .14s ease,box-shadow .14s ease,filter .14s ease
+}
+.btn::after{
+  content:"";position:absolute;top:0;left:-70%;width:45%;height:100%;transform:skewX(-20deg);
+  background:linear-gradient(90deg,transparent,rgba(255,255,255,.55),transparent);pointer-events:none
+}
+.btn.primary::after{animation:btnShine 5.5s ease-in-out infinite}
+.btn:hover{filter:brightness(1.05);transform:translateY(-2px)}
+.btn:active{transform:translateY(2px)}
+.btn.primary{box-shadow:0 4px 0 var(--green-d),0 12px 22px -12px rgba(37,127,66,.9)}
+.btn.primary:hover{box-shadow:0 6px 0 var(--green-d),0 16px 26px -12px rgba(37,127,66,.9)}
+.btn.primary:active{box-shadow:0 2px 0 var(--green-d)}
+
+.tool-btn{
+  background:linear-gradient(180deg,#ffffff,#f3faff);box-shadow:0 3px 0 rgba(37,56,77,.07);
+  transition:transform .16s ease,box-shadow .16s ease,border-color .16s ease
+}
+.tool-btn:hover{transform:translateY(-3px);box-shadow:0 10px 22px -12px rgba(37,56,77,.32);border-color:var(--blue-l)}
+.tool-btn .ti{transition:transform .25s ease}
+.tool-btn:hover .ti{transform:scale(1.18) rotate(-6deg)}
+
+.group-card{box-shadow:0 3px 0 rgba(37,56,77,.06);transition:transform .16s ease,box-shadow .16s ease,border-color .16s ease}
+.group-card:hover{transform:translateY(-3px);box-shadow:0 10px 24px -12px rgba(37,56,77,.3)}
+.mini-bar i{
+  background:linear-gradient(90deg,var(--green),#8fe8ac,var(--green));background-size:220% 100%;
+  animation:barFlow 2.8s linear infinite
+}
+
+/* --- 9e. TV, radio, caselle, tessere ------------------------------------- */
+.tv{
+  background:linear-gradient(160deg,#4aa79a,var(--teal) 45%,var(--teal-d));
+  box-shadow:0 12px 0 rgba(13,42,39,.32),0 26px 44px -20px rgba(13,42,39,.65),inset 0 0 0 3px rgba(255,255,255,.14)
+}
+.tv-screen{
+  background:radial-gradient(circle at 50% 40%,#fffaf0,#f3e8d5);
+  box-shadow:inset 0 0 0 2px rgba(255,255,255,.5),inset 0 0 30px rgba(90,70,40,.18)
+}
+/* La scena tiene il suo 16:9: niente bande nere ai lati, la cornice chiara
+   fa da passe-partout e il disegno resta intero. */
+.tv-screen svg{width:min(100%,calc(min(42vh,340px) * 16 / 9));height:auto;max-width:100%;margin:0 auto}
+.tv-screen img{width:min(100%,calc(min(42vh,340px) * 16 / 9));height:auto;max-height:none;aspect-ratio:16/9;object-fit:cover;background:transparent;margin:0 auto}
+@media (max-width:680px),(max-height:760px){
+  .tv-screen svg,.tv-screen img{width:min(100%,calc(min(30vh,250px) * 16 / 9));max-height:none}
+}
+.tv-screen::after{
+  content:"";position:absolute;inset:0;pointer-events:none;border-radius:10px;
+  background:linear-gradient(115deg,transparent 32%,rgba(255,255,255,.17) 46%,transparent 60%);
+  transform:translateX(-120%);animation:tvSweep 8s ease-in-out infinite
+}
+.tv.complete{box-shadow:0 12px 0 rgba(13,42,39,.32),0 0 0 4px rgba(255,210,63,.55),0 26px 44px -20px rgba(13,42,39,.65)}
+.tv.complete .tv-screen{box-shadow:inset 0 0 0 3px rgba(255,210,63,.55),0 0 30px rgba(255,210,63,.35)}
+.radio{box-shadow:0 8px 0 rgba(130,40,36,.45),0 18px 30px -16px rgba(130,40,36,.7),inset 0 0 0 3px rgba(255,255,255,.16)}
+.radio:hover{transform:translateY(-3px) rotate(-.6deg)}
+.radio.playing .speaker{animation:speakerPulse .9s ease-in-out infinite}
+
+.slotrow{background:linear-gradient(180deg,#eef9ff,#ddefff)}
+.slot{
+  background:linear-gradient(180deg,#ffffff,#f4fbff);
+  box-shadow:0 2px 0 rgba(169,210,242,.65);
+  transition:transform .12s,background .2s,border-color .2s,box-shadow .2s
+}
+.slot:not(.filled):not(.prefilled)::before{
+  content:"";position:absolute;inset:5px;border:2px dashed #cfe7fa;border-radius:8px;pointer-events:none
+}
+.slot.filled{box-shadow:0 3px 0 rgba(60,180,99,.45),0 10px 18px -12px rgba(37,86,50,.6)}
+
+.tile-pool{
+  background-color:rgba(255,255,255,.55);
+  background-image:radial-gradient(rgba(63,142,230,.12) 1px,transparent 1px);
+  background-size:16px 16px;border-color:#cfe3f5
+}
+.tile{
+  position:relative;overflow:hidden;
+  background:linear-gradient(180deg,var(--tile-bg,#fffdf4),#fff3dc);
+  border-color:var(--tile-c,var(--orange));
+  box-shadow:0 4px 0 rgba(207,122,16,.45),0 10px 20px -12px rgba(37,56,77,.5);
+  transition:transform .14s cubic-bezier(.2,.9,.3,1.4),box-shadow .14s ease
+}
+.tile::before{
+  content:"";position:absolute;left:5px;right:5px;top:3px;height:34%;border-radius:10px 10px 60% 60%;
+  background:linear-gradient(180deg,rgba(255,255,255,.8),transparent);pointer-events:none
+}
+.tile:nth-child(4n+2){--tile-c:#ff7f6a;--tile-bg:#fff4f0}
+.tile:nth-child(4n+3){--tile-c:#41cbb0;--tile-bg:#f0fffa}
+.tile:nth-child(4n+4){--tile-c:#9b7bf0;--tile-bg:#f7f3ff}
+.tile:hover{transform:translateY(-4px) rotate(-1.5deg);box-shadow:0 7px 0 rgba(207,122,16,.4),0 16px 26px -12px rgba(37,56,77,.5)}
+
+/* Piccole scintille al posto giusto (generate da microBurst in JS) */
+.confetti .spark{position:fixed;width:9px;height:9px;border-radius:50%;pointer-events:none;z-index:151;animation:none!important}
+.tile-fly{
+  position:fixed!important;margin:0!important;z-index:998;pointer-events:none;
+  min-width:0!important;min-height:0!important;padding:0!important;
+  box-shadow:0 14px 26px -10px rgba(37,56,77,.5);opacity:.95
+}
+
+/* Stelle una alla volta e direzione del cambio schermata */
+.stars .star{display:inline-block;animation:starPop .46s cubic-bezier(.2,.9,.3,1.5) backwards}
+.stars .star.on{color:var(--orange);text-shadow:0 3px 0 rgba(207,122,16,.3)}
+@keyframes starPop{from{opacity:0;transform:scale(.2) rotate(-40deg)}to{opacity:1;transform:none}}
+.screen.active.enter-forward .card{animation:screenForward .38s cubic-bezier(.2,.85,.3,1) backwards}
+.screen.active.enter-back .card{animation:screenBack .38s cubic-bezier(.2,.85,.3,1) backwards}
+@keyframes screenForward{from{opacity:0;transform:translateX(26px)}to{opacity:1;transform:none}}
+@keyframes screenBack{from{opacity:0;transform:translateX(-26px)}to{opacity:1;transform:none}}
+
+/* --- 9f. Parole, risultati, trofei --------------------------------------- */
+.wordchip .wthumb{transition:transform .45s ease}
+.wordchip:hover .wthumb{transform:scale(1.07)}
+.wordchip .wn{transition:color .18s ease}
+.wordchip:hover .wn{color:var(--blue-d)}
+
+.results .big{display:inline-block;animation:celebrate 2.6s ease-in-out infinite}
+.stars{text-shadow:0 3px 0 rgba(207,122,16,.3)}
+.results h2{font-family:var(--font-display)}
+
+.trophy{transition:transform .2s ease,box-shadow .2s ease}
+.trophy.unlocked{box-shadow:0 0 0 3px rgba(255,210,63,.3),0 12px 26px -16px rgba(37,56,77,.45)}
+.trophy.unlocked:hover{transform:translateY(-3px) rotate(-1.5deg)}
+.trophy.unlocked .te{display:inline-block;animation:trophyGlow 3.2s ease-in-out infinite}
+
+.toast{box-shadow:0 14px 30px -12px rgba(0,0,0,.4)}
+.toast.show{animation:toastIn .36s cubic-bezier(.2,.9,.3,1.3) both}
+
+.confetti i:nth-child(3n){border-radius:50%}
+.confetti i:nth-child(5n){width:11px;height:11px;clip-path:polygon(50% 0,61% 35%,98% 35%,68% 57%,79% 91%,50% 70%,21% 91%,32% 57%,2% 35%,39% 35%)}
+
+/* --- 9g. Tema scuro: cielo notturno, stesse forme ------------------------ */
+body.theme-night .skydecor .sun{
+  background:radial-gradient(circle at 50% 50%,#fffdf0 0 30%,#eae7c8 31% 58%,rgba(255,255,230,0) 60%);
+  filter:drop-shadow(0 0 34px rgba(255,255,220,.3))
+}
+body.theme-night .skydecor .sun::after{opacity:.25}
+body.theme-night .skydecor .cloud{background:rgba(120,150,190,.32);box-shadow:none}
+body.theme-night .skydecor .letters span{color:rgba(180,215,255,.15)}
+body.theme-night .skydecor .balloon{opacity:.4}
+body.theme-night .card{background:linear-gradient(180deg,#243449,#1f2c3e)}
+body.theme-night .hero{background:linear-gradient(135deg,#2a3a4e,#223749 55%,#204139);border-color:#3a5876}
+body.theme-night .tile-pool{background-color:rgba(255,255,255,.04);border-color:#3a5876}
+body.theme-night .slot{background:linear-gradient(180deg,#2a3d55,#25364b)}
+body.theme-night .skydecor::after{
+  content:"";position:absolute;inset:0;opacity:.55;
+  background-image:
+    radial-gradient(1.5px 1.5px at 12% 18%,#fff,transparent),
+    radial-gradient(1.5px 1.5px at 32% 9%,#fff,transparent),
+    radial-gradient(1.5px 1.5px at 58% 22%,#fff,transparent),
+    radial-gradient(1.5px 1.5px at 74% 13%,#fff,transparent),
+    radial-gradient(1.5px 1.5px at 88% 28%,#fff,transparent),
+    radial-gradient(1.5px 1.5px at 22% 44%,#fff,transparent),
+    radial-gradient(1.5px 1.5px at 66% 52%,#fff,transparent),
+    radial-gradient(1.5px 1.5px at 45% 68%,#fff,transparent),
+    radial-gradient(1.5px 1.5px at 90% 72%,#fff,transparent)
+}
+
+/* --- 9g-bis. Ambienti: prato e mare ------------------------------------- */
+body.theme-prato{
+  --sky-1:#b7ebc8; --sky-2:#ecfff3; --sky-3:#f6ffe3;
+  --green:#2f9f57; --green-d:#1f7c41; --teal:#3d8b57;
+  background:
+    radial-gradient(circle at 88% 4%, rgba(255,210,63,.45) 0 92px, transparent 93px),
+    radial-gradient(circle at 8% 96%, rgba(65,203,176,.3), transparent 55%),
+    linear-gradient(180deg,var(--sky-1),var(--sky-2) 44%,var(--sky-3));
+  background-attachment:fixed
+}
+body.theme-prato .skydecor .cloud{background:rgba(255,255,255,.94)}
+body.theme-prato .skydecor .letters span{color:rgba(31,124,65,.09)}
+body.theme-prato .card{background:linear-gradient(180deg,#ffffff,#fbfff7)}
+body.theme-prato .hero{background:linear-gradient(135deg,#fffdf2,#f1fff4 55%,#e8fff8)}
+
+body.theme-mare{
+  --sky-1:#8fd6ff; --sky-2:#e6f9ff; --sky-3:#c7f0ff;
+  --blue:#1f7fc4; --blue-d:#155f96; --blue-l:#69c4f2;
+  --teal:#1f8a9e; --teal-d:#146a7c; --teal-l:#3fb2c4;
+  background:
+    radial-gradient(circle at 88% 5%, rgba(255,170,90,.55) 0 90px, transparent 91px),
+    radial-gradient(circle at 10% 94%, rgba(31,138,158,.22), transparent 58%),
+    linear-gradient(180deg,var(--sky-1),var(--sky-2) 42%,var(--sky-3));
+  background-attachment:fixed
+}
+body.theme-mare .skydecor .sun{
+  background:radial-gradient(circle at 50% 50%,#fff3d6 0 32%,#ffb066 34% 61%,rgba(255,160,90,0) 62%);
+  filter:drop-shadow(0 0 44px rgba(255,150,90,.5))
+}
+body.theme-mare .skydecor .sun::after{background:repeating-conic-gradient(from 0deg,rgba(255,180,110,.4) 0deg 5deg,transparent 5deg 30deg)}
+body.theme-mare .card{background:linear-gradient(180deg,#ffffff,#f7fdff)}
+body.theme-mare .hero{background:linear-gradient(135deg,#fffdf6,#effaff 55%,#e6fbff)}
+
+/* --- 9g-ter. Modalità concentrazione ------------------------------------ */
+body.focus-mode .skydecor,
+body.focus-mode .btn::after,
+body.focus-mode .topbar::after,
+body.focus-mode .tv-screen::after,
+body.focus-mode .confetti{display:none!important}
+body.focus-mode *{animation:none!important;transition:none!important}
+body.focus-mode .card{box-shadow:0 1px 0 rgba(37,56,77,.06)}
+
+/* --- 9h. Movimento: solo se il sistema lo consente ----------------------- */
+@keyframes sunSpin{to{transform:rotate(360deg)}}
+@keyframes drift{from{transform:translateX(-10vw)}to{transform:translateX(125vw)}}
+@keyframes floaty{0%,100%{transform:translateY(0) rotate(-3deg)}50%{transform:translateY(-14px) rotate(3deg)}}
+@keyframes twinkle{0%,100%{transform:scale(.85) rotate(-8deg);opacity:.7}50%{transform:scale(1.15) rotate(8deg);opacity:1}}
+@keyframes wiggle{0%,100%{transform:rotate(0)}25%{transform:rotate(-10deg)}75%{transform:rotate(10deg)}}
+@keyframes subIn{from{opacity:0;transform:translateY(-6px)}to{opacity:1;transform:none}}
+@keyframes cardIn{from{opacity:0;transform:translateY(14px) scale(.98)}to{opacity:1;transform:none}}
+@keyframes btnShine{0%,72%{left:-70%}100%{left:130%}}
+@keyframes topShine{0%,70%{left:-25%}100%{left:130%}}
+@keyframes tvSweep{0%,78%{transform:translateX(-120%)}100%{transform:translateX(120%)}}
+@keyframes barFlow{to{background-position:220% 0}}
+@keyframes celebrate{0%,100%{transform:rotate(-4deg) scale(1)}50%{transform:rotate(4deg) scale(1.08)}}
+@keyframes trophyGlow{0%,100%{transform:scale(1);filter:drop-shadow(0 2px 0 rgba(207,122,16,.25))}50%{transform:scale(1.12);filter:drop-shadow(0 0 8px rgba(255,210,63,.65))}}
+@keyframes speakerPulse{0%,100%{transform:scale(1)}50%{transform:scale(1.08)}}
+@keyframes toastIn{from{opacity:0;transform:translate(-50%,18px) scale(.94)}to{opacity:1;transform:translate(-50%,0) scale(1)}}
+
+@media (prefers-reduced-motion:no-preference){
+  .screen.active .card{animation:cardIn .5s cubic-bezier(.2,.9,.3,1.05) backwards}
+  .screen.active .home-grid > .card:nth-child(1){animation-delay:.02s}
+  .screen.active .home-grid > .card:nth-child(2){animation-delay:.08s}
+  .screen.active .home-grid > .card:nth-child(3){animation-delay:.14s}
+  .screen.active .home-grid > .card:nth-child(4){animation-delay:.2s}
+}
+
+body.reduce-motion .skydecor *,
+body.reduce-motion .skydecor,
+body.reduce-motion .hero .mascot::after,
+body.reduce-motion .btn::after,
+body.reduce-motion .topbar::after,
+body.reduce-motion .tv-screen::after,
+body.reduce-motion .results .big,
+body.reduce-motion .trophy.unlocked .te,
+body.reduce-motion .menu-btn .mi,
+body.reduce-motion .mini-bar i,
+body.reduce-motion .radio .speaker,
+body.reduce-motion .screen.active .card{animation:none!important}
+
+/* Su schermo stretto il cielo resta solo sole e una nuvola: meno lavoro per
+   la GPU del telefono e niente decorazioni dietro i testi. */
+@media (max-width:680px){
+  .skydecor .balloon,
+  .skydecor .letters span,
+  .skydecor .c2,
+  .skydecor .c3{display:none}
+  .skydecor .sun{opacity:.6;transform:scale(.85);transform-origin:top right}
+}
+@media print{
+  .skydecor{display:none!important}
+}
+@media (max-width:680px){
+  .hero .mascot{width:74px;height:74px}
+}
+@media (prefers-reduced-motion:reduce){
+  .screen.active .card,
+  .stars .star,
+  .hero .mascot,
+  .hero .mascot::after{animation:none!important}
+}
 </style>
 <link rel="stylesheet" href="css/viaggio.css">
 </head>
 <body>
+<div class="skydecor" aria-hidden="true">
+  <div class="sun"></div>
+  <div class="cloud c1"></div>
+  <div class="cloud c2"></div>
+  <div class="cloud c3"></div>
+  <div class="balloon"></div>
+  <div class="letters"><span>a</span><span>ma</span><span>so</span><span>le</span></div>
+</div>
 <div class="app">
 <section id="screen-home" class="screen active" aria-label="Schermata iniziale">
   <header class="topbar">
@@ -2043,6 +2491,7 @@ const SETTINGS_KEY = "sillabe.settings.v2";
 const DEFAULT_SETTINGS = {
   fontScale: 1,
   theme: "day",
+  focusMode: false,
   rate: 0.9,
   volume: 0.9,
   voiceURI: "",
@@ -2434,6 +2883,9 @@ function fx(name) {
   if (name === "hint") { tone(980, 0, 0.09, "sine", 0.07); }
   if (name === "win") { [523, 659, 784, 1046].forEach((f, i) => tone(f, i * 0.12, 0.24, "triangle", 0.12)); }
   if (name === "click") { tone(440, 0, 0.05, "sine", 0.05); }
+  if (name === "sparkle") { [1318, 1568, 2093].forEach((f, i) => tone(f, i * 0.07, 0.18, "sine", 0.06)); }
+  if (name === "whoosh") { tone(720, 0, 0.09, "sine", 0.03); tone(540, 0.05, 0.12, "sine", 0.025); }
+  if (name === "whoosh-back") { tone(420, 0, 0.1, "sine", 0.03); tone(560, 0.06, 0.1, "sine", 0.02); }
 }
 
 /* ------------------------------------------------------------------
@@ -2512,6 +2964,7 @@ function illustrationSVG(level) {
    ------------------------------------------------------------------ */
 const SCREENS = ["home", "words", "syll", "level", "exercises", "results", "trophies", "viaggio"];
 function showScreen(name) {
+  const prevScreen = L.screen;
   // cambiando schermata l'esercizio di scrittura non è più quello in corso
   if (document.body.classList.contains("typing-mode") || document.querySelector(".app.typing-mode")) {
     stopTyping(true);
@@ -2536,6 +2989,21 @@ function showScreen(name) {
     if (lunga) lunga.scrollTop = 0;
   }
   if (name === "trophies") renderTrophies();
+  /* Direzione del cambio: si entra da destra quando si avanza e da sinistra
+     quando si torna indietro. Solo le schede si muovono: un transform sulla
+     schermata sposterebbe la barra fissa in fondo. */
+  const prev = prevScreen;
+  if (prev && prev !== name && SCREENS.includes(prev)) {
+    const dir = SCREENS.indexOf(name) < SCREENS.indexOf(prev) ? "enter-back" : "enter-forward";
+    const active = $("#screen-" + name);
+    if (active) {
+      active.classList.remove("enter-forward", "enter-back");
+      void active.offsetWidth;
+      active.classList.add(dir);
+      setTimeout(() => active.classList.remove("enter-forward", "enter-back"), 600);
+    }
+    fx(dir === "enter-back" ? "whoosh-back" : "whoosh");
+  }
 }
 
 /* ------------------------------------------------------------------
@@ -2680,6 +3148,8 @@ function startLevel(index) {
 function currentLevel() { return LEVELS[L.levelIndex]; }
 
 function buildLevel() {
+  const tvReset = document.querySelector(".tv");
+  if (tvReset) tvReset.classList.remove("complete");
   const lvl = currentLevel();
   L.slots = [];
   L.mistakes = 0;
@@ -3331,11 +3801,12 @@ function tryPlaceWord(tileEl, data, slotEl) {
 function placeWordUnit(slotEl, slot, data) {
   slotEl.textContent = slot.unit;
   slotEl.classList.add("filled");
+  microBurst(slotEl);
   slotEl.setAttribute("aria-label", `Casella ${slot.index + 1}: ${slot.unit}`);
   slot.filled = true;
   data.used = true;
   const tile = $$("#wordsTilePool .tile").find(t => t.dataset.tile === String(W.tiles.indexOf(data)));
-  if (tile) tile.remove();
+  if (tile) { flyTile(tile, slotEl); tile.remove(); }
   fx("place");
   /* la lettera ha la sua POSIZIONE: è quella che decide /k/ o /tʃ/ */
   speak(slot.unit, { group: "syl", parola: currentWord().word, posizione: slot.index,
@@ -3351,7 +3822,7 @@ function checkWordCompletion() {
   const w = currentWord();
   $$("#wordsSlotsWrap .slot.filled").forEach(s => s.classList.add("done"));
   fx("win");
-  confetti();
+  confetti(3);
   progress.words = progress.words || {};
   const prev = progress.words[w.id];
   const stars = W.mistakes === 0 ? 3 : W.mistakes <= 2 ? 2 : 1;
@@ -3657,7 +4128,7 @@ function finishDiscrimina(btn) {
     if (b !== correct) b.classList.add("dim");
   });
   fx("win");
-  confetti();
+  confetti(2);
   recordSyllResult(item);
   $("#syllWordBig").textContent = item.say;
   $("#syllMascotText").textContent = `Esatto: «${item.say}»! Premi → per continuare.`;
@@ -3802,12 +4273,13 @@ function tryPlaceSyll(tileEl, data, slotEl) {
 function placeSyllUnit(slotEl, slot, data) {
   slotEl.textContent = slot.unit;
   slotEl.classList.add("filled");
+  microBurst(slotEl);
   slotEl.setAttribute("aria-label", `Casella ${slot.index + 1}: ${slot.unit}`);
   slot.filled = true;
   data.used = true;
   const idx = SY.tiles.indexOf(data);
   const tile = $$("#syllTilePool .tile").find(t => t.dataset.tile === String(idx));
-  if (tile) tile.remove();
+  if (tile) { flyTile(tile, slotEl); tile.remove(); }
   fx("place");
   if (!checkSyllCompletion()) {
     // il pezzo appena messo si sente; se la sillaba è finita si sente intera
@@ -3827,7 +4299,7 @@ function checkSyllCompletion() {
   const item = currentSyll();
   $$("#syllSlotsWrap .slot.filled").forEach(s => s.classList.add("done"));
   fx("win");
-  confetti();
+  confetti(3);
   recordSyllResult(item);
   $("#syllWordBig").textContent = item.say;
   $("#syllMascotText").textContent = item.kind === "word"
@@ -4275,7 +4747,7 @@ function checkTyping() {
     TYPE.done = true;
     cells.forEach(c => { c.classList.remove("bad"); c.classList.add("good"); });
     fx("win");
-    confetti();
+    confetti(3);
     setTypingFeedback(`Bravissimo! Hai scritto «${TYPE.target}».`, "ok");
     const next = $("#tlNext");
     if (next) next.hidden = false;
@@ -4587,11 +5059,12 @@ function tryPlace(tileEl, data, slotEl) {
 function placeSyllable(slotEl, slot, data) {
   slotEl.textContent = slot.syllable;
   slotEl.classList.add("filled");
+  microBurst(slotEl);
   slotEl.setAttribute("aria-label", `Casella ${slot.pos + 1}: ${slot.syllable}`);
   slot.filled = true;
   data.used = true;
   const tile = $$(".tile").find(t => t.dataset.tile === String(L.tiles.indexOf(data)));
-  if (tile) tile.remove();
+  if (tile) { flyTile(tile, slotEl); tile.remove(); }
   fx("place");
   speak(slot.syllable, { group: "syl", rate: Math.max(0.6, settings.rate - 0.15) });
   setMascot(`Bravo! «${slot.syllable}» è al posto giusto.`);
@@ -4606,9 +5079,11 @@ function checkCompletion() {
   const lvl = currentLevel();
   $$(".slot.filled").forEach(s => s.classList.add("done"));
   fx("win");
-  confetti();
+  const tv = document.querySelector(".tv");
+  if (tv) tv.classList.add("complete");
   const seconds = Math.round((Date.now() - L.startedAt) / 1000);
   const stars = L.mistakes === 0 ? 3 : L.mistakes <= 2 ? 2 : 1;
+  confetti(stars);
   const prev = progress.levels[lvl.id];
   if (!prev || stars > prev.stars) {
     progress.levels[lvl.id] = { stars, mistakes: L.mistakes, seconds, date: new Date().toISOString() };
@@ -4672,11 +5147,63 @@ function finishLevel() {
   }
 }
 
-function confetti() {
-  if (settings.reduceMotion) return;
+/* La mascotte è un disegno dell'app, non un'emoji di sistema: uguale su
+   ogni dispositivo e coerente con la tavolozza. Due pose bastano — in
+   ascolto/saluto e in festa — e il disegno resta un SVG leggero. */
+function mascotSVG(pose) {
+  const happy = pose === "happy";
+  const eyes = happy
+    ? `<path d="M34 34 q5 -4 10 0" fill="none" stroke="#3a2a1c" stroke-width="2.6" stroke-linecap="round"/>
+       <path d="M56 34 q5 -4 10 0" fill="none" stroke="#3a2a1c" stroke-width="2.6" stroke-linecap="round"/>`
+    : `<circle cx="39" cy="33" r="3.1" fill="#3a2a1c"/><circle cx="61" cy="33" r="3.1" fill="#3a2a1c"/>
+       <circle cx="40.2" cy="31.8" r="1" fill="#fff"/><circle cx="62.2" cy="31.8" r="1" fill="#fff"/>`;
+  const arms = happy
+    ? `<g class="bear-arm"><ellipse cx="17" cy="70" rx="8" ry="10" fill="#c98a4b" transform="rotate(-28 17 70)"/></g>
+       <g class="bear-arm"><ellipse cx="83" cy="70" rx="8" ry="10" fill="#c98a4b" transform="rotate(28 83 70)"/></g>`
+    : `<g class="bear-arm"><ellipse cx="22" cy="76" rx="8" ry="11" fill="#c98a4b"/></g>
+       <g class="bear-arm"><ellipse cx="78" cy="76" rx="8" ry="11" fill="#c98a4b"/></g>`;
+  return `<svg class="bear" viewBox="0 0 100 100" role="img" aria-label="Orsetto Lino" xmlns="http://www.w3.org/2000/svg">
+    <ellipse cx="50" cy="95" rx="27" ry="4" fill="rgba(37,56,77,.16)"/>
+    <ellipse cx="50" cy="76" rx="25" ry="19" fill="#c98a4b"/>
+    <ellipse cx="50" cy="80" rx="13" ry="12" fill="#f6dfc0"/>
+    <ellipse cx="38" cy="92" rx="9" ry="6" fill="#b0763c"/>
+    <ellipse cx="62" cy="92" rx="9" ry="6" fill="#b0763c"/>
+    ${arms}
+    <g class="bear-head">
+      <circle cx="24" cy="20" r="11" fill="#c98a4b"/><circle cx="24" cy="20" r="5.5" fill="#f3d3a6"/>
+      <circle cx="76" cy="20" r="11" fill="#c98a4b"/><circle cx="76" cy="20" r="5.5" fill="#f3d3a6"/>
+      <circle cx="50" cy="40" r="27" fill="#c98a4b"/>
+      <ellipse cx="50" cy="49" rx="14" ry="10.5" fill="#f6dfc0"/>
+      <ellipse cx="50" cy="44" rx="4.2" ry="3.1" fill="#4a3323"/>
+      ${eyes}
+      <path d="M42 52 q8 6 16 0" fill="none" stroke="#4a3323" stroke-width="2.4" stroke-linecap="round"/>
+      <circle cx="36" cy="47" r="3" fill="#ff9ec7" opacity=".45"/>
+      <circle cx="64" cy="47" r="3" fill="#ff9ec7" opacity=".45"/>
+    </g>
+    <path d="M32 60 q18 7 36 0 l0 6 q-18 7 -36 0 z" fill="#41cbb0"/>
+    <path d="M72 63 l9 7 -6 8 -7 -9 z" fill="#2fa88f"/>
+  </svg>`;
+}
+
+function paintMascots() {
+  document.querySelectorAll(".hero .mascot").forEach(el => {
+    if (el.querySelector("svg")) return;
+    el.innerHTML = mascotSVG("happy");
+  });
+  document.querySelectorAll(".mascot-btn .m").forEach(el => {
+    if (el.querySelector("svg")) return;
+    el.innerHTML = mascotSVG("idle");
+  });
+}
+
+function confetti(stars = 2) {
+  if (settings.reduceMotion || settings.focusMode) return;
   const box = $("#confetti");
-  const colors = ["#f59a2a", "#3fae5a", "#4a90e2", "#d94b45", "#ffd45e", "#9b7ff0"];
-  for (let i = 0; i < 48; i++) {
+  const colors = ["#ffd23f", "#41cbb0", "#3f8ee6", "#ff7f6a", "#9b7bf0", "#ff9ec7"];
+  /* La festa racconta il risultato: tre stelle sono una festa piena, una
+     stella è un applauso sobrio. */
+  const count = stars >= 3 ? 78 : stars === 2 ? 52 : 28;
+  for (let i = 0; i < count; i++) {
     const p = document.createElement("i");
     p.style.left = Math.random() * 100 + "vw";
     p.style.background = colors[i % colors.length];
@@ -4685,6 +5212,61 @@ function confetti() {
     p.style.transform = `rotate(${Math.random() * 360}deg)`;
     box.appendChild(p);
     setTimeout(() => p.remove(), 3600);
+  }
+}
+
+/* La tessera vola davvero nella casella: una copia leggera segue la
+   traiettoria mentre l'originale sparisce. Dà continuità al gesto e rende
+   evidente dove è finito il pezzo, senza toccare il layout. */
+function flyTile(tileEl, slotEl) {
+  if (!tileEl || !slotEl) return;
+  if (settings.reduceMotion || settings.focusMode) return;
+  if (typeof tileEl.getBoundingClientRect !== "function") return;
+  const a = tileEl.getBoundingClientRect(), b = slotEl.getBoundingClientRect();
+  if (!a.width || !b.width) return;
+  const ghost = document.createElement("div");
+  ghost.className = "tile tile-fly";
+  ghost.textContent = tileEl.textContent;
+  ghost.setAttribute("aria-hidden", "true");
+  ghost.style.left = a.left + "px";
+  ghost.style.top = a.top + "px";
+  ghost.style.width = a.width + "px";
+  ghost.style.height = a.height + "px";
+  ghost.style.fontSize = getComputedStyle(tileEl).fontSize;
+  document.body.appendChild(ghost);
+  const dx = (b.left + b.width / 2) - (a.left + a.width / 2);
+  const dy = (b.top + b.height / 2) - (a.top + a.height / 2);
+  const anim = ghost.animate([
+    { transform: "translate(0,0) scale(1) rotate(0deg)", opacity: 0.95 },
+    { transform: `translate(${dx * 0.55}px,${dy * 0.55 - 26}px) scale(.92) rotate(-4deg)`, opacity: 1, offset: 0.55 },
+    { transform: `translate(${dx}px,${dy}px) scale(${Math.max(0.6, b.width / a.width)}) rotate(0deg)`, opacity: 0.2 }
+  ], { duration: 340, easing: "cubic-bezier(.25,.8,.3,1)" });
+  anim.onfinish = () => ghost.remove();
+}
+
+/* Scintille brevi dal punto appena riempito: confermano il gesto senza
+   spostare niente e senza aggiungere elementi al layout. */
+function microBurst(el) {
+  if (!el || settings.reduceMotion) return;
+  const box = $("#confetti");
+  if (!box || typeof el.getBoundingClientRect !== "function") return;
+  const r = el.getBoundingClientRect();
+  const cx = r.left + r.width / 2, cy = r.top + r.height / 2;
+  const colors = ["#ffd23f", "#ff8a5c", "#41cbb0", "#7ec8ff", "#9b7bf0"];
+  for (let i = 0; i < 10; i++) {
+    const p = document.createElement("i");
+    p.className = "spark";
+    p.style.left = cx + "px";
+    p.style.top = cy + "px";
+    p.style.background = colors[i % colors.length];
+    box.appendChild(p);
+    const angle = (Math.PI * 2 * i) / 10 + Math.random() * 0.4;
+    const dist = 32 + Math.random() * 44;
+    const anim = p.animate([
+      { transform: "translate(-50%,-50%) scale(1)", opacity: 1 },
+      { transform: `translate(calc(-50% + ${Math.cos(angle) * dist}px),calc(-50% + ${Math.sin(angle) * dist}px)) scale(.2)`, opacity: 0 }
+    ], { duration: 480 + Math.random() * 240, easing: "cubic-bezier(.2,.7,.3,1)" });
+    anim.onfinish = () => p.remove();
   }
 }
 
@@ -4701,8 +5283,11 @@ function showResults(stars, seconds) {
   const perfect = starCount === 3;
 
   $("#resultsEmoji").textContent = perfect ? "🏆" : starCount === 2 ? "🌟" : "🎉";
-  $("#resultsStars").textContent = "★".repeat(starCount) + "☆".repeat(3 - starCount);
+  $("#resultsStars").innerHTML = [0, 1, 2].map(i =>
+    `<span class="star${i < starCount ? " on" : ""}" style="animation-delay:${i * 0.16}s">${i < starCount ? "★" : "☆"}</span>`
+  ).join("");
   $("#resultsStars").setAttribute("aria-label", `${starCount} stelle su 3`);
+  if (starCount > 0) fx("sparkle");
   $("#resultsTitle").textContent = perfect ? "Perfetto, senza errori!" : "Frase completata!";
   $("#resultsText").textContent = `«${lvl.text}»`;
   $("#resultsBadge").textContent = `Livello ${lvl.id} completato`;
@@ -4920,7 +5505,7 @@ function finishQuiz() {
     <div class="stat"><b>${progress.exercises.sessions}</b><span>SESSIONI</span></div>`;
   $("#resultsNext").textContent = "🔁 Nuovo allenamento";
   showScreen("results");
-  if (stars >= 2) { fx("win"); confetti(); }
+  if (stars >= 2) { fx("win"); confetti(stars); }
   if (settings.autoRead) setTimeout(() => speak(`Hai totalizzato ${quiz.score} risposte giuste su ${quiz.items.length}`), 300);
 }
 
@@ -5014,6 +5599,9 @@ function closeSheet() { $("#overlay").classList.remove("open"); }
 function applySettings() {
   document.documentElement.style.setProperty("--font-scale", settings.fontScale);
   document.body.classList.toggle("theme-night", settings.theme === "night");
+  document.body.classList.toggle("theme-prato", settings.theme === "prato");
+  document.body.classList.toggle("theme-mare", settings.theme === "mare");
+  document.body.classList.toggle("focus-mode", !!settings.focusMode);
   document.body.classList.toggle("reduce-motion", !!settings.reduceMotion);
   // tutto maiuscolo: agisce su ogni testo visibile (tessere, caselle,
   // menu, pulsanti, tastiera e lettere digitate)
@@ -5056,8 +5644,13 @@ function openSettings() {
       <label class="switch"><input id="setCaps" type="checkbox" ${settings.allCaps ? "checked" : ""}><span></span></label></div>
     <div class="field"><label for="setReadWords">Leggi le parole<span class="hint">La voce legge la parola intera</span></label>
       <label class="switch"><input id="setReadWords" type="checkbox" ${settings.readWords ? "checked" : ""}><span></span></label></div>
-    <div class="field"><label for="setTheme">Tema scuro<span class="hint">Meno luce, stesso divertimento</span></label>
-      <label class="switch"><input id="setTheme" type="checkbox" ${settings.theme === "night" ? "checked" : ""}><span></span></label></div>
+    <div class="field"><label for="setTheme">Ambiente<span class="hint">Giorno, notte, prato o mare</span></label>
+      <select id="setTheme">
+        <option value="day" ${settings.theme === "day" ? "selected" : ""}>Giorno</option>
+        <option value="night" ${settings.theme === "night" ? "selected" : ""}>Notte</option>
+        <option value="prato" ${settings.theme === "prato" ? "selected" : ""}>Prato</option>
+        <option value="mare" ${settings.theme === "mare" ? "selected" : ""}>Mare</option>
+      </select></div>
     <div class="field"><label for="setSound">Effetti sonori<span class="hint">Suoni di conferma e vittoria</span></label>
       <label class="switch"><input id="setSound" type="checkbox" ${settings.soundOn ? "checked" : ""}><span></span></label></div>
     <div class="field"><label for="setAuto">Lettura automatica<span class="hint">Legge la frase all'apertura del livello</span></label>
@@ -5066,6 +5659,8 @@ function openSettings() {
       <label class="switch"><input id="setHints" type="checkbox" ${settings.showHints ? "checked" : ""}><span></span></label></div>
     <div class="field"><label for="setMotion">Riduci animazioni<span class="hint">Per chi preferisce meno movimento</span></label>
       <label class="switch"><input id="setMotion" type="checkbox" ${settings.reduceMotion ? "checked" : ""}><span></span></label></div>
+    <div class="field"><label for="setFocus">Modalità concentrazione<span class="hint">Ferma il cielo e i movimenti di attesa</span></label>
+      <label class="switch"><input id="setFocus" type="checkbox" ${settings.focusMode ? "checked" : ""}><span></span></label></div>
     <div class="field"><label for="setExercise">Esercizio scelto dal docente<span class="hint">Su cosa lavorare adesso</span></label>
       <select id="setExercise">${exOpts}</select></div>
     ${updateField}
@@ -5097,7 +5692,8 @@ function openSettings() {
   bind("setVoice", "voiceURI", i => { refreshVoices(); return i.value; });
   bind("setCaps", "allCaps", i => i.checked);
   bind("setReadWords", "readWords", i => i.checked);
-  bind("setTheme", "theme", i => i.checked ? "night" : "day");
+  bind("setTheme", "theme", i => i.value);
+  bind("setFocus", "focusMode", i => i.checked);
   bind("setSound", "soundOn", i => i.checked);
   bind("setAuto", "autoRead", i => i.checked);
   bind("setHints", "showHints", i => { if (L.screen === "level") buildLevel(); return i.checked; });
@@ -5434,6 +6030,7 @@ document.addEventListener("keydown", e => {
 
 /* avvio */
 applySettings();
+paintMascots();
 initHomeMenu();
 initSlotZoom();
 initTypingControls();

@@ -294,11 +294,12 @@ Apri l'ingranaggio ⚙️ dalla home.
 | **Voce** | Sceglie la voce di sistema usata come riserva (i clip registrati restano quelli della voce neurale) |
 | **Tutto maiuscolo** | Tutti i testi in MAIUSCOLO: tessere, caselle, menu, pulsanti, tastiera e lettere digitate |
 | **Leggi le parole** | Accende o spegne la voce sulle parole intere (le sillabe restano leggibili) |
-| **Tema scuro** | Riduce l'affaticamento visivo e l'abbagliamento |
+| **Ambiente** | Giorno, Notte, Prato o Mare: cambia cielo e tavolozza, non la struttura |
 | **Effetti sonori** | Disattiva i suoni sintetici (la voce resta attiva) |
 | **Lettura automatica** | Legge la frase appena si apre un livello |
 | **Riga suggerimento** | Mostra o nasconde la frase guida nei livelli 1–10 |
 | **Riduci animazioni** | Meno movimento per chi è sensibile |
+| **Modalità concentrazione** | Ferma cielo animato, riflessi, pulsazioni e coriandoli |
 | **Esercizio scelto dal docente** | Quiz misto, tutti i suoni difficili o un singolo suono |
 
 Tutte le scelte sono salvate automaticamente sul dispositivo.

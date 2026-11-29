@@ -4,6 +4,82 @@ Tutte le modifiche rilevanti di questo progetto sono documentate in questo file.
 Il formato segue [Keep a Changelog](https://keepachangelog.com/it/1.1.0/) e il progetto
 usa il [Versionamento Semantico](https://semver.org/lang/it/).
 
+## [2.9.0] — 2026-11-29
+
+### Aggiunto
+- **Quattro ambienti** scegliibili dalle impostazioni: **Giorno**, **Notte**,
+  **Prato** e **Mare**. Cambiano cielo, tavolozza, luci delle schede e colore
+  del sole, mentre struttura, contrasti e bersagli restano quelli verificati.
+- **Modalità concentrazione.** Un interruttore ferma cielo animato, riflessi,
+  pulsazioni e coriandoli, e toglie le transizioni: per chi si distrae o si
+  stanca con il movimento, senza dover rinunciare al colore.
+- **La mascotte è un disegno dell'app.** L'orsetto Lino non è più l'emoji di
+  sistema: è un SVG originale, uguale su ogni dispositivo, con una posa di
+  saluto e una di festa, la sciarpa verde e un'inclinazione gentile della testa.
+- **La tessera vola nella casella.** Il pezzo lascia il vassoio, segue una
+  traiettoria curva e si posa nella casella, che risponde con dieci scintille:
+  il gesto ha un inizio e una fine visibili, non solo un suono.
+- **Festa proporzionata al risultato.** Tre stelle fanno una festa piena, due
+  un applauso, una un cenno sobrio; le stelle compaiono una alla volta con un
+  piccolo suono, e nella schermata del quiz la festa segue il punteggio.
+- **Suoni d'interfaccia.** Un carillon breve per le stelle e un soffio leggero
+  quando si cambia schermata, sempre dentro l'interruttore «Effetti sonori».
+- **Audit visivo di regressione** (`npm run test:visual`): verifica che il
+  saluto non si schiacci, che le quattro schede e il cielo ci siano, che la
+  mascotte sia disegnata, che la TV resti 16:9, che i quattro ambienti cambino
+  davvero e che la modalità concentrazione spenga il movimento. Gira headless,
+  quindi anche in CI, senza immagini di riferimento fragili da mantenere.
+
+### Cambiato
+- **Le 67 scene illustrate sono state rigenerate** con la tavolozza 2.8:
+  rossi corallo, verdi menta, gialli sole e blu più luminosi, coerenti con
+  l'interfaccia. Sorgenti SVG e PNG 1280×720 aggiornati insieme.
+- **La TV non ha più bande nere.** La scena tiene il suo 16:9 dentro una
+  cornice chiara, il disegno resta intero e la cornice si accende d'oro quando
+  il livello è completato.
+- **Cambio schermata direzionale**: le schede entrano da destra quando si
+  avanza e da sinistra quando si torna indietro. La barra in fondo non si muove
+  (nessun transform sul contenitore della schermata).
+- **La mappa del viaggio ha un sentiero**: una pista tratteggiata scorre lungo
+  il bordo colorato di ogni livello e l'unità in corso pulsa piano.
+- **Scheda di stampa rinnovata**: cornice, angoli arrotondati, riga del nome e
+  piè di pagina coerenti con l'app.
+- **Icone, favicon e immagine social rigenerate** con il nuovo cielo, il sole
+  pieno e la nuova tavolozza.
+
+## [2.8.0] — 2026-11-29
+
+### Cambiato
+- **Veste grafica nuova, pensata per i bambini.** Tavolozza più calda e
+  luminosa (cielo azzurro, sole giallo, menta, corallo, viola), schede con luce
+  e ombre più morbide, una striscia di colore in cima a ogni area della home,
+  intestazioni con un carattere arrotondato e pastiglie colorate che rendono
+  ogni menu riconoscibile a colpo d'occhio. Le caselle vuote hanno un contorno
+  tratteggiato, quelle riempite un segno di spunta, e le tessere hanno tinte
+  diverse per non confondersi fra loro.
+
+### Aggiunto
+- **Motion graphics in tutta l'app.** Dietro le schede si muovono un sole con
+  i raggi che girano lentamente, nuvole che attraversano il cielo, una mongolfiera
+  e qualche lettera che galleggia; la barra in alto ha un riflesso che passa, la
+  TV una luce che scorre sullo schermo, il pulsante principale una scintilla
+  periodica. Le schede entrano una dopo l'altra, i menu si aprono con un piccolo
+  scatto, le icone salutano al passaggio del dito e i pulsanti si abbassano
+  quando si premono.
+- **Scintille sulla casella giusta.** Ogni sillaba o lettera messa al posto
+  giusto fa partire dieci scintille colorate dal bordo della casella, oltre al
+  suono e al messaggio della mascotte. Nelle schermate di risultato il trofeo
+  oscilla, le stelle hanno rilievo e i trofei sbloccati brillano.
+- **Anche «Il viaggio delle sillabe» si muove**: famiglie e unità entrano in
+  sequenza, la figura dello stimolo ondeggia piano, i pulsanti di ascolto
+  respirano e le opzioni si abbassano al tocco.
+
+### Note
+- Tutto il movimento è solo `transform`, `opacity` e ombre: nessuna misura dei
+  blocchi cambia, quindi gli audit di layout restano validi. Con «Riduci
+  animazioni» o con la preferenza di sistema le animazioni si spengono, il
+  cielo resta fermo e l'app torna immediata.
+
 ## [2.6.0] — 2026-11-28
 
 ### Aggiunto

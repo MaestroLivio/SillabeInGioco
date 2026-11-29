@@ -9,8 +9,8 @@
   "display": "standalone",
   "display_override": ["window-controls-overlay", "standalone", "minimal-ui"],
   "orientation": "any",
-  "background_color": "#cfeaff",
-  "theme_color": "#4a90e2",
+  "background_color": "#c9ecff",
+  "theme_color": "#3f8ee6",
   "categories": ["education", "kids", "productivity"],
   "icons": [
     { "src": "icons/icon-48.png", "sizes": "48x48", "type": "image/png", "purpose": "any" },

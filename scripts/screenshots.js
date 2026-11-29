@@ -20,7 +20,7 @@ app.whenReady().then(async () => {
     width: 1180,
     height: 900,
     show: false,
-    webPreferences: { contextIsolation: true, nodeIntegration: false, sandbox: true, offscreen: true }
+    webPreferences: { contextIsolation: true, nodeIntegration: false, sandbox: true }
   });
 
   await win.loadFile(path.join(ROOT, "index.html"));

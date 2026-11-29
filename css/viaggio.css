@@ -18,7 +18,19 @@
 /* la mappa ha quaranta livelli: su schermi larghi si distribuiscono su più
    colonne, così si vedono tutti senza scorrere */
 .v-map{display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:14px;align-items:start}
-.v-level{border-left:8px solid var(--v-level, var(--blue));padding-left:12px}
+.v-level{
+  position:relative;border-left:8px solid var(--v-level, var(--blue));padding-left:12px
+}
+/* Il sentiero del viaggio: una pista tratteggiata che scorre lungo il bordo
+   colorato di ogni livello. Dà il senso di cammino senza spostare nulla. */
+.v-level::before{
+  content:"";position:absolute;left:-8px;top:0;bottom:0;width:8px;pointer-events:none;
+  background:repeating-linear-gradient(180deg,rgba(255,255,255,.85) 0 6px,transparent 6px 16px);
+  opacity:.55;animation:trailMove 3.4s linear infinite
+}
+@keyframes trailMove{to{background-position-y:32px}}
+.v-chip.in-corso{animation:chipGlow 2.4s ease-in-out infinite}
+@keyframes chipGlow{0%,100%{box-shadow:0 0 0 0 rgba(255,161,46,.35)}50%{box-shadow:0 0 0 6px rgba(255,161,46,.06)}}
 /* Mappa compatta: quaranta livelli con le loro famiglie devono entrare in una
    schermata, quindi intestazioni su una riga sola e famiglie strette. */
 .v-level-head{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:6px;flex-wrap:wrap}
@@ -217,6 +229,60 @@ body.theme-night .v-highlight{background:#5a4a1a;box-shadow:0 0 0 2px #8a6a1a}
 .v-lowstim .v-families,.v-lowstim .v-games{filter:none}
 .v-lowstim .v-chip,.v-lowstim .v-excard,.v-lowstim .v-option{transition:none!important}
 body.reduce-motion .v-shell *{animation:none!important;transition:none!important}
+
+/* ==========================================================================
+   RINNOVO GRAFICO 2.8 — movimento leggero anche nel viaggio
+   Le stesse regole dell'app: solo transform/opacity/shadow, nessuna misura
+   toccata, tutto spento con «Riduci animazioni» o con la preferenza di sistema.
+   ========================================================================== */
+.v-family{transition:border-color .18s ease,box-shadow .18s ease,transform .18s ease}
+.v-family:hover{border-color:var(--blue-l);box-shadow:0 8px 18px -12px rgba(37,56,77,.3);transform:translateY(-2px)}
+.v-chip{transition:transform .16s ease,border-color .16s ease,box-shadow .16s ease,background .2s ease}
+.v-chip:hover{transform:translateY(-3px);box-shadow:0 8px 16px -10px rgba(37,56,77,.35)}
+.v-excard{transition:transform .16s ease,border-color .16s ease,box-shadow .16s ease}
+.v-excard:hover{box-shadow:0 10px 22px -12px rgba(37,56,77,.3)}
+.v-option{transition:transform .14s ease,border-color .14s ease,box-shadow .14s ease}
+.v-option:hover{box-shadow:0 10px 22px -12px rgba(37,56,77,.3)}
+.v-option:active{transform:translateY(2px) scale(.99)}
+.v-radio{box-shadow:0 6px 0 var(--blue-d),0 16px 28px -14px rgba(42,99,168,.65)}
+.v-radio:hover{transform:translateY(-2px)}
+.v-stimulus{box-shadow:inset 0 0 0 3px rgba(255,255,255,.55),0 16px 30px -20px rgba(37,56,77,.35)}
+.v-stimulus::after{
+  content:"";position:absolute;inset:0;pointer-events:none;
+  background:radial-gradient(circle at 82% 12%,rgba(255,210,63,.18),transparent 55%);
+}
+body.theme-night .v-stimulus{box-shadow:inset 0 0 0 3px rgba(255,255,255,.04),0 16px 30px -20px rgba(0,0,0,.5)}
+.v-slots{background:linear-gradient(180deg,var(--cream),#fffdf6)}
+.v-slot.filled{box-shadow:0 3px 0 rgba(60,180,99,.4)}
+body.theme-night .v-slots{background:linear-gradient(180deg,#22334a,#1f2c3e)}
+
+@media (prefers-reduced-motion:no-preference){
+  .v-view-head > div{animation:viaggioIn .4s ease backwards}
+  .v-family{animation:viaggioIn .42s ease backwards}
+  .v-family:nth-child(2){animation-delay:.04s}
+  .v-family:nth-child(3){animation-delay:.08s}
+  .v-family:nth-child(4){animation-delay:.12s}
+  .v-family:nth-child(n+5){animation-delay:.16s}
+  .v-chip{animation:viaggioIn .32s ease backwards}
+  .v-chip:nth-child(2n){animation-delay:.05s}
+  .v-chip:nth-child(3n){animation-delay:.1s}
+  .v-excard{animation:viaggioIn .38s ease backwards}
+  .v-excard:nth-child(2n){animation-delay:.05s}
+  .v-excard:nth-child(3n){animation-delay:.1s}
+  .v-stimulus .v-emoji-big{animation:viaggioFloat 5s ease-in-out infinite}
+  .v-radio{animation:viaggioPulse 3.4s ease-in-out infinite}
+}
+
+@keyframes viaggioIn{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+@keyframes viaggioFloat{0%,100%{transform:translateY(0) rotate(-2deg)}50%{transform:translateY(-9px) rotate(2deg)}}
+@keyframes viaggioPulse{0%,100%{box-shadow:0 6px 0 var(--blue-d),0 16px 28px -14px rgba(42,99,168,.65)}50%{box-shadow:0 6px 0 var(--blue-d),0 16px 32px -12px rgba(63,142,230,.85)}}
+
+body.reduce-motion .v-radio,
+body.reduce-motion .v-stimulus .v-emoji-big,
+body.reduce-motion .v-family,
+body.reduce-motion .v-chip,
+body.reduce-motion .v-excard,
+body.reduce-motion .v-view-head > div{animation:none!important}
 
 .v-toast{position:fixed;left:50%;bottom:24px;transform:translate(-50%,20px);background:#25384d;color:#fff;border-radius:999px;padding:10px 18px;font-size:.8rem;font-weight:700;opacity:0;pointer-events:none;transition:.22s;z-index:300;max-width:92vw;text-align:center}
 .v-toast.show{opacity:1;transform:translate(-50%,0)}

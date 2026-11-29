@@ -21,7 +21,7 @@ const H = 360;
 const n = v => Math.round(v * 100) / 100;
 
 const C = {
-  ink: "#33475b",
+  ink: "#22364d",
   skin: { a: "#f9dcc0", b: "#efc5a2", c: "#cf9b72" },
   hair: {
     brown: "#5b3a26",
@@ -31,22 +31,22 @@ const C = {
     red: "#a8502f"
   },
   cloth: {
-    red: "#ee5f5f",
-    blue: "#4a90e2",
-    green: "#57bf7a",
-    yellow: "#f6bf4a",
-    purple: "#9b72d8",
-    pink: "#f58ba8",
-    teal: "#39b3a6",
-    orange: "#f2884b",
+    red: "#ff7f6a",
+    blue: "#3f8ee6",
+    green: "#3cb463",
+    yellow: "#ffd23f",
+    purple: "#9b7bf0",
+    pink: "#ff9ec7",
+    teal: "#41cbb0",
+    orange: "#ffa12e",
     navy: "#3c5a78"
   },
   wood: "#cd9053",
   woodD: "#a86c33",
-  leaf: "#5cc47f",
-  leafD: "#3ea363",
-  water: "#63b9e6",
-  waterD: "#3f9ccb",
+  leaf: "#4cc47a",
+  leafD: "#2f9f57",
+  water: "#7ec8ff",
+  waterD: "#4aa9e0",
   white: "#ffffff",
   cream: "#fff8ec",
   sand: "#f3e0ba",
