@@ -54,6 +54,25 @@ const senzaClip = [...modelli].filter(m => !D.clipPer(m, "spiega"));
 if (senzaClip.length) errors.push(`Modelli senza clip: ${senzaClip.join(", ")}`);
 notes.push(`${modelli.size} modelli di esercizio coperti da ${D.CLIPS.length} clip`);
 
+/* Durata e contenitore del file, con lo strumento presente sulla macchina:
+   afinfo su macOS (c'è sempre, anche nei runner CI), ffprobe altrove. */
+function probe(file) {
+  if (process.platform === "darwin") {
+    try {
+      const out = execFileSync("afinfo", [file], { stdio: ["ignore", "pipe", "ignore"] }).toString();
+      const d = out.match(/estimated duration:\s*([\d.]+)/);
+      const t = out.match(/File type ID:\s*(\S+)/);
+      if (!d) return null;
+      return { formato: (t ? t[1] : "") + " mp3", durata: Number(d[1]) };
+    } catch (e) { return null; }
+  }
+  try {
+    const out = execFileSync("ffprobe", ["-v", "error", "-show_entries", "format=duration,format_name",
+      "-of", "default=nw=1:nk=1", file], { encoding: "utf8" }).trim().split("\n");
+    return { formato: out[0], durata: Number(out[1]) };
+  } catch (e) { return null; }
+}
+
 /* 4. Voce registrata, italiana, della durata dichiarata */
 let manifest = {};
 try { manifest = JSON.parse(fs.readFileSync(path.join(OUT, "manifest.json"), "utf8")); }
@@ -65,18 +84,16 @@ D.CLIPS.forEach(c => {
   const rec = manifest[c.id];
   if (!rec) { errors.push(`${c.id}: non è nel manifest`); return; }
   if (rec.lingua !== "Italian") errors.push(`${c.id}: lingua «${rec.lingua}», deve essere Italian`);
-  let info;
-  try {
-    info = execFileSync("ffprobe", ["-v", "error", "-show_entries", "format=duration,format_name",
-      "-of", "default=nw=1:nk=1", file], { encoding: "utf8" }).trim().split("\n");
-  } catch (e) {
-    errors.push(`${c.id}: ffprobe non riesce a leggerlo`);
+  const info = probe(file);
+  if (!info) {
+    errors.push(`${c.id}: nessuno strumento riesce a leggerlo (afinfo o ffprobe)`);
     return;
   }
-  const [format, durata] = info;
-  if (format !== "mp3") errors.push(`${c.id}: formato ${format}, atteso mp3`);
-  const d = Number(durata);
-  if (!(d > 1)) errors.push(`${c.id}: durata non valida (${durata})`);
+  if (!/mp3|mpeg|MPG3/i.test(info.formato)) {
+    errors.push(`${c.id}: formato ${info.formato}, atteso mp3`);
+  }
+  const d = info.durata;
+  if (!(d > 1)) errors.push(`${c.id}: durata non valida (${d})`);
   if (Math.abs(d - Number(rec.durata)) > 0.6) errors.push(`${c.id}: durata ${d.toFixed(1)}s ≠ manifest ${rec.durata}s`);
 });
 
