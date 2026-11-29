@@ -72,19 +72,22 @@ app.whenReady().then(async () => {
           imgSeen++;
           if (!(img.complete && img.naturalWidth > 0)) {
             await new Promise(res => {
-              /* 2,5 s e non 0,7: in CI la macchina è occupata dal riadattamento
-                 della schermata e una figura su disco può arrivare dopo */
-              const t = setTimeout(res, 2500);
+              /* 6 s e non 0,7: in CI la macchina è occupata dal riadattamento
+                 della schermata e dal disco lento, e con le clip in più ogni
+                 esercizio carica qualche figura in più. Il controllo resta
+                 «la figura si vede», non «si vede entro mezzo secondo». */
+              const t = setTimeout(res, 6000);
               img.onload = () => { clearTimeout(t); res(); };
               img.onerror = () => { clearTimeout(t); res(); };
             });
           }
-          if (!(img.naturalWidth > 0)) imgMissing++;
+          if (!(img.naturalWidth > 0)) { imgMissing++; if (imgMissing === 1) out.primoMancante = img.getAttribute("src"); }
         }
       }
       out.samples.push({ id, esercizi: list.length, vuoti: empty, immagini: imgSeen, mancanti: imgMissing });
       check("unità " + id + " senza schermate vuote", empty === 0, String(empty));
-      check("unità " + id + " immagini caricate", imgMissing === 0, String(imgMissing));
+      check("unità " + id + " immagini caricate", imgMissing === 0,
+        String(imgMissing) + (imgMissing ? " (" + (out.primoMancante || "?") + ")" : ""));
     }
 
     // Risposta corretta.
