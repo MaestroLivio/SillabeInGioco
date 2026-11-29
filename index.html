@@ -466,7 +466,10 @@ body.theme-night .bottombar{background:linear-gradient(180deg,#26374b,#1d2a3b)}
 }
 .overlay.open{display:flex;animation:fadeUp .2s ease}
 .sheet{
-  background:var(--paper);border-radius:22px;max-width:620px;width:100%;max-height:88vh;overflow:auto;
+  /* 94vh, non 88: su finestre basse (portatile da 768px) il pannello
+     impostazioni sforava di pochi pixel e scorreva, con l'ultima riga
+     tagliata. Così usa lo spazio che c'è e scorre solo se serve davvero. */
+  background:var(--paper);border-radius:22px;max-width:620px;width:100%;max-height:94vh;overflow:auto;
   padding:20px;box-shadow:0 24px 60px rgba(0,0,0,.35);border:3px solid var(--line)
 }
 /* fogli con elenchi lunghi (le tappe del percorso): più larghi, così le colonne
