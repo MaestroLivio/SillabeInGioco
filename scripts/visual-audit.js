@@ -107,11 +107,17 @@ app.whenReady().then(async () => {
   const results = await js(`(() => {
     startLevel(0);
     showResults(3, 20);
-    const stars = document.querySelectorAll("#resultsStars .star");
-    const delays = Array.from(stars).map(s => getComputedStyle(s).animationDelay);
-    return { stars: stars.length, delays, label: document.querySelector("#resultsStars").getAttribute("aria-label") };
+    const stars = Array.from(document.querySelectorAll("#resultsStars .star"));
+    /* Con «Riduci movimento» di sistema la media query dell'app spegne
+       l'animazione (e i ritardi calcolati tornano 0s anche su un runner CI):
+       in quel caso restano validi i ritardi dichiarati dall'app, che sono la
+       scaletta vera delle stelle. */
+    const ridotto = matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const ritardi = stars.map(s => ridotto ? s.style.animationDelay : getComputedStyle(s).animationDelay);
+    return { stars: stars.length, ritardi, ridotto, label: document.querySelector("#resultsStars").getAttribute("aria-label") };
   })()`);
-  check("risultati: tre stelle animate", results.stars === 3 && new Set(results.delays).size === 3, results.delays.join(" "));
+  check("risultati: tre stelle animate", results.stars === 3 && new Set(results.ritardi).size === 3,
+    results.ritardi.join(" ") + (results.ridotto ? " (movimento ridotto di sistema: ritardi dichiarati)" : ""));
   check("risultati: etichetta accessibile", /3 stelle/.test(results.label || ""), results.label);
 
   await js(`showScreen("home")`);
