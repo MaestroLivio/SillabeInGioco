@@ -1,0 +1,101 @@
+#!/usr/bin/env node
+"use strict";
+/**
+ * Controlli sulle clip di spiegazione e riepilogo.
+ *
+ * Verifica che:
+ *  - ogni famiglia di esercizi abbia la clip «spiega» e la clip «riepiloga»;
+ *  - ogni modello di esercizio generato dal percorso trovi la sua clip;
+ *  - ogni clip abbia scene con didascalia e disegno;
+ *  - la voce registrata esista, sia un mp3 valido e duri quanto dice il
+ *    manifest, e che il manifest dichiari la lingua italiana (mai «Auto»);
+ *  - il lettore sia collegato alla pagina e alla cache offline.
+ *
+ * Uso: node scripts/clips/verify.js
+ */
+const fs = require("fs");
+const path = require("path");
+const { execFileSync } = require("child_process");
+
+const ROOT = path.join(__dirname, "..", "..");
+const D = require(path.join(ROOT, "js", "viaggio-clips.js"));
+const V = require(path.join(ROOT, "js", "viaggio-dati.js"));
+const OUT = path.join(ROOT, "audio", "clips");
+const errors = [];
+const notes = [];
+
+/* 1. Coppie di clip per ogni famiglia */
+Object.keys(D.FAMIGLIE).forEach(fam => {
+  ["spiega", "riepiloga"].forEach(tipo => {
+    const id = tipo + "-" + fam;
+    if (!D.BY_ID[id]) errors.push(`Manca la clip ${id} per la famiglia ${fam}`);
+  });
+});
+
+/* 2. Scene leggibili */
+D.CLIPS.forEach(c => {
+  if (!c.titolo) errors.push(`${c.id}: titolo mancante`);
+  if (!c.voce || c.voce.length < 40) errors.push(`${c.id}: testo della voce troppo corto`);
+  if (!Array.isArray(c.scene) || !c.scene.length) errors.push(`${c.id}: nessuna scena`);
+  (c.scene || []).forEach((s, i) => {
+    if (!s.cap) errors.push(`${c.id}: scena ${i + 1} senza didascalia`);
+    if (!s.html || s.html.length < 8) errors.push(`${c.id}: scena ${i + 1} senza disegno`);
+  });
+});
+
+/* 3. Ogni modello generato ha la sua clip */
+const modelli = new Set();
+V.UNITA.forEach(u => {
+  let ex = [];
+  try { ex = V.generaEsercizi(u.id, { alternative: 3 }); } catch (e) { errors.push(`${u.id}: ${e.message}`); }
+  ex.forEach(x => modelli.add(String(x.modello).replace(/-\d+$/, "")));
+});
+const senzaClip = [...modelli].filter(m => !D.clipPer(m, "spiega"));
+if (senzaClip.length) errors.push(`Modelli senza clip: ${senzaClip.join(", ")}`);
+notes.push(`${modelli.size} modelli di esercizio coperti da ${D.CLIPS.length} clip`);
+
+/* 4. Voce registrata, italiana, della durata dichiarata */
+let manifest = {};
+try { manifest = JSON.parse(fs.readFileSync(path.join(OUT, "manifest.json"), "utf8")); }
+catch (e) { errors.push("audio/clips/manifest.json mancante o illeggibile"); }
+
+D.CLIPS.forEach(c => {
+  const file = path.join(OUT, c.id + ".mp3");
+  if (!fs.existsSync(file)) { errors.push(`${c.id}: manca audio/clips/${c.id}.mp3`); return; }
+  const rec = manifest[c.id];
+  if (!rec) { errors.push(`${c.id}: non è nel manifest`); return; }
+  if (rec.lingua !== "Italian") errors.push(`${c.id}: lingua «${rec.lingua}», deve essere Italian`);
+  let info;
+  try {
+    info = execFileSync("ffprobe", ["-v", "error", "-show_entries", "format=duration,format_name",
+      "-of", "default=nw=1:nk=1", file], { encoding: "utf8" }).trim().split("\n");
+  } catch (e) {
+    errors.push(`${c.id}: ffprobe non riesce a leggerlo`);
+    return;
+  }
+  const [format, durata] = info;
+  if (format !== "mp3") errors.push(`${c.id}: formato ${format}, atteso mp3`);
+  const d = Number(durata);
+  if (!(d > 1)) errors.push(`${c.id}: durata non valida (${durata})`);
+  if (Math.abs(d - Number(rec.durata)) > 0.6) errors.push(`${c.id}: durata ${d.toFixed(1)}s ≠ manifest ${rec.durata}s`);
+});
+
+/* 5. Agganci nella pagina e nella cache */
+const html = fs.readFileSync(path.join(ROOT, "index.html"), "utf8");
+if (!html.includes('src="js/viaggio-clips.js"')) errors.push("index.html non carica js/viaggio-clips.js");
+const css = fs.readFileSync(path.join(ROOT, "css", "viaggio.css"), "utf8");
+[".vclip", ".vc-chip", ".vc-slot", ".v-pic-say", ".tl-ask"].forEach(cls => {
+  if (!css.includes(cls)) errors.push(`css/viaggio.css non definisce ${cls}`);
+});
+const sw = fs.readFileSync(path.join(ROOT, "sw.js"), "utf8");
+["./js/viaggio-clips.js", "./audio/clips/manifest.json"].forEach(f => {
+  if (!sw.includes(f)) errors.push(`sw.js non mette in cache ${f}`);
+});
+
+if (errors.length) {
+  console.error("✖ CLIP NON VALIDE");
+  errors.forEach(e => console.error("  · " + e));
+  process.exit(1);
+}
+notes.forEach(n => console.log("· " + n));
+console.log(`✓ CLIP OK — ${D.CLIPS.length} clip, ${Object.keys(D.FAMIGLIE).length} famiglie, voce italiana registrata`);

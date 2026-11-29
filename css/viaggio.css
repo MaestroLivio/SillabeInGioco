@@ -336,3 +336,168 @@ body.viaggio-minuscolo .v-sentence .v-sword,
 body.viaggio-minuscolo .v-syl-static,
 body.viaggio-minuscolo .v-skill,
 body.viaggio-minuscolo .v-name{text-transform:lowercase}
+
+/* ==========================================================================
+   CLIP DI SPIEGAZIONE E RIEPILOGO — motion graphics dentro l'app
+   Tutto è costruito con transform/opacity: nessun layout che si muove.
+   Con «Riduci animazioni», tema di sistema o modalità concentrazione le
+   scene restano ferme e leggibili (classe .is-still).
+   ========================================================================== */
+.vclip{
+  position:fixed;inset:0;z-index:70;display:grid;place-items:center;padding:12px;
+  background:radial-gradient(circle at 50% 30%,rgba(34,54,77,.55),rgba(34,54,77,.78));
+  backdrop-filter:blur(3px)
+}
+.vclip[hidden]{display:none}
+.vclip.is-on{animation:vclipIn .22s ease-out both}
+@keyframes vclipIn{from{opacity:0}to{opacity:1}}
+.vclip-box{
+  width:min(900px,100%);max-height:100%;display:flex;flex-direction:column;gap:8px;
+  background:var(--cream);border:3px solid #fff;border-radius:22px;padding:10px 12px 12px;
+  box-shadow:0 24px 60px -18px rgba(20,40,60,.65);animation:vclipBox .3s cubic-bezier(.2,.9,.3,1.2) both
+}
+@keyframes vclipBox{from{transform:translateY(14px) scale(.97);opacity:.4}to{transform:none;opacity:1}}
+.vclip-head{display:flex;align-items:center;gap:10px}
+.vclip-badge{
+  --vc-col:var(--blue);
+  background:var(--vc-col);color:#fff;font-size:.6rem;font-weight:800;letter-spacing:.08em;
+  text-transform:uppercase;padding:5px 10px;border-radius:999px;white-space:nowrap
+}
+.vclip-badge[data-kind="riepiloga"]{background:var(--orange)}
+.vclip-titles{flex:1;min-width:0}
+.vclip-titles h3{font-size:1rem;line-height:1.15}
+.vclip-titles p{font-size:.68rem;color:var(--ink-soft);font-weight:600}
+.vclip-x{
+  width:40px;height:40px;border-radius:12px;border:2px solid var(--line);background:var(--paper);
+  font-weight:800;font-size:1rem;color:var(--ink)
+}
+.vclip-stage{position:relative;display:flex;flex-direction:column;gap:6px}
+.vclip-screen{
+  position:relative;aspect-ratio:16/9;width:100%;overflow:hidden;border-radius:16px;
+  background:
+    radial-gradient(circle at 82% 12%,rgba(255,210,63,.55) 0 46px,transparent 47px),
+    radial-gradient(circle at 14% 88%,rgba(65,203,176,.30),transparent 62%),
+    linear-gradient(160deg,#dff3ff,#f6fcff 52%,#eafaf1);
+  border:3px solid #fff
+}
+body.theme-night .vclip-screen{background:linear-gradient(160deg,#1e2f46,#243a54 55%,#1c3a39)}
+.vclip-scene{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;padding:12px}
+.vclip-cap{
+  min-height:2.4em;text-align:center;font-weight:800;font-size:.94rem;line-height:1.25;
+  color:var(--ink);margin:0;padding:2px 6px
+}
+.vclip-foot{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.vclip-bar{flex:1;min-width:90px;height:9px;border-radius:999px;background:#dbe9f5;overflow:hidden}
+.vclip-bar i{display:block;height:100%;width:0;border-radius:999px;background:linear-gradient(90deg,var(--mint),var(--blue))}
+.vclip-count{font-size:.68rem;font-weight:800;color:var(--ink-soft);min-width:44px;text-align:right}
+
+/* --- pezzi di scena --- */
+.vc-row{display:flex;align-items:center;justify-content:center;gap:10px;flex-wrap:wrap}
+.vc-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;place-items:center}
+.vc-chip{
+  position:relative;display:inline-grid;place-items:center;min-width:74px;min-height:64px;padding:6px 12px;
+  border-radius:16px;border:3px solid #cfe4f5;background:#fff;color:var(--ink);
+  font-weight:900;font-size:1.6rem;letter-spacing:.02em;
+  box-shadow:0 6px 0 rgba(37,56,77,.10),0 12px 22px -12px rgba(37,56,77,.5)
+}
+.vc-chip.dim{opacity:.42}
+.vc-chip.is-target{border-color:var(--mint);background:#e9fbf5;animation:vcGlow 1.5s ease-in-out infinite;color:#10695c}
+.vc-chip.is-empty{border-style:dashed;border-color:#b9a6f2;color:#7a63c9}
+@keyframes vcGlow{0%,100%{box-shadow:0 6px 0 rgba(37,56,77,.10),0 0 0 0 rgba(65,203,176,.45)}50%{box-shadow:0 6px 0 rgba(37,56,77,.10),0 0 0 12px rgba(65,203,176,0)}}
+.vc-slot{
+  display:inline-grid;place-items:center;min-width:80px;min-height:64px;padding:6px 12px;border-radius:14px;
+  border:3px dashed #c3d7e8;background:rgba(255,255,255,.65);color:var(--ink-soft);font-weight:900;font-size:1.35rem
+}
+.vc-slot.filled{border-style:solid;border-color:var(--mint);background:#fff;color:var(--ink)}
+.vc-pic{
+  display:flex;flex-direction:column;align-items:center;gap:4px;margin:0;padding:8px 14px;border-radius:18px;
+  background:#fff;border:3px solid #fff;box-shadow:0 10px 24px -14px rgba(37,56,77,.6)
+}
+.vc-pic .vc-emoji{font-size:3.4rem;line-height:1}
+.vc-pic figcaption{font-weight:900;font-size:.9rem;letter-spacing:.06em;color:var(--ink-soft)}
+.vc-pic.vc-pic-xl .vc-emoji{font-size:5rem}
+.vc-pic.vc-pic-sm{padding:4px 10px}
+.vc-pic.vc-pic-sm .vc-emoji{font-size:2.2rem}
+.vc-pic.vc-pic-sm figcaption{font-size:.72rem}
+.vc-card{
+  display:grid;place-items:center;min-width:104px;min-height:76px;padding:8px 12px;border-radius:16px;
+  background:#fff;border:3px solid #e4eef7;font-size:1.6rem;font-weight:900;color:var(--ink)
+}
+.vc-card.back{background:linear-gradient(150deg,#9b7bf0,#6d52c8);border-color:#fff;color:rgba(255,255,255,.75);font-size:1.8rem}
+.vc-card.pick{border-color:var(--sun);background:#fffbe8;box-shadow:0 0 0 6px rgba(255,210,63,.22)}
+.vc-card.pair{border-color:var(--green);background:#eaf9ee}
+.vc-card.dim{opacity:.5}
+.vc-step{
+  display:inline-flex;align-items:center;gap:8px;padding:8px 12px;border-radius:999px;background:#fff;
+  border:2px solid var(--line);font-weight:800;font-size:.8rem;color:var(--ink)
+}
+.vc-step b{
+  width:24px;height:24px;border-radius:50%;display:grid;place-items:center;background:var(--blue);color:#fff;font-size:.72rem
+}
+.vc-ear{position:relative;font-size:4.4rem;line-height:1}
+.vc-ear i{
+  position:absolute;inset:-10px;border:3px solid rgba(63,142,230,.5);border-radius:50%;opacity:0;
+  animation:vclRing 2.4s ease-out infinite
+}
+.vc-ear i:nth-child(2){animation-delay:.8s}
+.vc-ear i:nth-child(3){animation-delay:1.6s}
+@keyframes vclRing{0%{transform:scale(.6);opacity:.7}100%{transform:scale(1.5);opacity:0}}
+.vc-speaker{font-size:2rem;animation:vclNudge 1.6s ease-in-out infinite}
+@keyframes vclNudge{0%,100%{transform:scale(1)}50%{transform:scale(1.12)}}
+.vc-tap{
+  position:absolute;right:-10px;bottom:-14px;width:30px;height:30px;border-radius:50%;
+  background:radial-gradient(circle,rgba(255,255,255,.95) 0 32%,rgba(255,161,46,.9) 33% 62%,rgba(255,161,46,0) 63%);
+  box-shadow:0 0 0 3px rgba(255,255,255,.8)
+}
+.vc-check{font-size:2.6rem;font-weight:900;color:var(--green);animation:vclPop .5s cubic-bezier(.2,.9,.3,1.4) both}
+.vc-clap{font-size:2.6rem;line-height:1}
+.vc-train{font-size:2.4rem}
+.vc-scene .anim{animation:vclPop .55s cubic-bezier(.2,.9,.3,1.25) both;animation-delay:var(--d,0s)}
+@keyframes vclPop{from{transform:translateY(12px) scale(.86);opacity:0}to{transform:none;opacity:1}}
+
+/* Riduci animazioni / concentrazione: scene ferme, didascalie leggibili. */
+.vclip.is-still .vclip-scene .anim,
+.vclip.is-still .vc-chip.is-target,
+.vclip.is-still .vc-speaker,
+.vclip.is-still .vc-ear i{animation:none !important}
+body.reduce-motion .vclip-box,
+body.reduce-motion .vclip.is-on{animation:none !important}
+body.focus-mode .vclip{backdrop-filter:none}
+
+@media (max-width:640px){
+  .vclip-box{padding:8px}
+  .vc-chip{min-width:58px;min-height:52px;font-size:1.25rem}
+  .vc-slot{min-width:62px;min-height:52px;font-size:1.1rem}
+  .vc-pic.vc-pic-xl .vc-emoji{font-size:3.6rem}
+  .vc-card{min-width:78px;min-height:60px;font-size:1.2rem}
+  .vclip-cap{font-size:.84rem}
+}
+
+/* ==========================================================================
+   PITTOGRAMMI E SCRITTURA FACOLTATIVA
+   - .v-pic-say: l'altoparlante della figura, sempre disponibile;
+   - .v-type-ask / .tl-ask: la proposta di scrivere la parola composta.
+   ========================================================================== */
+.v-pic{position:relative;display:inline-block;margin:0;max-width:100%}
+.v-pic > img{display:block;max-width:100%;height:auto;border-radius:12px}
+.v-pic .v-pic-say{
+  position:absolute;right:-8px;bottom:-8px;width:44px;height:44px;border-radius:50%;
+  display:grid;place-items:center;font-size:1.05rem;line-height:1;
+  background:linear-gradient(180deg,#fff,#eaf5ff);border:2px solid var(--blue-l);
+  box-shadow:0 4px 0 rgba(42,99,168,.28),0 8px 16px -8px rgba(37,56,77,.55);
+  color:var(--ink);cursor:pointer;z-index:3
+}
+.v-pic .v-pic-say:hover{border-color:var(--blue)}
+.v-pic .v-pic-say.ping{animation:picSay .42s ease-out}
+@keyframes picSay{0%{transform:scale(1)}40%{transform:scale(1.18)}100%{transform:scale(1)}}
+body.reduce-motion .v-pic .v-pic-say.ping{animation:none}
+
+.v-type-ask,.tl-ask{
+  display:flex;align-items:center;justify-content:center;gap:8px;flex-wrap:wrap;
+  margin-top:10px;padding:10px 12px;border-radius:16px;
+  background:linear-gradient(180deg,#fffdf7,#fff3dc);border:3px solid #f2d29a
+}
+.v-type-ask[hidden],.tl-ask[hidden]{display:none!important}
+.v-type-q,.tl-ask-q{font-weight:800;font-size:.88rem;color:var(--ink)}
+.v-type-acts,.tl-ask-acts{display:flex;gap:6px;flex-wrap:wrap}
+body.theme-night .v-type-ask,body.theme-night .tl-ask{background:#2b3730;border-color:#6f6236}

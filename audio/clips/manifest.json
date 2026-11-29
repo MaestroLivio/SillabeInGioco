@@ -1,0 +1,134 @@
+{
+  "spiega-ascolto": {
+    "file": "audio/clips/spiega-ascolto.mp3",
+    "durata": 11.26,
+    "lingua": "Italian",
+    "voce": "VoiceStudio · VOCE CHR-05 Nora"
+  },
+  "riepiloga-ascolto": {
+    "file": "audio/clips/riepiloga-ascolto.mp3",
+    "durata": 9.86,
+    "lingua": "Italian",
+    "voce": "VoiceStudio · VOCE CHR-05 Nora"
+  },
+  "spiega-iniziale": {
+    "file": "audio/clips/spiega-iniziale.mp3",
+    "durata": 9.22,
+    "lingua": "Italian",
+    "voce": "VoiceStudio · VOCE CHR-05 Nora"
+  },
+  "riepiloga-iniziale": {
+    "file": "audio/clips/riepiloga-iniziale.mp3",
+    "durata": 10.58,
+    "lingua": "Italian",
+    "voce": "VoiceStudio · VOCE CHR-05 Nora"
+  },
+  "spiega-finale": {
+    "file": "audio/clips/spiega-finale.mp3",
+    "durata": 8.95,
+    "lingua": "Italian",
+    "voce": "VoiceStudio · VOCE CHR-05 Nora"
+  },
+  "riepiloga-finale": {
+    "file": "audio/clips/riepiloga-finale.mp3",
+    "durata": 9.12,
+    "lingua": "Italian",
+    "voce": "VoiceStudio · VOCE CHR-05 Nora"
+  },
+  "spiega-caccia": {
+    "file": "audio/clips/spiega-caccia.mp3",
+    "durata": 11.21,
+    "lingua": "Italian",
+    "voce": "VoiceStudio · VOCE CHR-05 Nora"
+  },
+  "riepiloga-caccia": {
+    "file": "audio/clips/riepiloga-caccia.mp3",
+    "durata": 9.58,
+    "lingua": "Italian",
+    "voce": "VoiceStudio · VOCE CHR-05 Nora"
+  },
+  "spiega-completa": {
+    "file": "audio/clips/spiega-completa.mp3",
+    "durata": 10.78,
+    "lingua": "Italian",
+    "voce": "VoiceStudio · VOCE CHR-05 Nora"
+  },
+  "riepiloga-completa": {
+    "file": "audio/clips/riepiloga-completa.mp3",
+    "durata": 9.72,
+    "lingua": "Italian",
+    "voce": "VoiceStudio · VOCE CHR-05 Nora"
+  },
+  "spiega-treno": {
+    "file": "audio/clips/spiega-treno.mp3",
+    "durata": 9.79,
+    "lingua": "Italian",
+    "voce": "VoiceStudio · VOCE CHR-05 Nora"
+  },
+  "riepiloga-treno": {
+    "file": "audio/clips/riepiloga-treno.mp3",
+    "durata": 8.06,
+    "lingua": "Italian",
+    "voce": "VoiceStudio · VOCE CHR-05 Nora"
+  },
+  "spiega-memory": {
+    "file": "audio/clips/spiega-memory.mp3",
+    "durata": 11.45,
+    "lingua": "Italian",
+    "voce": "VoiceStudio · VOCE CHR-05 Nora"
+  },
+  "riepiloga-memory": {
+    "file": "audio/clips/riepiloga-memory.mp3",
+    "durata": 8.5,
+    "lingua": "Italian",
+    "voce": "VoiceStudio · VOCE CHR-05 Nora"
+  },
+  "spiega-segmenta": {
+    "file": "audio/clips/spiega-segmenta.mp3",
+    "durata": 6.67,
+    "lingua": "Italian",
+    "voce": "VoiceStudio · VOCE CHR-05 Nora"
+  },
+  "riepiloga-segmenta": {
+    "file": "audio/clips/riepiloga-segmenta.mp3",
+    "durata": 8.16,
+    "lingua": "Italian",
+    "voce": "VoiceStudio · VOCE CHR-05 Nora"
+  },
+  "spiega-posizione": {
+    "file": "audio/clips/spiega-posizione.mp3",
+    "durata": 8.45,
+    "lingua": "Italian",
+    "voce": "VoiceStudio · VOCE CHR-05 Nora"
+  },
+  "riepiloga-posizione": {
+    "file": "audio/clips/riepiloga-posizione.mp3",
+    "durata": 9.43,
+    "lingua": "Italian",
+    "voce": "VoiceStudio · VOCE CHR-05 Nora"
+  },
+  "spiega-frase": {
+    "file": "audio/clips/spiega-frase.mp3",
+    "durata": 9.19,
+    "lingua": "Italian",
+    "voce": "VoiceStudio · VOCE CHR-05 Nora"
+  },
+  "riepiloga-frase": {
+    "file": "audio/clips/riepiloga-frase.mp3",
+    "durata": 6.29,
+    "lingua": "Italian",
+    "voce": "VoiceStudio · VOCE CHR-05 Nora"
+  },
+  "spiega-famiglia": {
+    "file": "audio/clips/spiega-famiglia.mp3",
+    "durata": 11.09,
+    "lingua": "Italian",
+    "voce": "VoiceStudio · VOCE CHR-05 Nora"
+  },
+  "riepiloga-famiglia": {
+    "file": "audio/clips/riepiloga-famiglia.mp3",
+    "durata": 8.42,
+    "lingua": "Italian",
+    "voce": "VoiceStudio · VOCE CHR-05 Nora"
+  }
+}

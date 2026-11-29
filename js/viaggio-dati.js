@@ -300,7 +300,7 @@
   P("sofa", "SOFÀ", "SO-FÀ", "@🛋️", "oggetti", 1, { alt: "Un divano" });
 
   P("sugo", "SUGO", "SU-GO", "@🥫", "cibo", 1, { alt: "Un barattolo di sugo" });
-  P("susina", "SUSINA", "SU-SI-NA", "@🫐", "cibo", 1, { alt: "Una susina" });
+  P("susina", "SUSINA", "SU-SI-NA", "@🍑", "cibo", 1, { alt: "Una susina" });
   P("sughero", "SUGHERO", "SU-GHE-RO", "@🍾", "oggetti", 2, { alt: "Un tappo di sughero" });
 
   /* --- Livello 2 · N --- */
@@ -388,7 +388,7 @@
   P("viso", "VISO", "VI-SO", "@😊", "corpo", 1, { alt: "Un viso sorridente" });
 
   P("volo", "VOLO", "VO-LO", "@✈️", "trasporti", 1, { alt: "Un aereo in volo" });
-  P("volante", "VOLANTE", "VO-LAN-TE", "@🕹️", "oggetti", 2, { alt: "Un volante" });
+  P("volante", "VOLANTE", "VO-LAN-TE", "@🛞", "oggetti", 2, { alt: "Un volante" });
   P("voce", "VOCE", "VO-CE", "@🗣️", "corpo", 1, { alt: "Una voce che parla" });
 
   P("vuvuzela", "VUVUZELA", "VU-VU-ZE-LA", "@📯", "oggetti", 2, { alt: "Una vuvuzela" });
@@ -463,7 +463,7 @@
   P("corona", "CORONA", "CO-RO-NA", "@👑", "oggetti", 1, { alt: "Una corona" });
   P("cono", "CONO", "CO-NO", "@🍦", "cibo", 1, { alt: "Un cono gelato" });
 
-  P("cubo", "CUBO", "CU-BO", "@🧊", "oggetti", 1, { alt: "Un cubo" });
+  P("cubo", "CUBO", "CU-BO", "@📦", "oggetti", 1, { alt: "Un cubo" });
   P("cucina", "CUCINA", "CU-CI-NA", "@🍳", "luoghi", 1, { alt: "Una cucina" });
 
   P("cena", "CENA", "CE-NA", "@🍽️", "cibo", 1, { alt: "Una tavola apparecchiata per cena" });
@@ -553,8 +553,8 @@
   P("scia", "SCIA", "SCIA", "@🌊", "natura", 2, { alt: "La scia di una barca" });
   P("sciopero", "SCIOPERO", "SCIO-PE-RO", "@✊", "azioni", 2, { alt: "Uno sciopero" });
   P("sciogliere", "SCIOGLIERE", "SCIO-GLIE-RE", "@💧", "azioni", 2, { alt: "Ghiaccio che si scioglie" });
-  P("sciupare", "SCIUPARE", "SCIU-PA-RE", "@🧥", "azioni", 2, { alt: "Un vestito sciupato" });
-  P("asciugamano", "ASCIUGAMANO", "A-SCIU-GA-MA-NO", "@🧻", "oggetti", 1, { alt: "Un asciugamano" });
+  P("sciupare", "SCIUPARE", "SCIU-PA-RE", "@💔", "azioni", 2, { alt: "Un cuore spezzato: qualcosa si è sciupato" });
+  P("asciugamano", "ASCIUGAMANO", "A-SCIU-GA-MA-NO", "@🧖", "oggetti", 1, { alt: "Un asciugamano, dopo la doccia" });
 
   P("scienza", "SCIENZA", "SCIEN-ZA", "@🔬", "scuola", 2, { alt: "Un microscopio: la scienza", nota: "SCIE è un trigramma, non una sillaba: SCIEN-ZA." });
   P("scienziato", "SCIENZIATO", "SCIEN-ZIA-TO", "@👨‍🔬", "persone", 2, { alt: "Uno scienziato", nota: "SCIE è un trigramma." });
@@ -602,7 +602,7 @@
   P("emblema", "EMBLEMA", "EM-BLE-MA", "@🏅", "oggetti", 2, { alt: "Un emblema" });
   P("emporio", "EMPORIO", "EM-PO-RIO", "@🏪", "luoghi", 2, { alt: "Un emporio" });
 
-  P("imbuto", "IMBUTO", "IM-BU-TO", "@🫙", "oggetti", 1, { alt: "Un imbuto" });
+  P("imbuto", "IMBUTO", "IM-BU-TO", "@🫗", "oggetti", 1, { alt: "Un imbuto" });
   P("impronta", "IMPRONTA", "IM-PRON-TA", "@👣", "natura", 1, { alt: "Un'impronta" });
 
   P("ombra", "OMBRA", "OM-BRA", "@🌑", "natura", 1, { alt: "Un'ombra" });
@@ -714,7 +714,7 @@
   P("classe", "CLASSE", "CLAS-SE", "@🏫", "scuola", 1, { alt: "Una classe" });
   P("clima", "CLIMA", "CLI-MA", "@🌤️", "natura", 2, { alt: "Il clima" });
   P("clown", "CLOWN", "CLOWN", "@🤡", "persone", 1, { alt: "Un clown" });
-  P("flauto", "FLAUTO", "FLAU-TO", "@🎶", "oggetti", 1, { alt: "Un flauto" });
+  P("flauto", "FLAUTO", "FLAU-TO", "@🪈", "oggetti", 1, { alt: "Un flauto" });
   P("flora", "FLORA", "FLO-RA", "@🌸", "natura", 2, { alt: "La flora" });
   P("flusso", "FLUSSO", "FLUS-SO", "@🌊", "natura", 2, { alt: "Un flusso d'acqua" });
   P("globo", "GLOBO", "GLO-BO", "@🌍", "natura", 1, { alt: "Un globo" });

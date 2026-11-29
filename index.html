@@ -3831,8 +3831,9 @@ function checkWordCompletion() {
   $("#wordsWordBig").textContent = w.word;
   $("#wordsMascotText").textContent = `Hai formato «${w.word}»! Complimenti.`;
   setTimeout(() => speakWord(w), 420);
-  /* finita la composizione, si scrive: è il passo successivo dell'esercizio */
-  scheduleTyping(
+  /* finita la composizione, si PROPONE di scrivere: il passo in più è
+     facoltativo e lo decide il bambino (tastiera vera o a schermo). */
+  askTyping(
     { target: w.word, area: "words", img: w.img, emoji: w.emo[0], label: "parola" },
     () => W.completed && currentWord() === w &&
       document.querySelector("#screen-words").classList.contains("active")
@@ -4424,7 +4425,8 @@ const TYPE = {
   img: 0,
   emoji: "🔤",
   label: "parola",
-  group: "parole"      // gruppo audio per rileggere il bersaglio
+  group: "parole",     // gruppo audio per rileggere il bersaglio
+  onDone: null         // richiamata per le aree senza registro (viaggio)
 };
 
 /* ===== Tastiera flottante ===== */
@@ -4633,13 +4635,21 @@ function toggleOskMin() {
 function typingPrepare(opts) {
   const lab = $("#typelab");
   if (!lab) return;
-  const area = opts.area === "syll" ? "syll" : "words";
-  const screen = document.querySelector(area === "words" ? "#screen-words" : "#screen-syll");
+  const area = opts.area === "syll" ? "syll" : opts.area === "viaggio" ? "viaggio" : "words";
+  const screen = document.querySelector(area === "words" ? "#screen-words" : area === "syll" ? "#screen-syll" : "#screen-viaggio");
   if (!screen) return;
-  const bar = screen.querySelector(".bottombar");
-  screen.insertBefore(lab, bar || null);
+  hideTypingAsk();
+  if (area === "viaggio") {
+    /* nel viaggio il pannello sta sotto la testata, non in fondo alla pagina */
+    const view = screen.querySelector("#viaggioView");
+    screen.insertBefore(lab, view || null);
+  } else {
+    const bar = screen.querySelector(".bottombar");
+    screen.insertBefore(lab, bar || null);
+  }
 
   TYPE.active = true;
+  TYPE.onDone = typeof opts.onDone === "function" ? opts.onDone : null;
   TYPE.target = String(opts.target || "").toLowerCase();
   TYPE.typed = "";
   TYPE.done = false;
@@ -4679,7 +4689,9 @@ function typingPrepare(opts) {
   renderTyped();
   setTypingFeedback("Tocca le lettere sulla tastiera. Puoi correggere con ⌫.", "");
   announce(`Adesso scrivi «${TYPE.target}» con la tastiera.`);
-  openOsk();
+  /* La tastiera a schermo è una scelta: con `osk:false` resta chiusa e si
+     scrive con la tastiera del dispositivo. */
+  if (opts.osk !== false) openOsk();
   scheduleFit();
 }
 
@@ -4773,6 +4785,10 @@ function checkTyping() {
 }
 
 function recordTyped() {
+  if (TYPE.area === "viaggio") {
+    if (typeof TYPE.onDone === "function") TYPE.onDone(TYPE.target);
+    return;
+  }
   if (TYPE.area === "words") {
     const w = currentWord();
     if (!w) return;
@@ -4796,6 +4812,8 @@ function recordTyped() {
 function stopTyping(hideOsk) {
   TYPE.active = false;
   TYPE.done = false;
+  TYPE.onDone = null;
+  hideTypingAsk();
   const app = document.querySelector(".app");
   if (app) app.classList.remove("typing-mode");
   const lab = $("#typelab");
@@ -4808,6 +4826,7 @@ function stopTyping(hideOsk) {
 function advanceTyping() {
   const area = TYPE.area;
   stopTyping(true);
+  if (area === "viaggio") { toast("Bravissimo: la parola è composta e anche scritta! 🎉"); return; }
   if (area === "words") {
     if (W.index < WORDS.length - 1) startWord(W.index + 1);
     else toast("Hai scritto tutte le parole! 🎉");
@@ -4870,6 +4889,49 @@ function scheduleTyping(opts, doneCheck) {
     if (!doneCheck()) return;
     typingPrepare(opts);
   }, 1150);
+}
+
+/** Propone la scrittura dopo la composizione: si può accettare o saltare.
+    Due strade, la tastiera del dispositivo o quella sullo schermo. */
+function askTyping(opts, doneCheck) {
+  setTimeout(() => {
+    if (!doneCheck()) return;
+    const host = opts.area === "syll" ? $("#screen-syll") : $("#screen-words");
+    if (!host) return;
+    let ask = $("#tlAsk");
+    if (!ask) {
+      ask = el("div", "tl-ask");
+      ask.id = "tlAsk";
+      ask.setAttribute("role", "region");
+      ask.setAttribute("aria-label", "Scrivere la parola con la tastiera");
+    }
+    host.appendChild(ask);
+    ask.hidden = false;
+    ask.innerHTML = `<span class="tl-ask-q"></span>
+      <span class="tl-ask-acts">
+        <button class="btn primary small" type="button" data-mode="key">Scrivo con la tastiera</button>
+        <button class="btn ghost small" type="button" data-mode="osk">⌨️ Tastiera sullo schermo</button>
+        <button class="btn ghost small" type="button" data-mode="no">No, avanti</button>
+      </span>`;
+    ask.querySelector(".tl-ask-q").textContent = `✍️ Vuoi scrivere «${opts.target}»?`;
+    ask.querySelectorAll("button").forEach(b => {
+      b.onclick = () => {
+        const mode = b.dataset.mode;
+        hideTypingAsk();
+        if (mode === "no") { toast("Va bene: la scrittura resta lì quando vuoi 🙂"); return; }
+        typingPrepare(Object.assign({}, opts, { osk: mode === "osk" }));
+      };
+    });
+    announce(`Vuoi scrivere ${opts.target} con la tastiera?`);
+    scheduleFit();
+  }, 900);
+}
+
+function hideTypingAsk() {
+  const ask = $("#tlAsk");
+  if (!ask) return;
+  ask.hidden = true;
+  ask.innerHTML = "";
 }
 
 function initTypingControls() {
@@ -6057,6 +6119,7 @@ if ("serviceWorker" in navigator && location.protocol.startsWith("http")) {
 }
 </script>
 <script src="js/viaggio-dati.js"></script>
+<script src="js/viaggio-clips.js"></script>
 <script src="js/viaggio.js"></script>
 </body>
 </html>

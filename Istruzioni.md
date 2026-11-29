@@ -62,6 +62,19 @@ percorso fonico-sillabico completo.
    💡 per l'aiuto. Non ci sono limiti di tempo e non si perdono punti.
 4. **Le frasi delle sillabe**: ascolta, completa, costruisci o inventa. La
    lettura a pezzi illumina ogni sillaba mentre viene pronunciata.
+4b. **Le clip 🎬**: nella scheda dell'unità, sotto il titolo, c'è la riga
+   **«Guarda come si fa»**. Per ogni tipo di esercizio ci sono due clip brevi:
+   ▶ **Spiegazione** (come si gioca, prima di iniziare) e 🎬 **Riepilogo** (che
+   cosa resta da ricordare, dopo aver giocato). Si aprono anche dal pulsante
+   **🎬 Come si fa** durante un esercizio e dal **🎬 Riepilogo** a fine sessione.
+   Le clip hanno la voce italiana registrata, le didascalie scritte e il pulsante
+   ⟲ per rivederle; durano pochi secondi e non richiedono internet.
+4c. **Ascoltare una figura**: ogni pittogramma ha un piccolo **🔊** in basso a
+   destra. Dice che cosa rappresenta la figura, senza dare la risposta. Serve
+   quando un disegno può somigliare a un'altra cosa.
+4d. **Scrivere la parola composta (facoltativo)**: alla fine del treno delle
+   sillabe l'app chiede «Vuoi scrivere la parola?». Si può scegliere la tastiera
+   del dispositivo, la **tastiera sullo schermo**, oppure «No, grazie».
 5. **Giochi**: mercato, bosco, trenino, pesca, ponte, detective, famiglie.
 6. **Pannello insegnante** (🎓, PIN predefinito `1234`): selezione unità, ordine
    famiglie, alternative, tipologie, soglia, percorso semplificato, parole/immagini/audio personali,
@@ -232,10 +245,17 @@ una sola grafia è giusta, e dopo la risposta la voce rilegge la parola intera.
 
 ### 5c. Scrivere la parola: la tastiera flottante (novità 2.6.0)
 
-L'esercizio non finisce con la composizione: **dopo aver messo a posto le lettere
-(o le sillabe) si scrive la parola**. Il passaggio è automatico, circa un secondo
-dopo il completamento, e si può richiamare in qualsiasi momento con **⌨️ TASTIERA**
-(che, prima della composizione, spiega perché la tastiera non serve ancora).
+Dopo aver messo a posto le lettere (o le sillabe), l'app **propone** di scrivere
+la parola: è un passo facoltativo, non un obbligo. Circa un secondo dopo il
+completamento compare la domanda «Vuoi scrivere «…»?» con tre scelte:
+
+- **Scrivo con la tastiera** — si usa la tastiera del dispositivo (o quella del
+  computer), senza aprire altri pannelli;
+- **⌨️ Tastiera sullo schermo** — si apre la tastiera flottante dell'app;
+- **No, avanti** — si passa oltre senza penalità.
+
+La scrittura resta richiamabile in qualsiasi momento con **⌨️ TASTIERA** (che,
+prima della composizione, spiega perché la tastiera non serve ancora).
 
 - Il pannello mostra la figura, la parola da scrivere e una casella per ogni lettera.
 - Si tocca una lettera sulla tastiera e la casella si riempie: **verde** se è giusta,

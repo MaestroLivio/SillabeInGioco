@@ -100,9 +100,10 @@ const onDisk = [];
   for (const e of fs.readdirSync(d, { withFileTypes: true })) {
     const p = path.join(d, e.name);
     if (e.isDirectory()) {
-      /* audio/fonemi/ non è indicizzato da questo manifest: ha il suo indice
-         (js/fonemi.js) e il suo test (`npm run test:fonemi`). Non è orfano. */
-      if (e.name === "fonemi") continue;
+      /* audio/fonemi/ e audio/clips/ non sono indicizzate da questo manifest:
+         hanno il loro indice (js/fonemi.js, audio/clips/manifest.json) e il
+         loro test (test:fonemi, test:clips). Non sono file orfani. */
+      if (e.name === "fonemi" || e.name === "clips") continue;
       walk(p);
     } else if (p.endsWith(".mp3")) onDisk.push(path.resolve(p));
   }

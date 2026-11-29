@@ -4,6 +4,38 @@ Tutte le modifiche rilevanti di questo progetto sono documentate in questo file.
 Il formato segue [Keep a Changelog](https://keepachangelog.com/it/1.1.0/) e il progetto
 usa il [Versionamento Semantico](https://semver.org/lang/it/).
 
+## [2.10.0] — 2026-11-29
+
+### Aggiunto
+- **22 clip di spiegazione e di riepilogo** per il viaggio delle sillabe. Ogni
+  famiglia di esercizi (ascolto, sillaba iniziale, finale, caccia, completa,
+  treno, memory, segmentazione, posizione, frasi, famiglie) ha la sua clip
+  «come si fa» — da vedere prima di giocare — e la sua clip «cosa ricordare»,
+  che chiude la sessione. Le scene sono motion graphics disegnate con gli
+  stessi materiali dell'app (tessere, caselle, figure, passaggi di voce) e
+  didascalie sincronizzate con la durata reale dell'audio.
+- **Voci italiane registrate con VoiceStudio** (`npm run clips`), lingua
+  impostata esplicitamente su `Italian` e non lasciata in «Auto»; i file
+  stanno in `audio/clips/` con il manifest delle durate, quindi le clip
+  funzionano anche offline.
+- **Un altoparlante su ogni pittogramma.** Le figure degli esercizi hanno un
+  pulsante 🔊 che dice che cosa rappresentano: ascoltare la figura non sceglie
+  la risposta e non fa perdere punti. Così un disegno ambiguo non blocca più
+  il bambino, che può sempre farsi dire di che cosa si tratta.
+- **La scrittura dopo la composizione è facoltativa.** In «Formazione di
+  parole» l'app chiede se si vuole scrivere la parola appena composta e offre
+  due strade: la tastiera del dispositivo o quella a schermo. La stessa
+  proposta arriva alla fine del treno delle sillabe nel viaggio.
+- **Verifica dedicata `npm run test:clips`**: copertura di tutti i modelli di
+  esercizio, scene con didascalia, mp3 presenti, durata coerente col manifest,
+  lingua italiana e presenza nella cache offline.
+
+### Corretto
+- **Sette schede illustrate mostravano un oggetto diverso dalla parola**:
+  FLAUTO (note musicali), CUBO (cubetto di ghiaccio), SUSINA (mirtillo),
+  IMBUTO (barattolo), ASCIUGAMANO (carta igienica), SCIUPARE (giacca) e
+  VOLANTE (joystick). Ora il pittogramma corrisponde alla parola.
+
 ## [2.9.0] — 2026-11-29
 
 ### Aggiunto

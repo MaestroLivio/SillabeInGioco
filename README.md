@@ -169,6 +169,17 @@ percorsi individualizzati) e non sostituisce i percorsi esistenti.
   frasi, risultati, CSV/PDF e azzeramento per unità.
 - **Progressi per profilo e per competenza**, ripasso consigliato, soglia di
   acquisizione configurabile (predefinita 80%).
+- **22 clip di spiegazione e riepilogo** in motion graphics: ogni famiglia di
+  esercizi ha la sua clip «come si fa» e la sua clip «cosa ricordare». Sono
+  animate dentro l'app (tessere, caselle, figure), con voce italiana registrata
+  e didascalie sincronizzate; si aprono dalla scheda dell'unità, dal pulsante
+  🎬 durante il gioco e dal riepilogo di fine sessione.
+- **Ogni pittogramma si può ascoltare**: le figure degli esercizi hanno un
+  altoparlante dedicato che dice che cosa rappresentano, senza scegliere la
+  risposta.
+- **Scrivere la parola composta è facoltativo**: dopo il treno delle sillabe
+  l'app propone la scrittura con la tastiera del dispositivo o con quella a
+  schermo, e si può saltare senza penalità.
 - **Offline** come il resto dell'app; audio preregistrato con voce italiana e
   fallback alla sintesi di sistema.
 
@@ -329,15 +340,17 @@ non `file://`.
 | `npm run audio -- --only=syl` | Rigenera solo un gruppo (`syl`, `frasi`, `frasiViaggio`, `parole`, `ui`) |
 | `npm run illustrations:parole` | Genera le schede SVG delle parole del viaggio (emoji + cornice) |
 | `npm run test:viaggio` | Valida contenuti e generatore del viaggio: sillabazioni, immagini, frasi, ≥12 esercizi per unità, trappole, audio |
+| `npm run clips` | Registra con VoiceStudio le voci delle 22 clip (lingua impostata su italiano, non «Auto») in `audio/clips/` |
+| `npm run test:clips` | Verifica le clip: copertura dei modelli, scene con didascalia, mp3 presenti, durata dichiarata, lingua italiana, cache offline |
 | `npm run test:viaggio:ui` | Audit Electron del viaggio: mappa, unità, esercizi, memoria, treno, frasi, pannello docente |
 | `npm run test:audio` | Verifica i clip: copertura di sillabe/frasi/parole, durate, file orfani |
 | `npm run test:pronuncia` | Controlla che le sillabe critiche non siano compitate lettera per lettera |
-| `npm run test:release -- v2.9.0` | Scarica gli artefatti pubblicati e verifica che contengano le 67 illustrazioni e i clip audio dichiarati dal manifest |
+| `npm run test:release -- v2.10.0` | Scarica gli artefatti pubblicati e verifica che contengano le 67 illustrazioni e i clip audio dichiarati dal manifest |
 | `npm run test:smoke` | Smoke test headless Electron: schermate, laboratorio parole, suoni, impostazioni e accesso al viaggio |
 | `npm run test:levels` | Audit dei 40 livelli: illustrazione, caselle, tessere, distrattori |
 | `npm run test:layout` | Audit di layout: overflow, barra inferiore, target ≥ 40 px, resa illustrazione |
 | `npm run test:visual` | Audit visivo strutturale: composizione della home, cielo, mascotte, TV 16:9, ambienti, modalità concentrazione |
-| `npm test` | Esegue validazione + viaggio + illustrazioni + audio + pronuncia + smoke + livelli + layout (usato dalla CI) |
+| `npm test` | Esegue validazione + viaggio + clip + illustrazioni + audio + pronuncia + smoke + livelli + layout + audit visivo (usato dalla CI) |
 | `npm run icons` | Rigenera tutte le icone PNG da `build/icon.svg` |
 | `npm run icons:native` | Genera `icon.icns` (macOS) e `icon.ico` (Windows) |
 | `npm run screenshots` | Cattura le 12 schermate in `build/screenshots/` |
@@ -366,9 +379,15 @@ SillabeInGioco/
 │   ├── syl/                    # 182 sillabe e lettere
 │   ├── frasi/                  # 40 frasi complete (01.mp3 … 40.mp3)
 │   ├── parole/                 # 163 parole degli esercizi
+│   ├── clips/                  # 22 voci delle clip «spiega» e «riepiloga» + manifest
 │   └── ui/                     # Battute fisse dell'interfaccia
+├── js/
+│   ├── viaggio-dati.js         # Contenuti e generatore di esercizi del viaggio
+│   ├── viaggio-clips.js        # Scene e lettore delle clip (motion graphics)
+│   └── viaggio.js              # Interfaccia e sessione del viaggio
 ├── scripts/illustrations/      # Generatore vettoriale delle scene (draw, props, scenes)
 ├── scripts/audio/              # Estrazione testi, sintesi neurale, verifica pronuncia
+├── scripts/clips/              # Registrazione (VoiceStudio) e verifica delle clip
 ├── desktop/
 │   ├── main.js                 # Processo principale Electron (finestra, menu, permessi)
 │   └── preload.js              # Bridge sicuro contextIsolation

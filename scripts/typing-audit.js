@@ -64,6 +64,12 @@ app.whenReady().then(async () => {
       placeWordUnit(slotEl, s, data);
     });
     await sleep(1600);
+    /* La scrittura è una proposta: prima compare la domanda, poi si sceglie.
+       Qui si prende la strada della tastiera sullo schermo. */
+    const ask = document.querySelector('#tlAsk');
+    const askVisible = !!(ask && !ask.hidden && ask.querySelectorAll('button').length === 3);
+    if (askVisible) ask.querySelector('button[data-mode="osk"]').click();
+    await sleep(650);
     const lab = document.querySelector('#typelab');
     const osk = document.querySelector('#osk');
     const disp = document.querySelector('#tlDisplay').getBoundingClientRect();
@@ -72,6 +78,7 @@ app.whenReady().then(async () => {
     const small = keys.filter(k => { const r = k.getBoundingClientRect(); return r.width < 34 || r.height < 38; });
     const app = document.querySelector('.app');
     return {
+      askVisible,
       visible: !lab.hidden,
       typingMode: app.classList.contains('typing-mode'),
       target: TYPE.target,
@@ -91,6 +98,7 @@ app.whenReady().then(async () => {
     const r = await composeWord(0);
     console.log(`\n— ${label} —`);
     console.log(JSON.stringify(r));
+    check(r.askVisible, `${label}: la scrittura viene proposta con tre scelte`);
     check(r.visible, `${label}: il pannello di scrittura compare`);
     check(r.typingMode, `${label}: modalità scrittura attiva`);
     check(r.oskOpen, `${label}: la tastiera si apre`);

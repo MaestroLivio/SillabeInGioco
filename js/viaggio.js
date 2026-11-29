@@ -414,6 +414,9 @@
   function renderViaggio() {
     const box = $("#viaggioView");
     if (!box) return;
+    // Una clip aperta appartiene alla schermata che la conteneva: cambiando
+    // vista si chiude, così la voce non continua sopra la mappa.
+    if (window.ViaggioClips) window.ViaggioClips.stop();
     applyLowStim();
     if (V.screen === "map") renderMap(box);
     else if (V.screen === "review") renderReview(box);
@@ -652,6 +655,10 @@
           </div>
         </div>
       </div>
+      <div class="card v-clipcard">
+        <div class="v-view-head"><div><h2>🎬 Guarda come si fa</h2><div class="v-sub">Una clip breve per ogni tipo di esercizio: prima la spiegazione, poi il riepilogo.</div></div></div>
+        <div class="v-cliplist" id="vClipList"></div>
+      </div>
       <div class="card">
         <div class="v-view-head"><h2>Le attività</h2><div class="v-sub">Almeno 10 esercizi realmente giocabili; ogni carta è un compito diverso.</div></div>
         <div class="v-exlist" id="vExList"></div>
@@ -673,6 +680,35 @@
       else startExercise(idx);
     };
     const list = $("#vExList");
+    /* Le clip: una riga per ogni famiglia presente nell'unità. La spiegazione
+       dice come si gioca, il riepilogo dice che cosa resta da ricordare. */
+    const clipList = $("#vClipList");
+    if (clipList && window.ViaggioClips) {
+      const famiglie = [];
+      V.exercises.forEach(ex => {
+        const f = window.ViaggioClips.famigliaDi(ex.modello);
+        if (f && !famiglie.includes(f)) famiglie.push(f);
+      });
+      if (!famiglie.length) {
+        clipList.innerHTML = `<div class="v-sub">Le clip arrivano con gli esercizi dell'unità.</div>`;
+      }
+      famiglie.forEach(f => {
+        const info = window.ViaggioClips.famiglie[f] || {};
+        const row = document.createElement("div");
+        row.className = "v-clirow";
+        row.innerHTML = `<span class="v-cliname"><span aria-hidden="true">${info.icona || "🎬"}</span> ${info.nome || f}</span>
+          <span class="v-cliacts">
+            <button class="btn ghost small" type="button" data-tipo="spiega">▶ Spiegazione</button>
+            <button class="btn ghost small" type="button" data-tipo="riepiloga">🎬 Riepilogo</button>
+          </span>`;
+        row.querySelectorAll("button").forEach(b => {
+          b.onclick = () => {
+            if (!window.ViaggioClips.openFamily(f, b.dataset.tipo)) vToast("Questa clip non è ancora disponibile.");
+          };
+        });
+        clipList.appendChild(row);
+      });
+    }
     V.exercises.forEach((ex, i) => {
       const rec = progressOf(u.id).esercizi[ex.modello];
       const done = rec && rec.corrette > 0;
@@ -717,12 +753,19 @@
     return String(s == null ? "" : s).replace(/&/g, "&amp;").replace(/"/g, "&quot;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
   }
 
-  function imageHTML(img, alt, cls) {
+  /* `say` è la parola che il pittogramma rappresenta: quando c'è, ogni figura
+     porta un piccolo altoparlante per ascoltarla. Serve sempre: un disegno
+     può somigliare a un'altra cosa, la voce dice che cosa raffigura. */
+  function imageHTML(img, alt, cls, say, group) {
     if (!img) return `<div class="v-emoji-big" aria-hidden="true">🖼️</div>`;
+    let media;
     if (img.src) {
-      return `<img src="${escAttr(img.src)}" alt="${escAttr(alt || img.alt || "Immagine")}" class="${cls || ""}" loading="eager">`;
+      media = `<img src="${escAttr(img.src)}" alt="${escAttr(alt || img.alt || "Immagine")}" class="${cls || ""}" loading="eager">`;
+    } else {
+      media = `<div class="v-emoji-big" role="img" aria-label="${escAttr(alt || img.alt || "Immagine")}">${img.emoji || "🖼️"}</div>`;
     }
-    return `<div class="v-emoji-big" role="img" aria-label="${escAttr(alt || img.alt || "Immagine")}">${img.emoji || "🖼️"}</div>`;
+    if (!say) return media;
+    return `<figure class="v-pic">${media}<button type="button" class="v-pic-say" data-say="${escAttr(say)}" data-group="${escAttr(group || "parole")}" aria-label="Ascolta il pittogramma: ${escAttr(say)}" title="Ascolta che cosa è">🔊</button></figure>`;
   }
 
   function syllablesHTML(w) {
@@ -768,12 +811,12 @@
       return `<div><div class="v-syllable">${st.testo || ex.unitTesto}</div><div class="v-cap">${st.tipo === "sillaba" ? "La sillaba da ascoltare" : st.tipo === "suono" ? "Il suono da ascoltare" : "Il gruppo da ascoltare"}</div></div>`;
     }
     if (st.tipo === "immagine") {
-      return `<div style="width:100%">${imageHTML(st.immagine, st.immagine && st.immagine.alt)}${st.parola ? `<div class="v-cap">Ascolta la parola</div>` : ""}</div>`;
+      return `<div style="width:100%">${imageHTML(st.immagine, st.immagine && st.immagine.alt, "", st.parola)}${st.parola ? `<div class="v-cap">Ascolta la parola</div>` : ""}</div>`;
     }
     if (st.tipo === "parola-incompleta") {
       const mostra = st.mostra || [];
       return `<div style="width:100%">
-        ${imageHTML(st.immagine, st.immagine && st.immagine.alt, "v-stim-img")}
+        ${imageHTML(st.immagine, st.immagine && st.immagine.alt, "v-stim-img", st.parola)}
         <div class="v-word">${mostra.map(s => `<span>${s}</span>`).join("")}</div>
         <div class="v-cap">La parola da completare</div></div>`;
     }
@@ -811,7 +854,7 @@
     b.dataset.opt = opt.id;
     if (opt.tipo === "parola" && opt.immagine) {
       b.classList.add("image-option");
-      b.innerHTML = `${imageHTML(opt.immagine, opt.alt || opt.testo)}`;
+      b.innerHTML = `${imageHTML(opt.immagine, opt.alt || opt.testo, "", opt.testo)}`;
       b.setAttribute("aria-label", `Immagine: ${opt.alt || opt.testo}`);
       b.addEventListener("pointerdown", () => speakV(opt.testo, { group: "parole" }));
     } else if (opt.tipo === "sillaba" || opt.tipo === "gruppo") {
@@ -897,6 +940,7 @@
           <div class="v-actions">
             <button class="btn ghost small" id="vPlayPrompt">🔊 Consegna</button>
             <button class="btn ghost small" id="vPlayAudioTop">🔊 Ascolta</button>
+            <button class="btn ghost small" id="vClipExplain">🎬 Come si fa</button>
           </div>
         </div>
         <div class="v-prompt" id="vPrompt">${ex.consegna}</div>
@@ -920,6 +964,11 @@
     };
     $("#vPlayPrompt").onclick = () => playPrompt(ex);
     $("#vPlayAudioTop").onclick = () => playExerciseAudio(ex);
+    if ($("#vClipExplain")) $("#vClipExplain").onclick = () => {
+      const fam = window.ViaggioClips && window.ViaggioClips.famigliaDi(ex.modello);
+      if (fam) window.ViaggioClips.openFamily(fam, "spiega");
+      else vToast("Per questo esercizio la clip arriva nella prossima versione.");
+    };
     $("#vRepeat").onclick = () => { playPrompt(ex); setTimeout(() => playExerciseAudio(ex), 700); };
     $("#vSegmented").onclick = () => speakSegmented(ex);
     $("#vHintBtn").onclick = () => giveHint(ex);
@@ -1182,6 +1231,7 @@
       const ok = seq.length === V.order.expected.length && seq.every((x, i) => x === V.order.expected[i]);
       if (ok) {
         answerCorrect(V.current);
+        if (!V.order.isFrase && V.current.stimolo && V.current.stimolo.parolaId) offerWordTyping(V.current);
         setTimeout(() => {
           if (V.order.isFrase) {
             const f = D.frase(V.current.stimolo.fraseId);
@@ -1198,6 +1248,45 @@
   }
 
   function els(sel) { return document.querySelector(sel); }
+
+  /* ------------------------------------------------------------------
+     SCRIVERE LA PAROLA APPENA COMPOSTA (facoltativo)
+     Il compito è la composizione; la scrittura è un passo in più che il
+     bambino sceglie. Si può usare la tastiera vera oppure quella a schermo.
+     ------------------------------------------------------------------ */
+  function offerWordTyping(ex) {
+    const w = D.parola(ex.stimolo && ex.stimolo.parolaId);
+    if (!w || !w.testo || typeof typingPrepare !== "function") return;
+    if (els(".v-type-ask")) return;
+    const stage = els(".v-stage");
+    if (!stage) return;
+    const box = document.createElement("div");
+    box.className = "v-type-ask";
+    box.innerHTML = `<span class="v-type-q">✍️ Vuoi scrivere «${w.testo}»?</span>
+      <span class="v-type-acts">
+        <button type="button" class="btn primary small" data-mode="key">Scrivo con la tastiera</button>
+        <button type="button" class="btn ghost small" data-mode="osk">⌨️ Tastiera sullo schermo</button>
+        <button type="button" class="btn ghost small" data-mode="no">No, grazie</button>
+      </span>`;
+    box.querySelectorAll("button").forEach(b => {
+      b.onclick = () => {
+        const mode = b.dataset.mode;
+        box.remove();
+        if (mode === "no") { vToast("Va bene: puoi scriverla quando vuoi."); return; }
+        const fileNum = w.immagine && w.immagine.tipo === "file" ? String(w.immagine.src).replace(/\D+/g, "") : 0;
+        typingPrepare({
+          target: w.testo,
+          area: "viaggio",
+          img: fileNum ? Number(fileNum) : 0,
+          emoji: (w.immagine && w.immagine.emoji) || "🔤",
+          label: "parola",
+          group: "parole",
+          osk: mode === "osk"
+        });
+      };
+    });
+    stage.appendChild(box);
+  }
 
   /* --- drag con pointer events: mouse, dito, penna --- */
   let vDrag = null;
@@ -1267,7 +1356,7 @@
       b.className = "v-mcard " + (V.memory.matched.has(c.id) ? "matched" : (V.memory.open.includes(c.id) ? "flipped" : "hidden-card"));
       b.dataset.card = c.id;
       if (V.memory.open.includes(c.id) || V.memory.matched.has(c.id)) {
-        if (c.kind === "img") b.innerHTML = imageHTML(c.immagine, c.alt, "v-mimg");
+        if (c.kind === "img") b.innerHTML = imageHTML(c.immagine, c.alt, "v-mimg", c.parola);
         else b.textContent = c.testo;
         b.setAttribute("aria-label", (c.kind === "img" ? "Immagine: " + (c.alt || c.parola) : "Sillaba " + c.testo));
       } else {
@@ -1416,6 +1505,7 @@
             <button class="btn primary" id="vSummaryRetry">🔁 Ripeti</button>
             ${V.returnTo ? `<button class="btn ghost" id="vSummaryFrasi">💬 Torna alle frasi</button>` : V.game ? `<button class="btn ghost" id="vSummaryGames">🎲 Giochi</button>` : `<button class="btn ghost" id="vSummaryUnit">📚 Torna alle attività</button>`}
             ${next && !V.game ? `<button class="btn ghost" id="vSummaryNext">➡ ${next.testo}</button>` : ""}
+            <button class="btn ghost" id="vSummaryClip">🎬 Riepilogo</button>
             <button class="btn ghost" id="vSummaryMap">🗺️ Mappa</button>
           </div>
         </div>
@@ -1429,6 +1519,12 @@
     if ($("#vSummaryUnit")) $("#vSummaryUnit").onclick = () => { V.screen = "unit"; renderViaggio(); };
     if ($("#vSummaryNext")) $("#vSummaryNext").onclick = () => openUnit(next.id);
     $("#vSummaryMap").onclick = () => { V.screen = "map"; renderViaggio(); };
+    if ($("#vSummaryClip")) $("#vSummaryClip").onclick = () => {
+      const last = V.current || V.exercises[V.exercises.length - 1];
+      const fam = last && window.ViaggioClips && window.ViaggioClips.famigliaDi(last.modello);
+      if (fam) window.ViaggioClips.openFamily(fam, "riepiloga");
+      else vToast("Il riepilogo arriva con il prossimo esercizio.");
+    };
   }
 
   /* ------------------------------------------------------------------
@@ -2185,6 +2281,8 @@
 
     document.addEventListener("keydown", e => {
       if (L.screen !== "viaggio") return;
+      // Con una clip aperta la tastiera appartiene alla clip (Esc la chiude).
+      if (window.ViaggioClips && window.ViaggioClips.isOpen()) return;
       if (e.target && e.target.matches && e.target.matches("input, select, textarea")) return;
       if (e.key === "Escape") {
         if (V.screen === "play" && V.returnTo) {
@@ -2201,6 +2299,21 @@
       if (e.key.toLowerCase() === "r") { e.preventDefault(); if (V.current) { playPrompt(V.current); setTimeout(() => playExerciseAudio(V.current), 600); } }
       if (e.key.toLowerCase() === "h") { e.preventDefault(); if (V.current) giveHint(V.current); }
     });
+
+    /* L'altoparlante del pittogramma: sta sopra la figura, anche dentro una
+       tessera-risposta. In fase di cattura ferma la propagazione, così
+       ascoltare la figura non equivale a sceglierla. */
+    document.addEventListener("click", e => {
+      const btn = e.target && e.target.closest ? e.target.closest(".v-pic-say") : null;
+      if (!btn) return;
+      e.preventDefault();
+      e.stopPropagation();
+      const testo = btn.dataset.say;
+      if (!testo) return;
+      btn.classList.add("ping");
+      setTimeout(() => btn.classList.remove("ping"), 420);
+      speakV(testo, { group: btn.dataset.group || "parole", rate: store.config.audioLento ? 0.65 : undefined });
+    }, true);
 
     // La card della home si aggiorna quando si torna indietro dai pulsanti
     // storici dell'app: basta un listener sul contenitore della home.

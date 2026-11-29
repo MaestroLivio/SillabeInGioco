@@ -24,7 +24,13 @@ token CSS e impostazioni dell'app.
   per unità.
 - **Progressi per profilo** e per competenza: uditivo, iniziale, finale,
   interna, segmentazione, composizione, frase, lettura, posizione.
-- **Ripasso consigliato** sulle unità con più errori o non riviste da tempo.
+- **22 clip di spiegazione e riepilogo** in motion graphics: una per ogni
+  famiglia di esercizi (11 famiglie × «spiega» e «riepiloga»), con voce
+  italiana registrata e didascalie sincronizzate alla durata dell'audio.
+- **L'ascolto del pittogramma** su ogni figura: un pulsante 🔊 dice che cosa
+  rappresenta l'immagine, senza scegliere la risposta.
+- **La scrittura facoltativa** della parola composta (tastiera del dispositivo
+  o tastiera a schermo) alla fine del treno delle sillabe.
 
 ## 2. File
 
@@ -32,6 +38,10 @@ token CSS e impostazioni dell'app.
 |---|---|
 | `js/viaggio-dati.js` | dizionario, curricolo, frasi, moduli, generatore, validazione. Nessuna UI. |
 | `js/viaggio.js` | schermate, sessione, risposte, memoria, ordine, frasi, giochi, pannello docente. |
+| `js/viaggio-clips.js` | testi, scene e lettore delle clip «spiega»/«riepiloga» (browser e Node). |
+| `scripts/clips/build.js` | registra le voci delle clip con VoiceStudio, sempre in italiano. |
+| `scripts/clips/verify.js` | verifica copertura dei modelli, scene, mp3 e durate delle clip. |
+| `audio/clips/*.mp3` | una clip per id, più `manifest.json` con le durate misurate. |
 | `css/viaggio.css` | stili del modulo, responsive e touch. |
 | `scripts/validate-viaggio.js` | test dei contenuti e del generatore (Node). |
 | `scripts/viaggio-audit.js` | test d'interfaccia in Electron. |
@@ -145,11 +155,18 @@ Tutto resta nel browser (localStorage). Non ci sono account né servizi online.
   (`syl`): lì si ascolta la registrazione dell'unità, non i suoi fonemi.
 - Le immagini e gli audio personali sono data URL locali, con limiti di
   dimensione (320 KB immagine, 900 KB audio) per non saturare lo spazio.
+- **Le clip del viaggio** hanno una voce propria in `audio/clips/`, registrata
+  con VoiceStudio (`npm run clips`) con la lingua impostata su `Italian` —
+  mai su «Auto», altrimenti il motore userebbe la lingua del profilo. Il
+  `manifest.json` contiene la durata reale misurata con ffprobe: le scene si
+  aprono su quel tempo, non su un timer fisso. Le clip sono cache-first come
+  gli altri audio e funzionano offline.
 
 ## 8. Test
 
 ```bash
 npm run test:viaggio       # contenuti, generatore, trappole, immagini, audio
+npm run test:clips         # clip: modelli coperti, scene, mp3, durate, lingua italiana
 npm run test:viaggio:ui    # interfaccia Electron: mappa, unità, esercizi, frasi, docente
 npm run validate           # controlli storici dell'app
 npm test                   # suite completa
