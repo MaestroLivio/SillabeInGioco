@@ -27,6 +27,14 @@ token CSS e impostazioni dell'app.
 - **22 clip di spiegazione e riepilogo** in motion graphics: una per ogni
   famiglia di esercizi (11 famiglie × «spiega» e «riepiloga»), con voce
   italiana registrata e didascalie sincronizzate alla durata dell'audio.
+- **130 lezioni sui contenuti** (non sulle meccaniche): una sulle vocali, una
+  per ognuna delle 31 famiglie di consonanti e una per ciascuna delle 99
+  sillabe. Sono scritte in stampato maiuscolo, hanno la scena `M + A → MA`,
+  la sillaba isolata e una parola che la contiene, e si aprono dalla card 🎓
+  della scheda unità o dal pulsante 🎓 durante il gioco.
+- **Un solo percorso**: le tappe del laboratorio (prima parola, formazione di
+  parole, frasi da leggere) si aprono dalla mappa del viaggio; il «Continua»
+  della home riprende l'ultimo passo toccato in qualunque percorso.
 - **L'ascolto del pittogramma** su ogni figura: un pulsante 🔊 dice che cosa
   rappresenta l'immagine, senza scegliere la risposta.
 - **La scrittura facoltativa** della parola composta (tastiera del dispositivo
@@ -38,7 +46,7 @@ token CSS e impostazioni dell'app.
 |---|---|
 | `js/viaggio-dati.js` | dizionario, curricolo, frasi, moduli, generatore, validazione. Nessuna UI. |
 | `js/viaggio.js` | schermate, sessione, risposte, memoria, ordine, frasi, giochi, pannello docente. |
-| `js/viaggio-clips.js` | testi, scene e lettore delle clip «spiega»/«riepiloga» (browser e Node). |
+| `js/viaggio-clips.js` | testi, lezioni, scene e lettore delle clip «spiega»/«riepiloga»/«lezione» (browser e Node). |
 | `scripts/clips/build.js` | registra le voci delle clip con VoiceStudio, sempre in italiano. |
 | `scripts/clips/verify.js` | verifica copertura dei modelli, scene, mp3 e durate delle clip. |
 | `audio/clips/*.mp3` | una clip per id, più `manifest.json` con le durate misurate. |
@@ -155,6 +163,13 @@ Tutto resta nel browser (localStorage). Non ci sono account né servizi online.
   (`syl`): lì si ascolta la registrazione dell'unità, non i suoi fonemi.
 - Le immagini e gli audio personali sono data URL locali, con limiti di
   dimensione (320 KB immagine, 900 KB audio) per non saturare lo spazio.
+- **Le lezioni** si generano dai dati (`costruisciLezioni` in
+  `js/viaggio-clips.js`): la scena usa la sillaba di `u.testo` in maiuscolo, la
+  voce in minuscolo, così il motore non compita `MA` come «emme a». Se l'mp3
+  della lezione non c'è, il lettore usa la voce italiana di sistema
+  (`speechSynthesis`, `language:"Italian"`) con durata stimata dal testo: la
+  lezione si apre comunque. `npm run clips -- --filtro=lezioni` registra solo
+  le lezioni mancanti (una clip ogni ~30 s: la coda è lunga).
 - **Le clip del viaggio** hanno una voce propria in `audio/clips/`, registrata
   con VoiceStudio (`npm run clips`) con la lingua impostata su `Italian` —
   mai su «Auto», altrimenti il motore userebbe la lingua del profilo. Il

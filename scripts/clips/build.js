@@ -8,9 +8,13 @@
  * userebbe la lingua salvata nel profilo o l'auto-detect.
  *
  * Uso:
- *   node scripts/clips/build.js            # tutte le clip mancanti
- *   node scripts/clips/build.js --force    # riscrive anche quelle presenti
+ *   node scripts/clips/build.js                 # tutte le clip mancanti
+ *   node scripts/clips/build.js --force         # riscrive anche quelle presenti
  *   node scripts/clips/build.js --only=spiega-treno
+ *   node scripts/clips/build.js --filtro=lezioni # solo le lezioni didattiche
+ *
+ * Il motore genera una voce alla volta (un solo worker GPU): le richieste
+ * respinte con «pool saturo» vengono ritentate dopo l'attesa indicata.
  *
  * Scrive audio/clips/<id>.mp3 e audio/clips/manifest.json (durata misurata
  * con ffprobe: le scene della clip si aprono sul tempo vero della voce).
@@ -32,6 +36,8 @@ const SPEED = 0.95;
 const args = process.argv.slice(2);
 const FORCE = args.includes("--force");
 const ONLY = (args.find(a => a.startsWith("--only=")) || "").split("=")[1] || "";
+const FILTRO = (args.find(a => a.startsWith("--filtro=")) || "").split("=")[1] || "";
+const RETRY = 6;
 
 function log(msg) { process.stdout.write(msg + "\n"); }
 
@@ -44,6 +50,8 @@ function probe(file) {
   return { format, durata: Number(duration) };
 }
 
+const sleep = ms => new Promise(r => setTimeout(r, ms));
+
 async function synth(clip) {
   const body = {
     model: "tts-1",
@@ -53,13 +61,21 @@ async function synth(clip) {
     response_format: "mp3",
     speed: SPEED
   };
-  const res = await fetch(ENDPOINT + "/v1/audio/speech", {
-    method: "POST",
-    headers: { "Content-Type": "application/json" },
-    body: JSON.stringify(body)
-  });
-  if (!res.ok) {
+  let res = null;
+  for (let tentativo = 1; tentativo <= RETRY; tentativo++) {
+    res = await fetch(ENDPOINT + "/v1/audio/speech", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(body)
+    });
+    if (res.ok) break;
     const text = await res.text();
+    const attesa = Number((text.match(/about (\d+)s/) || [])[1] || 0);
+    if (res.status === 429 && tentativo < RETRY) {
+      log(`pool saturo, riprovo tra ${attesa || 10}s`);
+      await sleep((attesa || 10) * 1000 + 500);
+      continue;
+    }
     throw new Error(`VoiceStudio ${res.status}: ${text.slice(0, 400)}`);
   }
   const type = res.headers.get("content-type") || "";
@@ -81,6 +97,8 @@ async function synth(clip) {
 
   for (const clip of DATA.CLIPS) {
     if (ONLY && clip.id !== ONLY) continue;
+    if (FILTRO === "lezioni" && clip.tipo !== "lezione") continue;
+    if (FILTRO === "spiegazioni" && clip.tipo === "lezione") continue;
     const file = path.join(OUT, clip.id + ".mp3");
     if (!FORCE && fs.existsSync(file)) {
       try {

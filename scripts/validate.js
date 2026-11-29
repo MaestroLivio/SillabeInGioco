@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 /**
  * Controlli automatici sui contenuti didattici dell'app.
- * Estrae la sezione dati da index.html e verifica:
+ * Legge la sezione dati (js/app/01-dati.js) e verifica:
  *  - 40 livelli
  *  - frasi tutte diverse
  *  - sillabe senza spazi, caselle precompilate coerenti
@@ -14,13 +14,12 @@ const fs = require("fs");
 const path = require("path");
 const vm = require("vm");
 
-const html = fs.readFileSync(path.join(__dirname, "..", "index.html"), "utf8");
-const script = html.match(/<script>([\s\S]*)<\/script>/)[1];
+const script = fs.readFileSync(path.join(__dirname, "..", "js", "app", "01-dati.js"), "utf8");
 
 const start = script.indexOf("const GROUP_TITLES = [");
-const end = script.indexOf("/* ------------------------------------------------------------------\n   2. STATO");
-if (start < 0 || end < 0) {
-  console.error("✖ Sezione dati non trovata in index.html");
+const end = script.length;
+if (start < 0) {
+  console.error("✖ Sezione dati non trovata in js/app/01-dati.js");
   process.exit(1);
 }
 

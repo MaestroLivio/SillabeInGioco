@@ -239,6 +239,9 @@
 
   function startSession(unitId) {
     V.session = { unitId, corrette: 0, tentativi: 0, aiuti: 0, started: Date.now(), done: new Set() };
+    /* il «Continua» della home appartiene a un percorso solo: anche il viaggio
+       lascia il segno, così si riprende esattamente da qui */
+    if (typeof window.__setLastStep === "function") window.__setLastStep({ percorso: "viaggio", id: unitId });
     const p = progressOf(unitId);
     p.sessioni = (p.sessioni || 0) + 1;
     saveStore();
@@ -358,19 +361,23 @@
     const acquisite = units.filter(u => mastery(u.id).ok).length;
     const fatte = units.filter(u => progressOf(u.id).tentativi > 0).length;
     const p = Math.round(acquisite / Math.max(1, units.length) * 100);
+    /* Un solo cruscotto: le unità del viaggio e le tappe del laboratorio
+       vivono nello stesso percorso, quindi si mostrano insieme. */
+    const lab = labDati();
+    const labTot = (typeof LEVELS !== "undefined") ? LEVELS.length : 40;
     box.innerHTML = `
       <div style="display:flex;gap:14px;align-items:center;flex-wrap:wrap">
         <div style="font-size:2.8rem;line-height:1" aria-hidden="true">🗺️</div>
         <div style="flex:1;min-width:220px">
-          <h2 style="margin:0 0 2px">Il viaggio delle sillabe</h2>
-          <p class="muted" style="margin:0 0 8px">Il percorso fonico-sillabico completo: ascoltare, riconoscere,
-          segmentare, comporre, leggere. ${units.length} unità, ${D.PAROLE.length} parole illustrate,
-          ${D.FRASI.length} frasi delle sillabe.</p>
+          <h2 style="margin:0 0 2px">Il tuo percorso</h2>
+          <p class="muted" style="margin:0 0 8px">Ascoltare, riconoscere, segmentare, comporre, leggere:
+          ${units.length} unità del viaggio e le tappe del laboratorio, in una mappa sola.</p>
           <div class="mini-bar" style="max-width:360px"><i style="width:${p}%"></i></div>
-          <div class="muted" style="font-size:.7rem;margin-top:4px">${acquisite} unità acquisite · ${fatte} già allenate · soglia ${Math.round((store.config.soglia || .8) * 100)}%</div>
+          <div class="muted" style="font-size:.7rem;margin-top:4px">${acquisite} unità acquisite · ${fatte} già allenate ·
+            ${lab.livelli}/${labTot} livelli · ${lab.stelle}★ · ${lab.parole} parole · soglia ${Math.round((store.config.soglia || .8) * 100)}%</div>
         </div>
         <div class="v-actions">
-          <button class="btn primary" id="vHomeEntra">▶ Entra nel viaggio</button>
+          <button class="btn primary" id="vHomeEntra">▶ Continua il percorso</button>
           ${store.config.ripassoSuggerito ? `<button class="btn ghost small" id="vHomeRipasso">🔁 Ripasso consigliato</button>` : ""}
         </div>
       </div>`;
@@ -495,6 +502,10 @@
     $("#vDocente").onclick = openDocente;
 
     const map = $("#vMap");
+    /* Il laboratorio non è un percorso parallelo: le sue tappe (la prima
+       parola, le parole da comporre, le frasi da leggere) stanno qui, nella
+       stessa mappa e con lo stesso registro di avanzamento. */
+    map.appendChild(buildLabCard());
     D.LIVELLI.forEach(level => {
       const fams = orderedFamilies(level.id).filter(f => familyUnitsUI(f).length);
       if (!fams.length) return;
@@ -542,6 +553,79 @@
       };
       map.appendChild(wrap);
     });
+  }
+
+  /* ------------------------------------------------------------------
+     IL LABORATORIO DENTRO LA MAPPA
+     ------------------------------------------------------------------
+     I tre laboratori storici (prima parola, parole da comporre, frasi da
+     leggere) sono tappe dello stesso curricolo: si aprono da qui e mostrano
+     lo stesso progresso della home, senza un secondo percorso da scegliere.
+     ------------------------------------------------------------------ */
+  function labDati() {
+    const p = (typeof progress !== "undefined" && progress) || {};
+    const livelli = Object.keys(p.levels || {}).length;
+    const stelle = Object.values(p.levels || {}).reduce((a, r) => a + (r.stars || 0), 0);
+    const parole = Object.keys(p.words || {}).length;
+    const tappe = (typeof SYLL_STEPS !== "undefined")
+      ? Math.min(SYLL_STEPS.length, Object.keys(p.syll || {}).length ? tappeCompletate(p) : 0)
+      : 0;
+    return { livelli, stelle, parole, tappe, totaleParole: typeof WORDS !== "undefined" ? WORDS.length : 20 };
+  }
+
+  function tappeCompletate(p) {
+    if (typeof SYLL_STEPS === "undefined") return 0;
+    const fatte = p.syll || {};
+    return SYLL_STEPS.filter(st => st.items.every(it => fatte[it.key])).length;
+  }
+
+  function buildLabCard() {
+    const lab = labDati();
+    const totale = (typeof LEVELS !== "undefined") ? LEVELS.length : 40;
+    const wrap = document.createElement("div");
+    wrap.className = "v-level v-lab";
+    wrap.style.setProperty("--v-level", "#3f8ee6");
+    wrap.innerHTML = `
+      <div class="v-level-head">
+        <div>
+          <div class="v-level-title"><span class="v-num">0</span>Laboratorio di lettura</div>
+          <div class="v-level-sub">Le tappe storiche, dentro lo stesso percorso: si contano insieme alle unità del viaggio.</div>
+        </div>
+        <div class="v-actions"><span class="v-pill">${lab.livelli}/${totale} livelli · ${lab.stelle}★</span></div>
+      </div>
+      <div class="v-labgrid">
+        <button class="v-labcard" type="button" data-lab="syll">
+          <span class="v-labico" aria-hidden="true">🔤</span>
+          <span class="v-labb"><b>La prima parola</b><span>${lab.tappe}/${(typeof SYLL_STEPS !== "undefined") ? SYLL_STEPS.length : 12} tappe · dai suoni alle sillabe</span></span>
+          <span class="v-labgo" aria-hidden="true">▶</span>
+        </button>
+        <button class="v-labcard" type="button" data-lab="parole">
+          <span class="v-labico" aria-hidden="true">🧩</span>
+          <span class="v-labb"><b>Formazione di parole</b><span>${lab.parole}/${lab.totaleParole} parole composte</span></span>
+          <span class="v-labgo" aria-hidden="true">▶</span>
+        </button>
+        <button class="v-labcard" type="button" data-lab="frasi">
+          <span class="v-labico" aria-hidden="true">📚</span>
+          <span class="v-labb"><b>Le frasi da leggere</b><span>${lab.livelli}/${totale} livelli completati</span></span>
+          <span class="v-labgo" aria-hidden="true">▶</span>
+        </button>
+      </div>`;
+    wrap.querySelector('[data-lab="syll"]').onclick = () => {
+      if (typeof startSyllPath === "function") startSyllPath();
+    };
+    wrap.querySelector('[data-lab="parole"]').onclick = () => {
+      if (typeof WORDS === "undefined" || typeof startWord !== "function") return;
+      const p = (typeof progress !== "undefined" && progress) || {};
+      const next = WORDS.find(w => !(p.words || {})[w.id]);
+      startWord(next ? next.index : 0);
+    };
+    wrap.querySelector('[data-lab="frasi"]').onclick = () => {
+      if (typeof startLevel !== "function" || typeof progress === "undefined") return;
+      const p = progress || {};
+      const id = LEVELS.findIndex(l => !(p.levels || {})[l.id]);
+      startLevel(id < 0 ? 0 : id);
+    };
+    return wrap;
   }
 
   function renderReview(box) {
@@ -655,6 +739,10 @@
           </div>
         </div>
       </div>
+      <div class="card v-lezcard">
+        <div class="v-view-head"><div><h2>🎓 Prima la lezione</h2><div class="v-sub">La lezione insegna il contenuto; gli esercizi poi lo chiedono.</div></div></div>
+        <div class="v-lezlist" id="vLezList"></div>
+      </div>
       <div class="card v-clipcard">
         <div class="v-view-head"><div><h2>🎬 Guarda come si fa</h2><div class="v-sub">Una clip breve per ogni tipo di esercizio: prima la spiegazione, poi il riepilogo.</div></div></div>
         <div class="v-cliplist" id="vClipList"></div>
@@ -680,6 +768,28 @@
       else startExercise(idx);
     };
     const list = $("#vExList");
+    /* Le lezioni: prima il contenuto dell'unità (la sillaba), poi la famiglia
+       intera (ma-me-mi-mo-mu). Sono video didattici, non spiegazioni di gioco. */
+    const lezList = $("#vLezList");
+    if (lezList && window.ViaggioClips) {
+      const ids = [window.ViaggioClips.lezioneUnita(u.id), window.ViaggioClips.lezioneFamiglia(u.famiglia)].filter(Boolean);
+      if (!ids.length) {
+        lezList.innerHTML = `<div class="v-sub">Le lezioni arrivano con i contenuti dell'unità.</div>`;
+      }
+      ids.forEach(id => {
+        const clip = window.ViaggioClips.clip(id);
+        if (!clip) return;
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "v-lezbtn";
+        btn.innerHTML = `<span class="v-lezico" aria-hidden="true">▶</span><span class="v-lezb"><b>${clip.titolo}</b><span>${clip.sottotitolo || ""}</span></span>`;
+        btn.setAttribute("aria-label", `${clip.titolo}. Lezione con voce e figure.`);
+        btn.onclick = () => {
+          if (!window.ViaggioClips.open(id)) vToast("Questa lezione non è ancora disponibile.");
+        };
+        lezList.appendChild(btn);
+      });
+    }
     /* Le clip: una riga per ogni famiglia presente nell'unità. La spiegazione
        dice come si gioca, il riepilogo dice che cosa resta da ricordare. */
     const clipList = $("#vClipList");
@@ -940,6 +1050,7 @@
           <div class="v-actions">
             <button class="btn ghost small" id="vPlayPrompt">🔊 Consegna</button>
             <button class="btn ghost small" id="vPlayAudioTop">🔊 Ascolta</button>
+            ${u && window.ViaggioClips && window.ViaggioClips.lezioneUnita(u.id) ? `<button class="btn ghost small" id="vClipLesson">🎓 Lezione</button>` : ""}
             <button class="btn ghost small" id="vClipExplain">🎬 Come si fa</button>
           </div>
         </div>
@@ -964,6 +1075,9 @@
     };
     $("#vPlayPrompt").onclick = () => playPrompt(ex);
     $("#vPlayAudioTop").onclick = () => playExerciseAudio(ex);
+    if ($("#vClipLesson")) $("#vClipLesson").onclick = () => {
+      if (!window.ViaggioClips.openLezioneUnita(u.id)) vToast("La lezione di questa sillaba arriva con la prossima registrazione.");
+    };
     if ($("#vClipExplain")) $("#vClipExplain").onclick = () => {
       const fam = window.ViaggioClips && window.ViaggioClips.famigliaDi(ex.modello);
       if (fam) window.ViaggioClips.openFamily(fam, "spiega");

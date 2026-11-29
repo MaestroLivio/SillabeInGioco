@@ -22,11 +22,15 @@ Per l'installazione tecnica vedi [README.md](README.md).
 
 ## 2. La schermata Home
 
-- **Continua** riprende il livello dove eri rimasto.
+- **Continua** riprende l'ultimo passo dove eri rimasto, in qualunque percorso:
+  livello delle frasi, parola da comporre, tappa della prima parola o unità del
+  viaggio. Il testo del pulsante dice quale.
 - **Livello a caso** propone un esercizio qualsiasi tra i 40.
 - **Il tuo progresso** è nella scheda di benvenuto: il cerchio con la percentuale dei
   40 livelli e, sotto, quattro numeri (livelli completati, stelle, precisione, tempo di gioco).
-- **Il viaggio delle sillabe**: la card subito sotto il benvenuto (vedi §2b).
+- **Il tuo percorso**: la card subito sotto il benvenuto (vedi §2b). Somma le
+  unità del viaggio e le tappe del laboratorio, con un solo pulsante per
+  continuare.
 - **Imparare a leggere**: un menu con tre voci, ognuna con il suo elenco —
   - **Le frasi**: i quattro percorsi delle frasi, 10 livelli ciascuno con le stelle
     ottenute; tocca un percorso per aprire il primo livello non ancora completato.
@@ -51,8 +55,11 @@ Per l'installazione tecnica vedi [README.md](README.md).
 
 ## 2b. Il viaggio delle sillabe (novità 2.3.0)
 
-La card **«Il viaggio delle sillabe»**, sotto il riquadro di benvenuto, apre il
-percorso fonico-sillabico completo.
+La card **«Il tuo percorso»**, sotto il riquadro di benvenuto, apre il percorso
+fonico-sillabico completo. In cima alla mappa c'è la scheda **Laboratorio di
+lettura**: da lì si aprono «La prima parola», «Formazione di parole» e «Le frasi
+da leggere», con lo stesso avanzamento della home — non sono più percorsi
+separati.
 
 1. **Scegli il livello** (0–7) e la famiglia: le tessere mostrano le stelle e
    lo stato di acquisizione.
@@ -62,6 +69,13 @@ percorso fonico-sillabico completo.
    💡 per l'aiuto. Non ci sono limiti di tempo e non si perdono punti.
 4. **Le frasi delle sillabe**: ascolta, completa, costruisci o inventa. La
    lettura a pezzi illumina ogni sillaba mentre viene pronunciata.
+4a. **Le lezioni 🎓** (novità 2.11.0): prima degli esercizi, la card **«Prima la
+   lezione»** propone due lezioni brevi in stampato maiuscolo — quella della
+   **sillaba** (es. `M + A → MA`, poi la sillaba da sola e una parola che la
+   contiene) e quella della **famiglia** (es. la M: `MA ME MI MO MU`). Durante
+   il gioco la stessa lezione è a un tocco dal pulsante **🎓**. Le lezioni
+   spiegano il contenuto che gli esercizi poi chiedono, non il funzionamento
+   del gioco: quelle sono le clip del punto 4b.
 4b. **Le clip 🎬**: nella scheda dell'unità, sotto il titolo, c'è la riga
    **«Guarda come si fa»**. Per ogni tipo di esercizio ci sono due clip brevi:
    ▶ **Spiegazione** (come si gioca, prima di iniziare) e 🎬 **Riepilogo** (che

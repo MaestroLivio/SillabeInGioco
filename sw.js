@@ -1,5 +1,5 @@
 /* Service worker — cache offline per l'app Sillabe in Gioco */
-const CACHE = "sillabe-v2.10.0";
+const CACHE = "sillabe-v2.11.0";
 /* 40 frasi + 20 parole + 7 gruppi del percorso sillabico */
 const ILLUSTRATIONS = Array.from({ length: 67 }, (_, i) => `./illustrations/${String(i + 1).padStart(2, "0")}.png`);
 // Solo l'indice audio si precarica: i singoli clip sono centinaia e vengono
@@ -18,8 +18,26 @@ const ASSETS = [
   "./index.html",
   "./manifest.webmanifest",
   "./audio/manifest.json",
+  "./css/app.css",
   "./css/viaggio.css",
   "./js/fonemi.js",
+  "./js/app/00-avvio-zoom.js",
+  "./js/app/00-util.js",
+  "./js/app/01-dati.js",
+  "./js/app/02-stato.js",
+  "./js/app/03-voce.js",
+  "./js/app/04-suoni.js",
+  "./js/app/05-illustrazioni.js",
+  "./js/app/06-schermate.js",
+  "./js/app/07-home.js",
+  "./js/app/08-livello.js",
+  "./js/app/10-aiuti.js",
+  "./js/app/11-risultati.js",
+  "./js/app/12-esercizi.js",
+  "./js/app/13-stampa.js",
+  "./js/app/14-trofei.js",
+  "./js/app/15-impostazioni.js",
+  "./js/app/16-eventi.js",
   ...FONEMI,
   "./js/viaggio-dati.js",
   "./js/viaggio-clips.js",

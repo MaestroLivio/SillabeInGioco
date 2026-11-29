@@ -127,18 +127,20 @@ app.whenReady().then(async () => {
         }
       });
 
-      /* nessun riquadro deve scorrere: se un contenitore ha overflow auto o
-         scroll ed è più alto del suo spazio, il bambino deve trascinare dentro
-         un riquadro — è proprio quello che vogliamo evitare. Uniche eccezioni
-         volute, sul telefono: la home e la mappa del viaggio, che sono elenchi
-         lunghi a grandezza piena e scorrono col dito (sezione 7c). */
+      /* Negli esercizi nessun riquadro deve scorrere: se un contenitore ha
+         overflow auto o scroll ed è più alto del suo spazio, il bambino deve
+         trascinare dentro un riquadro — è proprio quello che vogliamo evitare.
+         Scorrono di proposito, a grandezza piena: la home e la mappa del
+         viaggio (elenchi che crescono coi sottomenu e con le 136 unità) e i
+         pannelli (impostazioni, aiuto, tappe), dove rimpicciolire i caratteri
+         per far entrare tutto li rendeva illeggibili. */
       const scrollers = [];
-      const scorreVoluto = active && (active.id === 'screen-home' || active.id === 'screen-viaggio') &&
-        window.matchMedia('(max-width:680px), (max-height:520px)').matches;
+      const scorreVoluto = active && (active.id === 'screen-home' || active.id === 'screen-viaggio');
       const scrollVoluto = scorreVoluto ? active : null;
       document.querySelectorAll('.app *, #overlay *').forEach(el => {
         if (!el.offsetParent) return;
         if (el === scrollVoluto) return;
+        if (el.closest && el.closest('#overlay .sheet')) return;
         const cs = getComputedStyle(el);
         if (!/(auto|scroll)/.test(cs.overflowY)) return;
         const oltre = el.scrollHeight - el.clientHeight;
@@ -188,7 +190,7 @@ app.whenReady().then(async () => {
     const schede = await win.webContents.executeJavaScript(`(() => {
       const attese = [
         ["benvenuto", ".home-grid > .hero"],
-        ["Il viaggio delle sillabe", "#viaggioHomeCard"],
+        ["Il tuo percorso", "#viaggioHomeCard"],
         ["Imparare a leggere", ".home-grid > .menu-learn"],
         ["Giochi e strumenti", ".home-grid > .menu-tools"]
       ];

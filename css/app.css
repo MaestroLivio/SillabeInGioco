@@ -1,0 +1,1397 @@
+/* ==========================================================================
+   1. TOKENS & RESET
+   ========================================================================== */
+:root{
+  --sky-1:#cfeaff; --sky-2:#eef8ff; --sky-3:#bfe2fb;
+  --blue:#4a90e2; --blue-d:#2f6cb3; --blue-l:#7fb6f0;
+  --teal:#2f6f68; --teal-d:#1d4a45; --teal-l:#3d8b82;
+  --orange:#f59a2a; --orange-d:#cf7a10;
+  --red:#d94b45; --red-d:#b03a35;
+  --green:#3fae5a; --green-d:#2c8a44;
+  --cream:#fff7e8; --paper:#ffffff;
+  --ink:#25384d; --ink-soft:#5a7189;
+  --line:#d8e6f2;
+  --radius:18px; --radius-sm:12px;
+  --shadow:0 6px 0 rgba(37,56,77,.16);
+  --shadow-soft:0 10px 28px rgba(37,56,77,.14);
+  --font:"Trebuchet MS","Verdana","Segoe UI",system-ui,-apple-system,sans-serif;
+  --font-scale:1;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%;overflow:hidden;touch-action:manipulation}
+body{
+  font-family:var(--font);
+  color:var(--ink);
+  background:
+    radial-gradient(circle at 12% 8%, #ffffff 0 90px, transparent 91px),
+    radial-gradient(circle at 20% 12%, #ffffff 0 60px, transparent 61px),
+    linear-gradient(180deg,var(--sky-1),var(--sky-2) 45%,var(--sky-3));
+  background-attachment:fixed;
+  font-size:calc(16px * var(--font-scale));
+  -webkit-tap-highlight-color:transparent;
+  overflow-x:hidden;
+}
+body.theme-night{
+  --paper:#243244; --cream:#2c3a4d; --ink:#eaf3ff; --ink-soft:#a8c0d8;
+  --line:#3a4c63; --sky-1:#1b2739; --sky-2:#16202e; --sky-3:#1f2d40;
+  background:linear-gradient(180deg,#1b2739,#16202e 45%,#1f2d40);
+  background-attachment:fixed;
+}
+button{font-family:inherit;font-size:1rem;cursor:pointer;border:none;background:none;color:inherit}
+button:disabled{opacity:.45;cursor:not-allowed}
+:focus-visible{outline:3px solid var(--orange);outline-offset:2px;border-radius:6px}
+.sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;border:0}
+
+/* ==========================================================================
+   2. SCREENS & SHELL
+   ========================================================================== */
+.app{
+  max-width:1080px;margin:0 auto;padding:0 16px calc(var(--bar-h,140px) + 18px);position:relative;
+  /* Misura della TV negli esercizi. `--tv-h` è l'altezza della figura:
+     130 px era metà della diagonale di prima, e con lo slider A+ la TV cede
+     in proporzione (--tv-k = 1/caselle) per lasciare spazio alle sillabe.
+     `--tv-w` è la larghezza del telaio: figura 16:9 più i 44 px di cornice,
+     così la colonna si stringe attorno alla schermata invece di restare
+     larga e vuota. */
+  --tv-k:1;
+  --tv-h:calc(min(17vh,130px) * var(--tv-k));
+  --tv-w:calc(var(--tv-h) * 16 / 9 + 44px)
+}
+/* Animazione in sola opacità: un transform sul contenitore creerebbe un
+   containing block e la barra inferiore (position:fixed) non resterebbe
+   ancorata alla finestra. */
+.screen{display:none;animation:fadeIn .26s ease both}
+.screen.active{display:block}
+@keyframes fadeIn{from{opacity:0}to{opacity:1}}
+@keyframes fadeUp{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+.screen.active .card{animation:fadeUp .26s ease both}
+@media (prefers-reduced-motion:reduce){*{animation-duration:.001s!important;transition-duration:.001s!important}}
+
+.topbar{
+  display:flex;align-items:center;justify-content:space-between;gap:12px;
+  background:linear-gradient(180deg,var(--blue-l),var(--blue) 55%,var(--blue-d));
+  color:#fff;padding:12px 16px;border-radius:0 0 var(--radius) var(--radius);
+  box-shadow:var(--shadow);position:relative;z-index:5;margin:0 -16px
+}
+.topbar h1{font-size:1.02rem;letter-spacing:.2px;line-height:1.25}
+.topbar p{font-size:.75rem;opacity:.9;font-weight:400}
+.titlewrap{display:flex;align-items:center;gap:10px;min-width:0}
+.titlewrap h1{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:54vw}
+.badge{
+  background:rgba(255,255,255,.22);border:2px solid rgba(255,255,255,.5);
+  border-radius:999px;padding:4px 10px;font-size:.68rem;font-weight:700;white-space:nowrap;flex:0 0 auto
+}
+.topActions{display:flex;align-items:center;gap:8px}
+.btn-close{
+  width:42px;height:42px;border-radius:50%;background:var(--red);color:#fff;
+  font-size:1.1rem;font-weight:700;display:grid;place-items:center;flex:0 0 auto;
+  box-shadow:0 3px 0 var(--red-d);transition:transform .15s
+}
+.btn-close:active{transform:translateY(2px);box-shadow:none}
+.icon-btn{
+  width:42px;height:42px;border-radius:12px;background:rgba(255,255,255,.18);flex:0 0 auto;
+  display:grid;place-items:center;font-size:1.05rem;border:2px solid rgba(255,255,255,.35)
+}
+.icon-btn:hover{background:rgba(255,255,255,.3)}
+
+.card{
+  background:var(--paper);border-radius:var(--radius);padding:16px;
+  box-shadow:var(--shadow-soft);border:2px solid var(--line)
+}
+.card h2{font-size:1rem;margin-bottom:10px;color:var(--ink)}
+.muted{color:var(--ink-soft);font-size:.85rem}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+
+/* ==========================================================================
+   3. HOME / DASHBOARD
+   ========================================================================== */
+/* Home a griglia esplicita: ogni scheda ha la sua area, così la posizione non
+   dipende dal bilanciamento delle colonne. Con il vecchio `column-count` su
+   iPhone/iPad in modalità PWA le schede della seconda colonna (i due menu) non
+   comparivano: in alcune versioni di WebKit il multicolonne non le disegnava.
+   Con la griglia le aree sono fisse e tutte le schede sono sempre presenti;
+   l'adattamento alla finestra (sezione 9b) riduce la pagina se serve, senza
+   scorrimento. */
+.home-grid{
+  display:grid;gap:16px;margin-top:16px;align-items:start;
+  grid-template-columns:repeat(3,minmax(0,1fr));
+  grid-template-areas:"hero viaggio learn" "hero viaggio tools";
+}
+.home-grid > .card{margin:0;min-width:0}
+.home-grid > .hero{grid-area:hero}
+.home-grid > #viaggioHomeCard{grid-area:viaggio}
+.home-grid > .menu-learn{grid-area:learn}
+.home-grid > .menu-tools{grid-area:tools}
+@media (max-width:980px){
+  .home-grid{
+    grid-template-columns:repeat(2,minmax(0,1fr));
+    grid-template-areas:"hero learn" "viaggio tools";
+  }
+}
+/* Menu della home: poche voci, e ogni voce apre il suo sottomenu.
+   Gli elenchi lunghi (percorsi, tappe, parole) non stanno più sparsi nella
+   home: erano tre schede che mostravano cose simili in punti diversi della
+   pagina. Ora ciascuno vive dentro il menu che lo riguarda e si apre al
+   bisogno, uno alla volta. */
+.menu-card{display:flex;flex-direction:column;gap:8px}
+.menu-btn{
+  display:flex;align-items:center;gap:10px;width:100%;padding:10px 12px;border-radius:13px;
+  background:var(--cream);border:2px solid var(--line);text-align:left;font:inherit;
+  transition:transform .12s,border-color .12s
+}
+.menu-btn:hover{transform:translateY(-1px);border-color:var(--blue-l)}
+.menu-btn .mi{font-size:1.35rem;line-height:1;flex:0 0 auto}
+.menu-btn .mb{flex:1;min-width:0;font-weight:700;font-size:.9rem}
+.menu-btn .ms{display:block;font-weight:400;font-size:.71rem;color:var(--ink-soft);line-height:1.2}
+.menu-btn .chev{flex:0 0 auto;color:var(--ink-soft);transition:transform .18s}
+.menu-btn[aria-expanded="true"]{border-color:var(--blue);background:#eef7ff}
+.menu-btn[aria-expanded="true"] .chev{transform:rotate(180deg)}
+.submenu{display:none}
+.submenu.open{display:block}
+.hero{display:flex;flex-wrap:wrap;gap:18px;align-items:center;background:linear-gradient(140deg,#fffdf8,#eaf6ff)}
+/* Le statistiche stanno nella scheda di benvenuto, sotto il cerchio del
+   progresso: erano una scheda a parte che ripeteva lo stesso dato. */
+.hero .stat-grid.mini{flex:0 0 100%;width:100%;margin:0;gap:6px;grid-template-columns:repeat(4,minmax(0,180px));justify-content:center}
+.hero .stat-grid.mini .stat{padding:6px 4px;background:transparent;border:none}
+.hero .stat-grid.mini .stat b{font-size:1rem}
+.hero .stat-grid.mini .stat span{font-size:.58rem}
+.hero .mascot{width:98px;height:98px;line-height:0;animation:bob 2.6s ease-in-out infinite}
+@keyframes bob{0%,100%{transform:translateY(0)}50%{transform:translateY(-7px)}}
+.hero h2{font-size:1.3rem;margin-bottom:6px}
+.hero p{font-size:.88rem;color:var(--ink-soft);margin-bottom:14px}
+.progress-ring{--p:0;width:92px;height:92px;border-radius:50%;flex:0 0 auto;display:grid;place-items:center;
+  background:conic-gradient(var(--green) calc(var(--p)*1%),#e3edf6 0);position:relative}
+.progress-ring::before{content:"";position:absolute;inset:9px;background:var(--paper);border-radius:50%}
+.progress-ring span{position:relative;font-weight:700;font-size:1.02rem;color:var(--green-d)}
+.btn{
+  display:inline-flex;align-items:center;gap:8px;padding:11px 18px;border-radius:14px;
+  background:linear-gradient(180deg,#ffd08a,var(--orange));color:#4a2c00;font-weight:700;
+  box-shadow:0 4px 0 var(--orange-d);transition:transform .12s,box-shadow .12s
+}
+.btn:hover{filter:brightness(1.04)}
+.btn:active{transform:translateY(3px);box-shadow:none}
+.btn.primary{background:linear-gradient(180deg,#7fd8a1,var(--green));color:#093d1b;box-shadow:0 4px 0 var(--green-d)}
+.btn.ghost{background:var(--paper);border:2px solid var(--line);color:var(--ink);box-shadow:0 4px 0 var(--line)}
+.btn.small{padding:9px 13px;font-size:.82rem;border-radius:11px;min-height:40px}
+.btn.danger{background:linear-gradient(180deg,#f08b85,var(--red));color:#fff;box-shadow:0 4px 0 var(--red-d)}
+
+.groups{display:grid;gap:10px}
+.group-card{
+  display:flex;align-items:center;gap:12px;padding:12px;border-radius:14px;cursor:pointer;
+  border:2px solid var(--line);background:var(--cream);text-align:left;width:100%;
+  transition:transform .12s,border-color .12s
+}
+.group-card:hover{transform:translateY(-2px);border-color:var(--blue-l)}
+.group-card .emoji{font-size:1.8rem}
+.group-card .gbody{flex:1;min-width:0}
+.group-card .gname{font-weight:700;font-size:.92rem}
+.group-card .gsub{font-size:.74rem;color:var(--ink-soft)}
+.mini-bar{height:8px;border-radius:99px;background:#e3edf6;overflow:hidden;margin-top:6px}
+.mini-bar i{display:block;height:100%;background:linear-gradient(90deg,var(--green),#8fe0a8);width:0;transition:width .4s}
+.group-card .gcount{font-size:.72rem;font-weight:700;color:var(--green-d)}
+
+.tool-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:6px}
+.tool-btn{
+  display:flex;flex-direction:column;align-items:center;gap:6px;padding:16px 8px;
+  border-radius:14px;background:var(--cream);border:2px solid var(--line);transition:transform .12s
+}
+.tool-btn:hover{transform:translateY(-2px)}
+.tool-btn .ti{font-size:1.7rem}
+.tool-btn .tl{font-size:.74rem;font-weight:700;letter-spacing:.3px}
+
+/* ==========================================================================
+   4. LEVEL — TV, RADIO, SLOTS, TILES
+   ========================================================================== */
+.stage{display:grid;grid-template-columns:1.25fr .75fr;gap:16px;margin-top:16px;align-items:start}
+@media (max-width:780px){.stage{grid-template-columns:1fr}}
+
+/* La colonna della TV si stringe attorno alla figura: niente telaio largo
+   con la scena piccola in mezzo. */
+.tvcol{width:var(--tv-w,100%);max-width:100%;margin:0 auto}
+.tv{
+  background:linear-gradient(160deg,var(--teal-l),var(--teal) 45%,var(--teal-d));
+  border-radius:26px;padding:14px 14px 34px;position:relative;width:100%;
+  box-shadow:0 10px 0 rgba(13,42,39,.35),inset 0 0 0 3px rgba(255,255,255,.12)
+}
+.tv-screen{
+  background:#0e1f1d;border-radius:16px;padding:8px;box-shadow:inset 0 0 24px rgba(0,0,0,.6);
+  position:relative;overflow:hidden
+}
+.tv-screen svg{display:block;width:100%;height:auto;border-radius:10px}
+/* La figura si ferma a `--tv-h` (metà della diagonale di prima) e, con lo
+   slider A+, cala ancora: le sillabe sono la cosa da leggere, la TV aiuta. */
+.tv-screen svg{max-height:var(--tv-h)}
+.tv-screen img{display:block;width:100%;max-height:var(--tv-h);aspect-ratio:16/9;object-fit:contain;border-radius:10px;background:#0e1f1d}
+/* Finestra bassa: le zone di lavoro si stringono, così il testo resta grande
+   e la schermata entra tutta senza scorrere. */
+@media (max-height:760px){
+  .syllfigure{min-height:0;padding:4px}
+  .syllfigure .fimg{max-height:22vh}
+  .slotrow,.tile-pool{min-height:0}
+  .stage{margin-top:6px}
+}
+.tv-glare{position:absolute;inset:8px;background:linear-gradient(115deg,rgba(255,255,255,.2),transparent 42%);pointer-events:none;border-radius:12px}
+.tv-knobs{position:absolute;right:14px;bottom:9px;display:flex;gap:10px;align-items:center}
+.knob{width:14px;height:14px;border-radius:50%;background:#d8e8e4;box-shadow:inset 0 -2px 0 rgba(0,0,0,.25)}
+.tv-legs{display:flex;justify-content:space-between;padding:0 40px;margin-top:-6px}
+.tv-legs i{width:12px;height:16px;background:var(--teal-d);border-radius:0 0 5px 5px;display:block}
+.tv-label{
+  position:absolute;left:16px;bottom:9px;font-size:.6rem;letter-spacing:2px;
+  color:#cfe9e4;text-transform:uppercase;opacity:.85
+}
+
+.radio-panel{display:flex;flex-direction:column;gap:12px}
+.radio{
+  background:linear-gradient(160deg,#e86a63,var(--red) 50%,var(--red-d));
+  border-radius:20px;padding:14px;color:#fff;text-align:center;
+  box-shadow:0 8px 0 rgba(130,40,36,.5),inset 0 0 0 3px rgba(255,255,255,.14);
+  transition:transform .12s
+}
+.radio:hover{transform:translateY(-2px)}
+.radio:active{transform:translateY(3px);box-shadow:0 3px 0 rgba(130,40,36,.5)}
+.radio.playing{animation:pulse 1s ease-in-out infinite}
+@keyframes pulse{0%,100%{box-shadow:0 8px 0 rgba(130,40,36,.5),0 0 0 0 rgba(217,75,69,.5)}50%{box-shadow:0 8px 0 rgba(130,40,36,.5),0 0 0 14px rgba(217,75,69,0)}}
+.speaker{
+  width:60px;height:60px;border-radius:50%;margin:0 auto 8px;display:grid;place-items:center;
+  background:
+    repeating-radial-gradient(circle at 50% 50%,rgba(255,255,255,.28) 0 2px,transparent 2px 7px),
+    rgba(0,0,0,.18);
+  border:3px solid rgba(255,255,255,.5);font-size:1.4rem
+}
+.radio .rlabel{font-size:.68rem;letter-spacing:2px;font-weight:700;opacity:.95;display:block}
+.radio .rsub{font-size:.66rem;opacity:.85;display:block}
+.info-card{background:var(--cream);border:2px dashed var(--line);border-radius:14px;padding:12px;font-size:.8rem;line-height:1.45}
+.info-card strong{display:block;margin-bottom:4px;font-size:.72rem;letter-spacing:.6px;text-transform:uppercase;color:var(--ink-soft)}
+
+/* HINT LINE */
+.hintline{
+  text-align:center;margin:16px auto 4px;font-size:1rem;color:var(--ink-soft);
+  background:var(--paper);border:2px dashed var(--blue-l);border-radius:999px;
+  padding:8px 18px;display:table;max-width:94%
+}
+.hintline b{color:var(--blue-d)}
+/* Su schermo stretto la riga «La frase è: …» costerebbe un quinto della
+   schermata e costringerebbe a rimpicciolire tutto: il suggerimento resta nel
+   pulsante SUGGERIMENTO e nella mascotte. */
+@media (max-width:520px){.hintline{display:none}}
+
+/* SLOT ROWS */
+#slotsWrap{margin-top:12px}
+.part{margin-bottom:12px}
+.part-head{display:flex;align-items:center;gap:10px;margin:0 4px 6px;font-size:.7rem;font-weight:700;letter-spacing:1px;color:var(--ink-soft)}
+.part-head .dot{width:8px;height:8px;border-radius:50%;background:var(--orange)}
+.slotrow{
+  display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:8px;
+  background:linear-gradient(180deg,#eaf6ff,#dcefff);border:3px solid #b9dcf7;
+  border-radius:16px;padding:14px 12px;min-height:86px;box-shadow:inset 0 2px 8px rgba(74,144,226,.12)
+}
+body.theme-night .slotrow{background:#1e2c3e;border-color:#33506e}
+/* `--sz` è la dimensione scelta con lo slider in fondo alla schermata:
+   crescono insieme casella, testo e tessere, così il pezzo da trascinare
+   resta della misura giusta per la casella che lo aspetta. */
+.slot{
+  min-width:calc(56px * var(--sz,1));min-height:calc(54px * var(--sz,1));
+  padding:calc(5px * var(--sz,1)) calc(11px * var(--sz,1));border-radius:12px;
+  background:#fdfeff;border:3px solid #a9d2f2;display:grid;place-items:center;
+  font-size:calc(1.3rem * var(--sz,1));font-weight:700;color:var(--blue-d);position:relative;
+  transition:transform .12s,background .18s,border-color .18s
+}
+body.theme-night .slot{background:#2a3d55;border-color:#43648a;color:#dbeeff}
+.slot::after{
+  content:"";position:absolute;right:-7px;top:14%;height:72%;width:3px;border-radius:2px;
+  background:var(--orange);opacity:.75
+}
+.slotrow .slot:last-child::after{display:none}
+/* CONFINE DI PAROLA — le caselle sono raggruppate per parola: il trattino
+   arancione segna il passaggio fra sillabe della stessa parola, la barra
+   azzurra quello fra una parola e la successiva. Senza questo, «il gatto
+   dorme» e «ilgatttodorme» si leggono uguali sulla riga delle caselle. */
+.wordgroup{display:flex;align-items:center;gap:8px}
+.wordgap{
+  width:0;align-self:stretch;min-height:38px;margin:0 4px;
+  border-left:3px dashed #8ec0e6
+}
+body.theme-night .wordgap{border-color:#4f7ba3}
+.slot.prefilled{background:#e9edf2;border-color:#c4ccd6;border-style:dashed;color:#7b8794}
+body.theme-night .slot.prefilled{background:#31435c;border-color:#4a6484;color:#a9bdd3}
+.slot.filled{background:#eaf9ee;border-color:var(--green);color:var(--green-d);animation:pop .25s ease}
+body.theme-night .slot.filled{background:#22402c;border-color:#4ec173;color:#a9efbd}
+.slot.target{box-shadow:0 0 0 4px rgba(245,154,42,.45);animation:pulseSoft 1s infinite}
+.slot.wrong{animation:shake .4s}
+
+/* VERIFICA DEI SUONI — la discriminazione fra la sillaba nuova e quelle
+   già imparate. Le opzioni sono grandi come le tessere, così il dito non
+   sbaglia mira e la lettera si legge da lontano. */
+.disc-grid{
+  display:flex;flex-wrap:wrap;justify-content:center;gap:10px;
+  background:linear-gradient(180deg,#eaf6ff,#dcefff);border:3px solid #b9dcf7;
+  border-radius:16px;padding:14px 12px;min-height:86px;
+  box-shadow:inset 0 2px 8px rgba(74,144,226,.12)
+}
+body.theme-night .disc-grid{background:#1e2c3e;border-color:#33506e}
+.disc-opt{
+  flex:1 1 38%;min-width:calc(92px * var(--sz,1));max-width:220px;
+  min-height:calc(62px * var(--sz,1));padding:8px 16px;border-radius:15px;
+  background:linear-gradient(180deg,#ffffff,#eef7ff);border:3px solid #a9d2f2;
+  font-size:calc(1.4rem * var(--sz,1));font-weight:800;color:var(--blue-d);
+  display:grid;place-items:center;box-shadow:0 4px 0 #cfe4f5;
+  transition:transform .1s,background .18s,border-color .18s
+}
+.disc-opt:hover{transform:translateY(-2px)}
+.disc-opt:active{transform:translateY(2px);box-shadow:none}
+.disc-opt.good{background:#eaf9ee;border-color:var(--green);color:var(--green-d);box-shadow:0 4px 0 rgba(63,174,90,.4)}
+.disc-opt.bad{background:#fdecea;border-color:var(--red);color:var(--red-d);animation:shake .4s}
+.disc-opt.dim{opacity:.5}
+body.theme-night .disc-opt{background:linear-gradient(180deg,#2f4660,#26374b);border-color:#43648a;color:#dbeeff;box-shadow:0 4px 0 #1c2a3a}
+@keyframes pop{0%{transform:scale(.86)}60%{transform:scale(1.06)}100%{transform:scale(1)}}
+@keyframes shake{0%,100%{transform:translateX(0)}25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
+@keyframes pulseSoft{0%,100%{box-shadow:0 0 0 3px rgba(245,154,42,.35)}50%{box-shadow:0 0 0 9px rgba(245,154,42,.12)}}
+
+/* connector between coordinated sentences */
+.connector{display:flex;align-items:center;justify-content:center;gap:10px;margin:2px 0 10px}
+.connector .line{flex:1;height:3px;background:repeating-linear-gradient(90deg,#b9dcf7 0 8px,transparent 8px 14px)}
+.connector .badge-c{
+  width:44px;height:44px;border-radius:50%;display:grid;place-items:center;font-weight:700;
+  font-size:1.05rem;color:#fff;background:linear-gradient(180deg,#ffc46b,var(--orange));
+  box-shadow:0 4px 0 var(--orange-d);border:3px solid var(--paper);flex:0 0 auto
+}
+
+/* TILES */
+#tilesWrap{margin-top:14px}
+.tiles-head{display:flex;align-items:center;justify-content:space-between;margin:0 4px 8px;gap:10px}
+.tiles-head h2{font-size:.72rem;letter-spacing:1.4px;text-transform:uppercase;color:var(--ink-soft)}
+.tile-pool{
+  display:flex;flex-wrap:wrap;justify-content:center;gap:10px;
+  background:rgba(255,255,255,.6);border:2px dashed var(--line);border-radius:16px;padding:14px;min-height:90px
+}
+body.theme-night .tile-pool{background:rgba(255,255,255,.04)}
+.tile{
+  min-width:calc(62px * var(--sz,1));min-height:calc(56px * var(--sz,1));
+  padding:calc(8px * var(--sz,1)) calc(16px * var(--sz,1));border-radius:14px;
+  background:linear-gradient(180deg,#fffdf6,var(--cream));border:3px solid var(--orange);
+  color:#6b3f00;font-size:calc(1.35rem * var(--sz,1));font-weight:700;display:grid;place-items:center;
+  user-select:none;-webkit-user-select:none;touch-action:none;cursor:grab;
+  box-shadow:0 4px 0 rgba(207,122,16,.55);transition:transform .1s,box-shadow .1s
+}
+body.theme-night .tile{background:#3a3020;color:#ffe0ad;border-color:#c78a2c}
+.tile:hover{transform:translateY(-2px)}
+.tile:active{cursor:grabbing}
+.tile.dragging{opacity:.4;transform:scale(.96)}
+.tile.selected{outline:4px solid var(--blue);outline-offset:2px;transform:translateY(-3px)}
+.tile.ghost{position:fixed;pointer-events:none;z-index:999;transform:translate(-50%,-50%) scale(1.06);opacity:.95;box-shadow:0 12px 24px rgba(0,0,0,.25);margin:0}
+.tile.used{display:none}
+.tile.blink{animation:blink .45s 4}
+@keyframes blink{0%,100%{opacity:1}50%{opacity:.25}}
+
+/* PRIORITÀ ALLE CASELLE — quando lo slider le ingrandisce, gli altri elementi
+   della schermata cedono il posto in quest'ordine: prima la scena (ridotta
+   allo spazio che avanza), poi la scena del tutto, poi la riga della parola
+   che cresce e le etichette del vassoio, infine il testo della mascotte.
+   Caselle e pezzi da trascinare non vengono mai sacrificati.
+
+   Il livello non è deciso da una soglia fissa sullo slider: `fitScreen()`
+   misura l'ingombro reale e sceglie il livello meno invasivo che entra nella
+   finestra. Così font, barra e DPI diversi (Windows) non nascondono la scena
+   prima del necessario. */
+/* La TV parte dimezzata e si riduce con lo slider (--tv-k); al secondo
+   gradino cede il posto alle caselle, che non vengono mai sacrificate. */
+.app[data-slots="1"] .stage{max-height:var(--stage-max,min(38vh,210px));overflow:hidden}
+.app[data-slots="2"] .stage,
+.app[data-slots="3"] .stage{display:none}
+.app[data-slots="2"] .wordbig,
+.app[data-slots="3"] .wordbig{display:none}
+.app[data-slots="2"] .tiles-head h2,
+.app[data-slots="3"] .tiles-head h2{display:none}
+.app[data-slots="3"] .mtext span{display:none}
+.app[data-slots="3"] .toolrow .tool .tl{display:none}
+
+/* Slider della dimensione, in fondo agli esercizi */
+.slotzoom{
+  max-width:1080px;margin:6px auto 0;display:flex;align-items:center;
+  justify-content:center;gap:10px
+}
+.slotzoom .szl{font-size:.66rem;font-weight:700;letter-spacing:.5px;color:var(--ink-soft)}
+.slotzoom input[type=range]{width:100%;max-width:260px;accent-color:var(--blue)}
+
+/* ==========================================================================
+   5. BOTTOM BAR
+   ========================================================================== */
+.bottombar{
+  position:fixed;left:0;right:0;bottom:0;z-index:40;
+  background:linear-gradient(180deg,#fdfefe,#eef4f9);
+  border-top:3px solid var(--line);box-shadow:0 -8px 24px rgba(37,56,77,.12);
+  padding:8px 14px calc(8px + env(safe-area-inset-bottom));
+}
+body.theme-night .bottombar{background:linear-gradient(180deg,#26374b,#1d2a3b)}
+.bottombar-inner{max-width:1080px;margin:0 auto;display:flex;align-items:center;justify-content:space-between;gap:10px}
+.mascot-btn{
+  display:flex;align-items:center;gap:8px;padding:6px 10px;border-radius:14px;
+  background:var(--cream);border:2px solid var(--line);flex:0 0 auto
+}
+.mascot-btn .m{font-size:1.8rem;line-height:1}
+.mascot-btn .mtext{text-align:left;font-size:.66rem;line-height:1.15;color:var(--ink-soft)}
+.mascot-btn .mtext b{display:block;font-size:.74rem;color:var(--ink)}
+.toolrow{display:flex;gap:6px;flex-wrap:wrap;justify-content:center}
+.tool{
+  display:flex;flex-direction:column;align-items:center;gap:2px;padding:6px 10px;border-radius:12px;
+  background:var(--paper);border:2px solid var(--line);min-width:62px;transition:transform .12s
+}
+.tool:hover{transform:translateY(-2px);border-color:var(--blue-l)}
+.tool .ti{font-size:1.12rem}
+.tool .tl{font-size:.58rem;font-weight:700;letter-spacing:.4px;color:var(--ink-soft)}
+.navrow{display:flex;align-items:center;gap:6px;flex:0 0 auto}
+.nav-btn{
+  width:46px;height:46px;border-radius:50%;background:linear-gradient(180deg,var(--blue-l),var(--blue));
+  color:#fff;font-size:1.2rem;display:grid;place-items:center;box-shadow:0 4px 0 var(--blue-d)
+}
+.nav-btn:active{transform:translateY(3px);box-shadow:none}
+.counter{font-weight:700;font-size:.82rem;min-width:56px;text-align:center;color:var(--ink-soft)}
+@media (max-width:760px){
+  .toolrow .tool .tl{display:none}
+  .tool{min-width:44px;padding:8px}
+  .mascot-btn .mtext{display:none}
+}
+@media (max-width:520px){
+  .nav-btn{width:44px;height:44px;font-size:1.02rem}
+  .app{padding:0 10px calc(var(--bar-h,140px) + 14px)}
+  .topbar{margin:0 -10px}
+  .titlewrap h1{max-width:46vw;font-size:.92rem}
+  .badge{display:none}
+}
+
+/* ==========================================================================
+   6. MODAL / SHEETS / TOAST
+   ========================================================================== */
+.overlay{
+  position:fixed;inset:0;background:rgba(20,35,50,.5);backdrop-filter:blur(3px);
+  display:none;align-items:center;justify-content:center;padding:16px;z-index:100
+}
+.overlay.open{display:flex;animation:fadeUp .2s ease}
+.sheet{
+  /* 94vh, non 88: su finestre basse (portatile da 768px) il pannello
+     impostazioni sforava di pochi pixel e scorreva, con l'ultima riga
+     tagliata. Così usa lo spazio che c'è e scorre solo se serve davvero. */
+  background:var(--paper);border-radius:22px;max-width:620px;width:100%;max-height:94vh;overflow:auto;
+  padding:20px;box-shadow:0 24px 60px rgba(0,0,0,.35);border:3px solid var(--line)
+}
+/* fogli con elenchi lunghi (le tappe del percorso): più larghi, così le colonne
+   stanno tutte e la lista non ha bisogno di scorrere */
+.sheet.wide{max-width:min(1100px,94vw)}
+.sheet-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:14px;gap:10px}
+.sheet-head h2{font-size:1.05rem}
+.close-x{width:34px;height:34px;border-radius:50%;background:var(--red);color:#fff;font-weight:700;flex:0 0 auto}
+.field{display:flex;align-items:center;justify-content:space-between;gap:14px;padding:10px 0;border-bottom:1px solid var(--line)}
+.field:last-child{border-bottom:none}
+.field label{font-size:.88rem}
+.field .hint{font-size:.72rem;color:var(--ink-soft);display:block;font-weight:400}
+input[type=range]{width:140px;accent-color:var(--blue)}
+select{font-family:inherit;padding:8px;border-radius:10px;border:2px solid var(--line);background:var(--paper);color:var(--ink);max-width:220px}
+.switch{position:relative;width:50px;height:28px;flex:0 0 auto;display:inline-block}
+.switch input{opacity:0;width:0;height:0;position:absolute}
+.switch span{position:absolute;inset:0;background:#cbd8e4;border-radius:999px;transition:.2s;cursor:pointer}
+.switch span::before{content:"";position:absolute;width:22px;height:22px;border-radius:50%;background:#fff;top:3px;left:3px;transition:.2s}
+.switch input:checked+span{background:var(--green)}
+.switch input:checked+span::before{transform:translateX(22px)}
+.switch input:focus-visible+span{outline:3px solid var(--orange);outline-offset:2px}
+
+/* Tutto maiuscolo: quando l'insegnante lo attiva, OGNI testo dello schermo
+   passa in maiuscolo — tessere, caselle, menu, pulsanti, tastiera e lettere
+   digitate — così il bambino non incontra due forme della stessa lettera.
+   Il selettore arriva a tutti i discendenti perché il browser, di suo, sui
+   <button> mette `text-transform:none`: senza `*` i menu e i tasti
+   resterebbero minuscoli pur avendo il corpo pagina in maiuscolo. */
+body.all-caps,
+body.all-caps *{text-transform:uppercase!important}
+
+/* Riquadro della TV negli esercizi senza figura: contiene solo il simbolo
+   dell'ascolto. Il gruppo o la parola non si scrivono, altrimenti la risposta
+   si copia. */
+.soundcard{
+  background:linear-gradient(160deg,#f2f9ff,#d6ebff);border:3px solid #b9dcf7;border-radius:16px;
+  padding:20px 14px;text-align:center
+}
+body.theme-night .soundcard{background:linear-gradient(160deg,#22334a,#1a2839);border-color:#3a5876}
+.soundcard .focus{
+  display:inline-block;font-size:2.5rem;font-weight:800;letter-spacing:3px;color:var(--blue-d);
+  background:var(--paper);border-radius:14px;padding:4px 20px;box-shadow:0 5px 0 rgba(47,108,179,.25);
+  line-height:1.2
+}
+body.theme-night .soundcard .focus{color:#bcdcff;box-shadow:0 5px 0 rgba(0,0,0,.35)}
+.soundcard .cap{font-size:.7rem;letter-spacing:1.6px;text-transform:uppercase;color:var(--ink-soft);margin-top:8px}
+
+/* Riga della parola intera: mostrata sotto le caselle nelle esercitazioni
+   di composizione, così il bambino vede crescere la parola. */
+.wordbig{
+  text-align:center;font-size:1.15rem;font-weight:700;letter-spacing:2px;color:var(--blue-d);
+  margin:10px 0 2px;min-height:1.4em
+}
+body.theme-night .wordbig{color:#bcdcff}
+
+/* Elenco delle 20 parole nella home: ogni riquadro apre il laboratorio. */
+.wordlist{display:grid;grid-template-columns:repeat(auto-fill,minmax(96px,1fr));gap:8px}
+.wordchip{
+  display:flex;flex-direction:column;align-items:center;gap:2px;padding:10px 6px;
+  border-radius:12px;background:var(--cream);border:2px solid var(--line);
+  font-weight:700;font-size:.84rem;transition:transform .12s,border-color .12s
+}
+.wordchip:hover{transform:translateY(-2px);border-color:var(--orange)}
+.wordchip .we{font-size:1.3rem;line-height:1}
+.wordchip .ws{font-size:.6rem;font-weight:700;letter-spacing:.4px;color:var(--ink-soft)}
+.wordchip.done{border-color:var(--green);background:#eaf9ee}
+body.theme-night .wordchip.done{background:#22402c}
+
+/* Percorso «La prima parola»: la card sta sopra i quattro percorsi delle
+   frasi e ha un colore suo, così si vede che è un'altra cosa. */
+.syll-path{margin-bottom:10px;border-color:#b9dcf7;background:linear-gradient(160deg,#f2f9ff,#dcefff)}
+body.theme-night .syll-path{background:linear-gradient(160deg,#22334a,#1a2839);border-color:#3a5876}
+
+/* Figura della parola sulla TV. Le parole del percorso hanno una scena
+   disegnata (la stessa del laboratorio): riempie la TV e la sua altezza resta
+   stabile, così passando da una parola all'altra lo schermo non "salta". Se
+   il disegno manca, al suo posto compare l'emoji grande della parola. */
+.syllfigure{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;padding:6px;min-height:0}
+.syllfigure .fem{font-size:4.4rem;line-height:1}
+.syllfigure .fimg{display:block;width:100%;max-height:min(22vh,170px);aspect-ratio:16/9;object-fit:contain;border-radius:10px;background:#0e1f1d}
+
+/* Elenco delle tappe nel foglio «TAPPE» */
+.steplist{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:8px}
+.steprow{
+  display:flex;align-items:center;gap:10px;text-align:left;width:100%;
+  padding:10px 12px;border-radius:14px;background:var(--cream);border:2px solid var(--line);
+  transition:transform .12s,border-color .12s
+}
+.steprow:hover{transform:translateY(-2px);border-color:var(--blue-l)}
+body.theme-night .steprow{background:#22334a;border-color:#3a5876}
+.steprow .se{font-size:1.5rem;line-height:1;flex:0 0 auto}
+.steprow .sb{flex:1;min-width:0}
+.steprow .sn{display:block;font-weight:700;font-size:.86rem}
+.steprow .ss{display:block;font-size:.72rem;color:var(--ink-soft)}
+.steprow .sc{font-size:.74rem;font-weight:700;color:var(--green-d);flex:0 0 auto}
+
+.toast{
+  position:fixed;left:50%;bottom:118px;transform:translate(-50%,20px);z-index:200;
+  background:#25384d;color:#fff;padding:12px 20px;border-radius:999px;font-size:.85rem;font-weight:700;
+  opacity:0;pointer-events:none;transition:.25s;box-shadow:0 10px 24px rgba(0,0,0,.25);max-width:92vw;text-align:center
+}
+.toast.show{opacity:1;transform:translate(-50%,0)}
+
+/* ==========================================================================
+   7. EXERCISES / RESULTS / TROPHIES
+   ========================================================================== */
+.quiz-top{display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;font-size:.78rem;font-weight:700;color:var(--ink-soft)}
+.quiz-q{font-size:1.1rem;text-align:center;margin:10px 0 18px;line-height:1.4}
+.quiz-options{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+@media (max-width:520px){.quiz-options{grid-template-columns:1fr}}
+.opt{
+  padding:16px;border-radius:14px;background:var(--cream);border:3px solid var(--line);
+  font-size:1.15rem;font-weight:700;transition:transform .12s
+}
+.opt:hover{transform:translateY(-2px);border-color:var(--blue-l)}
+.opt.correct{background:#eaf9ee;border-color:var(--green);color:var(--green-d)}
+.opt.wrong{background:#fdecea;border-color:var(--red);color:var(--red-d)}
+.quiz-audio{display:flex;justify-content:center;margin-bottom:8px}
+.big-radio{
+  width:86px;height:86px;border-radius:50%;background:linear-gradient(160deg,#e86a63,var(--red));
+  color:#fff;font-size:2rem;display:grid;place-items:center;box-shadow:0 6px 0 var(--red-d)
+}
+
+.results{text-align:center;padding:10px 0}
+.results .big{font-size:3.2rem;line-height:1}
+.stars{font-size:2rem;letter-spacing:4px;margin:10px 0;color:var(--orange)}
+.results h2{font-size:1.35rem;margin:8px 0}
+.results p{color:var(--ink-soft);font-size:.88rem;margin-bottom:16px}
+
+.stat-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:10px;margin:12px 0}
+.stat{background:var(--cream);border:2px solid var(--line);border-radius:14px;padding:12px;text-align:center}
+.stat b{display:block;font-size:1.4rem;color:var(--blue-d)}
+.stat span{font-size:.7rem;color:var(--ink-soft);letter-spacing:.4px}
+
+.trophy-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(112px,1fr));gap:10px}
+.trophy{
+  text-align:center;padding:14px 8px;border-radius:14px;border:2px solid var(--line);background:var(--cream);
+  opacity:.45;filter:grayscale(1)
+}
+.trophy.unlocked{opacity:1;filter:none;border-color:var(--orange);background:#fff9ec}
+body.theme-night .trophy.unlocked{background:#3a3222}
+.trophy .te{font-size:1.8rem}
+.trophy .tn{font-size:.7rem;font-weight:700;margin-top:4px}
+.trophy .td{font-size:.63rem;color:var(--ink-soft)}
+
+.confetti{position:fixed;inset:0;pointer-events:none;z-index:150;overflow:hidden}
+.confetti i{position:absolute;top:-16px;width:10px;height:14px;border-radius:2px;animation:fall linear forwards}
+@keyframes fall{to{transform:translateY(110vh) rotate(720deg);opacity:.9}}
+
+/* ==========================================================================
+   7b. RITOCCO GRAFICO — MENU, PAROLE, TASTIERA
+   ========================================================================== */
+
+/* --- Menu della home -------------------------------------------------------
+   L'icona sta in un gettone colorato e una barretta laterale dà il colore
+   alla voce: ogni menu si riconosce a colpo d'occhio, anche senza leggere. */
+.menu-btn{
+  position:relative;overflow:hidden;padding:12px 14px;gap:12px;
+  background:linear-gradient(180deg,#ffffff,#f5faff);
+  border:2px solid #dbe8f5;
+  box-shadow:0 3px 0 rgba(37,56,77,.07)
+}
+.menu-btn::before{
+  content:"";position:absolute;left:0;top:0;bottom:0;width:5px;
+  background:var(--accent,var(--blue));opacity:.9
+}
+.menu-btn .mi{
+  width:42px;height:42px;flex:0 0 42px;display:grid;place-items:center;
+  border-radius:13px;background:var(--accent-soft,#eaf4ff);font-size:1.3rem;
+  box-shadow:inset 0 0 0 2px rgba(255,255,255,.75)
+}
+.menu-btn .mb{font-size:.95rem}
+.menu-btn .ms{font-size:.72rem;margin-top:2px}
+.menu-btn:hover{transform:translateY(-2px);box-shadow:0 7px 18px rgba(37,56,77,.13)}
+.menu-btn[aria-expanded="true"]{
+  background:linear-gradient(180deg,#f8fcff,#e9f3ff);
+  border-color:var(--accent,var(--blue));
+  box-shadow:0 4px 16px rgba(74,144,226,.18)
+}
+#menuFrasi{--accent:#4a90e2;--accent-soft:#e6f0fd}
+#menuSillabe{--accent:#2f8a7e;--accent-soft:#e2f5f1}
+#menuParole{--accent:#ef8c1a;--accent-soft:#fff1dd}
+#menuGiochi{--accent:#8b5cf6;--accent-soft:#f0eaff}
+#menuStrumenti{--accent:#0f9f9f;--accent-soft:#e0f7f7}
+body.theme-night .menu-btn{background:linear-gradient(180deg,#22334a,#1c2a3c);border-color:#3a5876;box-shadow:none}
+body.theme-night .menu-btn[aria-expanded="true"]{background:linear-gradient(180deg,#27405c,#213950)}
+body.theme-night .menu-btn .mi{box-shadow:inset 0 0 0 2px rgba(255,255,255,.06)}
+
+/* --- Elenco delle 20 parole: miniatura illustrata ------------------------- */
+.wordlist{grid-template-columns:repeat(auto-fill,minmax(106px,1fr))}
+.wordchip{
+  position:relative;overflow:hidden;padding:0 0 9px;gap:0;border-radius:16px;
+  background:var(--paper);box-shadow:0 3px 0 rgba(37,56,77,.07)
+}
+.wordchip .wthumb-wrap{
+  position:relative;display:block;width:100%;aspect-ratio:16/10;
+  background:linear-gradient(160deg,#eaf6ff,#dceeff);border-bottom:2px solid var(--line);
+  overflow:hidden
+}
+.wordchip .wthumb{
+  position:absolute;inset:0;width:100%;height:100%;object-fit:cover;
+  display:block
+}
+.wordchip .wemo{
+  position:absolute;inset:0;display:grid;place-items:center;font-size:1.7rem;line-height:1
+}
+.wordchip .wn{font-size:.88rem;margin-top:7px;letter-spacing:.2px}
+.wordchip .ws{margin-top:1px}
+.wordchip.done{box-shadow:0 3px 0 rgba(63,174,90,.32)}
+.wordchip.done::after{
+  content:"✓";position:absolute;top:6px;right:6px;width:24px;height:24px;border-radius:50%;
+  display:grid;place-items:center;background:var(--green);color:#fff;font-size:.8rem;font-weight:800;
+  box-shadow:0 2px 6px rgba(0,0,0,.2)
+}
+body.theme-night .wordchip .wthumb-wrap{background:linear-gradient(160deg,#22334a,#1a2839);border-color:#3a5876}
+
+/* --- Figure delle parole: più curate dentro la TV ------------------------- */
+.tv-screen img, .syllfigure .fimg{
+  border-radius:14px;box-shadow:inset 0 0 0 2px rgba(255,255,255,.08),0 6px 18px rgba(0,0,0,.18)
+}
+
+/* --- Esercizio «scrivi la parola» -----------------------------------------
+   Compare dopo che il bambino ha messo a posto tutti i pezzi. In questa fase
+   la scena e il vassoio si nascondono: resta il disegno, la parola composta e
+   le caselle da riempire con la tastiera. */
+.typelab{
+  margin-top:12px;padding:14px 14px 12px;text-align:center;
+  background:linear-gradient(180deg,#fffdf7,#fff5e4);
+  border:3px solid #f2d29a;border-radius:20px;
+  box-shadow:0 8px 22px rgba(37,56,77,.10)
+}
+.typelab[hidden]{display:none!important}
+body.theme-night .typelab{background:linear-gradient(180deg,#2b3730,#26281f);border-color:#6f6236}
+.tl-head{display:flex;align-items:center;justify-content:center;gap:8px;flex-wrap:wrap;margin-bottom:6px}
+.tl-badge{
+  display:inline-flex;align-items:center;gap:6px;padding:5px 12px;border-radius:999px;
+  background:linear-gradient(180deg,#ffd08a,var(--orange));color:#4a2c00;
+  font-size:.74rem;font-weight:800;letter-spacing:.6px;text-transform:uppercase;
+  box-shadow:0 3px 0 var(--orange-d)
+}
+.tl-sub{font-size:.76rem;color:var(--ink-soft)}
+.tl-prompt{display:flex;align-items:center;justify-content:center;gap:14px;margin:6px 0 10px;flex-wrap:wrap}
+.tl-prompt .tl-imgwrap{
+  width:92px;min-width:92px;height:58px;border-radius:12px;overflow:hidden;
+  display:grid;place-items:center;background:#0e1f1d;border:2px solid #cfe2f3
+}
+.tl-prompt .tl-imgwrap img{width:100%;height:100%;object-fit:cover;display:block}
+.tl-prompt .tl-imgwrap span{font-size:1.8rem;line-height:1}
+.tl-word{
+  font-size:clamp(1.5rem,4.4vw,2.3rem);font-weight:800;letter-spacing:.16em;
+  color:var(--blue-d);line-height:1.1
+}
+body.theme-night .tl-word{color:#bcdcff}
+.tl-display{display:flex;justify-content:center;gap:7px;flex-wrap:wrap;min-height:64px}
+.tl-display.shake{animation:shake .4s}
+.tl-cell{
+  min-width:48px;height:62px;padding:0 8px;border-radius:13px;background:#fff;
+  border:3px solid #c7ddf1;display:grid;place-items:center;
+  font-size:1.7rem;font-weight:800;color:var(--blue-d);
+  transition:background .15s,border-color .15s,transform .12s
+}
+body.theme-night .tl-cell{background:#2a3d55;border-color:#43648a;color:#dbeeff}
+.tl-cell.filled{border-color:var(--orange);background:#fff8ea;color:#8a5200;animation:pop .18s ease}
+body.theme-night .tl-cell.filled{background:#4a3a1f;border-color:#c78a2c;color:#ffe0ad}
+.tl-cell.bad{border-color:var(--red);background:#fdecea;color:var(--red-d);animation:shake .35s}
+.tl-cell.good{border-color:var(--green);background:#eaf9ee;color:var(--green-d)}
+body.theme-night .tl-cell.good{background:#22402c;border-color:#4ec173;color:#a9efbd}
+.tl-row{display:flex;justify-content:center;gap:8px;flex-wrap:wrap;margin-top:12px}
+.tl-row .btn{min-height:44px}
+.tl-row .btn[hidden]{display:none!important}
+.tl-feedback{min-height:1.5em;margin-top:8px;font-size:.88rem;font-weight:700;color:var(--ink-soft)}
+.tl-feedback.ok{color:var(--green-d)}
+.tl-feedback.bad{color:var(--red-d)}
+body.theme-night .tl-feedback.ok{color:#8fe0a8}
+body.theme-night .tl-feedback.bad{color:#f3a19c}
+/* Durante la digitazione la scena, i pezzi e la barra degli strumenti non
+   servono più: la tastiera e il pannello hanno già tutto (ascolta, cancella,
+   avanti, salta) e liberano lo spazio che serve alle caselle. */
+.typing-mode .stage,
+.typing-mode #wordsSlotsWrap,
+.typing-mode #wordsWordBig,
+.typing-mode #wordsTilesWrap,
+.typing-mode #syllSlotsWrap,
+.typing-mode #syllWordBig,
+.typing-mode #syllTilesWrap,
+.typing-mode .bottombar{display:none!important}
+/* Spazio per la tastiera flottante, così non copre le caselle da riempire */
+.app.typing-mode .screen.active{padding-bottom:var(--osk-h,0px)}
+
+/* --- Tastiera flottante (fuori dallo zoom dell'app) ----------------------- */
+.osk{
+  position:fixed;left:50%;bottom:calc(14px + env(safe-area-inset-bottom,0px));
+  transform:translateX(-50%);z-index:90;
+  width:min(580px,94vw);padding:0 10px 10px;
+  background:rgba(255,255,255,.98);
+  border:3px solid #cfe2f3;border-radius:20px;
+  box-shadow:0 18px 44px rgba(20,35,50,.30);
+  font-family:var(--font);color:var(--ink);
+  user-select:none;-webkit-user-select:none;touch-action:none
+}
+.osk[hidden]{display:none!important}
+body.theme-night .osk{background:rgba(30,43,59,.98);border-color:#3a5876;color:#eaf3ff}
+.osk-head{
+  display:flex;align-items:center;gap:8px;padding:8px 4px 6px;
+  cursor:grab;touch-action:none
+}
+.osk-head:active{cursor:grabbing}
+.osk-head .grip{font-size:1.05rem;letter-spacing:2px;color:#93a8bd;line-height:1}
+.osk-head .osk-title{
+  flex:1;min-width:0;font-size:.76rem;font-weight:800;letter-spacing:.9px;
+  text-transform:uppercase;color:var(--ink-soft);white-space:nowrap;overflow:hidden;text-overflow:ellipsis
+}
+.osk-btn{
+  width:38px;height:38px;flex:0 0 38px;border-radius:11px;display:grid;place-items:center;
+  background:#eef4fa;border:2px solid #d8e6f2;font-size:1rem;font-weight:800;color:var(--ink)
+}
+.osk-btn:active{transform:translateY(1px)}
+body.theme-night .osk-btn{background:#2b3d52;border-color:#43648a;color:#eaf3ff}
+.osk-body{display:grid;gap:6px}
+.osk-row{display:flex;justify-content:center;gap:5px}
+.osk-key{
+  flex:1 1 0;min-width:0;max-width:66px;height:47px;border-radius:11px;
+  background:linear-gradient(180deg,#ffffff,#eef5fc);border:2px solid #cfdfee;
+  font-size:1.06rem;font-weight:800;color:var(--ink);display:grid;place-items:center;
+  box-shadow:0 2px 0 #cfdfee;touch-action:manipulation;
+  transition:transform .06s,background .06s,box-shadow .06s
+}
+.osk-key:active,.osk-key.press{
+  transform:translateY(2px);box-shadow:none;background:#dceeff
+}
+.osk-key.wide{flex:2.4 1 0;max-width:none;font-size:.72rem;letter-spacing:.5px;padding:0 6px;white-space:nowrap}
+.osk-key.space{flex:4 1 0;max-width:none;font-size:.72rem;letter-spacing:.6px}
+body.theme-night .osk-key{background:linear-gradient(180deg,#33475f,#2a3b50);border-color:#43648a;color:#eaf3ff;box-shadow:0 2px 0 #1e2c3e}
+.osk.min{width:auto;min-width:210px;padding-bottom:0}
+.osk.min .osk-body,.osk.min .osk-foot{display:none}
+.osk.min .osk-head{padding-bottom:8px}
+@media (pointer:coarse) and (min-width:700px){
+  .osk-key{height:56px;font-size:1.2rem}
+  .osk{width:min(680px,92vw)}
+  .osk-btn{width:42px;height:42px;flex-basis:42px}
+}
+@media (max-width:520px){
+  .osk{width:calc(100vw - 12px);padding:0 2px 6px;border-radius:16px}
+  .osk-row{gap:2px}
+  .osk-key{height:48px;font-size:1rem;border-radius:9px}
+  .osk-key.wide{font-size:.64rem}
+}
+
+/* --- Tablet: bersagli più comodi e tipografia più ferma ------------------- */
+@media (pointer:coarse) and (min-width:700px){
+  .menu-btn{padding:14px 16px}
+  .menu-btn .mi{width:46px;height:46px;flex-basis:46px;font-size:1.45rem}
+  .wordchip .wn{font-size:.96rem}
+  .wordchip .ws{font-size:.66rem}
+  .btn.small{min-height:46px;font-size:.9rem}
+  .tool{min-height:56px}
+  .tl-cell{min-width:54px;height:70px;font-size:1.95rem}
+}
+/* ==========================================================================
+   7c. TELEFONO — home a piena dimensione che scorre, esercizi compatti
+
+   Sul telefono non si prova più a far entrare tutto con lo zoom: la home
+   diventa una colonna sola a grandezza naturale e si scorre col dito. Vale
+   anche per i telefoni coricati (finestra molto bassa). Lo zoom di
+   adattamento resta per le schermate di gioco, dove contenuto e vassoio
+   devono restare sotto gli occhi mentre si trascina.
+   ========================================================================== */
+@media (max-width:680px), (max-height:520px){
+  #screen-home,#screen-viaggio{
+    height:100vh;height:100dvh;
+    overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;
+    padding-bottom:calc(16px + env(safe-area-inset-bottom,0px));
+  }
+}
+/* Home e mappa del Viaggio sono elenchi che crescono (sottomenu che si aprono,
+   136 unità): scorrono a grandezza piena anche sul computer, col titolo
+   agganciato in alto. Rimpicciolirle per farle entrare rendeva i menu
+   illeggibili, che è il difetto che lo zoom doveva evitare. */
+#screen-home,#screen-viaggio{
+  height:100vh;height:100dvh;
+  /* margine negativo + padding uguale: la barra del titolo resta a filo
+     della finestra anche dentro il riquadro che scorre */
+  margin:0 -16px;padding:0 16px;
+  overflow-y:auto;overflow-x:hidden;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;
+  padding-bottom:calc(16px + env(safe-area-inset-bottom,0px));
+  scrollbar-gutter:stable;
+}
+#screen-home>.topbar,#screen-viaggio>.topbar{position:sticky;top:0;z-index:6}
+@media (max-width:680px){
+  .home-grid{
+    grid-template-columns:1fr;
+    grid-template-areas:"hero" "learn" "tools" "viaggio";
+    gap:12px;margin-top:12px;
+  }
+  .menu-btn{padding:14px 16px;min-height:56px}
+  .menu-btn .mi{font-size:1.55rem}
+  .menu-btn .mb{font-size:1rem}
+  .menu-btn .ms{font-size:.8rem;line-height:1.35}
+  .tool-btn{padding:18px 8px}
+  .tool-btn .tl{font-size:.82rem}
+  .btn.small{min-height:44px}
+  .hero .mascot{width:74px;height:74px}
+}
+/* Esercizi: via le decorazioni della TV e ASCOLTA/avanzamento su una riga
+   sola, così l'adattamento riduce meno e il testo resta più grande. */
+@media (max-width:680px), (max-height:520px){
+  .tv{padding:8px 8px 10px;border-radius:18px}
+  .tv-knobs,.tv-label,.tv-legs{display:none}
+  .stage{gap:8px;margin-top:8px}
+  .radio-panel{flex-direction:row;align-items:stretch;gap:8px}
+  .radio{
+    flex:0 0 auto;display:flex;align-items:center;gap:8px;padding:8px 12px;
+    border-radius:14px;text-align:left
+  }
+  .speaker{width:34px;height:34px;margin:0;font-size:.95rem;border-width:2px}
+  .radio .rlabel{font-size:.68rem;letter-spacing:1px}
+  .radio .rsub{display:none}
+  .info-card{
+    flex:1;min-width:0;padding:8px 10px;font-size:.72rem;
+    display:flex;flex-direction:column;justify-content:center
+  }
+  .info-card strong{margin-bottom:2px}
+  #slotsWrap{margin-top:8px}
+  .slotrow{padding:8px;min-height:0;gap:6px}
+  #tilesWrap{margin-top:8px}
+  .tile-pool{padding:8px;min-height:0;gap:8px}
+  .part{margin-bottom:8px}
+  .part-head{margin-bottom:4px}
+
+  /* Pannelli (impostazioni, aiuto, tappe): a grandezza piena e scorrevoli.
+     Slider e crocetta crescono, altrimenti sul telefono non si prendono. */
+  .overlay{
+    padding:8px;
+    padding-top:max(8px,env(safe-area-inset-top,0px));
+    padding-bottom:max(8px,env(safe-area-inset-bottom,0px))
+  }
+  .sheet{padding:16px;border-radius:18px;max-height:94vh;max-height:94dvh}
+  .sheet-head{
+    position:sticky;top:0;z-index:2;margin:-16px -16px 12px;
+    padding:16px;background:var(--paper);border-radius:18px 18px 0 0
+  }
+  .field{padding:12px 0}
+  input[type=range]{
+    width:112px;height:30px;-webkit-appearance:none;appearance:none;
+    background:transparent
+  }
+  input[type=range]::-webkit-slider-runnable-track{
+    height:8px;border-radius:99px;background:#cbd8e4
+  }
+  input[type=range]::-webkit-slider-thumb{
+    -webkit-appearance:none;width:28px;height:28px;margin-top:-10px;border-radius:50%;
+    background:var(--blue);border:3px solid #fff;box-shadow:0 2px 6px rgba(0,0,0,.25)
+  }
+  input[type=range]::-moz-range-track{height:8px;border-radius:99px;background:#cbd8e4}
+  input[type=range]::-moz-range-thumb{
+    width:24px;height:24px;border-radius:50%;background:var(--blue);border:3px solid #fff
+  }
+  .close-x{width:42px;height:42px;font-size:1.05rem}
+  .steprow{min-height:56px}
+}
+
+/* ==========================================================================
+   8. PRINT SHEET
+   ========================================================================== */
+#printSheet{display:none}
+@media print{
+  html,body{height:auto!important;overflow:visible!important}
+  body{background:#fff!important;color:#000!important;font-size:12pt}
+  .app,.overlay,.toast,.bottombar,.confetti{display:none!important}
+  #printSheet{display:block!important;padding:0}
+  .ps-head{text-align:center;border-bottom:3px solid #000;padding-bottom:8px;margin-bottom:16px}
+  .ps-head h1{font-size:18pt;font-family:var(--font-display)}
+  #printSheet{border-top:10px solid #000;border-radius:0;padding-top:10px!important}
+  .ps-slot{border-radius:10px!important;border-width:2.5px!important}
+  .ps-tile{border-radius:12px!important;border-width:2.5px!important}
+  .ps-foot{border-top:2px dashed #999!important}
+  .ps-head p{font-size:10pt}
+  .ps-line{margin:14px 0;font-weight:700;font-size:13pt}
+  .ps-slots{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0 18px}
+  .ps-slot{border:2px solid #333;border-radius:6px;min-width:52px;min-height:42px;padding:4px 8px;display:flex;align-items:center;justify-content:center;font-size:13pt}
+  .ps-slot.pre{background:#e9e9e9;color:#777}
+  .ps-word{display:flex;gap:6px}
+  .ps-wordgap{align-self:center;font-size:16pt;color:#333;margin:0 4px}
+  .ps-tiles{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+  .ps-tile{border:2px dashed #333;border-radius:8px;padding:8px 14px;font-size:13pt}
+  .ps-foot{margin-top:22px;font-size:9pt;border-top:1px solid #999;padding-top:8px;color:#444}
+}
+
+/* ==========================================================================
+   9. RINNOVO GRAFICO 2.8 — CIELO, COLORE, MOVIMENTO
+
+   Un livello solo decorativo: colori più caldi, superfici con luce e
+   profondità, un cielo animato dietro l'app e micro-movimenti su ciò che si
+   tocca. Non cambia nessuna misura dei blocchi che i test di layout
+   controllano: tutto ciò che si muove lo fa con transform, opacity e shadow,
+   e ogni animazione infinita si spegne con «Riduci animazioni» o con la
+   preferenza di sistema.
+   ========================================================================== */
+
+/* --- 9a. Tavolozza e superfici ------------------------------------------- */
+:root{
+  --sky-1:#a9dcff; --sky-2:#eaf8ff; --sky-3:#d5f4e6;
+  --blue:#3f8ee6; --blue-d:#2a63a8; --blue-l:#8ac4f7;
+  --teal:#2d7d72; --teal-d:#1b4d46; --teal-l:#45a294;
+  --orange:#ffa12e; --orange-d:#d67d09;
+  --red:#e8564e; --red-d:#b83a34;
+  --green:#3cb463; --green-d:#257f42;
+  --cream:#fff8ea; --paper:#ffffff;
+  --ink:#22364d; --ink-soft:#5c7490;
+  --line:#d4e6f5;
+  --sun:#ffd23f; --coral:#ff7f6a; --mint:#41cbb0; --grape:#9b7bf0; --pink:#ff9ec7;
+  --radius:20px;
+  --shadow-soft:0 2px 0 rgba(37,56,77,.05),0 16px 34px -14px rgba(37,56,77,.30);
+  --font-display:"Baloo 2","Fredoka","Arial Rounded MT Bold","Trebuchet MS",system-ui,sans-serif;
+}
+body{
+  background:
+    radial-gradient(circle at 88% 4%, rgba(255,210,63,.50) 0 92px, transparent 93px),
+    radial-gradient(circle at 80% 10%, rgba(255,255,255,.85) 0 118px, transparent 119px),
+    radial-gradient(circle at 6% 94%, rgba(65,203,176,.22), transparent 55%),
+    linear-gradient(180deg,var(--sky-1),var(--sky-2) 42%,var(--sky-3));
+  background-attachment:fixed;
+}
+
+/* --- 9b. Cielo animato dietro l'app -------------------------------------- */
+.skydecor{position:fixed;inset:0;z-index:0;pointer-events:none;overflow:hidden}
+.app{position:relative;z-index:1}
+
+.skydecor .sun{
+  position:absolute;top:-78px;right:-64px;width:270px;height:270px;border-radius:50%;
+  background:radial-gradient(circle at 50% 50%,#fff6c9 0 33%,var(--sun) 34% 61%,rgba(255,210,63,0) 62%);
+  filter:drop-shadow(0 0 44px rgba(255,196,60,.45))
+}
+.skydecor .sun::after{
+  content:"";position:absolute;inset:-72px;border-radius:50%;opacity:.75;
+  background:repeating-conic-gradient(from 0deg,rgba(255,214,90,.45) 0deg 5deg,transparent 5deg 30deg);
+  -webkit-mask:radial-gradient(circle,transparent 0 47%,#000 49% 100%);
+  mask:radial-gradient(circle,transparent 0 47%,#000 49% 100%);
+  animation:sunSpin 140s linear infinite
+}
+.skydecor .cloud{
+  position:absolute;width:150px;height:46px;border-radius:999px;background:rgba(255,255,255,.88);
+  box-shadow:0 12px 30px rgba(120,170,210,.18)
+}
+.skydecor .cloud::before,.skydecor .cloud::after{content:"";position:absolute;border-radius:50%;background:inherit}
+.skydecor .cloud::before{width:68px;height:68px;left:22px;top:-32px}
+.skydecor .cloud::after{width:50px;height:50px;right:24px;top:-22px}
+.skydecor .c1{top:10%;left:-190px;animation:drift 78s linear infinite}
+.skydecor .c2{top:26%;left:-160px;width:108px;height:34px;opacity:.75;animation:drift 108s linear infinite 12s}
+.skydecor .c3{top:58%;left:-220px;width:190px;height:54px;opacity:.55;animation:drift 132s linear infinite 4s}
+.skydecor .balloon{
+  position:absolute;left:5%;top:46%;width:54px;height:62px;
+  border-radius:50% 50% 46% 46%;background:linear-gradient(160deg,#ff9c86,var(--coral) 60%,#e8564e);
+  box-shadow:inset -7px -9px 0 rgba(0,0,0,.08),0 14px 26px -12px rgba(120,60,60,.5);
+  opacity:.9;animation:floaty 11s ease-in-out infinite
+}
+.skydecor .balloon::before{
+  content:"";position:absolute;left:8px;right:8px;bottom:-4px;height:10px;border-radius:0 0 8px 8px;
+  background:#c98a4b
+}
+.skydecor .balloon::after{
+  content:"";position:absolute;left:50%;top:100%;width:2px;height:26px;margin-left:-1px;
+  background:rgba(90,120,140,.5)
+}
+.skydecor .letters span{
+  position:absolute;font-family:var(--font-display);font-weight:800;font-size:1.7rem;
+  color:rgba(42,99,168,.075);animation:floaty 9s ease-in-out infinite
+}
+.skydecor .letters span:nth-child(1){left:9%;top:13%;animation-delay:-1s;transform:rotate(-8deg)}
+.skydecor .letters span:nth-child(2){left:91%;top:41%;animation-delay:-4s;color:rgba(214,125,9,.08)}
+.skydecor .letters span:nth-child(3){left:4%;top:47%;animation-delay:-6s;color:rgba(37,127,66,.07)}
+.skydecor .letters span:nth-child(4){left:95%;top:63%;animation-delay:-2.5s}
+
+/* --- 9c. Barra superiore e schede ---------------------------------------- */
+.topbar{
+  border-radius:0 0 22px 22px;overflow:hidden;
+  background:
+    radial-gradient(circle at 86% -10%, rgba(255,255,255,.38), transparent 46%),
+    linear-gradient(135deg,#6fb8ff,var(--blue) 48%,#2f6fb8);
+  box-shadow:0 3px 0 rgba(42,99,168,.55),0 16px 32px -16px rgba(37,56,77,.5)
+}
+.topbar::after{
+  content:"";position:absolute;top:-60%;left:-25%;width:42%;height:230%;transform:rotate(18deg);
+  background:linear-gradient(90deg,transparent,rgba(255,255,255,.22),transparent);
+  animation:topShine 11s ease-in-out infinite;pointer-events:none
+}
+.topbar h1{font-family:var(--font-display);letter-spacing:.3px}
+.badge{background:rgba(255,255,255,.26);box-shadow:inset 0 0 0 2px rgba(255,255,255,.25)}
+
+.card{
+  background:linear-gradient(180deg,#ffffff,#fdfbff);
+  box-shadow:var(--shadow-soft);
+  transition:box-shadow .25s ease,border-color .25s ease
+}
+.card:hover{box-shadow:0 3px 0 rgba(37,56,77,.06),0 22px 42px -16px rgba(37,56,77,.34)}
+
+/* Ogni scheda della home ha una striscia di colore in alto: si riconosce
+   l'area a colpo d'occhio, senza occupare una riga in più. */
+.home-grid > .card{position:relative}
+.home-grid > .card::before{
+  content:"";position:absolute;left:16px;right:16px;top:0;height:4px;border-radius:0 0 6px 6px;
+  background:linear-gradient(90deg,var(--card-a,var(--blue)),var(--card-b,var(--mint)));opacity:.85
+}
+.home-grid > .hero{--card-a:var(--orange);--card-b:var(--sun)}
+.home-grid > #viaggioHomeCard{--card-a:var(--mint);--card-b:var(--blue-l)}
+.home-grid > .menu-learn{--card-a:var(--blue);--card-b:var(--grape)}
+.home-grid > .menu-tools{--card-a:var(--teal);--card-b:var(--orange)}
+
+/* Home 2.8: la scheda di benvenuto occupa tutta la prima fascia, così il
+   saluto e le istruzioni non si schiacciano in una colonna stretta; sotto
+   stanno il viaggio e i due menu, della stessa altezza. */
+@media (min-width:981px){
+  .home-grid{
+    grid-template-columns:repeat(3,minmax(0,1fr));
+    grid-template-areas:"hero hero hero" "viaggio learn tools";
+    align-items:stretch
+  }
+}
+@media (min-width:681px) and (max-width:980px){
+  .home-grid{
+    grid-template-columns:repeat(2,minmax(0,1fr));
+    grid-template-areas:"hero hero" "viaggio learn" "tools tools";
+    align-items:stretch
+  }
+}
+
+.hero{
+  position:relative;overflow:hidden;
+  background:linear-gradient(135deg,#fffdf5 0%,#eff9ff 55%,#e9fff6 100%);
+  border-color:#d8ecfa
+}
+.hero::after{
+  content:"";position:absolute;right:-70px;bottom:-100px;width:230px;height:230px;border-radius:50%;
+  background:radial-gradient(circle,rgba(255,210,63,.32),transparent 66%);pointer-events:none
+}
+.hero > *{position:relative;z-index:1}
+.hero h2{font-family:var(--font-display)}
+.hero .mascot{position:relative}
+.hero .mascot svg{width:100%;height:100%;display:block;overflow:visible;filter:drop-shadow(0 7px 0 rgba(37,56,77,.13))}
+.mascot-btn .m{width:40px;height:40px;flex:0 0 40px;line-height:0}
+.mascot-btn .m svg{width:100%;height:100%;display:block}
+.bear .bear-head{transform-origin:50px 44px;animation:bearTilt 5s ease-in-out infinite}
+.bear .bear-arm{transition:transform .3s ease}
+@keyframes bearTilt{0%,100%{transform:rotate(-2deg)}50%{transform:rotate(2deg)}}
+.hero .mascot::after{
+  content:"✨";position:absolute;right:-6px;bottom:6px;font-size:1.05rem;
+  animation:twinkle 2.6s ease-in-out infinite
+}
+
+.progress-ring{
+  box-shadow:0 0 0 6px #fff,0 12px 26px -14px rgba(37,127,66,.65);
+  transition:--p .9s ease,box-shadow .3s ease
+}
+@property --p{syntax:"<number>";inherits:false;initial-value:0}
+.progress-ring span{font-family:var(--font-display);font-size:1.08rem}
+
+/* --- 9d. Menu, pulsanti, strumenti --------------------------------------- */
+.menu-card > h2::before{
+  content:"";display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:7px;
+  background:var(--accent,var(--orange));vertical-align:1px
+}
+.menu-btn{transition:transform .16s ease,box-shadow .16s ease,border-color .16s ease,background .2s ease}
+.menu-btn:hover{transform:translateY(-3px);box-shadow:0 10px 24px -10px rgba(37,56,77,.28)}
+.menu-btn .mi{transition:transform .25s ease}
+.menu-btn:hover .mi{transform:rotate(-8deg) scale(1.08)}
+.menu-btn[aria-expanded="true"] .mi{animation:wiggle .55s ease}
+.submenu.open{animation:subIn .28s cubic-bezier(.2,.9,.3,1.12) both}
+
+.btn{
+  position:relative;overflow:hidden;font-family:var(--font-display);letter-spacing:.2px;
+  transition:transform .14s ease,box-shadow .14s ease,filter .14s ease
+}
+.btn::after{
+  content:"";position:absolute;top:0;left:-70%;width:45%;height:100%;transform:skewX(-20deg);
+  background:linear-gradient(90deg,transparent,rgba(255,255,255,.55),transparent);pointer-events:none
+}
+.btn.primary::after{animation:btnShine 5.5s ease-in-out infinite}
+.btn:hover{filter:brightness(1.05);transform:translateY(-2px)}
+.btn:active{transform:translateY(2px)}
+.btn.primary{box-shadow:0 4px 0 var(--green-d),0 12px 22px -12px rgba(37,127,66,.9)}
+.btn.primary:hover{box-shadow:0 6px 0 var(--green-d),0 16px 26px -12px rgba(37,127,66,.9)}
+.btn.primary:active{box-shadow:0 2px 0 var(--green-d)}
+
+.tool-btn{
+  background:linear-gradient(180deg,#ffffff,#f3faff);box-shadow:0 3px 0 rgba(37,56,77,.07);
+  transition:transform .16s ease,box-shadow .16s ease,border-color .16s ease
+}
+.tool-btn:hover{transform:translateY(-3px);box-shadow:0 10px 22px -12px rgba(37,56,77,.32);border-color:var(--blue-l)}
+.tool-btn .ti{transition:transform .25s ease}
+.tool-btn:hover .ti{transform:scale(1.18) rotate(-6deg)}
+
+.group-card{box-shadow:0 3px 0 rgba(37,56,77,.06);transition:transform .16s ease,box-shadow .16s ease,border-color .16s ease}
+.group-card:hover{transform:translateY(-3px);box-shadow:0 10px 24px -12px rgba(37,56,77,.3)}
+.mini-bar i{
+  background:linear-gradient(90deg,var(--green),#8fe8ac,var(--green));background-size:220% 100%;
+  animation:barFlow 2.8s linear infinite
+}
+
+/* --- 9e. TV, radio, caselle, tessere ------------------------------------- */
+.tv{
+  background:linear-gradient(160deg,#4aa79a,var(--teal) 45%,var(--teal-d));
+  box-shadow:0 12px 0 rgba(13,42,39,.32),0 26px 44px -20px rgba(13,42,39,.65),inset 0 0 0 3px rgba(255,255,255,.14)
+}
+.tv-screen{
+  background:radial-gradient(circle at 50% 40%,#fffaf0,#f3e8d5);
+  box-shadow:inset 0 0 0 2px rgba(255,255,255,.5),inset 0 0 30px rgba(90,70,40,.18)
+}
+/* La scena tiene il suo 16:9: niente bande nere ai lati, la cornice chiara
+   fa da passe-partout e il disegno resta intero. */
+.tv-screen svg{width:min(100%,calc(min(42vh,340px) * 16 / 9));height:auto;max-width:100%;margin:0 auto}
+.tv-screen img{width:min(100%,calc(min(42vh,340px) * 16 / 9));height:auto;max-height:none;aspect-ratio:16/9;object-fit:cover;background:transparent;margin:0 auto}
+@media (max-width:680px),(max-height:760px){
+  .tv-screen svg,.tv-screen img{width:min(100%,calc(min(30vh,250px) * 16 / 9));max-height:none}
+}
+.tv-screen::after{
+  content:"";position:absolute;inset:0;pointer-events:none;border-radius:10px;
+  background:linear-gradient(115deg,transparent 32%,rgba(255,255,255,.17) 46%,transparent 60%);
+  transform:translateX(-120%);animation:tvSweep 8s ease-in-out infinite
+}
+.tv.complete{box-shadow:0 12px 0 rgba(13,42,39,.32),0 0 0 4px rgba(255,210,63,.55),0 26px 44px -20px rgba(13,42,39,.65)}
+.tv.complete .tv-screen{box-shadow:inset 0 0 0 3px rgba(255,210,63,.55),0 0 30px rgba(255,210,63,.35)}
+.radio{box-shadow:0 8px 0 rgba(130,40,36,.45),0 18px 30px -16px rgba(130,40,36,.7),inset 0 0 0 3px rgba(255,255,255,.16)}
+.radio:hover{transform:translateY(-3px) rotate(-.6deg)}
+.radio.playing .speaker{animation:speakerPulse .9s ease-in-out infinite}
+
+.slotrow{background:linear-gradient(180deg,#eef9ff,#ddefff)}
+.slot{
+  background:linear-gradient(180deg,#ffffff,#f4fbff);
+  box-shadow:0 2px 0 rgba(169,210,242,.65);
+  transition:transform .12s,background .2s,border-color .2s,box-shadow .2s
+}
+.slot:not(.filled):not(.prefilled)::before{
+  content:"";position:absolute;inset:5px;border:2px dashed #cfe7fa;border-radius:8px;pointer-events:none
+}
+.slot.filled{box-shadow:0 3px 0 rgba(60,180,99,.45),0 10px 18px -12px rgba(37,86,50,.6)}
+
+.tile-pool{
+  background-color:rgba(255,255,255,.55);
+  background-image:radial-gradient(rgba(63,142,230,.12) 1px,transparent 1px);
+  background-size:16px 16px;border-color:#cfe3f5
+}
+.tile{
+  position:relative;overflow:hidden;
+  background:linear-gradient(180deg,var(--tile-bg,#fffdf4),#fff3dc);
+  border-color:var(--tile-c,var(--orange));
+  box-shadow:0 4px 0 rgba(207,122,16,.45),0 10px 20px -12px rgba(37,56,77,.5);
+  transition:transform .14s cubic-bezier(.2,.9,.3,1.4),box-shadow .14s ease
+}
+.tile::before{
+  content:"";position:absolute;left:5px;right:5px;top:3px;height:34%;border-radius:10px 10px 60% 60%;
+  background:linear-gradient(180deg,rgba(255,255,255,.8),transparent);pointer-events:none
+}
+.tile:nth-child(4n+2){--tile-c:#ff7f6a;--tile-bg:#fff4f0}
+.tile:nth-child(4n+3){--tile-c:#41cbb0;--tile-bg:#f0fffa}
+.tile:nth-child(4n+4){--tile-c:#9b7bf0;--tile-bg:#f7f3ff}
+.tile:hover{transform:translateY(-4px) rotate(-1.5deg);box-shadow:0 7px 0 rgba(207,122,16,.4),0 16px 26px -12px rgba(37,56,77,.5)}
+
+/* Piccole scintille al posto giusto (generate da microBurst in JS) */
+.confetti .spark{position:fixed;width:9px;height:9px;border-radius:50%;pointer-events:none;z-index:151;animation:none!important}
+.tile-fly{
+  position:fixed!important;margin:0!important;z-index:998;pointer-events:none;
+  min-width:0!important;min-height:0!important;padding:0!important;
+  box-shadow:0 14px 26px -10px rgba(37,56,77,.5);opacity:.95
+}
+
+/* Stelle una alla volta e direzione del cambio schermata */
+.stars .star{display:inline-block;animation:starPop .46s cubic-bezier(.2,.9,.3,1.5) backwards}
+.stars .star.on{color:var(--orange);text-shadow:0 3px 0 rgba(207,122,16,.3)}
+@keyframes starPop{from{opacity:0;transform:scale(.2) rotate(-40deg)}to{opacity:1;transform:none}}
+.screen.active.enter-forward .card{animation:screenForward .38s cubic-bezier(.2,.85,.3,1) backwards}
+.screen.active.enter-back .card{animation:screenBack .38s cubic-bezier(.2,.85,.3,1) backwards}
+@keyframes screenForward{from{opacity:0;transform:translateX(26px)}to{opacity:1;transform:none}}
+@keyframes screenBack{from{opacity:0;transform:translateX(-26px)}to{opacity:1;transform:none}}
+
+/* --- 9f. Parole, risultati, trofei --------------------------------------- */
+.wordchip .wthumb{transition:transform .45s ease}
+.wordchip:hover .wthumb{transform:scale(1.07)}
+.wordchip .wn{transition:color .18s ease}
+.wordchip:hover .wn{color:var(--blue-d)}
+
+.results .big{display:inline-block;animation:celebrate 2.6s ease-in-out infinite}
+.stars{text-shadow:0 3px 0 rgba(207,122,16,.3)}
+.results h2{font-family:var(--font-display)}
+
+.trophy{transition:transform .2s ease,box-shadow .2s ease}
+.trophy.unlocked{box-shadow:0 0 0 3px rgba(255,210,63,.3),0 12px 26px -16px rgba(37,56,77,.45)}
+.trophy.unlocked:hover{transform:translateY(-3px) rotate(-1.5deg)}
+.trophy.unlocked .te{display:inline-block;animation:trophyGlow 3.2s ease-in-out infinite}
+
+.toast{box-shadow:0 14px 30px -12px rgba(0,0,0,.4)}
+.toast.show{animation:toastIn .36s cubic-bezier(.2,.9,.3,1.3) both}
+
+.confetti i:nth-child(3n){border-radius:50%}
+.confetti i:nth-child(5n){width:11px;height:11px;clip-path:polygon(50% 0,61% 35%,98% 35%,68% 57%,79% 91%,50% 70%,21% 91%,32% 57%,2% 35%,39% 35%)}
+
+/* --- 9g. Tema scuro: cielo notturno, stesse forme ------------------------ */
+body.theme-night .skydecor .sun{
+  background:radial-gradient(circle at 50% 50%,#fffdf0 0 30%,#eae7c8 31% 58%,rgba(255,255,230,0) 60%);
+  filter:drop-shadow(0 0 34px rgba(255,255,220,.3))
+}
+body.theme-night .skydecor .sun::after{opacity:.25}
+body.theme-night .skydecor .cloud{background:rgba(120,150,190,.32);box-shadow:none}
+body.theme-night .skydecor .letters span{color:rgba(180,215,255,.15)}
+body.theme-night .skydecor .balloon{opacity:.4}
+body.theme-night .card{background:linear-gradient(180deg,#243449,#1f2c3e)}
+body.theme-night .hero{background:linear-gradient(135deg,#2a3a4e,#223749 55%,#204139);border-color:#3a5876}
+body.theme-night .tile-pool{background-color:rgba(255,255,255,.04);border-color:#3a5876}
+body.theme-night .slot{background:linear-gradient(180deg,#2a3d55,#25364b)}
+body.theme-night .skydecor::after{
+  content:"";position:absolute;inset:0;opacity:.55;
+  background-image:
+    radial-gradient(1.5px 1.5px at 12% 18%,#fff,transparent),
+    radial-gradient(1.5px 1.5px at 32% 9%,#fff,transparent),
+    radial-gradient(1.5px 1.5px at 58% 22%,#fff,transparent),
+    radial-gradient(1.5px 1.5px at 74% 13%,#fff,transparent),
+    radial-gradient(1.5px 1.5px at 88% 28%,#fff,transparent),
+    radial-gradient(1.5px 1.5px at 22% 44%,#fff,transparent),
+    radial-gradient(1.5px 1.5px at 66% 52%,#fff,transparent),
+    radial-gradient(1.5px 1.5px at 45% 68%,#fff,transparent),
+    radial-gradient(1.5px 1.5px at 90% 72%,#fff,transparent)
+}
+
+/* --- 9g-bis. Ambienti: prato e mare ------------------------------------- */
+body.theme-prato{
+  --sky-1:#b7ebc8; --sky-2:#ecfff3; --sky-3:#f6ffe3;
+  --green:#2f9f57; --green-d:#1f7c41; --teal:#3d8b57;
+  background:
+    radial-gradient(circle at 88% 4%, rgba(255,210,63,.45) 0 92px, transparent 93px),
+    radial-gradient(circle at 8% 96%, rgba(65,203,176,.3), transparent 55%),
+    linear-gradient(180deg,var(--sky-1),var(--sky-2) 44%,var(--sky-3));
+  background-attachment:fixed
+}
+body.theme-prato .skydecor .cloud{background:rgba(255,255,255,.94)}
+body.theme-prato .skydecor .letters span{color:rgba(31,124,65,.09)}
+body.theme-prato .card{background:linear-gradient(180deg,#ffffff,#fbfff7)}
+body.theme-prato .hero{background:linear-gradient(135deg,#fffdf2,#f1fff4 55%,#e8fff8)}
+
+body.theme-mare{
+  --sky-1:#8fd6ff; --sky-2:#e6f9ff; --sky-3:#c7f0ff;
+  --blue:#1f7fc4; --blue-d:#155f96; --blue-l:#69c4f2;
+  --teal:#1f8a9e; --teal-d:#146a7c; --teal-l:#3fb2c4;
+  background:
+    radial-gradient(circle at 88% 5%, rgba(255,170,90,.55) 0 90px, transparent 91px),
+    radial-gradient(circle at 10% 94%, rgba(31,138,158,.22), transparent 58%),
+    linear-gradient(180deg,var(--sky-1),var(--sky-2) 42%,var(--sky-3));
+  background-attachment:fixed
+}
+body.theme-mare .skydecor .sun{
+  background:radial-gradient(circle at 50% 50%,#fff3d6 0 32%,#ffb066 34% 61%,rgba(255,160,90,0) 62%);
+  filter:drop-shadow(0 0 44px rgba(255,150,90,.5))
+}
+body.theme-mare .skydecor .sun::after{background:repeating-conic-gradient(from 0deg,rgba(255,180,110,.4) 0deg 5deg,transparent 5deg 30deg)}
+body.theme-mare .card{background:linear-gradient(180deg,#ffffff,#f7fdff)}
+body.theme-mare .hero{background:linear-gradient(135deg,#fffdf6,#effaff 55%,#e6fbff)}
+
+/* --- 9g-ter. Modalità concentrazione ------------------------------------ */
+body.focus-mode .skydecor,
+body.focus-mode .btn::after,
+body.focus-mode .topbar::after,
+body.focus-mode .tv-screen::after,
+body.focus-mode .confetti{display:none!important}
+body.focus-mode *{animation:none!important;transition:none!important}
+body.focus-mode .card{box-shadow:0 1px 0 rgba(37,56,77,.06)}
+
+/* --- 9h. Movimento: solo se il sistema lo consente ----------------------- */
+@keyframes sunSpin{to{transform:rotate(360deg)}}
+@keyframes drift{from{transform:translateX(-10vw)}to{transform:translateX(125vw)}}
+@keyframes floaty{0%,100%{transform:translateY(0) rotate(-3deg)}50%{transform:translateY(-14px) rotate(3deg)}}
+@keyframes twinkle{0%,100%{transform:scale(.85) rotate(-8deg);opacity:.7}50%{transform:scale(1.15) rotate(8deg);opacity:1}}
+@keyframes wiggle{0%,100%{transform:rotate(0)}25%{transform:rotate(-10deg)}75%{transform:rotate(10deg)}}
+@keyframes subIn{from{opacity:0;transform:translateY(-6px)}to{opacity:1;transform:none}}
+@keyframes cardIn{from{opacity:0;transform:translateY(14px) scale(.98)}to{opacity:1;transform:none}}
+@keyframes btnShine{0%,72%{left:-70%}100%{left:130%}}
+@keyframes topShine{0%,70%{left:-25%}100%{left:130%}}
+@keyframes tvSweep{0%,78%{transform:translateX(-120%)}100%{transform:translateX(120%)}}
+@keyframes barFlow{to{background-position:220% 0}}
+@keyframes celebrate{0%,100%{transform:rotate(-4deg) scale(1)}50%{transform:rotate(4deg) scale(1.08)}}
+@keyframes trophyGlow{0%,100%{transform:scale(1);filter:drop-shadow(0 2px 0 rgba(207,122,16,.25))}50%{transform:scale(1.12);filter:drop-shadow(0 0 8px rgba(255,210,63,.65))}}
+@keyframes speakerPulse{0%,100%{transform:scale(1)}50%{transform:scale(1.08)}}
+@keyframes toastIn{from{opacity:0;transform:translate(-50%,18px) scale(.94)}to{opacity:1;transform:translate(-50%,0) scale(1)}}
+
+@media (prefers-reduced-motion:no-preference){
+  .screen.active .card{animation:cardIn .5s cubic-bezier(.2,.9,.3,1.05) backwards}
+  .screen.active .home-grid > .card:nth-child(1){animation-delay:.02s}
+  .screen.active .home-grid > .card:nth-child(2){animation-delay:.08s}
+  .screen.active .home-grid > .card:nth-child(3){animation-delay:.14s}
+  .screen.active .home-grid > .card:nth-child(4){animation-delay:.2s}
+}
+
+body.reduce-motion .skydecor *,
+body.reduce-motion .skydecor,
+body.reduce-motion .hero .mascot::after,
+body.reduce-motion .btn::after,
+body.reduce-motion .topbar::after,
+body.reduce-motion .tv-screen::after,
+body.reduce-motion .results .big,
+body.reduce-motion .trophy.unlocked .te,
+body.reduce-motion .menu-btn .mi,
+body.reduce-motion .mini-bar i,
+body.reduce-motion .radio .speaker,
+body.reduce-motion .screen.active .card{animation:none!important}
+
+/* Su schermo stretto il cielo resta solo sole e una nuvola: meno lavoro per
+   la GPU del telefono e niente decorazioni dietro i testi. */
+@media (max-width:680px){
+  .skydecor .balloon,
+  .skydecor .letters span,
+  .skydecor .c2,
+  .skydecor .c3{display:none}
+  .skydecor .sun{opacity:.6;transform:scale(.85);transform-origin:top right}
+}
+@media print{
+  .skydecor{display:none!important}
+}
+@media (max-width:680px){
+  .hero .mascot{width:74px;height:74px}
+}
+@media (prefers-reduced-motion:reduce){
+  .screen.active .card,
+  .stars .star,
+  .hero .mascot,
+  .hero .mascot::after{animation:none!important}
+}

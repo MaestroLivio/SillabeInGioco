@@ -112,7 +112,7 @@ copyDir("js", path.join(chr, "js"));
 const extManifest = JSON.parse(fs.readFileSync(path.join(ROOT, "chromeos", "manifest.json"), "utf8"));
 extManifest.version = VERSION;
 extManifest.web_accessible_resources = [{
-  resources: ["index.html", "icons/*", "illustrations/*", "illustrations/parole/*", "audio/*", "audio/*/*", "css/*", "js/*"],
+  resources: ["index.html", "icons/*", "illustrations/*", "illustrations/parole/*", "audio/*", "audio/*/*", "css/*", "js/*", "js/app/*"],
   matches: ["<all_urls>"]
 }];
 fs.writeFileSync(path.join(chr, "manifest.json"), JSON.stringify(extManifest, null, 2));

@@ -4,6 +4,43 @@ Tutte le modifiche rilevanti di questo progetto sono documentate in questo file.
 Il formato segue [Keep a Changelog](https://keepachangelog.com/it/1.1.0/) e il progetto
 usa il [Versionamento Semantico](https://semver.org/lang/it/).
 
+## [2.11.0] — 2026-11-29
+
+### Aggiunto
+- **130 lezioni didattiche** sui contenuti che gli esercizi poi chiedono, in
+  **stampato maiuscolo**: una sulle vocali, una per ognuna delle 31 famiglie di
+  consonanti (M, P, L, T, S, …) e una per ciascuna delle 99 sillabe, con la scena
+  `M + A → MA`, la sillaba isolata e una parola che la contiene. Nella scheda
+  dell'unità la card 🎓 «Prima la lezione» propone lezione della sillaba e
+  lezione della famiglia; durante il gioco la stessa lezione è a un tocco.
+  Le lezioni usano l'mp3 registrato quando c'è e la voce italiana di sistema
+  quando il file non è ancora stato prodotto.
+- **Un solo percorso**: le tappe del laboratorio («La prima parola»,
+  «Formazione di parole», «Le frasi da leggere») sono entrate nella mappa del
+  viaggio, con lo stesso avanzamento; un unico **Continua** in home riprende
+  l'ultimo passo toccato in qualunque percorso, e la scheda «Il tuo percorso»
+  somma unità acquisite, livelli, stelle e parole.
+- `npm run clips -- --filtro=lezioni` per registrare solo le lezioni mancanti, e
+  controlli nuovi in `test:clips`: ogni sillaba deve avere la sua lezione e le
+  prime sette lezioni devono avere l'audio.
+
+### Cambiato
+- **I menu scorrono invece di rimpicciolire la schermata.** Home e mappa del
+  viaggio restano sempre alla stessa scala: quando i menu aperti superano
+  l'altezza della finestra il contenuto scorre, con la barra del titolo ferma in
+  alto. Niente più testo ridotto fino all'illeggibile.
+- **La TV degli esercizi è dimezzata** e si adatta allo slider delle sillabe:
+  ingrandendo le tessere la TV si riduce (`--tv-k`), così lo spazio va alle
+  sillabe invece che alla figura.
+- **Il monolite è modularizzato**: lo stile sta in `css/app.css` e la logica in
+  `js/app/01-dati.js … 16-eventi.js`, un file per sezione, nello stesso ordine
+  di prima; `index.html` contiene solo il markup delle schermate.
+
+### Nota
+- Tutte e 130 lezioni hanno la voce registrata con VoiceStudio (lingua
+  `Italian`), comprese le 105 prodotte in questa passata (`npm run clips
+  -- --filtro=lezioni`).
+
 ## [2.10.0] — 2026-11-29
 
 ### Aggiunto

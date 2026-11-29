@@ -4,7 +4,7 @@ App didattica per l'apprendimento della letto‑scrittura in italiano: si compon
 trascinando tessere sillabiche, con sintesi vocale, illustrazioni generate al volo,
 esercizi, schede stampabili e trofei.
 
-**5 percorsi storici · 120 esercizi suoni e sillabe · 40 livelli di frasi · 20 parole da comporre · 20 suoni difficili · e il nuovo «Viaggio delle sillabe» con 136 unità, 469 parole illustrate, 109 frasi e oltre 1.900 esercizi generati · nessun dato che lascia il dispositivo.**
+**5 percorsi storici · 120 esercizi suoni e sillabe · 40 livelli di frasi · 20 parole da comporre · 20 suoni difficili · e il «Viaggio delle sillabe» con 136 unità, 469 parole illustrate, 109 frasi, oltre 1.900 esercizi generati e 130 lezioni in stampato maiuscolo · nessun dato che lascia il dispositivo.**
 
 ![Home](build/screenshots/01-home.png)
 
@@ -149,9 +149,13 @@ Scheda di lavoro A4 pronta per la classe: frase, caselle da riempire, tessere da
 
 ## Il viaggio delle sillabe
 
-Il nuovo modulo fonico-sillabico sistematico, accessibile dalla home. È pensato
-per la classe prima (e per l'ultimo anno dell'infanzia, la classe seconda e i
-percorsi individualizzati) e non sostituisce i percorsi esistenti.
+Il modulo fonico-sillabico sistematico, accessibile dalla home. È pensato per la
+classe prima (e per l'ultimo anno dell'infanzia, la classe seconda e i percorsi
+individualizzati) e **contiene** le tappe del laboratorio: dalla mappa si aprono
+«La prima parola», «Formazione di parole» e «Le frasi da leggere», con lo stesso
+registro di avanzamento della home. Un solo «Continua» riprende l'ultimo passo
+toccato in qualunque percorso, e le statistiche di laboratorio e viaggio stanno
+nella stessa scheda.
 
 - **8 livelli**: vocali; M·P·L·T; S·N·R·F; V·B·D·Z; C e G dure/dolci; gruppi
   CIA/GIA/SCA/GN/GLI/QU/CQU; segmenti vocali+consonante; strutture complesse.
@@ -174,6 +178,14 @@ percorsi individualizzati) e non sostituisce i percorsi esistenti.
   animate dentro l'app (tessere, caselle, figure), con voce italiana registrata
   e didascalie sincronizzate; si aprono dalla scheda dell'unità, dal pulsante
   🎬 durante il gioco e dal riepilogo di fine sessione.
+- **130 lezioni brevi sui contenuti che poi si esercitano**, in stampato
+  maiuscolo: una sulle vocali, una per ogni famiglia di consonanti (M, P, L, T,
+  …) e una per ciascuna delle 99 sillabe, con scena `M + A → MA`, la sillaba
+  isolata e una parola che la contiene. Nella scheda dell'unità la card 🎓
+  propone la lezione della sillaba e quella della famiglia prima degli esercizi;
+  durante il gioco la stessa lezione è a un tocco dal pulsante 🎓. Le lezioni
+  usano la voce registrata quando c'è e la voce italiana di sistema quando il
+  file non è ancora stato registrato (`npm run clips -- --filtro=lezioni`).
 - **Ogni pittogramma si può ascoltare**: le figure degli esercizi hanno un
   altoparlante dedicato che dice che cosa rappresentano, senza scegliere la
   risposta.
@@ -370,7 +382,10 @@ non `file://`.
 
 ```
 SillabeInGioco/
-├── index.html                  # L'app completa (HTML + CSS + JS in un solo file)
+├── index.html                  # Scheletro della pagina: markup delle schermate
+├── css/
+│   ├── app.css                 # Stile dell'app (token, schermate, componenti)
+│   └── viaggio.css             # Stile del viaggio delle sillabe
 ├── manifest.webmanifest        # Manifest PWA
 ├── sw.js                       # Service worker (offline)
 ├── favicon.png
@@ -384,8 +399,10 @@ SillabeInGioco/
 │   ├── clips/                  # 22 voci delle clip «spiega» e «riepiloga» + manifest
 │   └── ui/                     # Battute fisse dell'interfaccia
 ├── js/
+│   ├── app/                    # Logica dell'app, un file per sezione (01-dati … 16-eventi)
+│   ├── fonemi.js               # Motore grafema→fonema per le lettere singole
 │   ├── viaggio-dati.js         # Contenuti e generatore di esercizi del viaggio
-│   ├── viaggio-clips.js        # Scene e lettore delle clip (motion graphics)
+│   ├── viaggio-clips.js        # Scene, lezioni e lettore delle clip (motion graphics)
 │   └── viaggio.js              # Interfaccia e sessione del viaggio
 ├── scripts/illustrations/      # Generatore vettoriale delle scene (draw, props, scenes)
 ├── scripts/audio/              # Estrazione testi, sintesi neurale, verifica pronuncia
@@ -427,7 +444,8 @@ SillabeInGioco/
 
 ```
 ┌──────────────────────────────────────────────────────────┐
-│  index.html  (single file, nessuna dipendenza esterna)   │
+│  index.html + css/app.css + js/app/*.js                  │
+│  (nessuna dipendenza esterna, nessuna chiamata di rete)  │
 │                                                          │
 │  DATI          RAW[40] → LEVELS · WORDS[20] · SOUNDS[20] │
 │  STATO         localStorage (progressi + impostazioni)   │
@@ -447,7 +465,7 @@ SillabeInGioco/
 Scelte tecniche rilevanti:
 
 - **Nessuna libreria esterna**: zero CDN, zero npm a runtime, quindi nessuna chiamata di rete.
-- **Un solo file HTML** per l'app: facile da distribuire, copiare su LIM o condividere via email.
+- **Un file per sezione**: `index.html` contiene il markup delle schermate, `css/app.css` lo stile e `js/app/01-dati.js … 16-eventi.js` la logica, nello stesso ordine del vecchio monolite. Gli script classici condividono le dichiarazioni di primo livello, quindi le sezioni si chiamano fra loro come prima; si apre un file solo per lavorare sulla parte che interessa.
 - **Pointer Events** invece dei soli eventi touch/mouse: un unico percorso per dito, penna e mouse, con fallback HTML5 Drag and Drop.
 - **Illustrazioni vettoriali originali**: 67 scene da libro illustrato (40 frasi + 27 parole), sorgenti SVG versionati nel repository e rasterizzati in PNG ad alta risoluzione. Nuove, senza diritti di terzi, incluse nell'app e disponibili offline.
 - **Contesto sicuro** in Electron: `contextIsolation`, `sandbox`, `nodeIntegration: false`, navigazione esterna bloccata, permessi in allowlist.

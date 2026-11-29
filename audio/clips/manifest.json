@@ -130,5 +130,785 @@
     "durata": 8.42,
     "lingua": "Italian",
     "voce": "VoiceStudio · VOCE CHR-05 Nora"
+  },
+  "lezione-vocali": {
+    "file": "audio/clips/lezione-vocali.mp3",
+    "durata": 11.54,
+    "lingua": "Italian",
+    "voce": "VoiceStudio · VOCE CHR-05 Nora"
+  },
+  "lezione-famiglia-m": {
+    "file": "audio/clips/lezione-famiglia-m.mp3",
+    "durata": 8.59,
+    "lingua": "Italian",
+    "voce": "VoiceStudio · VOCE CHR-05 Nora"
+  },
+  "lezione-ma": {
+    "file": "audio/clips/lezione-ma.mp3",
+    "durata": 7.9,
+    "lingua": "Italian",
+    "voce": "VoiceStudio · VOCE CHR-05 Nora"
+  },
+  "lezione-me": {
+    "file": "audio/clips/lezione-me.mp3",
+    "durata": 7.92,
+    "lingua": "Italian",
+    "voce": "VoiceStudio · VOCE CHR-05 Nora"
+  },
+  "lezione-mi": {
+    "file": "audio/clips/lezione-mi.mp3",
+    "durata": 8.02,
+    "lingua": "Italian",
+    "voce": "VoiceStudio · VOCE CHR-05 Nora"
+  },
+  "lezione-mo": {
+    "file": "audio/clips/lezione-mo.mp3",
+    "durata": 7.85,
+    "lingua": "Italian",
+    "voce": "VoiceStudio · VOCE CHR-05 Nora"
+  },
+  "lezione-mu": {
+    "file": "audio/clips/lezione-mu.mp3",
+    "durata": 7.9,
+    "lingua": "Italian",
+    "voce": "VoiceStudio · VOCE CHR-05 Nora"
+  },
+  "lezione-famiglia-p": {
+    "file": "audio/clips/lezione-famiglia-p.mp3",
+    "durata": 8.38,
+    "lingua": "Italian",
+    "voce": "VoiceStudio · VOCE CHR-05 Nora"
+  },
+  "lezione-pa": {
+    "file": "audio/clips/lezione-pa.mp3",
+    "durata": 7.44,
+    "lingua": "Italian",
+    "voce": "VoiceStudio · VOCE CHR-05 Nora"
+  },
+  "lezione-pe": {
+    "file": "audio/clips/lezione-pe.mp3",
+    "durata": 7.7,
+    "lingua": "Italian",
+    "voce": "VoiceStudio · VOCE CHR-05 Nora"
+  },
+  "lezione-pi": {
+    "file": "audio/clips/lezione-pi.mp3",
+    "durata": 7.46,
+    "lingua": "Italian",
+    "voce": "VoiceStudio · VOCE CHR-05 Nora"
+  },
+  "lezione-po": {
+    "file": "audio/clips/lezione-po.mp3",
+    "durata": 8.66,
+    "lingua": "Italian",
+    "voce": "VoiceStudio · VOCE CHR-05 Nora"
+  },
+  "lezione-pu": {
+    "file": "audio/clips/lezione-pu.mp3",
+    "durata": 7.63,
+    "lingua": "Italian",
+    "voce": "VoiceStudio · VOCE CHR-05 Nora"
+  },
+  "lezione-famiglia-l": {
+    "file": "audio/clips/lezione-famiglia-l.mp3",
+    "durata": 8.57,
+    "lingua": "Italian",
+    "voce": "VoiceStudio · VOCE CHR-05 Nora"
+  },
+  "lezione-la": {
+    "file": "audio/clips/lezione-la.mp3",
+    "durata": 7.9,
+    "lingua": "Italian",
+    "voce": "VoiceStudio · VOCE CHR-05 Nora"
+  },
+  "lezione-le": {
+    "file": "audio/clips/lezione-le.mp3",
+    "durata": 8.16,
+    "lingua": "Italian",
+    "voce": "VoiceStudio · VOCE CHR-05 Nora"
+  },
+  "lezione-li": {
+    "file": "audio/clips/lezione-li.mp3",
+    "durata": 8.11,
+    "lingua": "Italian",
+    "voce": "VoiceStudio · VOCE CHR-05 Nora"
+  },
+  "lezione-lo": {
+    "file": "audio/clips/lezione-lo.mp3",
+    "durata": 8.33,
+    "lingua": "Italian",
+    "voce": "VoiceStudio · VOCE CHR-05 Nora"
+  },
+  "lezione-lu": {
+    "file": "audio/clips/lezione-lu.mp3",
+    "durata": 7.87,
+    "lingua": "Italian",
+    "voce": "VoiceStudio · VOCE CHR-05 Nora"
+  },
+  "lezione-famiglia-t": {
+    "file": "audio/clips/lezione-famiglia-t.mp3",
+    "durata": 8.4,
+    "lingua": "Italian",
+    "voce": "VoiceStudio · VOCE CHR-05 Nora"
+  },
+  "lezione-ta": {
+    "file": "audio/clips/lezione-ta.mp3",
+    "durata": 8.06,
+    "lingua": "Italian",
+    "voce": "VoiceStudio · VOCE CHR-05 Nora"
+  },
+  "lezione-te": {
+    "file": "audio/clips/lezione-te.mp3",
+    "durata": 7.73,
+    "lingua": "Italian",
+    "voce": "VoiceStudio · VOCE CHR-05 Nora"
+  },
+  "lezione-ti": {
+    "file": "audio/clips/lezione-ti.mp3",
+    "durata": 7.92,
+    "lingua": "Italian",
+    "voce": "VoiceStudio · VOCE CHR-05 Nora"
+  },
+  "lezione-to": {
+    "file": "audio/clips/lezione-to.mp3",
+    "durata": 7.7,
+    "lingua": "Italian",
+    "voce": "VoiceStudio · VOCE CHR-05 Nora"
+  },
+  "lezione-tu": {
+    "file": "audio/clips/lezione-tu.mp3",
+    "durata": 7.39,
+    "lingua": "Italian",
+    "voce": "VoiceStudio · VOCE CHR-05 Nora"
+  },
+  "lezione-sa": {
+    "file": "audio/clips/lezione-sa.mp3",
+    "durata": 7.99,
+    "lingua": "Italian",
+    "voce": "VoiceStudio · VOCE CHR-05 Nora"
+  },
+  "lezione-se": {
+    "file": "audio/clips/lezione-se.mp3",
+    "durata": 7.9,
+    "lingua": "Italian",
+    "voce": "VoiceStudio · VOCE CHR-05 Nora"
+  },
+  "lezione-si": {
+    "file": "audio/clips/lezione-si.mp3",
+    "durata": 8.38,
+    "lingua": "Italian",
+    "voce": "VoiceStudio · VOCE CHR-05 Nora"
+  },
+  "lezione-so": {
+    "file": "audio/clips/lezione-so.mp3",
+    "durata": 7.85,
+    "lingua": "Italian",
+    "voce": "VoiceStudio · VOCE CHR-05 Nora"
+  },
+  "lezione-su": {
+    "file": "audio/clips/lezione-su.mp3",
+    "durata": 7.9,
+    "lingua": "Italian",
+    "voce": "VoiceStudio · VOCE CHR-05 Nora"
+  },
+  "lezione-na": {
+    "file": "audio/clips/lezione-na.mp3",
+    "durata": 7.87,
+    "lingua": "Italian",
+    "voce": "VoiceStudio · VOCE CHR-05 Nora"
+  },
+  "lezione-ne": {
+    "file": "audio/clips/lezione-ne.mp3",
+    "durata": 7.49,
+    "lingua": "Italian",
+    "voce": "VoiceStudio · VOCE CHR-05 Nora"
+  },
+  "lezione-ni": {
+    "file": "audio/clips/lezione-ni.mp3",
+    "durata": 7.99,
+    "lingua": "Italian",
+    "voce": "VoiceStudio · VOCE CHR-05 Nora"
+  },
+  "lezione-no": {
+    "file": "audio/clips/lezione-no.mp3",
+    "durata": 7.9,
+    "lingua": "Italian",
+    "voce": "VoiceStudio · VOCE CHR-05 Nora"
+  },
+  "lezione-nu": {
+    "file": "audio/clips/lezione-nu.mp3",
+    "durata": 8.21,
+    "lingua": "Italian",
+    "voce": "VoiceStudio · VOCE CHR-05 Nora"
+  },
+  "lezione-ra": {
+    "file": "audio/clips/lezione-ra.mp3",
+    "durata": 7.9,
+    "lingua": "Italian",
+    "voce": "VoiceStudio · VOCE CHR-05 Nora"
+  },
+  "lezione-re": {
+    "file": "audio/clips/lezione-re.mp3",
+    "durata": 8.06,
+    "lingua": "Italian",
+    "voce": "VoiceStudio · VOCE CHR-05 Nora"
+  },
+  "lezione-ri": {
+    "file": "audio/clips/lezione-ri.mp3",
+    "durata": 7.42,
+    "lingua": "Italian",
+    "voce": "VoiceStudio · VOCE CHR-05 Nora"
+  },
+  "lezione-ro": {
+    "file": "audio/clips/lezione-ro.mp3",
+    "durata": 7.94,
+    "lingua": "Italian",
+    "voce": "VoiceStudio · VOCE CHR-05 Nora"
+  },
+  "lezione-ru": {
+    "file": "audio/clips/lezione-ru.mp3",
+    "durata": 8.76,
+    "lingua": "Italian",
+    "voce": "VoiceStudio · VOCE CHR-05 Nora"
+  },
+  "lezione-fa": {
+    "file": "audio/clips/lezione-fa.mp3",
+    "durata": 7.9,
+    "lingua": "Italian",
+    "voce": "VoiceStudio · VOCE CHR-05 Nora"
+  },
+  "lezione-fe": {
+    "file": "audio/clips/lezione-fe.mp3",
+    "durata": 8.35,
+    "lingua": "Italian",
+    "voce": "VoiceStudio · VOCE CHR-05 Nora"
+  },
+  "lezione-fi": {
+    "file": "audio/clips/lezione-fi.mp3",
+    "durata": 7.51,
+    "lingua": "Italian",
+    "voce": "VoiceStudio · VOCE CHR-05 Nora"
+  },
+  "lezione-fo": {
+    "file": "audio/clips/lezione-fo.mp3",
+    "durata": 7.73,
+    "lingua": "Italian",
+    "voce": "VoiceStudio · VOCE CHR-05 Nora"
+  },
+  "lezione-fu": {
+    "file": "audio/clips/lezione-fu.mp3",
+    "durata": 7.44,
+    "lingua": "Italian",
+    "voce": "VoiceStudio · VOCE CHR-05 Nora"
+  },
+  "lezione-va": {
+    "file": "audio/clips/lezione-va.mp3",
+    "durata": 7.82,
+    "lingua": "Italian",
+    "voce": "VoiceStudio · VOCE CHR-05 Nora"
+  },
+  "lezione-ve": {
+    "file": "audio/clips/lezione-ve.mp3",
+    "durata": 7.75,
+    "lingua": "Italian",
+    "voce": "VoiceStudio · VOCE CHR-05 Nora"
+  },
+  "lezione-vi": {
+    "file": "audio/clips/lezione-vi.mp3",
+    "durata": 7.73,
+    "lingua": "Italian",
+    "voce": "VoiceStudio · VOCE CHR-05 Nora"
+  },
+  "lezione-vo": {
+    "file": "audio/clips/lezione-vo.mp3",
+    "durata": 7.51,
+    "lingua": "Italian",
+    "voce": "VoiceStudio · VOCE CHR-05 Nora"
+  },
+  "lezione-vu": {
+    "file": "audio/clips/lezione-vu.mp3",
+    "durata": 6.98,
+    "lingua": "Italian",
+    "voce": "VoiceStudio · VOCE CHR-05 Nora"
+  },
+  "lezione-ba": {
+    "file": "audio/clips/lezione-ba.mp3",
+    "durata": 7.92,
+    "lingua": "Italian",
+    "voce": "VoiceStudio · VOCE CHR-05 Nora"
+  },
+  "lezione-be": {
+    "file": "audio/clips/lezione-be.mp3",
+    "durata": 7.46,
+    "lingua": "Italian",
+    "voce": "VoiceStudio · VOCE CHR-05 Nora"
+  },
+  "lezione-bi": {
+    "file": "audio/clips/lezione-bi.mp3",
+    "durata": 8.02,
+    "lingua": "Italian",
+    "voce": "VoiceStudio · VOCE CHR-05 Nora"
+  },
+  "lezione-bo": {
+    "file": "audio/clips/lezione-bo.mp3",
+    "durata": 7.49,
+    "lingua": "Italian",
+    "voce": "VoiceStudio · VOCE CHR-05 Nora"
+  },
+  "lezione-bu": {
+    "file": "audio/clips/lezione-bu.mp3",
+    "durata": 7.82,
+    "lingua": "Italian",
+    "voce": "VoiceStudio · VOCE CHR-05 Nora"
+  },
+  "lezione-da": {
+    "file": "audio/clips/lezione-da.mp3",
+    "durata": 7.73,
+    "lingua": "Italian",
+    "voce": "VoiceStudio · VOCE CHR-05 Nora"
+  },
+  "lezione-de": {
+    "file": "audio/clips/lezione-de.mp3",
+    "durata": 8.3,
+    "lingua": "Italian",
+    "voce": "VoiceStudio · VOCE CHR-05 Nora"
+  },
+  "lezione-di": {
+    "file": "audio/clips/lezione-di.mp3",
+    "durata": 7.49,
+    "lingua": "Italian",
+    "voce": "VoiceStudio · VOCE CHR-05 Nora"
+  },
+  "lezione-do": {
+    "file": "audio/clips/lezione-do.mp3",
+    "durata": 7.97,
+    "lingua": "Italian",
+    "voce": "VoiceStudio · VOCE CHR-05 Nora"
+  },
+  "lezione-du": {
+    "file": "audio/clips/lezione-du.mp3",
+    "durata": 7.58,
+    "lingua": "Italian",
+    "voce": "VoiceStudio · VOCE CHR-05 Nora"
+  },
+  "lezione-za": {
+    "file": "audio/clips/lezione-za.mp3",
+    "durata": 8.66,
+    "lingua": "Italian",
+    "voce": "VoiceStudio · VOCE CHR-05 Nora"
+  },
+  "lezione-ze": {
+    "file": "audio/clips/lezione-ze.mp3",
+    "durata": 7.8,
+    "lingua": "Italian",
+    "voce": "VoiceStudio · VOCE CHR-05 Nora"
+  },
+  "lezione-zi": {
+    "file": "audio/clips/lezione-zi.mp3",
+    "durata": 7.54,
+    "lingua": "Italian",
+    "voce": "VoiceStudio · VOCE CHR-05 Nora"
+  },
+  "lezione-zo": {
+    "file": "audio/clips/lezione-zo.mp3",
+    "durata": 7.46,
+    "lingua": "Italian",
+    "voce": "VoiceStudio · VOCE CHR-05 Nora"
+  },
+  "lezione-ca": {
+    "file": "audio/clips/lezione-ca.mp3",
+    "durata": 7.75,
+    "lingua": "Italian",
+    "voce": "VoiceStudio · VOCE CHR-05 Nora"
+  },
+  "lezione-co": {
+    "file": "audio/clips/lezione-co.mp3",
+    "durata": 8.66,
+    "lingua": "Italian",
+    "voce": "VoiceStudio · VOCE CHR-05 Nora"
+  },
+  "lezione-cu": {
+    "file": "audio/clips/lezione-cu.mp3",
+    "durata": 7.58,
+    "lingua": "Italian",
+    "voce": "VoiceStudio · VOCE CHR-05 Nora"
+  },
+  "lezione-ce": {
+    "file": "audio/clips/lezione-ce.mp3",
+    "durata": 7.8,
+    "lingua": "Italian",
+    "voce": "VoiceStudio · VOCE CHR-05 Nora"
+  },
+  "lezione-ci": {
+    "file": "audio/clips/lezione-ci.mp3",
+    "durata": 8.26,
+    "lingua": "Italian",
+    "voce": "VoiceStudio · VOCE CHR-05 Nora"
+  },
+  "lezione-che": {
+    "file": "audio/clips/lezione-che.mp3",
+    "durata": 7.2,
+    "lingua": "Italian",
+    "voce": "VoiceStudio · VOCE CHR-05 Nora"
+  },
+  "lezione-chi": {
+    "file": "audio/clips/lezione-chi.mp3",
+    "durata": 7.08,
+    "lingua": "Italian",
+    "voce": "VoiceStudio · VOCE CHR-05 Nora"
+  },
+  "lezione-ga": {
+    "file": "audio/clips/lezione-ga.mp3",
+    "durata": 7.75,
+    "lingua": "Italian",
+    "voce": "VoiceStudio · VOCE CHR-05 Nora"
+  },
+  "lezione-go": {
+    "file": "audio/clips/lezione-go.mp3",
+    "durata": 8.04,
+    "lingua": "Italian",
+    "voce": "VoiceStudio · VOCE CHR-05 Nora"
+  },
+  "lezione-gu": {
+    "file": "audio/clips/lezione-gu.mp3",
+    "durata": 7.46,
+    "lingua": "Italian",
+    "voce": "VoiceStudio · VOCE CHR-05 Nora"
+  },
+  "lezione-ge": {
+    "file": "audio/clips/lezione-ge.mp3",
+    "durata": 8.28,
+    "lingua": "Italian",
+    "voce": "VoiceStudio · VOCE CHR-05 Nora"
+  },
+  "lezione-gi": {
+    "file": "audio/clips/lezione-gi.mp3",
+    "durata": 8.11,
+    "lingua": "Italian",
+    "voce": "VoiceStudio · VOCE CHR-05 Nora"
+  },
+  "lezione-ghe": {
+    "file": "audio/clips/lezione-ghe.mp3",
+    "durata": 7.42,
+    "lingua": "Italian",
+    "voce": "VoiceStudio · VOCE CHR-05 Nora"
+  },
+  "lezione-ghi": {
+    "file": "audio/clips/lezione-ghi.mp3",
+    "durata": 6.89,
+    "lingua": "Italian",
+    "voce": "VoiceStudio · VOCE CHR-05 Nora"
+  },
+  "lezione-cia": {
+    "file": "audio/clips/lezione-cia.mp3",
+    "durata": 8.78,
+    "lingua": "Italian",
+    "voce": "VoiceStudio · VOCE CHR-05 Nora"
+  },
+  "lezione-cio": {
+    "file": "audio/clips/lezione-cio.mp3",
+    "durata": 8.59,
+    "lingua": "Italian",
+    "voce": "VoiceStudio · VOCE CHR-05 Nora"
+  },
+  "lezione-ciu": {
+    "file": "audio/clips/lezione-ciu.mp3",
+    "durata": 8.23,
+    "lingua": "Italian",
+    "voce": "VoiceStudio · VOCE CHR-05 Nora"
+  },
+  "lezione-gia": {
+    "file": "audio/clips/lezione-gia.mp3",
+    "durata": 8.66,
+    "lingua": "Italian",
+    "voce": "VoiceStudio · VOCE CHR-05 Nora"
+  },
+  "lezione-gio": {
+    "file": "audio/clips/lezione-gio.mp3",
+    "durata": 8.3,
+    "lingua": "Italian",
+    "voce": "VoiceStudio · VOCE CHR-05 Nora"
+  },
+  "lezione-giu": {
+    "file": "audio/clips/lezione-giu.mp3",
+    "durata": 8.57,
+    "lingua": "Italian",
+    "voce": "VoiceStudio · VOCE CHR-05 Nora"
+  },
+  "lezione-sca": {
+    "file": "audio/clips/lezione-sca.mp3",
+    "durata": 7.01,
+    "lingua": "Italian",
+    "voce": "VoiceStudio · VOCE CHR-05 Nora"
+  },
+  "lezione-sco": {
+    "file": "audio/clips/lezione-sco.mp3",
+    "durata": 7.61,
+    "lingua": "Italian",
+    "voce": "VoiceStudio · VOCE CHR-05 Nora"
+  },
+  "lezione-scu": {
+    "file": "audio/clips/lezione-scu.mp3",
+    "durata": 6.94,
+    "lingua": "Italian",
+    "voce": "VoiceStudio · VOCE CHR-05 Nora"
+  },
+  "lezione-sce": {
+    "file": "audio/clips/lezione-sce.mp3",
+    "durata": 7.15,
+    "lingua": "Italian",
+    "voce": "VoiceStudio · VOCE CHR-05 Nora"
+  },
+  "lezione-sci": {
+    "file": "audio/clips/lezione-sci.mp3",
+    "durata": 7.54,
+    "lingua": "Italian",
+    "voce": "VoiceStudio · VOCE CHR-05 Nora"
+  },
+  "lezione-scia": {
+    "file": "audio/clips/lezione-scia.mp3",
+    "durata": 5.98,
+    "lingua": "Italian",
+    "voce": "VoiceStudio · VOCE CHR-05 Nora"
+  },
+  "lezione-scio": {
+    "file": "audio/clips/lezione-scio.mp3",
+    "durata": 7.58,
+    "lingua": "Italian",
+    "voce": "VoiceStudio · VOCE CHR-05 Nora"
+  },
+  "lezione-sciu": {
+    "file": "audio/clips/lezione-sciu.mp3",
+    "durata": 7.9,
+    "lingua": "Italian",
+    "voce": "VoiceStudio · VOCE CHR-05 Nora"
+  },
+  "lezione-gna": {
+    "file": "audio/clips/lezione-gna.mp3",
+    "durata": 7.3,
+    "lingua": "Italian",
+    "voce": "VoiceStudio · VOCE CHR-05 Nora"
+  },
+  "lezione-gne": {
+    "file": "audio/clips/lezione-gne.mp3",
+    "durata": 7.82,
+    "lingua": "Italian",
+    "voce": "VoiceStudio · VOCE CHR-05 Nora"
+  },
+  "lezione-gni": {
+    "file": "audio/clips/lezione-gni.mp3",
+    "durata": 7.06,
+    "lingua": "Italian",
+    "voce": "VoiceStudio · VOCE CHR-05 Nora"
+  },
+  "lezione-gno": {
+    "file": "audio/clips/lezione-gno.mp3",
+    "durata": 6.91,
+    "lingua": "Italian",
+    "voce": "VoiceStudio · VOCE CHR-05 Nora"
+  },
+  "lezione-gnu": {
+    "file": "audio/clips/lezione-gnu.mp3",
+    "durata": 3.96,
+    "lingua": "Italian",
+    "voce": "VoiceStudio · VOCE CHR-05 Nora"
+  },
+  "lezione-glia": {
+    "file": "audio/clips/lezione-glia.mp3",
+    "durata": 7.44,
+    "lingua": "Italian",
+    "voce": "VoiceStudio · VOCE CHR-05 Nora"
+  },
+  "lezione-glie": {
+    "file": "audio/clips/lezione-glie.mp3",
+    "durata": 7.44,
+    "lingua": "Italian",
+    "voce": "VoiceStudio · VOCE CHR-05 Nora"
+  },
+  "lezione-glio": {
+    "file": "audio/clips/lezione-glio.mp3",
+    "durata": 7.63,
+    "lingua": "Italian",
+    "voce": "VoiceStudio · VOCE CHR-05 Nora"
+  },
+  "lezione-qua": {
+    "file": "audio/clips/lezione-qua.mp3",
+    "durata": 7.01,
+    "lingua": "Italian",
+    "voce": "VoiceStudio · VOCE CHR-05 Nora"
+  },
+  "lezione-que": {
+    "file": "audio/clips/lezione-que.mp3",
+    "durata": 7.2,
+    "lingua": "Italian",
+    "voce": "VoiceStudio · VOCE CHR-05 Nora"
+  },
+  "lezione-qui": {
+    "file": "audio/clips/lezione-qui.mp3",
+    "durata": 3.96,
+    "lingua": "Italian",
+    "voce": "VoiceStudio · VOCE CHR-05 Nora"
+  },
+  "lezione-quo": {
+    "file": "audio/clips/lezione-quo.mp3",
+    "durata": 6.98,
+    "lingua": "Italian",
+    "voce": "VoiceStudio · VOCE CHR-05 Nora"
+  },
+  "lezione-famiglia-s": {
+    "file": "audio/clips/lezione-famiglia-s.mp3",
+    "durata": 8.59,
+    "lingua": "Italian",
+    "voce": "VoiceStudio · VOCE CHR-05 Nora"
+  },
+  "lezione-famiglia-n": {
+    "file": "audio/clips/lezione-famiglia-n.mp3",
+    "durata": 8.59,
+    "lingua": "Italian",
+    "voce": "VoiceStudio · VOCE CHR-05 Nora"
+  },
+  "lezione-famiglia-r": {
+    "file": "audio/clips/lezione-famiglia-r.mp3",
+    "durata": 8.57,
+    "lingua": "Italian",
+    "voce": "VoiceStudio · VOCE CHR-05 Nora"
+  },
+  "lezione-famiglia-f": {
+    "file": "audio/clips/lezione-famiglia-f.mp3",
+    "durata": 8.59,
+    "lingua": "Italian",
+    "voce": "VoiceStudio · VOCE CHR-05 Nora"
+  },
+  "lezione-famiglia-v": {
+    "file": "audio/clips/lezione-famiglia-v.mp3",
+    "durata": 8.38,
+    "lingua": "Italian",
+    "voce": "VoiceStudio · VOCE CHR-05 Nora"
+  },
+  "lezione-famiglia-b": {
+    "file": "audio/clips/lezione-famiglia-b.mp3",
+    "durata": 8.4,
+    "lingua": "Italian",
+    "voce": "VoiceStudio · VOCE CHR-05 Nora"
+  },
+  "lezione-famiglia-d": {
+    "file": "audio/clips/lezione-famiglia-d.mp3",
+    "durata": 8.42,
+    "lingua": "Italian",
+    "voce": "VoiceStudio · VOCE CHR-05 Nora"
+  },
+  "lezione-famiglia-z": {
+    "file": "audio/clips/lezione-famiglia-z.mp3",
+    "durata": 8.18,
+    "lingua": "Italian",
+    "voce": "VoiceStudio · VOCE CHR-05 Nora"
+  },
+  "lezione-famiglia-ca-co-cu": {
+    "file": "audio/clips/lezione-famiglia-ca-co-cu.mp3",
+    "durata": 6.7,
+    "lingua": "Italian",
+    "voce": "VoiceStudio · VOCE CHR-05 Nora"
+  },
+  "lezione-famiglia-ce-ci": {
+    "file": "audio/clips/lezione-famiglia-ce-ci.mp3",
+    "durata": 6.38,
+    "lingua": "Italian",
+    "voce": "VoiceStudio · VOCE CHR-05 Nora"
+  },
+  "lezione-famiglia-che-chi": {
+    "file": "audio/clips/lezione-famiglia-che-chi.mp3",
+    "durata": 7.06,
+    "lingua": "Italian",
+    "voce": "VoiceStudio · VOCE CHR-05 Nora"
+  },
+  "lezione-famiglia-ga-go-gu": {
+    "file": "audio/clips/lezione-famiglia-ga-go-gu.mp3",
+    "durata": 6.72,
+    "lingua": "Italian",
+    "voce": "VoiceStudio · VOCE CHR-05 Nora"
+  },
+  "lezione-famiglia-ge-gi": {
+    "file": "audio/clips/lezione-famiglia-ge-gi.mp3",
+    "durata": 6.34,
+    "lingua": "Italian",
+    "voce": "VoiceStudio · VOCE CHR-05 Nora"
+  },
+  "lezione-famiglia-ghe-ghi": {
+    "file": "audio/clips/lezione-famiglia-ghe-ghi.mp3",
+    "durata": 7.06,
+    "lingua": "Italian",
+    "voce": "VoiceStudio · VOCE CHR-05 Nora"
+  },
+  "lezione-famiglia-cia-ciu": {
+    "file": "audio/clips/lezione-famiglia-cia-ciu.mp3",
+    "durata": 7.54,
+    "lingua": "Italian",
+    "voce": "VoiceStudio · VOCE CHR-05 Nora"
+  },
+  "lezione-famiglia-gia-giu": {
+    "file": "audio/clips/lezione-famiglia-gia-giu.mp3",
+    "durata": 7.54,
+    "lingua": "Italian",
+    "voce": "VoiceStudio · VOCE CHR-05 Nora"
+  },
+  "lezione-famiglia-sca-scu": {
+    "file": "audio/clips/lezione-famiglia-sca-scu.mp3",
+    "durata": 7.54,
+    "lingua": "Italian",
+    "voce": "VoiceStudio · VOCE CHR-05 Nora"
+  },
+  "lezione-famiglia-sce-sci": {
+    "file": "audio/clips/lezione-famiglia-sce-sci.mp3",
+    "durata": 6.7,
+    "lingua": "Italian",
+    "voce": "VoiceStudio · VOCE CHR-05 Nora"
+  },
+  "lezione-famiglia-scia-sciu": {
+    "file": "audio/clips/lezione-famiglia-scia-sciu.mp3",
+    "durata": 8.23,
+    "lingua": "Italian",
+    "voce": "VoiceStudio · VOCE CHR-05 Nora"
+  },
+  "lezione-famiglia-gn": {
+    "file": "audio/clips/lezione-famiglia-gn.mp3",
+    "durata": 8.62,
+    "lingua": "Italian",
+    "voce": "VoiceStudio · VOCE CHR-05 Nora"
+  },
+  "lezione-famiglia-gli": {
+    "file": "audio/clips/lezione-famiglia-gli.mp3",
+    "durata": 8.04,
+    "lingua": "Italian",
+    "voce": "VoiceStudio · VOCE CHR-05 Nora"
+  },
+  "lezione-famiglia-qu": {
+    "file": "audio/clips/lezione-famiglia-qu.mp3",
+    "durata": 8.28,
+    "lingua": "Italian",
+    "voce": "VoiceStudio · VOCE CHR-05 Nora"
+  },
+  "lezione-famiglia-vc-nasali": {
+    "file": "audio/clips/lezione-famiglia-vc-nasali.mp3",
+    "durata": 8.78,
+    "lingua": "Italian",
+    "voce": "VoiceStudio · VOCE CHR-05 Nora"
+  },
+  "lezione-famiglia-vc-liquide": {
+    "file": "audio/clips/lezione-famiglia-vc-liquide.mp3",
+    "durata": 8.76,
+    "lingua": "Italian",
+    "voce": "VoiceStudio · VOCE CHR-05 Nora"
+  },
+  "lezione-famiglia-vc-vibranti": {
+    "file": "audio/clips/lezione-famiglia-vc-vibranti.mp3",
+    "durata": 8.78,
+    "lingua": "Italian",
+    "voce": "VoiceStudio · VOCE CHR-05 Nora"
+  },
+  "lezione-famiglia-vc-nasali2": {
+    "file": "audio/clips/lezione-famiglia-vc-nasali2.mp3",
+    "durata": 8.78,
+    "lingua": "Italian",
+    "voce": "VoiceStudio · VOCE CHR-05 Nora"
   }
 }

@@ -9,6 +9,9 @@
  *  - ogni clip abbia scene con didascalia e disegno;
  *  - la voce registrata esista, sia un mp3 valido e duri quanto dice il
  *    manifest, e che il manifest dichiari la lingua italiana (mai «Auto»);
+ *  - le lezioni didattiche abbiano testo e scene, e che almeno le prime
+ *    (vocali e famiglia della M) siano registrate: le altre possono usare la
+ *    voce italiana di sistema, che il lettore deve saper chiamare;
  *  - il lettore sia collegato alla pagina e alla cache offline.
  *
  * Uso: node scripts/clips/verify.js
@@ -78,10 +81,17 @@ let manifest = {};
 try { manifest = JSON.parse(fs.readFileSync(path.join(OUT, "manifest.json"), "utf8")); }
 catch (e) { errors.push("audio/clips/manifest.json mancante o illeggibile"); }
 
+let lezioniRegistrate = 0;
 D.CLIPS.forEach(c => {
   const file = path.join(OUT, c.id + ".mp3");
-  if (!fs.existsSync(file)) { errors.push(`${c.id}: manca audio/clips/${c.id}.mp3`); return; }
   const rec = manifest[c.id];
+  if (c.tipo === "lezione") {
+    /* Una lezione senza registrazione resta comunque una lezione: la voce
+       italiana di sistema legge lo stesso testo. Se però il file c'è, deve
+       essere valido come tutte le altre clip. */
+    if (!rec && !fs.existsSync(file)) return;
+    lezioniRegistrate++;
+  } else if (!fs.existsSync(file)) { errors.push(`${c.id}: manca audio/clips/${c.id}.mp3`); return; }
   if (!rec) { errors.push(`${c.id}: non è nel manifest`); return; }
   if (rec.lingua !== "Italian") errors.push(`${c.id}: lingua «${rec.lingua}», deve essere Italian`);
   const info = probe(file);
@@ -97,6 +107,20 @@ D.CLIPS.forEach(c => {
   if (Math.abs(d - Number(rec.durata)) > 0.6) errors.push(`${c.id}: durata ${d.toFixed(1)}s ≠ manifest ${rec.durata}s`);
 });
 
+/* 4b. Le lezioni: contenuto didattico garantito, voce registrata per le prime */
+const lezioni = D.CLIPS.filter(c => c.tipo === "lezione");
+if (!lezioni.length) errors.push("Nessuna lezione didattica in js/viaggio-clips.js");
+const lezUnita = lezioni.filter(c => c.unita).map(c => c.unita);
+const unitaSillabe = V.UNITA.filter(u => u.tipo === "sillaba" && u.famiglia !== "VOCALI");
+const senzaLezione = unitaSillabe.filter(u => !lezUnita.includes(u.id));
+if (senzaLezione.length) errors.push(`Sillabe senza lezione: ${senzaLezione.slice(0, 6).map(u => u.id).join(", ")}`);
+["lezione-vocali", "lezione-famiglia-m", "lezione-ma", "lezione-me", "lezione-mi", "lezione-mo", "lezione-mu"]
+  .forEach(id => {
+    if (!D.BY_ID[id]) errors.push(`Manca la lezione ${id}`);
+    else if (!manifest[id]) errors.push(`La lezione ${id} non è ancora registrata: è una delle prime lezioni, deve avere la voce`);
+  });
+notes.push(`${lezioni.length} lezioni didattiche · ${lezioniRegistrate} con la voce registrata`);
+
 /* 5. Agganci nella pagina e nella cache */
 const html = fs.readFileSync(path.join(ROOT, "index.html"), "utf8");
 if (!html.includes('src="js/viaggio-clips.js"')) errors.push("index.html non carica js/viaggio-clips.js");
@@ -108,6 +132,9 @@ const sw = fs.readFileSync(path.join(ROOT, "sw.js"), "utf8");
 ["./js/viaggio-clips.js", "./audio/clips/manifest.json"].forEach(f => {
   if (!sw.includes(f)) errors.push(`sw.js non mette in cache ${f}`);
 });
+/* una lezione non registrata non deve restare muta */
+const lettore = fs.readFileSync(path.join(ROOT, "js", "viaggio-clips.js"), "utf8");
+if (!lettore.includes("speakSynth")) errors.push("js/viaggio-clips.js non ha la voce di riserva per le lezioni non registrate");
 
 if (errors.length) {
   console.error("✖ CLIP NON VALIDE");

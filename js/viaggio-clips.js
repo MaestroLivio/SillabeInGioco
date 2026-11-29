@@ -4,6 +4,9 @@
    Ogni famiglia di esercizi ha due clip brevi, in motion graphics:
      - «spiega-…»   → come funziona l'esercizio (prima di giocare);
      - «riepiloga-…» → che cosa resta da ricordare (dopo aver giocato).
+   Le «lezione-…» sono un'altra cosa: non spiegano l'esercizio, insegnano il
+   contenuto che l'esercizio chiede (le vocali, la serie ma-me-mi-mo-mu, la
+   singola sillaba ma), in stampato maiuscolo.
    Le scene sono disegnate con gli stessi colori e gli stessi materiali
    dell'app (tessere, caselle, figure): niente video esterni, niente rete.
    La voce è registrata (audio/clips/<id>.mp3, voce italiana) e le didascalie
@@ -14,9 +17,14 @@
      window.ViaggioClips      → il lettore (open, openFamily, stop, …)
    ========================================================================== */
 (function (root, factory) {
-  if (typeof module === "object" && module.exports) module.exports = factory();
-  else root.ViaggioClipsDati = factory();
-})(typeof globalThis !== "undefined" ? globalThis : this, function () {
+  if (typeof module === "object" && module.exports) {
+    let dati = null;
+    try { dati = require("./viaggio-dati.js"); } catch (e) { dati = null; }
+    module.exports = factory(dati);
+  } else {
+    root.ViaggioClipsDati = factory(root.ViaggioDati);
+  }
+})(typeof globalThis !== "undefined" ? globalThis : this, function (Dati) {
   "use strict";
 
   /* ------------------------------------------------------------------
@@ -318,8 +326,178 @@
     }
   ];
 
+  /* ------------------------------------------------------------------
+     4. LEZIONI DIDATTICHE (ricavate dai contenuti del Viaggio)
+     ------------------------------------------------------------------
+     Una lezione per ogni famiglia (la serie ma-me-mi-mo-mu) e una per ogni
+     sillaba (ma). Testi, parole e figure vengono dai dati del Viaggio, così
+     la lezione e gli esercizi non possono divergere; le lettere sono in
+     STAMPATO MAIUSCOLO come nei libri di prima classe, mentre la voce legge
+     le sillabe in minuscolo (maiuscole isolate = il motore le compita).
+     ------------------------------------------------------------------ */
+  const NOMI_LETTERA = {
+    B: "bi", C: "ci", D: "di", F: "effe", G: "gi", L: "elle", M: "emme",
+    N: "enne", P: "pi", Q: "cu", R: "erre", S: "esse", T: "ti", V: "vu", Z: "zeta"
+  };
+  const VOCALE_FINALE = /(IA|IO|IU|A|E|I|O|U)$/;
+  const COLORE_LEZIONE = "#7a5cf0";
+
+  const lezBig = (t, cls, d) => `<span class="vc-big anim${cls ? " " + cls : ""}" style="--d:${d || 0}s">${t}</span>`;
+  const lezJoin = t => `<span class="vc-join" aria-hidden="true">${t}</span>`;
+  const lezVoc = (v, emoji, parola, d) => `<span class="vc-voc anim" style="--d:${d || 0}s"><b>${v}</b><span class="vc-emoji" aria-hidden="true">${emoji}</span><small>${parola}</small></span>`;
+
+  function costruisciLezioni(D) {
+    const out = [];
+    if (!D || !D.UNITA || !D.FAMIGLIE) return out;
+    const chiave = t => String(t).toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "");
+    const taglia = t => {
+      const m = String(t).match(VOCALE_FINALE);
+      return m ? { tono: t.slice(0, t.length - m[1].length), voc: m[1] } : { tono: t, voc: "" };
+    };
+    const sillabata = p => (p.sillabe || []).join("-");
+    const emojiDi = p => (p.immagine && p.immagine.emoji) || "🔤";
+    /* Le parole si prendono dalle stesse liste degli esercizi: prima dove la
+       sillaba apre la parola, poi dove la chiude, poi all'interno. */
+    const esempiDi = (unitId, n) => {
+      const visti = new Set();
+      const scelti = [];
+      ["paroleIniziali", "paroleFinali", "paroleInterne"].forEach(nome => {
+        const fn = D[nome];
+        if (typeof fn !== "function") return;
+        const lista = (fn(unitId) || []).slice().sort((a, b) => (a.parola.livelloLessicale || 1) - (b.parola.livelloLessicale || 1));
+        lista.forEach(h => {
+          if (scelti.length >= n || visti.has(h.parola.id)) return;
+          visti.add(h.parola.id);
+          scelti.push(h);
+        });
+      });
+      return scelti;
+    };
+    const scenaParola = (h, bersaglio, w) => {
+      const p = h.parola;
+      const tessere = (p.sillabe || []).map((s, i) => chip(s, s === bersaglio ? "is-target" : "dim", i * 0.1)).join("");
+      return {
+        w,
+        cap: `${p.testo}: ${sillabata(p).toUpperCase()}`,
+        html: `${pic(emojiDi(p), p.testo, "vc-pic-sm")}${row(tessere, "vc-word")}`
+      };
+    };
+    const perUnita = {};
+    const perFamiglia = {};
+
+    /* --- una lezione per ogni sillaba: ma --- */
+    D.UNITA.filter(u => u.tipo === "sillaba" && u.famiglia !== "VOCALI").forEach(u => {
+      const S = u.testo;
+      const { tono, voc } = taglia(S);
+      /* una parola uguale alla sillaba (scia) non è un esempio: si salta */
+      const es = esempiDi(u.id, 4).filter(h => h.parola.testo !== S).slice(0, 2);
+      const formula = tono.length === 1 && NOMI_LETTERA[tono] && voc
+        ? `La ${NOMI_LETTERA[tono]} con la ${voc} fa ${S.toLowerCase()}.` : "";
+      const parti = [`Impariamo la sillaba ${S.toLowerCase()}.`, formula];
+      if (es[0]) {
+        const w = es[0].parola;
+        const dove = es[0].posizione === "finale" ? `Chiude la parola ${w.testo.toLowerCase()}`
+          : es[0].posizione === "interna" ? `Si sente dentro ${w.testo.toLowerCase()}`
+            : `Apre la parola ${w.testo.toLowerCase()}`;
+        parti.push(`${dove}: ${sillabata(w).toLowerCase()}.`);
+      }
+      if (es[1]) parti.push(`C'è anche in ${es[1].parola.testo.toLowerCase()}.`);
+      parti.push(`Ora cerca anche tu la sillaba ${S.toLowerCase()}.`);
+
+      const scene = [{
+        w: 1.05,
+        cap: voc ? `${S} · ${tono || "—"} + ${voc}` : S,
+        html: `<div class="vc-lez">${tono ? lezBig(tono) + lezJoin("+") : ""}${voc ? lezBig(voc) : ""}${lezJoin("→")}${lezBig(S, "is-target", 0.3)}</div>`
+      }];
+      if (es[0]) scene.push(scenaParola(es[0], S, 1.5));
+      if (es[1]) scene.push(scenaParola(es[1], S, 1.15));
+      const altri = D.UNITA.filter(x => x.famiglia === u.famiglia && x.tipo === "sillaba" && x.testo !== S).map(x => x.testo);
+      const tessere = [];
+      if (altri[0]) tessere.push(chip(altri[0], "dim", 0));
+      tessere.push(chip(S, "is-target", 0.15) + tap(1.1));
+      if (altri[1]) tessere.push(chip(altri[1], "dim", 0.3));
+      scene.push({ w: 1.1, cap: `Ora cerca ${S}.`, html: row(tessere) });
+
+      const id = "lezione-" + chiave(S);
+      perUnita[u.id] = id;
+      out.push({
+        id, tipo: "lezione", famiglia: u.famiglia, unita: u.id, colore: COLORE_LEZIONE,
+        titolo: `La sillaba ${S}`, sottotitolo: `${u.famigliaNome} · lezione`,
+        voce: parti.filter(Boolean).join(" "), scene
+      });
+    });
+
+    /* --- una lezione per ogni famiglia: ma me mi mo mu --- */
+    D.FAMIGLIE.forEach(f => {
+      const us = D.UNITA.filter(u => u.famiglia === f.id && (u.tipo === "sillaba" || u.tipo === "segmento"));
+      if (us.length < 2) return;
+      const testi = us.map(u => u.testo);
+      const serie = testi.join(", ").toLowerCase();
+      const serieUp = testi.join(" · ");
+      const primo = esempiDi(us[0].id, 1)[0];
+      const lettera = f.id.length === 1 ? NOMI_LETTERA[f.id] : "";
+      let voce, capSerie, capCambia, scene;
+
+      if (f.id === "VOCALI") {
+        voce = "Le vocali sono cinque: a, e, i, o, u. La A di ape, la E di elefante, la I di isola, la O di oro, la U di uva. Si possono cantare tutte, e ogni sillaba ne ha una: senza vocale la sillaba non suona.";
+        capSerie = "Le vocali sono cinque: A · E · I · O · U.";
+        capCambia = "Ogni vocale apre una parola: APE, ELEFANTE, ISOLA, ORO, UVA.";
+        scene = [
+          { w: 1, cap: capSerie, html: row(testi.map((t, i) => chip(t, "", i * 0.1))) },
+          {
+            w: 1.6, cap: capCambia,
+            html: grid([
+              lezVoc("A", "🐝", "APE", 0), lezVoc("E", "🐘", "ELEFANTE", 0.08),
+              lezVoc("I", "🏝️", "ISOLA", 0.16), lezVoc("O", "🪙", "ORO", 0.24),
+              lezVoc("U", "🍇", "UVA", 0.32)
+            ].join(""))
+          },
+          {
+            w: 1.3, cap: "Ogni sillaba ha una vocale: senza vocale non si può cantare.",
+            html: row([chip("M", "is-empty", 0), lezJoin("+"), chip("A", "is-target", 0.2), lezJoin("="), chip("MA", "is-target", 0.45)])
+          }
+        ];
+      } else if (us[0].tipo === "segmento") {
+        voce = `I suoni della famiglia: ${serie}. Prima la vocale, poi la consonante: si sentono dentro le parole. Ripetili con me: ${serie}.`;
+        capSerie = `${serieUp}: prima la vocale, poi la consonante.`;
+        capCambia = "Questi suoni non aprono la parola: stanno dentro.";
+        scene = [
+          { w: 1.2, cap: capSerie, html: row(testi.map((t, i) => chip(t, "", i * 0.1))) },
+          { w: 1.2, cap: capCambia, html: `${primo ? pic(emojiDi(primo.parola), primo.parola.testo, "vc-pic-sm") : ""}${row(testi.slice(0, 3).map((t, i) => chip(t, i === 0 ? "is-target" : "dim", i * 0.12)))}` },
+          { w: 1.1, cap: "Ripetili con me, uno alla volta.", html: row(testi.map((t, i) => chip(t, "", i * 0.12))) }
+        ];
+      } else {
+        voce = `${lettera ? "La famiglia della " + lettera : f.nome}. ${serie}. Cambia solo la vocale: la consonante resta sempre la stessa. Ripetile con me: ${serie}.`;
+        capSerie = `${f.nome.toUpperCase()}: ${serieUp}.`;
+        capCambia = "Cambia solo la vocale: la consonante resta la stessa.";
+        scene = [
+          { w: 1.2, cap: capSerie, html: row(testi.map((t, i) => chip(t, "", i * 0.1))) },
+          { w: 1.2, cap: capCambia, html: row(us.map((u, i) => chip(u.testo, i === 0 ? "is-target" : "dim", i * 0.1))) }
+        ];
+        if (primo) scene.push(scenaParola(primo, testi[0], 1.4));
+        scene.push({ w: 1, cap: "Ripetile con me: cambia solo la vocale.", html: row(testi.map((t, i) => chip(t, "", i * 0.1))) });
+      }
+
+      const id = "lezione-" + chiave(f.id === "VOCALI" ? "vocali" : "famiglia-" + f.id);
+      perFamiglia[f.id] = id;
+      out.push({
+        id, tipo: "lezione", famiglia: f.id, famigliaDidattica: f.id, colore: COLORE_LEZIONE,
+        titolo: f.id === "VOCALI" ? "Le vocali" : (lettera ? `La famiglia della ${f.id}` : f.nome),
+        sottotitolo: `Lezione · ${f.nome}`,
+        voce, scene
+      });
+    });
+
+    out.perUnita = perUnita;
+    out.perFamiglia = perFamiglia;
+    return out;
+  }
+
+  const LEZIONI = costruisciLezioni(Dati);
+  const CLIPS_TUTTE = CLIPS.concat(LEZIONI);
+
   const BY_ID = {};
-  CLIPS.forEach(c => { BY_ID[c.id] = c; });
+  CLIPS_TUTTE.forEach(c => { BY_ID[c.id] = c; });
 
   function famigliaDi(modello) {
     const key = String(modello || "").replace(/-\d+$/, "");
@@ -336,7 +514,20 @@
   /* Durata di riserva: si usa finché il manifest audio non è disponibile. */
   const DURATA_BASE = 4.6;
 
-  return { FAMIGLIE, MAPPA, CLIPS, BY_ID, DURATA_BASE, famigliaDi, clipPer };
+  function lezioneUnita(unitId) {
+    const id = LEZIONI.perUnita && LEZIONI.perUnita[unitId];
+    return id && BY_ID[id] ? id : null;
+  }
+
+  function lezioneFamiglia(famId) {
+    const id = LEZIONI.perFamiglia && LEZIONI.perFamiglia[famId];
+    return id && BY_ID[id] ? id : null;
+  }
+
+  return {
+    FAMIGLIE, MAPPA, CLIPS: CLIPS_TUTTE, LEZIONI, BY_ID, DURATA_BASE,
+    famigliaDi, clipPer, lezioneUnita, lezioneFamiglia
+  };
 });
 
 /* ==========================================================================
@@ -365,7 +556,8 @@
     startAt: 0,
     clockFrom: 0,      // elapsed all'apertura del blocco corrente
     manifest: null,
-    manifestLoading: false,
+    manifestPromise: null,
+    device: false,
     reduce: false
   };
 
@@ -384,12 +576,13 @@
 
   /* --- manifest delle durate (audio/clips/manifest.json) --- */
   function loadManifest() {
-    if (S.manifest || S.manifestLoading) return;
-    S.manifestLoading = true;
-    fetch("audio/clips/manifest.json", { cache: "force-cache" })
+    if (S.manifest) return Promise.resolve(S.manifest);
+    if (S.manifestPromise) return S.manifestPromise;
+    S.manifestPromise = fetch("audio/clips/manifest.json", { cache: "force-cache" })
       .then(r => (r.ok ? r.json() : null))
-      .then(json => { S.manifest = json || {}; S.manifestLoading = false; })
-      .catch(() => { S.manifest = {}; S.manifestLoading = false; });
+      .then(json => { S.manifest = json || {}; return S.manifest; })
+      .catch(() => { S.manifest = {}; return S.manifest; });
+    return S.manifestPromise;
   }
 
   function durataOf(clip) {
@@ -510,17 +703,15 @@
       try { S.audio.pause(); } catch (e) { /* già fermo */ }
       S.audio = null;
     }
+    try { if (window.speechSynthesis) window.speechSynthesis.cancel(); } catch (e) { /* niente */ }
   }
 
-  function play() {
-    loadManifest();
-    stopAudio();
+  /* La voce registrata è la norma; se una lezione non è ancora stata
+     registrata, la stessa didascalia viene letta dalla voce di sistema
+     italiana, così nessuna lezione resta muta. */
+  function avviaRegistrata() {
+    S.device = false;
     S.duration = durataOf(S.clip);
-    S.elapsed = 0;
-    S.idx = -1;
-    renderScene(0);
-    const bar = $("#vClipBar");
-    if (bar) bar.style.width = "0%";
     startClock(0);
     const src = `audio/clips/${S.clip.id}.mp3`;
     const a = new Audio(src);
@@ -545,6 +736,36 @@
     }).catch(() => { S.audio = null; });
   }
 
+  function avviaSintesi() {
+    S.device = true;
+    const testo = S.clip.voce || S.clip.titolo || "";
+    /* una lettura italiana sta intorno ai 14 caratteri al secondo */
+    S.duration = Math.max(6, testo.length / 14.2);
+    startClock(0);
+    try {
+      if (window.speakSynth) window.speakSynth(testo, { rate: 1 });
+      else if (window.speechSynthesis) {
+        const u = new SpeechSynthesisUtterance(testo);
+        u.lang = "it-IT";
+        window.speechSynthesis.speak(u);
+      }
+    } catch (e) { /* senza voce restano le didascalie, sempre leggibili */ }
+  }
+
+  function play() {
+    stopAudio();
+    S.elapsed = 0;
+    S.idx = -1;
+    renderScene(0);
+    const bar = $("#vClipBar");
+    if (bar) bar.style.width = "0%";
+    loadManifest().then(() => {
+      if (!S.open) return;
+      if (S.manifest && S.manifest[S.clip.id]) avviaRegistrata();
+      else avviaSintesi();
+    });
+  }
+
   function restart() {
     play();
   }
@@ -557,11 +778,13 @@
       S.playing = false;
       cancelAnimationFrame(S.raf);
       if (S.audio) { try { S.audio.pause(); } catch (e) { /* nulla */ } }
+      if (S.device) { try { if (window.speechSynthesis) window.speechSynthesis.pause(); } catch (e) { /* nulla */ } }
       if (pause) { pause.textContent = "▶ Riprendi"; pause.setAttribute("aria-pressed", "true"); }
     } else {
       if (S.elapsed >= S.duration - 0.2) { play(); return; }
       startClock(S.elapsed);
       if (S.audio) { try { S.audio.play(); } catch (e) { /* nulla */ } }
+      if (S.device) { try { if (window.speechSynthesis) window.speechSynthesis.resume(); } catch (e) { /* nulla */ } }
     }
   }
 
@@ -588,9 +811,10 @@
     wrap.classList.add("is-on");
     $("#vClipTitle").textContent = clip.titolo;
     $("#vClipSub").textContent = clip.sottotitolo || "";
-    $("#vClipBadge").textContent = clip.tipo === "riepiloga" ? "Riepilogo" : "Spiegazione";
+    $("#vClipBadge").textContent = clip.tipo === "riepiloga" ? "Riepilogo"
+      : clip.tipo === "lezione" ? "Lezione" : "Spiegazione";
     $("#vClipBadge").dataset.kind = clip.tipo;
-    $("#vClipBadge").style.setProperty("--vc-col", (D.FAMIGLIE[clip.famiglia] || {}).colore || "#3f8ee6");
+    $("#vClipBadge").style.setProperty("--vc-col", clip.colore || (D.FAMIGLIE[clip.famiglia] || {}).colore || "#3f8ee6");
     S.muted = false;
     const muteBtn = $("#vClipMute");
     if (muteBtn) { muteBtn.textContent = "🔊 Voce"; muteBtn.setAttribute("aria-pressed", "false"); }
@@ -621,6 +845,11 @@
     famigliaDi: D.famigliaDi, clipPer: D.clipPer,
     clip: id => D.BY_ID[id] || null,
     famiglie: D.FAMIGLIE,
-    clips: D.CLIPS
+    clips: D.CLIPS,
+    lezioni: D.LEZIONI,
+    lezioneUnita: D.lezioneUnita,
+    lezioneFamiglia: D.lezioneFamiglia,
+    openLezioneUnita: unitId => { const id = D.lezioneUnita(unitId); return id ? open(id) : false; },
+    openLezioneFamiglia: famId => { const id = D.lezioneFamiglia(famId); return id ? open(id) : false; }
   };
 })();
