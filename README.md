@@ -183,6 +183,8 @@ percorsi individualizzati) e non sostituisce i percorsi esistenti.
 - **Offline** come il resto dell'app; audio preregistrato con voce italiana e
   fallback alla sintesi di sistema.
 
+![Una clip di spiegazione durante il gioco](build/screenshots/14-viaggio-clip.png)
+
 Dettagli, limiti dichiarati e guida all'estensione: [`docs/VIAGGIO.md`](docs/VIAGGIO.md).
 
 ---
@@ -353,7 +355,7 @@ non `file://`.
 | `npm test` | Esegue validazione + viaggio + clip + illustrazioni + audio + pronuncia + smoke + livelli + layout + audit visivo (usato dalla CI) |
 | `npm run icons` | Rigenera tutte le icone PNG da `build/icon.svg` |
 | `npm run icons:native` | Genera `icon.icns` (macOS) e `icon.ico` (Windows) |
-| `npm run screenshots` | Cattura le 12 schermate in `build/screenshots/` |
+| `npm run screenshots` | Cattura le 14 schermate in `build/screenshots/` (finestra visibile, profilo temporaneo) |
 | `npm run build:mac` | DMG + ZIP per macOS Apple Silicon |
 | `npm run build:mac:arm64` | Alias di `build:mac` (solo Apple Silicon) |
 | `npm run make:dmg` | Ricrea solo il DMG Apple Silicon dalle app già impacchettate in `dist/` |
@@ -400,7 +402,7 @@ SillabeInGioco/
 │   ├── icon.icns / icon.ico    # Icone native generate
 │   ├── entitlements.mac.plist  # Diritti macOS (hardened runtime)
 │   ├── eula.txt                # Contratto di licenza per l'installer Windows
-│   ├── screenshots/            # 12 screenshot dell'app
+│   ├── screenshots/            # 14 screenshot dell'app
 │   └── make-*.js               # Script di generazione icone
 ├── scripts/
 │   ├── serve.js                # Server statico di sviluppo
