@@ -410,15 +410,24 @@ function testOffline() {
   for (const id of Fonemi.ID_FONEMI) {
     ok(Fonemi.fileFonema(id).startsWith("audio/fonemi/"), `percorso non locale per «${id}»`);
   }
-  const html = fs.readFileSync(path.join(ROOT, "index.html"), "utf8");
-  ok(html.includes("js/fonemi.js"), "index.html non carica js/fonemi.js");
-  ok(!html.includes("LETTER_SAY"), "index.html contiene ancora LETTER_SAY (vecchio percorso)");
-  ok(/playLetterSound/.test(html), "index.html non usa playLetterSound per le lettere");
+  const indexHtml = fs.readFileSync(path.join(ROOT, "index.html"), "utf8");
+  ok(indexHtml.includes("js/fonemi.js"), "index.html non carica js/fonemi.js");
+
+  /* Dalla 2.11.0 la logica vive in js/app/: i controlli di contenuto devono
+     guardare l'app intera, non solo index.html (che ora ha solo il markup). */
+  const appDir = path.join(ROOT, "js", "app");
+  const appSources = fs.existsSync(appDir)
+    ? fs.readdirSync(appDir).filter(f => f.endsWith(".js")).sort()
+        .map(f => fs.readFileSync(path.join(appDir, f), "utf8")).join("\n")
+    : "";
+  const sorgenti = indexHtml + "\n" + appSources;
+  ok(!sorgenti.includes("LETTER_SAY"), "il codice contiene ancora LETTER_SAY (vecchio percorso)");
+  ok(/playLetterSound/.test(sorgenti), "il codice non usa playLetterSound per le lettere");
 
   /* 10 bis. le attività con lettere passano parola e posizione al motore */
-  ok(/parola:\s*currentWord\(\)\.word/.test(html),
+  ok(/parola:\s*currentWord\(\)\.word/.test(sorgenti),
     "il laboratorio parole non passa la parola al motore dei fonemi");
-  ok(/posizione:\s*slot\.index/.test(html),
+  ok(/posizione:\s*slot\.index/.test(sorgenti),
     "il laboratorio parole non passa la posizione della lettera");
 }
 

@@ -41,6 +41,13 @@ usa il [Versionamento Semantico](https://semver.org/lang/it/).
   `js/app/01-dati.js … 16-eventi.js`, un file per sezione, nello stesso ordine
   di prima; `index.html` contiene solo il markup delle schermate.
 
+### Corretto
+- **Le verifiche leggono il codice nella nuova sede**: dopo la modularizzazione
+  `scripts/audio/extract.js` cerca i blocchi in `js/app/01-dati.js` (con
+  `index.html` come ripiego per i rami vecchi) e `scripts/fonemi/verify.js`
+  controlla anche `js/app/*.js`, non solo `index.html`. `npm run test:audio` e
+  `npm run test:fonemi` tornano verdi, e con loro la generazione dei clip.
+
 ### Nota
 - Tutte e 130 lezioni hanno la voce registrata con VoiceStudio (lingua
   `Italian`), comprese le 105 prodotte in questa passata (`npm run clips

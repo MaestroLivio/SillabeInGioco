@@ -1,7 +1,7 @@
 /**
  * Estrae dall'app tutto il testo che viene letto ad alta voce.
  *
- * Sorgente unica di verità: index.html. Si estraggono
+ * Sorgente unica di verità: i dati dell'app. Si estraggono
  *  - i token sillabici dei livelli (40 frasi, 443 istanze),
  *  - i distrattori del pool,
  *  - le frasi complete,
@@ -17,7 +17,14 @@ const fs = require("fs");
 const path = require("path");
 
 const ROOT = path.join(__dirname, "..", "..");
-const html = fs.readFileSync(path.join(ROOT, "index.html"), "utf8");
+
+/* Dalla 2.11.0 il monolite è diviso in js/app/: i dati stanno in
+   01-dati.js. Nei checkout precedenti lo stesso codice era dentro
+   index.html, che resta il ripiego per non rompere i rami vecchi. */
+const DATA_FILE = path.join(ROOT, "js", "app", "01-dati.js");
+const source = fs.existsSync(DATA_FILE)
+  ? fs.readFileSync(DATA_FILE, "utf8")
+  : fs.readFileSync(path.join(ROOT, "index.html"), "utf8");
 
 /* Il «Viaggio delle sillabe» vive in js/viaggio-dati.js: stessa fonte per
    browser, test e generazione audio. Se il file non c'è (checkout vecchio)
@@ -27,11 +34,11 @@ try { viaggio = require(path.join(ROOT, "js", "viaggio-dati.js")); } catch (e) {
 
 /* --- blocchi di codice sorgente --- */
 function block(startMarker, endMarker) {
-  const a = html.indexOf(startMarker);
+  const a = source.indexOf(startMarker);
   if (a < 0) throw new Error("marcatore non trovato: " + startMarker);
-  const b = html.indexOf(endMarker, a);
+  const b = source.indexOf(endMarker, a);
   if (b < 0) throw new Error("fine blocco non trovata per: " + startMarker);
-  return html.slice(a, b);
+  return source.slice(a, b);
 }
 
 /* --- stringhe di un array JS semplice ["a","b",...] --- */
