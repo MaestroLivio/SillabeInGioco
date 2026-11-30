@@ -3,7 +3,7 @@
 /* ------------------------------------------------------------------
    6. NAVIGAZIONE SCHERMATE
    ------------------------------------------------------------------ */
-const SCREENS = ["home", "words", "syll", "level", "exercises", "results", "trophies", "viaggio"];
+const SCREENS = ["home", "words", "syll", "level", "exercises", "results", "trophies", "viaggio", "stories"];
 function showScreen(name) {
   const prevScreen = L.screen;
   // cambiando schermata l'esercizio di scrittura non è più quello in corso
@@ -30,6 +30,7 @@ function showScreen(name) {
     if (lunga) lunga.scrollTop = 0;
   }
   if (name === "trophies") renderTrophies();
+  if (name === "stories") renderStory();
   /* Direzione del cambio: si entra da destra quando si avanza e da sinistra
      quando si torna indietro. Solo le schede si muovono: un transform sulla
      schermata sposterebbe la barra fissa in fondo. */

@@ -78,6 +78,16 @@ LEVELS.forEach((lvl, i) => {
   if (lvl.parts.length > 1 && !lvl.connector) {
     warnings.push(`Livello ${n}: due parti senza connettore`);
   }
+  if (!lvl.words) {
+    errors.push(`Livello ${n}: la frase non si allinea alle sillabe e i confini grafici delle parole non sono disponibili`);
+  }
+  if (lvl.mode === "complex" && lvl.connector) {
+    const primaParte = lvl.parts[0].syllables.join("").toLowerCase().replace(/[’']/g, "");
+    const connettore = lvl.connector.toLowerCase().replace(/[’']/g, "");
+    if (!primaParte.startsWith(connettore)) {
+      errors.push(`Livello ${n}: il connettore «${lvl.connector}» non è nelle sillabe della prima parte`);
+    }
+  }
   if (lvl.connector && lvl.connector.split(" ").length > 1) {
     warnings.push(`Livello ${n}: connettore composto «${lvl.connector}»`);
   }

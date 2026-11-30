@@ -1,6 +1,6 @@
 "use strict";
 /**
- * Audit dell'esercizio «scrivi la parola» e della tastiera flottante.
+ * Audit dell'esercizio di scrittura (parole, sillabe e frasi) e della tastiera flottante.
  *
  * Verifica, a dimensione desktop e tablet (orizzontale e verticale):
  *  · dopo la composizione compare il pannello di scrittura;
@@ -102,7 +102,7 @@ app.whenReady().then(async () => {
     check(r.visible, `${label}: il pannello di scrittura compare`);
     check(r.typingMode, `${label}: modalità scrittura attiva`);
     check(r.oskOpen, `${label}: la tastiera si apre`);
-    check(r.keys === 28, `${label}: 28 tasti (${r.keys})`);
+    check(r.keys === 30, `${label}: lettere, spazio, apostrofo e comandi (${r.keys})`);
     check(r.small === 0, `${label}: nessun tasto sotto 34×38 px`);
     check(r.inside, `${label}: tastiera dentro lo schermo`);
     check(r.overlap >= -2, `${label}: la tastiera non copre le caselle (${r.overlap}px)`);
@@ -129,7 +129,7 @@ app.whenReady().then(async () => {
 
     // pulisci e riscrivi giusto
     const right = await js(`
-      document.querySelectorAll('#oskBody .osk-key.wide')[1].click();
+      document.querySelectorAll('#oskBody .osk-key.wide')[2].click();
       await sleep(100);
       for (const ch of TYPE.target.split('')) {
         document.querySelector('.osk-key[data-key="' + ch + '"]').click();
@@ -218,6 +218,84 @@ app.whenReady().then(async () => {
   check(syll.visible && syll.area === "syll", "percorso: il pannello di scrittura compare");
   check(syll.done, "percorso: la sillaba scritta chiude l'esercizio");
   check(syll.overflowX === 0, "percorso: nessun overflow orizzontale");
+
+  /* --- le frasi si possono scrivere anche prima di comporle --- */
+  console.log("\n— SCRITTURA DELLE FRASI —");
+  const phrase = await js(`
+    stopTyping(true);
+    startLevel(0);
+    await sleep(250);
+    const level = currentLevel();
+    const opts = typingOptionsForCurrent();
+    typingPrepare(opts);
+    const before = !!L.completed;
+    for (const ch of TYPE.target) typeChar(ch);
+    await sleep(450);
+    return {
+      area: TYPE.area, target: TYPE.target, done: TYPE.done,
+      samePhrase: TYPE.typed === level.sentence.replace(/[.!?]$/, '').toLowerCase(),
+      levelStillUncomposed: before === false && !L.completed,
+      saved: (JSON.parse(localStorage.getItem('sillabe.progress.v2') || '{}').sentenceWriting || {})[level.id]
+    };
+  `);
+  console.log(JSON.stringify(phrase));
+  check(phrase.area === "level", "frasi: la tastiera si apre direttamente dal livello");
+  check(phrase.done && phrase.samePhrase, "frasi: si può digitare l'intera frase con gli spazi");
+  check(phrase.levelStillUncomposed, "frasi: scrivere non completa né altera la composizione sillabica");
+  check(phrase.saved && phrase.saved.typed, "frasi: la scrittura è salvata separatamente dai livelli completati");
+  const phraseApostrophe = await js(`
+    stopTyping(true);
+    startLevel(2);
+    typingPrepare(typingOptionsForCurrent());
+    const target = TYPE.target;
+    for (const ch of target) {
+      if (ch === ' ') document.querySelector('#oskBody [aria-label="Inserisci uno spazio"]').click();
+      else if (ch === "'") document.querySelector('#oskBody [aria-label="Inserisci apostrofo"]').click();
+      else document.querySelector('#oskBody .osk-key[data-key="' + ch + '"]').click();
+    }
+    await sleep(350);
+    return { target, typed: TYPE.typed, done: TYPE.done, area: TYPE.area };
+  `);
+  check(phraseApostrophe.area === "level" && phraseApostrophe.done &&
+    phraseApostrophe.typed === phraseApostrophe.target,
+    "frasi: tastiera sullo schermo inserisce spazio e apostrofo");
+
+  /* --- una storia illustrata e due esercizi in ciascun percorso --- */
+  console.log("\n— STORIE ILLUSTRATE —");
+  const stories = await js(`
+    const results = [];
+    for (let i = 0; i < STORYBOOKS.length; i++) {
+      openStory(i);
+      await sleep(180);
+      const story = STORYBOOKS[i];
+      const imgs = Array.from(document.querySelectorAll('.story-frame img'));
+      const frames = imgs.length;
+      const fill = Array.from(document.querySelectorAll('#storyFillOptions button'))
+        .find(b => b.textContent === story.missing);
+      if (fill) fill.click();
+      const words = Array.from(document.querySelectorAll('#storyWordOptions button'));
+      const ordered = words.sort((a, b) => Number(a.dataset.order) - Number(b.dataset.order));
+      ordered.forEach(b => b.click());
+      results.push({
+        frames,
+        loaded: imgs.filter(img => img.complete && img.naturalWidth > 0).length,
+        prompt: document.querySelector('#storyFillSentence').textContent,
+        fill: document.querySelector('#storyFillFeedback').textContent,
+        order: document.querySelector('#storyWordFeedback').textContent,
+        zoom: Number(document.querySelector('.app').style.zoom || 1),
+        overflowX: document.documentElement.scrollWidth - document.documentElement.clientWidth
+      });
+    }
+    return results;
+  `);
+  stories.forEach((s, i) => {
+    check(s.frames === 3, `storia ${i + 1}: tre scene illustrate`);
+    check(s.loaded === 3, `storia ${i + 1}: illustrazioni caricate (${s.loaded}/3)`);
+    check(s.prompt.includes("______"), `storia ${i + 1}: la parola mancante è visibile`);
+    check(s.fill.includes("Esatto"), `storia ${i + 1}: completamento della frase`);
+    check(s.order.includes("riordinata"), `storia ${i + 1}: riordino di parole intere`);
+    check(s.overflowX === 0, `storia ${i + 1}: nessun overflow orizzontale`);
+  });
 
   console.log("\n" + (problems.length ? `✘ ${problems.length} PROBLEMI` : "✔ AUDIT SCRITTURA SUPERATO"));
   app.quit();

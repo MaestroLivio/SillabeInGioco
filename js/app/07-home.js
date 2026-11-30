@@ -72,6 +72,120 @@ function continueLabel() {
   return "▶ Continua";
 }
 
+/* Piccole storie illustrate, costruite con le scene già abbinate alle frasi
+   dei quattro percorsi. Ogni storia usa parole e strutture già incontrate
+   nel gruppo; il completamento e il riordino riprendono quelle stesse frasi. */
+const STORYBOOKS = [
+  { title:"La mattina in casa", intro:"La casa si sveglia: c’è latte, la mamma riordina e la nonna prepara una torta.",
+    levels:[1,2,5], fillLevel:1, missing:"latte", orderLevel:5 },
+  { title:"Pioggia e fiori", intro:"La pioggia bagna il giardino. Poi una bambina disegna un fiore e una farfalla vola sul prato.",
+    levels:[18,12,20], fillLevel:18, missing:"fiori", orderLevel:12 },
+  { title:"Una casa piena di vita", intro:"In casa ognuno fa qualcosa: la mamma cucina, il papà apparecchia e il gatto riposa.",
+    levels:[22,21,26], fillLevel:22, missing:"cucina", orderLevel:26 },
+  { title:"Una giornata di scuola", intro:"La campanella suona. Se piove, il bambino apre l’ombrello; dopo la scuola si gioca al parco.",
+    levels:[39,31,34], fillLevel:31, missing:"ombrello", orderLevel:34 }
+];
+let activeStory = 0;
+let storyWordOrder = [];
+
+function openStory(index) {
+  activeStory = Math.max(0, Math.min(STORYBOOKS.length - 1, index | 0));
+  storyWordOrder = [];
+  fx("click");
+  showScreen("stories");
+}
+
+function renderStory() {
+  const story = STORYBOOKS[activeStory];
+  if (!story) return;
+  const base = LEVELS[story.fillLevel - 1];
+  const order = LEVELS[story.orderLevel - 1];
+  $("#storyBadge").textContent = `${GROUP_TITLES[activeStory]} · storia`;
+  $("#storyTitle").textContent = story.title;
+  $("#storyIntro").textContent = story.intro;
+  const scenes = $("#storyScenes");
+  scenes.innerHTML = "";
+  story.levels.forEach((id, i) => {
+    const level = LEVELS[id - 1];
+    const frame = el("figure", "story-frame");
+    const img = el("img");
+    img.src = illustrationFile(level);
+    img.alt = `Scena ${i + 1}: ${level.sentence}`;
+    img.loading = "lazy";
+    const caption = el("figcaption", "", level.sentence + ".");
+    frame.append(img, caption);
+    scenes.appendChild(frame);
+  });
+
+  const words = base.sentence.replace(/[.!?]$/, "").split(/\s+/);
+  const missingAt = words.findIndex(w => {
+    const clean = w.toLowerCase().replace(/[.,!?;:]/g, "");
+    return clean === story.missing || clean.endsWith("'" + story.missing);
+  });
+  const blank = words.slice();
+  if (missingAt >= 0) blank[missingAt] = words[missingAt].toLowerCase().includes("'")
+    ? words[missingAt].replace(/[^']+$/, "______") : "______";
+  $("#storyFillSentence").textContent = blank.join(" ") + ".";
+  const options = $("#storyFillOptions");
+  options.innerHTML = "";
+  const distractors = ["gatto", "fiore", "scuola", "palla"].filter(w => w !== story.missing).slice(0, 3);
+  shuffleArr([story.missing, ...distractors]).forEach(word => {
+    const b = el("button", "btn ghost small", word);
+    b.type = "button";
+    b.addEventListener("click", () => {
+      fx(word === story.missing ? "place" : "wrong");
+      $("#storyFillFeedback").textContent = word === story.missing
+        ? "Esatto! La frase è completa. ⭐"
+        : "Quasi: ascolta e rileggi la frase, poi riprova.";
+      if (word === story.missing) speak(base.sentence, { group:"frasi" });
+    });
+    options.appendChild(b);
+  });
+
+  const targetWords = order.sentence.replace(/[.!?]$/, "").split(/\s+/);
+  $("#storyOrderSentence").textContent = `La frase della scena: «${order.sentence}.»`;
+  storyWordOrder = [];
+  const wordOptions = $("#storyWordOptions");
+  const answer = $("#storyWordAnswer");
+  answer.innerHTML = "";
+  wordOptions.innerHTML = "";
+  const placeWord = item => {
+    if (!item || storyWordOrder.some(x => x.i === item.i)) return;
+    fx("click");
+    storyWordOrder.push(item);
+    const tile = wordOptions.querySelector(`[data-order="${item.i}"]`);
+    if (tile) tile.disabled = true;
+    answer.textContent = storyWordOrder.map(x => x.word).join(" ");
+    if (storyWordOrder.length === targetWords.length) {
+      const ok = storyWordOrder.every((x, i) => x.i === i);
+      $("#storyWordFeedback").textContent = ok
+        ? "Frase riordinata! 🎉" : "Le parole non sono ancora in ordine: riprova.";
+      fx(ok ? "win" : "wrong");
+      if (ok) { confetti(2); speak(order.sentence, { group:"frasi" }); }
+    }
+  };
+  answer.addEventListener("dragover", e => e.preventDefault());
+  answer.addEventListener("drop", e => {
+    e.preventDefault();
+    const index = Number(e.dataTransfer.getData("text/plain"));
+    placeWord(targetWords.map((word, i) => ({word, i}))[index]);
+  });
+  shuffleArr(targetWords.map((word, i) => ({word, i}))).forEach(item => {
+    const b = el("button", "story-word", item.word);
+    b.type = "button";
+    b.dataset.order = String(item.i);
+    b.draggable = true;
+    b.addEventListener("dragstart", e => e.dataTransfer.setData("text/plain", String(item.i)));
+    b.addEventListener("click", () => {
+      if (b.disabled) return;
+      placeWord(item);
+    });
+    wordOptions.appendChild(b);
+  });
+  $("#storyWordReset").onclick = () => { fx("click"); renderStory(); };
+  syncBottomBarHeight();
+}
+
 function renderHome() {
   const totalStars = Object.values(progress.levels).reduce((a, r) => a + (r.stars || 0), 0);
   const doneCount = Object.keys(progress.levels).length;
@@ -114,6 +228,10 @@ function renderHome() {
       startLevel(target);
     });
     list.appendChild(b);
+    const story = el("button", "story-link", `📖 Storia illustrata · ${title}`);
+    story.type = "button";
+    story.addEventListener("click", () => openStory(g));
+    list.appendChild(story);
   });
 
   /* elenco delle 20 parole del laboratorio: un riquadro per parola */

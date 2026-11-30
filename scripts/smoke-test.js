@@ -124,6 +124,8 @@ app.whenReady().then(async () => {
     startLevel(20);
     await sleep(150);
     out.connectors = document.querySelectorAll('#slotsWrap .connector').length;
+    out.connectorLabelL21 = document.querySelector('#slotsWrap .connector .badge-c')?.textContent || '';
+    out.expectedConnectorL21 = LEVELS[20].connector;
     out.slotRowsL21 = document.querySelectorAll('#slotsWrap .slotrow').length;
     out.tilesL21 = document.querySelectorAll('#tilePool .tile').length;
 
@@ -133,6 +135,9 @@ app.whenReady().then(async () => {
     out.slotsL40 = document.querySelectorAll('#slotsWrap .slot').length;
     out.expectedL40 = LEVELS[39].syllables.length;
     out.rowsL40 = document.querySelectorAll('#slotsWrap .slotrow').length;
+    out.connectorsL40 = document.querySelectorAll('#slotsWrap .connector').length;
+    out.subordinateInSlots = LEVELS[39].parts[0].syllables.slice(0, 2).join('').toLowerCase() ===
+      LEVELS[39].connector.toLowerCase();
 
     // suggerimento
     startLevel(10);
@@ -477,12 +482,15 @@ app.whenReady().then(async () => {
 
   console.log("\n— LIVELLO 21 (coordinate) —");
   expect("connettore centrale", results.connectors === 1, results.connectors);
+  expect("testo del connettore coerente", results.connectorLabelL21 === results.expectedConnectorL21, results.connectorLabelL21);
   expect("due righe di caselle", results.slotRowsL21 === 2, results.slotRowsL21);
   expect("tessere 11 + 3 distrattori", results.tilesL21 === 14, results.tilesL21);
 
   console.log("\n— LIVELLO 40 (complessa) —");
   expect("caselle coerenti con i dati", results.slotsL40 === results.expectedL40, `${results.slotsL40}/${results.expectedL40}`);
   expect("due righe", results.rowsL40 === 2, results.rowsL40);
+  expect("subordinata senza connettore duplicato", results.connectorsL40 === 0 && results.subordinateInSlots,
+    `${results.connectorsL40} badge; connettore nelle caselle=${results.subordinateInSlots}`);
 
   console.log("\n— STRUMENTI —");
   expect("suggerimento evidenzia slot e tessera", results.hintTarget >= 1, results.hintTarget);

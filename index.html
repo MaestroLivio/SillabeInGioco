@@ -171,6 +171,7 @@
       </button>
       <div class="toolrow">
         <button class="tool" id="hintBtn" aria-label="Suggerimento"><span class="ti">💡</span><span class="tl">SUGGERIMENTO</span></button>
+        <button class="tool" id="levelKbdBtn" aria-label="Scrivi la frase con la tastiera"><span class="ti">⌨️</span><span class="tl">SCRIVI</span></button>
         <button class="tool" id="exercisesBtn" aria-label="Esercizi"><span class="ti">🧰</span><span class="tl">ESERCIZI</span></button>
         <button class="tool" id="printBtn" aria-label="Stampa la scheda"><span class="ti">🖨️</span><span class="tl">STAMPA</span></button>
         <button class="tool" id="resetBtn" aria-label="Rifai il livello"><span class="ti">🔄</span><span class="tl">RIFAI</span></button>
@@ -414,11 +415,42 @@
   </header>
   <div id="viaggioView" class="v-shell"></div>
 </section>
+
+<section id="screen-stories" class="screen" aria-label="Storie illustrate">
+  <header class="topbar">
+    <div class="titlewrap">
+      <span class="badge" id="storyBadge">Storia illustrata</span>
+      <h1 id="storyTitle">Una storia da leggere</h1>
+    </div>
+    <div class="topActions">
+      <button class="icon-btn" id="storiesHomeBtn" aria-label="Torna alle frasi">💬</button>
+      <button class="btn-close" id="storiesCloseBtn" aria-label="Chiudi la storia">✕</button>
+    </div>
+  </header>
+  <main class="story-view">
+    <p class="story-intro" id="storyIntro"></p>
+    <div class="story-scenes" id="storyScenes"></div>
+    <section class="story-task card" aria-labelledby="storyFillTitle">
+      <h2 id="storyFillTitle">Completa la frase</h2>
+      <p id="storyFillSentence"></p>
+      <div class="story-options" id="storyFillOptions"></div>
+      <p class="story-feedback" id="storyFillFeedback" aria-live="polite"></p>
+    </section>
+    <section class="story-task card" aria-labelledby="storyOrderTitle">
+      <h2 id="storyOrderTitle">Riordina le parole</h2>
+      <p id="storyOrderSentence"></p>
+      <div class="story-options" id="storyWordOptions"></div>
+      <div class="story-answer" id="storyWordAnswer" aria-label="Parole in ordine"></div>
+      <button class="btn ghost small" id="storyWordReset">↺ Riprova</button>
+      <p class="story-feedback" id="storyWordFeedback" aria-live="polite"></p>
+    </section>
+  </main>
+</section>
 </div>
 
 <!-- Esercizio di digitazione: un solo pannello, spostato nella schermata
      attiva quando serve (così entra nel calcolo dell'adattamento). -->
-<div class="typelab" id="typelab" hidden role="region" aria-label="Scrivi la parola con la tastiera">
+<div class="typelab" id="typelab" hidden role="region" aria-label="Scrivi con la tastiera">
   <div class="tl-head">
     <span class="tl-badge">✍️ Adesso scrivi</span>
     <span class="tl-sub" id="tlSub">Una lettera dopo l'altra</span>

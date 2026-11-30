@@ -48,13 +48,13 @@ button:disabled{opacity:.45;cursor:not-allowed}
 .app{
   max-width:1080px;margin:0 auto;padding:0 16px calc(var(--bar-h,140px) + 18px);position:relative;
   /* Misura della TV negli esercizi. `--tv-h` è l'altezza della figura:
-     130 px era metà della diagonale di prima, e con lo slider A+ la TV cede
+     è il 40% più grande rispetto alla misura della 2.11.0; con lo slider A+ cede
      in proporzione (--tv-k = 1/caselle) per lasciare spazio alle sillabe.
      `--tv-w` è la larghezza del telaio: figura 16:9 più i 44 px di cornice,
      così la colonna si stringe attorno alla schermata invece di restare
      larga e vuota. */
   --tv-k:1;
-  --tv-h:calc(min(17vh,130px) * var(--tv-k));
+  --tv-h:calc(min(17vh,130px) * 1.4 * var(--tv-k));
   --tv-w:calc(var(--tv-h) * 16 / 9 + 44px)
 }
 /* Animazione in sola opacità: un transform sul contenitore creerebbe un
@@ -218,7 +218,7 @@ button:disabled{opacity:.45;cursor:not-allowed}
   position:relative;overflow:hidden
 }
 .tv-screen svg{display:block;width:100%;height:auto;border-radius:10px}
-/* La figura si ferma a `--tv-h` (metà della diagonale di prima) e, con lo
+/* La figura si ferma a `--tv-h` (aumentata del 40% nella 2.12.0) e, con lo
    slider A+, cala ancora: le sillabe sono la cosa da leggere, la TV aiuta. */
 .tv-screen svg{max-height:var(--tv-h)}
 .tv-screen img{display:block;width:100%;max-height:var(--tv-h);aspect-ratio:16/9;object-fit:contain;border-radius:10px;background:#0e1f1d}
@@ -380,8 +380,35 @@ body.theme-night .tile{background:#3a3020;color:#ffe0ad;border-color:#c78a2c}
 .tile.selected{outline:4px solid var(--blue);outline-offset:2px;transform:translateY(-3px)}
 .tile.ghost{position:fixed;pointer-events:none;z-index:999;transform:translate(-50%,-50%) scale(1.06);opacity:.95;box-shadow:0 12px 24px rgba(0,0,0,.25);margin:0}
 .tile.used{display:none}
+.tile,.slot{animation:cellEnter .24s cubic-bezier(.2,.8,.2,1) both}
+.tile.leaving{animation:cellLeave .18s ease-in both;pointer-events:none}
+@keyframes cellEnter{from{opacity:0;transform:translateY(10px) scale(.86)}to{opacity:1;transform:none}}
+@keyframes cellLeave{to{opacity:0;transform:translateY(-8px) scale(.82)}}
+.tile:focus-visible,.slot:focus-visible{animation:pop .22s ease}
+.tap-bounce{animation:pop .22s ease}
 .tile.blink{animation:blink .45s 4}
 @keyframes blink{0%,100%{opacity:1}50%{opacity:.25}}
+
+/* Storie illustrate: ogni percorso conserva il suo ritmo e le sue parole. */
+.story-view{max-width:980px;margin:14px auto 28px;padding:0 4px 24px}
+.story-intro{font-size:1.04rem;line-height:1.5;text-align:center;margin:10px auto 14px;max-width:70ch}
+.story-scenes{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.story-frame{overflow:hidden;background:var(--paper);border:2px solid var(--line);border-radius:16px;box-shadow:var(--shadow-soft);animation:fadeUp .3s ease both}
+.story-frame:nth-child(2){animation-delay:.08s}.story-frame:nth-child(3){animation-delay:.16s}
+.story-frame img{display:block;width:100%;aspect-ratio:16/9;object-fit:contain;background:#eef7ff}
+.story-frame figcaption{padding:10px 12px;line-height:1.35;font-weight:700;font-size:.88rem}
+.story-task{margin-top:14px}
+.story-task p{line-height:1.5}
+.story-options{display:flex;flex-wrap:wrap;justify-content:center;gap:8px;margin:12px 0}
+.story-word{min-height:44px;padding:9px 13px;background:var(--cream);border:2px solid var(--orange);border-radius:12px;font-weight:700;box-shadow:0 3px 0 var(--orange-d);transition:transform .12s}
+.story-word:hover{transform:translateY(-2px)}
+.story-word:disabled{opacity:.4;text-decoration:line-through}
+.story-answer{min-height:44px;padding:8px 12px;border:2px dashed var(--blue-l);border-radius:12px;text-align:center;font-size:1.1rem;font-weight:700;margin:8px 0}
+.story-feedback{min-height:1.5em;text-align:center;font-weight:700;color:var(--green-d)}
+.story-link{width:100%;min-height:44px;padding:8px 12px;text-align:left;border:2px dashed var(--blue-l);border-radius:12px;color:var(--blue-d);font-weight:700;background:var(--paper)}
+.story-link:hover{background:#eef7ff;transform:translateY(-1px)}
+.tl-cell.space{min-width:.65em;border-color:transparent;background:transparent;box-shadow:none}
+@media(max-width:680px){.story-scenes{grid-template-columns:1fr}.story-frame{display:grid;grid-template-columns:minmax(110px,.8fr) 1.2fr;align-items:center}.story-frame img{height:100%;min-height:90px;aspect-ratio:auto}.story-frame figcaption{font-size:.82rem}}
 
 /* PRIORITÀ ALLE CASELLE — quando lo slider le ingrandisce, gli altri elementi
    della schermata cedono il posto in quest'ordine: prima la scena (ridotta
@@ -739,6 +766,9 @@ body.theme-night .tl-cell.filled{background:#4a3a1f;border-color:#c78a2c;color:#
 .tl-cell.bad{border-color:var(--red);background:#fdecea;color:var(--red-d);animation:shake .35s}
 .tl-cell.good{border-color:var(--green);background:#eaf9ee;color:var(--green-d)}
 body.theme-night .tl-cell.good{background:#22402c;border-color:#4ec173;color:#a9efbd}
+.tl-cell.space,.tl-cell.space.filled,.tl-cell.space.good{
+  min-width:.65em;padding:0;border-color:transparent;background:transparent;box-shadow:none
+}
 .tl-row{display:flex;justify-content:center;gap:8px;flex-wrap:wrap;margin-top:12px}
 .tl-row .btn{min-height:44px}
 .tl-row .btn[hidden]{display:none!important}

@@ -95,6 +95,17 @@ separati.
    correzione sillabazioni, frasi, risultati CSV/PDF e azzeramento per unità.
 7. **Profili**: il selettore in alto a destra conserva i progressi separati.
 
+## 2c. Frasi: scrittura e storie illustrate (novità 2.12.0)
+
+- In ogni livello dei quattro percorsi di **Le frasi**, premi **⌨️ Scrivi** per
+  digitare la frase completa, anche prima di riempire le caselle. Puoi usare la
+  tastiera fisica oppure quella sullo schermo; spazi e apostrofi sono supportati.
+  La scrittura non assegna stelle e non segna il livello come composto.
+- Sotto ciascun percorso trovi una **Storia illustrata**: tre scene accompagnano
+  una breve storia. Completa una frase scegliendo la parola mancante e riordina
+  le parole di un'altra frase con un tocco. Le frasi e le illustrazioni
+  corrispondono ai contenuti già incontrati in quel percorso.
+
 Dettagli e limiti: [`docs/VIAGGIO.md`](docs/VIAGGIO.md).
 
 ---

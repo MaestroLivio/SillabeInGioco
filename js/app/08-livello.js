@@ -66,7 +66,11 @@ function buildLevel() {
   let globalIdx = 0;
 
   lvl.parts.forEach((part, pIdx) => {
-    if (pIdx > 0 && lvl.connector) {
+    /* Nelle coordinate il connettore è una tessera grafica fra le due
+       proposizioni (e non occupa una casella). Nelle subordinate è già
+       composto dalle prime sillabe della prima parte: aggiungere il badge
+       anche lì lo duplicava visivamente nelle frasi che si intrecciano. */
+    if (pIdx > 0 && lvl.connector && lvl.mode === "coordinated") {
       const conn = el("div", "connector");
       conn.innerHTML = `<span class="line"></span><span class="badge-c" aria-label="Congiunzione ${lvl.connector}">${lvl.connector}</span><span class="line"></span>`;
       wrap.appendChild(conn);
@@ -1317,7 +1321,7 @@ const TYPE = {
   active: false,
   target: "",
   typed: "",
-  area: null,          // "words" | "syll"
+  area: null,          // "words" | "syll" | "level"
   done: false,
   mistakes: 0,
   img: 0,
@@ -1347,6 +1351,17 @@ function buildOsk() {
     body.appendChild(row);
   });
   const last = el("div", "osk-row");
+  const space = el("button", "osk-key wide", "␣ Spazio");
+  space.type = "button";
+  space.dataset.key = "space";
+  space.setAttribute("aria-label", "Inserisci uno spazio");
+  space.addEventListener("click", () => pressOsk(" "));
+  last.appendChild(space);
+  const apostrophe = el("button", "osk-key", "’");
+  apostrophe.type = "button";
+  apostrophe.setAttribute("aria-label", "Inserisci apostrofo");
+  apostrophe.addEventListener("click", () => pressOsk("'"));
+  last.appendChild(apostrophe);
   const back = el("button", "osk-key wide", "⌫ Cancella");
   back.type = "button";
   back.setAttribute("aria-label", "Cancella l'ultima lettera");
@@ -1367,7 +1382,7 @@ function pressOsk(ch) {
     setTimeout(() => key.classList.remove("press"), 110);
   }
   if (!TYPE.active) {
-    toast("La tastiera serve quando scrivi la parola.");
+   toast("La tastiera serve mentre scrivi.");
     return;
   }
   typeChar(ch);
@@ -1533,8 +1548,8 @@ function toggleOskMin() {
 function typingPrepare(opts) {
   const lab = $("#typelab");
   if (!lab) return;
-  const area = opts.area === "syll" ? "syll" : opts.area === "viaggio" ? "viaggio" : "words";
-  const screen = document.querySelector(area === "words" ? "#screen-words" : area === "syll" ? "#screen-syll" : "#screen-viaggio");
+  const area = ["syll", "viaggio", "level"].includes(opts.area) ? opts.area : "words";
+  const screen = document.querySelector(area === "words" ? "#screen-words" : area === "syll" ? "#screen-syll" : area === "level" ? "#screen-level" : "#screen-viaggio");
   if (!screen) return;
   hideTypingAsk();
   if (area === "viaggio") {
@@ -1563,7 +1578,7 @@ function typingPrepare(opts) {
   lab.hidden = false;
 
   $("#tlWord").textContent = TYPE.target;
-  $("#tlSub").textContent = "Scrivi quello che hai composto";
+  $("#tlSub").textContent = area === "level" ? "Scrivi tutta la frase" : "Scrivi quello che hai composto";
   const iw = $("#tlImgWrap");
   iw.innerHTML = "";
   if (TYPE.img) {
@@ -1600,7 +1615,7 @@ function renderTyped() {
   const n = Math.max(1, TYPE.target.length);
   for (let i = 0; i < n; i++) {
     const ch = TYPE.typed[i] || "";
-    const cell = el("span", "tl-cell", ch);
+    const cell = el("span", "tl-cell" + (TYPE.target[i] === " " ? " space" : ""), ch || (TYPE.target[i] === " " ? " " : ""));
     if (ch) {
       cell.classList.add("filled");
       if (TYPE.target[i] === ch) cell.classList.add("good");
@@ -1622,7 +1637,7 @@ function setTypingFeedback(text, tone) {
 function typeChar(ch) {
   if (!TYPE.active || TYPE.done) return false;
   const letter = String(ch || "").toLowerCase();
-  if (!/^[a-z]$/.test(letter)) return false;
+  if (!/^[a-z '.,!?]$/.test(letter)) return false;
   if (TYPE.typed.length >= TYPE.target.length) return false;
   TYPE.typed += letter;
   fx("click");
@@ -1695,6 +1710,14 @@ function recordTyped() {
     rec.typed = true;
     rec.typeMistakes = (rec.typeMistakes || 0) + TYPE.mistakes;
     progress.words[w.id] = rec;
+  } else if (TYPE.area === "level") {
+    const level = currentLevel();
+    if (!level) return;
+    progress.sentenceWriting = progress.sentenceWriting || {};
+    const rec = progress.sentenceWriting[level.id] || {};
+    rec.typed = true;
+    rec.typeMistakes = (rec.typeMistakes || 0) + TYPE.mistakes;
+    progress.sentenceWriting[level.id] = rec;
   } else {
     const item = currentSyll();
     if (!item) return;
@@ -1732,12 +1755,24 @@ function advanceTyping() {
     const i = syllFlatIndex();
     if (i < SYLL_ITEMS.length - 1) startSyll(i + 1);
     else toast("Hai finito il percorso! 🎉");
+  } else if (area === "level") {
+    toast("Hai scritto tutta la frase! 🎉");
   }
 }
 
 /* ===== aggancio dell'esercizio alla fine della composizione ===== */
 /** Opzioni per scrivere l'esercizio in corso (parola o sillaba). */
 function typingOptionsForCurrent() {
+  if (L.screen === "level") {
+    const level = currentLevel();
+    if (!level) return null;
+    return {
+      target: level.sentence.replace(/[.!?]$/, "").toLowerCase(),
+      area: "level",
+      label: "frase",
+      group: "frasi"
+    };
+  }
   if (L.screen === "words") {
     const w = currentWord();
     if (!w) return null;
@@ -1769,6 +1804,11 @@ function openTypingOrKeyboard() {
   if (disc) {
     toast("Qui si ascolta e si sceglie: la tastiera arriva negli esercizi da comporre.");
     speak("Ascolta il suono e scegli quello giusto.", { group: "ui" });
+    return;
+  }
+  if (L.screen === "level") {
+    const opts = typingOptionsForCurrent();
+    if (opts) typingPrepare(opts);
     return;
   }
   const done = L.screen === "words" ? W.completed : L.screen === "syll" ? SY.completed : false;
@@ -1848,6 +1888,7 @@ function initTypingControls() {
   };
   bind("#wordsKbdBtn", () => { fx("click"); openTypingOrKeyboard(); });
   bind("#syllKbdBtn", () => { fx("click"); openTypingOrKeyboard(); });
+  bind("#levelKbdBtn", () => { fx("click"); openTypingOrKeyboard(); });
   bind("#tlListen", () => {
     if (!TYPE.active) return;
     speak(TYPE.target, {

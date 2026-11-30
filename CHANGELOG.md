@@ -4,6 +4,25 @@ Tutte le modifiche rilevanti di questo progetto sono documentate in questo file.
 Il formato segue [Keep a Changelog](https://keepachangelog.com/it/1.1.0/) e il progetto
 usa il [Versionamento Semantico](https://semver.org/lang/it/).
 
+## [2.12.0] — 2026-11-30
+
+### Aggiunto
+- **Scrittura libera delle frasi** in tutti e quattro i percorsi e sottosezioni:
+  il pulsante ⌨️ apre la tastiera senza obbligare a comporre prima le sillabe.
+  Si può usare la tastiera fisica o quella sullo schermo (lettere, spazio e
+  apostrofo); la scrittura è registrata separatamente dalle stelle del livello.
+- **Quattro storie illustrate**, una per ciascun percorso: tre scene, attività
+  di completamento della frase e riordino di parole intere. Lessico e frasi
+  sono presi dai livelli del percorso, con ascolto e feedback sonoro.
+- Animazioni brevi per entrata delle caselle, comparsa delle scene e passaggio
+  fra schermate; le preferenze di movimento ridotto continuano a disattivarle.
+
+### Cambiato
+- **TV degli esercizi ingrandita del 40%**, con adattamento automatico alle
+  finestre piccole e alle caselle ingrandite.
+- Le tessere e le caselle danno un feedback visivo e sonoro al tocco; le tessere
+  continuano a volare verso la casella corretta.
+
 ## [2.11.0] — 2026-11-29
 
 ### Aggiunto

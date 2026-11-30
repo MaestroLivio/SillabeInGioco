@@ -152,6 +152,16 @@ $("#resetProgressBtn").onclick = () => {
 };
 $("#overlayClose").onclick = closeSheet;
 $("#overlay").addEventListener("click", e => { if (e.target.id === "overlay") closeSheet(); });
+$("#storiesHomeBtn").onclick = () => { fx("click"); showScreen("home"); };
+$("#storiesCloseBtn").onclick = () => { fx("click"); showScreen("home"); };
+document.addEventListener("pointerdown", e => {
+  const button = e.target.closest("button.btn, button.tool, button.group-card, button.story-link, button.story-word, button.nav-btn, button.icon-btn, button.btn-close");
+  if (!button || button.disabled) return;
+  button.classList.remove("tap-bounce");
+  void button.offsetWidth;
+  button.classList.add("tap-bounce");
+  setTimeout(() => button.classList.remove("tap-bounce"), 260);
+});
 
 document.addEventListener("keydown", e => {
   /* durante l'esercizio di scrittura la tastiera fisica scrive la parola */
@@ -159,7 +169,7 @@ document.addEventListener("keydown", e => {
     if (e.key === "Escape") { stopTyping(true); return; }
     if (e.key === "Backspace") { e.preventDefault(); typeBackspace(); return; }
     if (e.key === "Enter") { e.preventDefault(); if (TYPE.done) advanceTyping(); return; }
-    if (!e.ctrlKey && !e.metaKey && !e.altKey && /^[a-zA-Z]$/.test(e.key)) {
+    if (!e.ctrlKey && !e.metaKey && !e.altKey && /^[a-zA-Z '.,!?]$/.test(e.key)) {
       e.preventDefault();
       typeChar(e.key);
       return;
