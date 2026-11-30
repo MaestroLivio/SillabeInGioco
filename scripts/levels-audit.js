@@ -80,13 +80,25 @@ app.whenReady().then(async () => {
       const sylMissing = lvl.syllables.filter(s => !hasClip(s));
       let fraseOk = false;
       if (fraseClip) {
-        fraseOk = await new Promise(res => {
-          const a = new Audio(fraseClip);
-          a.oncanplaythrough = () => res(true);
-          a.onerror = () => res(false);
-          setTimeout(() => res(false), 3000);
-          a.load();
-        });
+        // Il caricamento audio può essere intermittente nel runner macOS:
+        // riprova prima di segnalare un clip mancante.
+        for (let attempt = 0; attempt < 3 && !fraseOk; attempt++) {
+          fraseOk = await new Promise(res => {
+            const a = new Audio(fraseClip);
+            let settled = false;
+            const finish = ok => {
+              if (settled) return;
+              settled = true;
+              a.oncanplaythrough = null;
+              a.onerror = null;
+              res(ok);
+            };
+            a.oncanplaythrough = () => finish(true);
+            a.onerror = () => finish(false);
+            setTimeout(() => finish(false), 5000);
+            a.load();
+          });
+        }
       }
       out.push({
         id: lvl.id,
