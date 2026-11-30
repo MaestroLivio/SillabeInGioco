@@ -142,6 +142,10 @@ jobs:
           java-version: "17"
 
       - uses: android-actions/setup-android@v3
+        with:
+          # «tools» non esiste più nel repository Android: chiedere solo
+          # platform-tools evita che sdkmanager esca con errore.
+          packages: "platform-tools"
 
       - name: Build-tools e piattaforma
         run: sdkmanager "platforms;android-36" "build-tools;36.0.0"
