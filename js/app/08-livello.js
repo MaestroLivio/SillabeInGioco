@@ -389,7 +389,14 @@ function fitScreen() {
     applica(scelto);
   }
   chiudi(scelto);
-  fitNota(`fit zoom=${scelto} sfora=${fitSfora()}`);
+  const barra = active.querySelector(".bottombar");
+  const vassoio = ["#tilePool", "#wordsTilePool", "#syllTilePool"]
+    .map(s => document.querySelector(s)).find(n => n && n.offsetParent);
+  fitNota(`fit zoom=${Math.round(scelto * 1000) / 1000}` +
+    ` h=${Math.round(active.getBoundingClientRect().height)}` +
+    ` bar=${barra ? Math.round(barra.getBoundingClientRect().height) : 0}` +
+    ` pool=${vassoio ? Math.round(vassoio.getBoundingClientRect().height) : 0}` +
+    ` sfora=${fitSfora()}`);
 }
 
 /** Pannelli (impostazioni, aiuto, tappe, mappa): mai rimpiccioliti.
@@ -413,10 +420,11 @@ function scheduleFit() {
   /* Quante verifiche differite sono in coda: i test (layout-audit) aspettano
      che scenda a zero prima di misurare, così non leggono un istante di
      passaggio in cui lo zoom non è ancora quello definitivo. */
-  window.__fitPending = (window.__fitPending || 0) + 1;
-  const finito = () => {
-    window.__fitPending = Math.max(0, (window.__fitPending || 1) - 1);
-  };
+  window.__fitPending = true;
+  /* Un solo timer di verifica esiste alla volta: se ne arriva uno nuovo,
+     clearTimeout cancella il precedente. Per questo lo stato è un booleano e
+     non un contatore: un contatore crescerebbe a ogni timer cancellato. */
+  const finito = () => { window.__fitPending = false; };
   /* timer e non requestAnimationFrame: il fit deve girare anche quando la
      finestra non disegna (avvio minimizzato, test in background) */
   setTimeout(() => {

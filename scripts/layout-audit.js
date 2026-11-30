@@ -55,6 +55,26 @@ app.whenReady().then(async () => {
           Math.round(ar.height), Math.round(br.height), Math.round(br.top),
           Math.round(pr.bottom), window.innerHeight].join('|');
       };
+      const sforaOra = () => {
+        const a = document.querySelector('.screen.active');
+        const b = a && a.querySelector('.bottombar');
+        if (!a || !b) return false;
+        const z = Number(document.querySelector('.app').style.zoom || 1);
+        const ingombro = a.getBoundingClientRect().height +
+          b.getBoundingClientRect().height + 24 * z;
+        const p = ['#tilePool', '#wordsTilePool', '#syllTilePool']
+          .map(s => document.querySelector(s)).find(n => n && n.offsetParent);
+        const coperta = p && p.getBoundingClientRect().bottom >
+          b.getBoundingClientRect().top - 2;
+        return ingombro > window.innerHeight + 1 || coperta;
+      };
+      /* Traccia campionata: se la misura finale non entra, dice quando e come
+         è cambiata (zoom, altezza, barra, vassoio) invece di lasciare solo il
+         numero finale. */
+      const storia = [];
+      const campiona = tag => {
+        if (storia.length < 40) storia.push(tag + ' ' + firma() + ' sfora=' + sforaOra());
+      };
       /* Le figure della schermata arrivano da disco: finché non sono
          decodificate valgono zero pixel e lo zoom scelto è troppo grande.
          Si aspetta che abbiano davvero una dimensione (al massimo 2,5 s),
@@ -70,11 +90,15 @@ app.whenReady().then(async () => {
          non è zero lo zoom può ancora cambiare. Si aspetta anche quello, così
          la misura non cade fra il primo fit e il controllo a 240 ms. */
       const scadenzaFit = Date.now() + 2500;
-      while ((window.__fitPending || 0) > 0 && Date.now() < scadenzaFit) await sleep(50);
+      while ((window.__fitPending || 0) > 0 && Date.now() < scadenzaFit) {
+        campiona('fit-pendente');
+        await sleep(50);
+      }
       let prec = firma(), quieto = 0;
       for (let giro = 0; giro < 25 && quieto < 2; giro++) {
         await sleep(100);
         const ora = firma();
+        campiona('attesa');
         if (ora === prec && !(window.__fitPending || 0)) quieto++;
         else { quieto = 0; prec = ora; }
       }
@@ -83,28 +107,20 @@ app.whenReady().then(async () => {
          font di ripiego possono arrivare dopo il secondo controllo dell'app),
          si chiede un ultimo riadattamento e si aspetta che si assesti. Così
          l'audit misura lo stato definitivo, non un istante di passaggio. */
-      const sforaOra = () => {
-        const a = document.querySelector('.screen.active');
-        const b = a && a.querySelector('.bottombar');
-        if (!a || !b) return false;
-        const z = Number(document.querySelector('.app').style.zoom || 1);
-        const ingombro = a.getBoundingClientRect().height +
-          b.getBoundingClientRect().height + 24 * z;
-        const p = ['#tilePool', '#wordsTilePool', '#syllTilePool']
-          .map(s => document.querySelector(s)).find(n => n && n.offsetParent);
-        const coperta = p && p.getBoundingClientRect().bottom >
-          b.getBoundingClientRect().top - 2;
-        return ingombro > window.innerHeight + 1 || coperta;
-      };
+      campiona('prima-del-retry');
       if (sforaOra() && typeof window.__scheduleFit === 'function') {
         window.__scheduleFit();
         await sleep(400);
         const scadenza2 = Date.now() + 2500;
-        while ((window.__fitPending || 0) > 0 && Date.now() < scadenza2) await sleep(50);
+        while ((window.__fitPending || 0) > 0 && Date.now() < scadenza2) {
+          campiona('retry-pendente');
+          await sleep(50);
+        }
         let p2 = firma(), q2 = 0;
         for (let giro = 0; giro < 15 && q2 < 2; giro++) {
           await sleep(100);
           const ora = firma();
+          campiona('retry-attesa');
           if (ora === p2 && !(window.__fitPending || 0)) q2++;
           else { q2 = 0; p2 = ora; }
         }
@@ -177,7 +193,8 @@ app.whenReady().then(async () => {
         viewH: window.innerHeight,
         slots: appEl ? appEl.dataset.slots : null,
         appSfora: typeof window.fitSfora === 'function' ? window.fitSfora() : null,
-        debug: (window.__fitDebug || []).slice(-5).join(' / ')
+        debug: (window.__fitDebug || []).slice(-5).join(' / '),
+        storia: storia.slice(-12)
       };
     })()`);
     console.log(`\n— ${label} —`);
