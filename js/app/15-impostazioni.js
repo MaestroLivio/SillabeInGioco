@@ -202,9 +202,11 @@ function applySlotScale(v, persist) {
   const app = document.querySelector(".app");
   if (app) {
     app.style.setProperty("--sz", String(value));
-    /* La TV cede in proporzione: a caselle doppie la figura è metà, così le
-       sillabe hanno lo spazio che prima rubava la scena. */
-    app.style.setProperty("--tv-k", String(Number((1 / value).toFixed(3))));
+    /* La TV è cresciuta del 40% a scala naturale. Quando si ingrandiscono le
+       caselle, compensa quel margine aggiuntivo: il suo ingombro torna a
+       ridursi almeno quanto prima della 2.12.0, lasciando priorità alle tessere. */
+    const tvScale = value <= 1.02 ? 1 : 1 / (1.4 * value);
+    app.style.setProperty("--tv-k", String(Number(tvScale.toFixed(3))));
   }
   $$("input[data-slotzoom]").forEach(i => {
     if (Number(i.value) !== value) i.value = String(value);

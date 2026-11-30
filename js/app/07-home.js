@@ -111,7 +111,7 @@ function renderStory() {
     const img = el("img");
     img.src = illustrationFile(level);
     img.alt = `Scena ${i + 1}: ${level.sentence}`;
-    img.loading = "lazy";
+    img.loading = "eager";
     const caption = el("figcaption", "", level.sentence + ".");
     frame.append(img, caption);
     scenes.appendChild(frame);

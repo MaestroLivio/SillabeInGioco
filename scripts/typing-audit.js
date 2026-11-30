@@ -269,6 +269,7 @@ app.whenReady().then(async () => {
       await sleep(180);
       const story = STORYBOOKS[i];
       const imgs = Array.from(document.querySelectorAll('.story-frame img'));
+      await Promise.all(imgs.map(img => img.decode().catch(() => null)));
       const frames = imgs.length;
       const fill = Array.from(document.querySelectorAll('#storyFillOptions button'))
         .find(b => b.textContent === story.missing);

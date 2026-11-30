@@ -20,6 +20,8 @@ usa il [Versionamento Semantico](https://semver.org/lang/it/).
 ### Cambiato
 - **TV degli esercizi ingrandita del 40%**, con adattamento automatico alle
   finestre piccole e alle caselle ingrandite.
+- Quando si ingrandiscono le caselle, la TV si riduce ulteriormente per
+  mantenere libere le tessere e la barra inferiore anche nelle finestre basse.
 - Le tessere e le caselle danno un feedback visivo e sonoro al tocco; le tessere
   continuano a volare verso la casella corretta.
 
