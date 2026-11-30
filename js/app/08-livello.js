@@ -469,7 +469,7 @@ window.addEventListener("resize", scheduleFit);
    stessa altezza: riprovare non cambierebbe nulla). */
 if (typeof ResizeObserver === "function") {
   let ultimoTentativo = "";
-  new ResizeObserver(() => {
+  const guarda = new ResizeObserver(() => {
     if (fitQueued || schermataCheScorre() || !fitSfora()) return;
     const attiva = document.querySelector(".screen.active");
     const app = document.querySelector(".app");
@@ -482,7 +482,13 @@ if (typeof ResizeObserver === "function") {
     if (chiave === ultimoTentativo) return;
     ultimoTentativo = chiave;
     scheduleFit();
-  }).observe(document.body);
+  });
+  /* Non basta il body: l'app ha altezza fissa e il contenuto può crescere
+     dentro senza cambiarne la misura (una figura decodificata tardi, una
+     tessera che va a capo). Si osservano anche schermate, scene e barre. */
+  [document.body, document.querySelector(".app")]
+    .concat(Array.from(document.querySelectorAll(".screen, .stage, .bottombar")))
+    .forEach(n => { if (n) guarda.observe(n); });
 }
 window.addEventListener("orientationchange", () => setTimeout(scheduleFit, 260));
 if (window.visualViewport) window.visualViewport.addEventListener("resize", scheduleFit);
