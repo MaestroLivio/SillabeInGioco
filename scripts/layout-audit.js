@@ -36,6 +36,7 @@ app.whenReady().then(async () => {
   const audit = async (label, code) => {
     const r = await win.webContents.executeJavaScript(`(async () => {
       const sleep = ms => new Promise(r => setTimeout(r, ms));
+      window.__fitDebug = [];
       ${code}
       /* L'adattamento alla finestra è asincrono: lo zoom viene rifatto quando
          arrivano il font e le figure decodificate. Misurare dopo un tempo
@@ -173,7 +174,10 @@ app.whenReady().then(async () => {
         // diagnostica: suggerimento rimasto appeso e altezza del vassoio
         hint: !!document.querySelector('#hintLine'),
         poolH: poolRect ? Math.round(poolRect.height) : null,
-        viewH: window.innerHeight
+        viewH: window.innerHeight,
+        slots: appEl ? appEl.dataset.slots : null,
+        appSfora: typeof window.fitSfora === 'function' ? window.fitSfora() : null,
+        debug: (window.__fitDebug || []).slice(-5).join(' / ')
       };
     })()`);
     console.log(`\n— ${label} —`);

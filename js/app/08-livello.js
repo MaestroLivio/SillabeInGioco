@@ -258,6 +258,14 @@ function isSlotScreen(active) {
     Le vecchie soglie fisse (1,4 / 1,65) nascondevano la scena anche quando
     c'era ancora spazio, soprattutto su Windows dove font e barra sono più
     alti: il risultato era una schermata vuota nella parte bassa. */
+function fitNota(msg) {
+  /* Traccia compatta delle decisioni di adattamento: i test la stampano
+     quando una schermata non entra, per capire quale misura ha deciso. */
+  const log = window.__fitDebug || (window.__fitDebug = []);
+  log.push(msg);
+  if (log.length > 40) log.shift();
+}
+
 function chooseSlotLevel(app, active, widthMax) {
   if (!isSlotScreen(active)) {
     app.style.removeProperty("--stage-max");
@@ -289,6 +297,7 @@ function chooseSlotLevel(app, active, widthMax) {
     disponibile = Math.floor(window.innerHeight - attivoSenzaScena - barra - 24);
     stage.style.display = prima;
   }
+  fitNota(`scala=${scala} disponibile=${disponibile} altezza=${Math.round(active.getBoundingClientRect().height)}`);
   const SOGLIA_SCENA = 80; // sotto questa altezza la scena non è più utile
   if (disponibile >= SOGLIA_SCENA) {
     const margine = stage ? (parseFloat(getComputedStyle(stage).marginTop) || 0) : 0;
@@ -296,6 +305,7 @@ function chooseSlotLevel(app, active, widthMax) {
     app.style.setProperty("--stage-max", Math.max(0, Math.min(420, disponibile - margine)) + "px");
     syncBottomBarHeight(1);
     if (!fitSfora()) return "1";
+    fitNota("slot1 sfora");
   }
   /* Se anche la scena ridotta non entra, si sacrificano prima i testi
      secondari, poi la scena del tutto. */
@@ -303,6 +313,7 @@ function chooseSlotLevel(app, active, widthMax) {
   app.dataset.slots = "2";
   syncBottomBarHeight(1);
   if (!fitSfora()) return "2";
+  fitNota("slot2 sfora");
   app.dataset.slots = "3";
   syncBottomBarHeight(1);
   return "3";
@@ -378,6 +389,7 @@ function fitScreen() {
     applica(scelto);
   }
   chiudi(scelto);
+  fitNota(`fit zoom=${scelto} sfora=${fitSfora()}`);
 }
 
 /** Pannelli (impostazioni, aiuto, tappe, mappa): mai rimpiccioliti.
