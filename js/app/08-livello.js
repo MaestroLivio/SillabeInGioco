@@ -398,13 +398,20 @@ let fitVerificaTimer = null;
 function scheduleFit() {
   if (fitQueued) return;
   fitQueued = true;
+  /* Quante verifiche differite sono in coda: i test (layout-audit) aspettano
+     che scenda a zero prima di misurare, così non leggono un istante di
+     passaggio in cui lo zoom non è ancora quello definitivo. */
+  window.__fitPending = (window.__fitPending || 0) + 1;
+  const finito = () => {
+    window.__fitPending = Math.max(0, (window.__fitPending || 1) - 1);
+  };
   /* timer e non requestAnimationFrame: il fit deve girare anche quando la
      finestra non disegna (avvio minimizzato, test in background) */
   setTimeout(() => {
     fitQueued = false;
     // durante un trascinamento non si rimisura: le classi cambiano a ogni
     // movimento e il layout è già a posto
-    if (typeof drag !== "undefined" && drag && drag.moved) return;
+    if (typeof drag !== "undefined" && drag && drag.moved) { finito(); return; }
     fitScreen();
     fitSheet();
     /* Verifica dopo il disegno. Certe altezze arrivano quando la misura è già
@@ -414,11 +421,12 @@ function scheduleFit() {
        riadatta; il secondo giro non riarma il timer, quindi non c'è ciclo. */
     clearTimeout(fitVerificaTimer);
     fitVerificaTimer = setTimeout(() => {
-      if (typeof drag !== "undefined" && drag && drag.moved) return;
+      if (typeof drag !== "undefined" && drag && drag.moved) { finito(); return; }
       /* Home e mappa del viaggio sul telefono scorrono apposta: sforare è
          normale e rimpicciolire no. */
-      if (schermataCheScorre()) return;
+      if (schermataCheScorre()) { finito(); return; }
       if (fitSfora()) fitScreen();
+      finito();
     }, 240);
   }, 0);
 }
@@ -438,6 +446,32 @@ document.addEventListener("error", e => {
 }, true);
 
 window.addEventListener("resize", scheduleFit);
+
+/* Il contenuto può cambiare misura anche dopo l'ultimo controllo differito:
+   un font di ripiego che arriva tardi, una tessera che va a capo, una figura
+   decodificata a finestra già misurata. In CI succedeva che «caselle grandi»
+   restasse fuori di 78 px pur avendo già chiesto un riadattamento, perché il
+   vassoio cresceva dopo la verifica. Un ResizeObserver riarma il fit quando
+   la misura cambia davvero; la chiave evita il ciclo quando non c'è spazio
+   nemmeno alla scala minima (stessa schermata, stessa finestra, stesso zoom,
+   stessa altezza: riprovare non cambierebbe nulla). */
+if (typeof ResizeObserver === "function") {
+  let ultimoTentativo = "";
+  new ResizeObserver(() => {
+    if (fitQueued || schermataCheScorre() || !fitSfora()) return;
+    const attiva = document.querySelector(".screen.active");
+    const app = document.querySelector(".app");
+    const chiave = [
+      attiva ? attiva.id : "",
+      window.innerHeight,
+      app ? app.style.zoom || "1" : "1",
+      app ? Math.round(app.getBoundingClientRect().height) : 0
+    ].join("|");
+    if (chiave === ultimoTentativo) return;
+    ultimoTentativo = chiave;
+    scheduleFit();
+  }).observe(document.body);
+}
 window.addEventListener("orientationchange", () => setTimeout(scheduleFit, 260));
 if (window.visualViewport) window.visualViewport.addEventListener("resize", scheduleFit);
 // qualunque cosa cambi dentro l'app (schermata nuova, tessera in più, figura

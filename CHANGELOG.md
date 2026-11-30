@@ -47,6 +47,10 @@ usa il [Versionamento Semantico](https://semver.org/lang/it/).
   `index.html` come ripiego per i rami vecchi) e `scripts/fonemi/verify.js`
   controlla anche `js/app/*.js`, non solo `index.html`. `npm run test:audio` e
   `npm run test:fonemi` tornano verdi, e con loro la generazione dei clip.
+- **«Caselle grandi» non resta più fuori schermo in CI**: un `ResizeObserver`
+  riarma l'adattamento quando il contenuto cambia misura dopo l'ultimo
+  controllo (font di ripiego, tessere che vanno a capo) e l'audit di layout
+  aspetta che le verifiche differite siano finite prima di misurare.
 
 ### Nota
 - Tutte e 130 lezioni hanno la voce registrata con VoiceStudio (lingua

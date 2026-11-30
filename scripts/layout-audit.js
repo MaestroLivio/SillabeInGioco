@@ -65,11 +65,17 @@ app.whenReady().then(async () => {
              Date.now() < scadenzaFigure) {
         await sleep(50);
       }
+      /* L'app tiene il conto delle verifiche differite di adattamento: finché
+         non è zero lo zoom può ancora cambiare. Si aspetta anche quello, così
+         la misura non cade fra il primo fit e il controllo a 240 ms. */
+      const scadenzaFit = Date.now() + 2500;
+      while ((window.__fitPending || 0) > 0 && Date.now() < scadenzaFit) await sleep(50);
       let prec = firma(), quieto = 0;
       for (let giro = 0; giro < 25 && quieto < 2; giro++) {
         await sleep(100);
         const ora = firma();
-        if (ora === prec) quieto++; else { quieto = 0; prec = ora; }
+        if (ora === prec && !(window.__fitPending || 0)) quieto++;
+        else { quieto = 0; prec = ora; }
       }
       await sleep(80);
       /* Se il disegno è stabile ma ancora fuori misura (in CI una figura o un
@@ -92,11 +98,14 @@ app.whenReady().then(async () => {
       if (sforaOra() && typeof window.__scheduleFit === 'function') {
         window.__scheduleFit();
         await sleep(400);
+        const scadenza2 = Date.now() + 2500;
+        while ((window.__fitPending || 0) > 0 && Date.now() < scadenza2) await sleep(50);
         let p2 = firma(), q2 = 0;
         for (let giro = 0; giro < 15 && q2 < 2; giro++) {
           await sleep(100);
           const ora = firma();
-          if (ora === p2) q2++; else { q2 = 0; p2 = ora; }
+          if (ora === p2 && !(window.__fitPending || 0)) q2++;
+          else { q2 = 0; p2 = ora; }
         }
         await sleep(80);
       }
