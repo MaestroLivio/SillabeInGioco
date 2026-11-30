@@ -1,0 +1,128 @@
+plugins {
+    id "com.android.application"
+}
+
+import groovy.json.JsonSlurper
+
+/*
+ * Versione unica: package.json nella radice del repository.
+ * versionCode cresce sempre (major*10000 + minor*100 + patch), quindi Android
+ * accetta l'aggiornamento senza doverlo scrivere a mano.
+ */
+def pkg = new JsonSlurper().parse(file("${rootProject.projectDir}/../package.json"))
+def appVersionName = pkg.version as String
+def (vMajor, vMinor, vPatch) = appVersionName.tokenize(".").collect { it as int }
+def appVersionCode = vMajor * 10000 + vMinor * 100 + vPatch
+
+/*
+ * Firma: nessuna credenziale nel repository. Il percorso della keystore e le
+ * password arrivano da variabili d'ambiente (in locale le carica
+ * scripts/android/build.js, in CI dai GitHub Actions Secrets).
+ */
+def keystorePath = System.getenv("ANDROID_KEYSTORE_PATH") ?:
+        new File(System.getProperty("user.home"), ".sillabe-in-gioco/android/release.jks").absolutePath
+def keystoreFile = new File(keystorePath)
+def ksStorePassword = System.getenv("ANDROID_KEYSTORE_PASSWORD")
+def ksKeyAlias = System.getenv("ANDROID_KEY_ALIAS") ?: "sillabe"
+def ksKeyPassword = System.getenv("ANDROID_KEY_PASSWORD") ?: ksStorePassword
+def signingReady = keystoreFile.isFile() && ksStorePassword
+
+if (!signingReady) {
+    logger.lifecycle("Firma release non configurata: keystore=${keystoreFile} password=${ksStorePassword ? 'presente' : 'assente'}")
+}
+
+android {
+    namespace "it.sillabeingioco.twa"
+    compileSdk 36
+    buildToolsVersion "36.0.0"
+
+    defaultConfig {
+        applicationId "it.sillabeingioco.twa"
+        minSdk 24
+        targetSdk 36
+        versionCode appVersionCode
+        versionName appVersionName
+        resValue "string", "app_version_name", appVersionName
+    }
+
+    signingConfigs {
+        release {
+            if (signingReady) {
+                storeFile keystoreFile
+                storePassword ksStorePassword
+                keyAlias ksKeyAlias
+                keyPassword ksKeyPassword
+                // v1 per i dispositivi vecchi, v2 e v3 per Android 7+.
+                // v4 (APK Signature Scheme v4) serve solo al Play Store.
+                enableV1Signing true
+                enableV2Signing true
+                enableV3Signing true
+                enableV4Signing false
+            }
+        }
+    }
+
+    buildTypes {
+        release {
+            minifyEnabled false
+            shrinkResources false
+            // Mai la firma di debug in una build di distribuzione: se la
+            // configurazione manca, `checkReleaseSigning` ferma il build.
+            signingConfig signingConfigs.release
+        }
+    }
+
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_17
+        targetCompatibility JavaVersion.VERSION_17
+    }
+
+    packaging {
+        resources {
+            excludes += ["META-INF/*.kotlin_module"]
+        }
+    }
+
+    lint {
+        abortOnError false
+    }
+
+    applicationVariants.all { variant ->
+        if (variant.buildType.name == "release") {
+            variant.outputs.all { output ->
+                output.outputFileName = "SillabeInGioco-Android-${appVersionName}.apk"
+            }
+        }
+    }
+}
+
+dependencies {
+    implementation "com.google.androidbrowserhelper:androidbrowserhelper:2.7.4"
+}
+
+/*
+ * `preReleaseBuild` viene eseguito prima di qualunque compilazione release:
+ * senza chiave e password il build si ferma subito, invece di produrre un APK
+ * non firmato o firmato con la chiave di debug.
+ */
+tasks.register("checkReleaseSigning") {
+    description "Verifica che la keystore release sia disponibile prima di firmare."
+    doLast {
+        if (!signingReady) {
+            throw new GradleException(
+                "Firma release non configurata.\n" +
+                "  keystore: ${keystoreFile} (${keystoreFile.isFile() ? 'trovata' : 'MANCANTE'})\n" +
+                "  password: ${ksStorePassword ? 'presente' : 'MANCANTE'}\n" +
+                "Esegui `npm run android:keys` oppure imposta ANDROID_KEYSTORE_PATH, " +
+                "ANDROID_KEYSTORE_PASSWORD, ANDROID_KEY_ALIAS e ANDROID_KEY_PASSWORD."
+            )
+        }
+        logger.lifecycle("Firma release pronta: ${keystoreFile} (alias ${ksKeyAlias})")
+    }
+}
+
+tasks.whenTaskAdded { task ->
+    if (task.name == "preReleaseBuild") {
+        task.dependsOn "checkReleaseSigning"
+    }
+}

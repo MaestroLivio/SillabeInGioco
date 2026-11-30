@@ -7,6 +7,15 @@ dist/
 build/icon.iconset/
 build/*.blockmap
 
+# Android — mai chiavi o artefatti nel repository
+android/.gradle/
+android/local.properties
+android/build/
+android/app/build/
+android/keystore/
+*.jks
+*.keystore
+
 # Sistema
 .DS_Store
 Thumbs.db

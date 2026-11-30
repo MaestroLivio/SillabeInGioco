@@ -1,0 +1,14 @@
+[
+  {
+    "relation": [
+      "delegate_permission/common.handle_all_urls"
+    ],
+    "target": {
+      "namespace": "android_app",
+      "package_name": "it.sillabeingioco.twa",
+      "sha256_cert_fingerprints": [
+        "B9:5F:40:77:69:2D:D4:89:C9:86:C6:B8:9C:01:C0:8D:FA:53:3E:AD:7F:8F:5C:BC:C6:DF:BA:BD:AD:2C:FC:05"
+      ]
+    }
+  }
+]

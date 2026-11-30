@@ -322,11 +322,31 @@ Requisiti: Windows 10/11 a 64 bit.
 > L'installer non è firmato con un certificato EV, quindi SmartScreen può mostrare un avviso:
 > *Ulteriori informazioni → Esegui comunque*.
 
+### Android
+
+L'APK è una **TWA** che apre la PWA a schermo intero. Si scarica dalla pagina
+delle release (`SillabeInGioco-Android-<versione>.apk`) e si installa
+direttamente sul dispositivo, senza Play Store, root o ADB: basta consentire
+l'installazione da quella fonte. Ogni APK è **firmato in release** (v1 + v2 + v3)
+con una chiave RSA 4096 custodita fuori dal repository, allineato con `zipalign`
+e verificato prima della pubblicazione.
+
+```bash
+npm run android:keys    # crea la chiave (una sola volta)
+npm run build:android   # APK firmato + verifica in dist/
+npm run test:android    # riverifica l'APK in dist/
+```
+
+La chiave, i backup, i secret di GitHub Actions e la procedura di ripristino sono
+descritti in [docs/ANDROID.md](docs/ANDROID.md). Requisiti per compilare:
+JDK 17+, Android SDK con `platforms;android-36` e `build-tools;36.0.0`. Non
+servono certificati a pagamento.
+
 ### Altre piattaforme
 
-Le release automatiche includono **macOS Apple Silicon**, **Windows x64** e il
-pacchetto **web / PWA** con l'estensione ChromeOS; Linux e macOS Intel non vengono
-più generati.
+Le release automatiche includono **macOS Apple Silicon**, **Windows x64**,
+l'**APK Android firmato** e il pacchetto **web / PWA** con l'estensione ChromeOS;
+Linux e macOS Intel non vengono più generati.
 
 La **PWA è online su GitHub Pages**: https://maestrolivio.github.io/SillabeInGioco/
 — si apre nel browser, e da Chrome o Edge diventa un'app con *Installa app* (o
@@ -486,8 +506,9 @@ Dettagli in [PRIVACY.md](PRIVACY.md).
 
 ## Pubblicazione
 
-Il rilascio è **automatico**: a ogni tag `v*` la CI compila solo **macOS Apple
-Silicon** e **Windows x64** e pubblica gli artefatti nella release GitHub.
+Il rilascio è **automatico**: a ogni tag `v*` la CI compila **macOS Apple
+Silicon**, **Windows x64** e l'**APK Android firmato**, e pubblica gli artefatti
+nella release GitHub.
 
 ```bash
 npm version patch          # aggiorna package.json e crea il commit + tag
@@ -495,15 +516,17 @@ git push origin main --follow-tags
 ```
 
 La release viene creata da `.github/workflows/build.yml` con le note prese da
-`CHANGELOG.md`. La matrice di build contiene solo `macos-latest` e
-`windows-latest`, più un job su Ubuntu che impacchetta la PWA e l'estensione
-ChromeOS; Linux e macOS Intel non vengono generati.
+`CHANGELOG.md`. La matrice di build contiene `macos-latest` e `windows-latest`,
+un job su Ubuntu che impacchetta la PWA e l'estensione ChromeOS e un job
+Android che firma e verifica l'APK; Linux e macOS Intel non vengono generati.
 
 Per una build locale e un caricamento manuale:
 
 ```bash
 npm run dist
-gh release upload "v$(node -p "require('./package.json').version")" dist/*.dmg dist/*.zip dist/*.exe
+npm run build:android
+gh release upload "v$(node -p "require('./package.json').version")" \
+  dist/*.dmg dist/*.zip dist/*.exe dist/*.apk dist/*.apk.sha256
 ```
 
 > [!NOTE]

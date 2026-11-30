@@ -72,6 +72,19 @@ const webManifest = JSON.parse(fs.readFileSync(path.join(ROOT, "manifest.webmani
 webManifest.start_url = "./index.html";
 fs.writeFileSync(path.join(web, "manifest.webmanifest"), JSON.stringify(webManifest, null, 2));
 
+/* Digital Asset Links per l'app Android (TWA). Chrome legge il file alla
+   RADICE dell'origine (https://maestrolivio.github.io/.well-known/...), che un
+   sito di progetto non può servire: la copia pubblicata vive nel repository del
+   sito utente. Qui ne teniamo una copia nel pacchetto web, utile se l'app
+   passerà a un dominio dedicato. La sorgente resta android/assetlinks.json. */
+const assetlinks = path.join(ROOT, "android", "assetlinks.json");
+if (fs.existsSync(assetlinks)) {
+  const wellKnown = path.join(web, ".well-known");
+  fs.mkdirSync(wellKnown, { recursive: true });
+  fs.copyFileSync(assetlinks, path.join(wellKnown, "assetlinks.json"));
+  console.log("✔ dist/web/.well-known/assetlinks.json");
+}
+
 fs.writeFileSync(path.join(web, "README.txt"),
 `SILLABE IN GIOCO ${VERSION} — versione web / PWA
 

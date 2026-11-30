@@ -1,0 +1,19 @@
+// Sillabe in Gioco — progetto Android (TWA).
+// La versione arriva da package.json nella radice del repository, così APK e
+// app desktop raccontano sempre lo stesso numero.
+plugins {
+    id "com.android.application" version "8.13.0" apply false
+}
+
+/*
+ * La cartella di build sta fuori dal repository (su macOS il progetto vive su
+ * un volume exFAT, dove ogni scrittura lascia un file AppleDouble `._nome` che
+ * aapt rifiuta come risorsa non valida). In CI resta una cartella temporanea
+ * normalissima; in locale è un percorso su APFS.
+ */
+def buildRoot = System.getenv("SILLABE_ANDROID_BUILD_DIR") ?:
+        new File(System.getProperty("java.io.tmpdir"), "sillabe-android-build").absolutePath
+
+allprojects { p ->
+    p.layout.buildDirectory.set(new File(buildRoot, p.name))
+}

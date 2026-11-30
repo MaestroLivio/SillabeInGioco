@@ -7,6 +7,11 @@ usa il [Versionamento Semantico](https://semver.org/lang/it/).
 ## [2.11.0] — 2026-11-29
 
 ### Aggiunto
+- **APK Android firmato** (TWA) che apre la PWA a schermo intero: si installa
+  direttamente sul dispositivo, senza Play Store, root o ADB. Firma release
+  v1 + v2 + v3 con chiave RSA 4096 custodita fuori dal repository, allineamento
+  `zipalign` e verifica automatica prima di ogni pubblicazione; istruzioni e
+  backup della chiave in [docs/ANDROID.md](docs/ANDROID.md).
 - **130 lezioni didattiche** sui contenuti che gli esercizi poi chiedono, in
   **stampato maiuscolo**: una sulle vocali, una per ognuna delle 31 famiglie di
   consonanti (M, P, L, T, S, …) e una per ciascuna delle 99 sillabe, con la scena

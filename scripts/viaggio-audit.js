@@ -56,7 +56,10 @@ app.whenReady().then(async () => {
     document.querySelector("#vHomeEntra").click();
     await sleep(250);
     check("schermata viaggio attiva", $("#screen-viaggio").classList.contains("active"));
-    check("8 livelli", $$(".v-level").length === 8, String($$(".v-level").length));
+    // I livelli del viaggio più il laboratorio, che dalla 2.11.0 vive nella
+    // stessa mappa: il conteggio si ricava dai dati invece di essere scritto a mano.
+    check("livelli del viaggio + laboratorio", $$(".v-level").length === D.LIVELLI.length + 1,
+      String($$(".v-level").length) + "/" + (D.LIVELLI.length + 1));
     check("famiglie visibili", $$(".v-family").length >= 30, String($$(".v-family").length));
     check("unità visibili", $$(".v-chip").length === D.UNITA.length, String($$(".v-chip").length));
 
