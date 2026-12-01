@@ -780,16 +780,18 @@ body.theme-night .tl-feedback.bad{color:#f3a19c}
 /* Durante la digitazione la scena, i pezzi e la barra degli strumenti non
    servono più: la tastiera e il pannello hanno già tutto (ascolta, cancella,
    avanti, salta) e liberano lo spazio che serve alle caselle. */
-.typing-mode .stage,
-.typing-mode #wordsSlotsWrap,
-.typing-mode #wordsWordBig,
-.typing-mode #wordsTilesWrap,
-.typing-mode #syllSlotsWrap,
-.typing-mode #syllWordBig,
-.typing-mode #syllTilesWrap,
-.typing-mode .bottombar{display:none!important}
+.typing-mode:not(.typing-level) .stage,
+.typing-mode:not(.typing-level) #wordsSlotsWrap,
+.typing-mode:not(.typing-level) #wordsWordBig,
+.typing-mode:not(.typing-level) #wordsTilesWrap,
+.typing-mode:not(.typing-level) #syllSlotsWrap,
+.typing-mode:not(.typing-level) #syllWordBig,
+.typing-mode:not(.typing-level) #syllTilesWrap,
+.typing-mode:not(.typing-level) .bottombar{display:none!important}
 /* Spazio per la tastiera flottante, così non copre le caselle da riempire */
-.app.typing-mode .screen.active{padding-bottom:var(--osk-h,0px)}
+.app.typing-mode:not(.typing-level) .screen.active{padding-bottom:var(--osk-h,0px)}
+/* Nei livelli «Scrivi» non cambia l'impaginazione: appare solo la tastiera. */
+.app.typing-level #typelab{display:none!important}
 
 /* --- Tastiera flottante (fuori dallo zoom dell'app) ----------------------- */
 .osk{

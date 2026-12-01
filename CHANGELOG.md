@@ -4,6 +4,12 @@ Tutte le modifiche rilevanti di questo progetto sono documentate in questo file.
 Il formato segue [Keep a Changelog](https://keepachangelog.com/it/1.1.0/) e il progetto
 usa il [Versionamento Semantico](https://semver.org/lang/it/).
 
+## [2.12.5] — 2026-12-01
+
+### Corretto
+- In modalità «Scrivi» dei livelli, la tastiera compare senza ridimensionare
+  l'interfaccia o spostare lo slider e le sillabe.
+
 ## [2.12.4] — 2026-12-01
 
 ### Modificato

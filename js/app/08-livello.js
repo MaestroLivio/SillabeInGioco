@@ -1328,8 +1328,7 @@ const TYPE = {
   emoji: "🔤",
   label: "parola",
   group: "parole",     // gruppo audio per rileggere il bersaglio
-  onDone: null,        // richiamata per le aree senza registro (viaggio)
-  slotZoomHome: null
+  onDone: null         // richiamata per le aree senza registro (viaggio)
 };
 
 /* ===== Tastiera flottante ===== */
@@ -1496,7 +1495,7 @@ function applyOskReserve(zoom) {
 }
 function refreshOskReserve() {
   applyOskReserve();
-  scheduleFit();
+  if (!document.querySelector(".app.typing-level")) scheduleFit();
 }
 
 function openOsk() {
@@ -1560,11 +1559,6 @@ function typingPrepare(opts) {
   } else {
     const bar = screen.querySelector(".bottombar");
     screen.insertBefore(lab, bar || null);
-    const slotZoom = screen.querySelector(".slotzoom");
-    if (slotZoom) {
-      TYPE.slotZoomHome = { parent: slotZoom.parentNode, next: slotZoom.nextSibling };
-      lab.appendChild(slotZoom);
-    }
   }
 
   TYPE.active = true;
@@ -1580,7 +1574,10 @@ function typingPrepare(opts) {
   TYPE.group = opts.group || (area === "words" ? "parole" : "syl");
 
   const app = document.querySelector(".app");
-  if (app) app.classList.add("typing-mode");
+  if (app) {
+    app.classList.add("typing-mode");
+    app.classList.toggle("typing-level", area === "level");
+  }
   lab.hidden = false;
 
   $("#tlWord").textContent = TYPE.target;
@@ -1611,7 +1608,7 @@ function typingPrepare(opts) {
   /* La tastiera a schermo è una scelta: con `osk:false` resta chiusa e si
      scrive con la tastiera del dispositivo. */
   if (opts.osk !== false) openOsk();
-  scheduleFit();
+  if (area !== "level") scheduleFit();
 }
 
 function renderTyped() {
@@ -1743,14 +1740,8 @@ function stopTyping(hideOsk) {
   TYPE.onDone = null;
   hideTypingAsk();
   const app = document.querySelector(".app");
-  if (app) app.classList.remove("typing-mode");
+  if (app) app.classList.remove("typing-mode", "typing-level");
   const lab = $("#typelab");
-  if (TYPE.slotZoomHome) {
-    const { parent, next } = TYPE.slotZoomHome;
-    const slotZoom = lab && lab.querySelector(".slotzoom");
-    if (parent && slotZoom) parent.insertBefore(slotZoom, next && next.parentNode === parent ? next : null);
-    TYPE.slotZoomHome = null;
-  }
   if (lab) lab.hidden = true;
   document.documentElement.style.setProperty("--osk-h", "0px");
   if (hideOsk) hideOskPanel();

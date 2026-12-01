@@ -137,8 +137,11 @@ app.whenReady().then(async () => {
       height <= out.slotH0 + 2 && level === "0");
     out.slotBack = firstSlot ? Math.round(firstSlot.getBoundingClientRect().height) : 0;
 
+    const zoomBeforeTyping = document.querySelector('.app').style.zoom;
     typingPrepare(typingOptionsForCurrent());
-    out.typingSliderVisible = !!document.querySelector('#typelab .slotzoom input[data-slotzoom]');
+    out.typingSliderVisible = !!document.querySelector('#screen-level .slotzoom input[data-slotzoom]');
+    out.typingKeepsSlotSize = Math.round(firstSlot.getBoundingClientRect().height) === out.slotBack;
+    out.typingKeepsAppZoom = document.querySelector('.app').style.zoom === zoomBeforeTyping;
 
     // risolvi il livello 1 programmaticamente
     const missing = L.slots.filter(s => !s.filled);
@@ -512,6 +515,9 @@ app.whenReady().then(async () => {
     results.slotBaselineSettled && results.slotGrowSettled && results.slotRestoreSettled,
     `${results.slotBaselineSettled}/${results.slotGrowSettled}/${results.slotRestoreSettled}`);
   expect("slider disponibile in modalità scrittura", results.typingSliderVisible, results.typingSliderVisible);
+  expect("modalità scrittura non ridimensiona caselle e interfaccia",
+    results.typingKeepsSlotSize && results.typingKeepsAppZoom,
+    `${results.typingKeepsSlotSize}/${results.typingKeepsAppZoom}`);
   expect("composizione non completa finché la frase non è scritta", results.levelWaitsForTyping,
     results.levelWaitsForTyping);
   expect("lo slider ingrandisce le caselle", results.slotH1 > results.slotH0 + 4, `${results.slotH0}→${results.slotH1}`);
