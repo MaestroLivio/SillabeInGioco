@@ -317,6 +317,8 @@ body.theme-night .slot.prefilled{background:#31435c;border-color:#4a6484;color:#
 .slot.filled{background:#eaf9ee;border-color:var(--green);color:var(--green-d);animation:pop .25s ease}
 body.theme-night .slot.filled{background:#22402c;border-color:#4ec173;color:#a9efbd}
 .slot.target{box-shadow:0 0 0 4px rgba(245,154,42,.45);animation:pulseSoft 1s infinite}
+.slot.typing-current{outline:3px solid var(--blue);outline-offset:3px;background:#fff;color:var(--ink);box-shadow:0 0 0 5px rgba(55,125,210,.16)}
+body.theme-night .slot.typing-current{background:#fff;color:#1b2a3a}
 .slot.wrong{animation:shake .4s}
 
 /* VERIFICA DEI SUONI — la discriminazione fra la sillaba nuova e quelle
@@ -822,6 +824,13 @@ body.theme-night .osk{background:rgba(30,43,59,.98);border-color:#3a5876;color:#
 }
 .osk-btn:active{transform:translateY(1px)}
 body.theme-night .osk-btn{background:#2b3d52;border-color:#43648a;color:#eaf3ff}
+.tachy-duration{
+  max-width:110px;height:36px;padding:0 6px;border:1px solid #6f8baa;border-radius:8px;
+  background:#fff;color:#20344a;font:700 .72rem var(--font);touch-action:manipulation
+}
+.tachy-btn{width:auto;flex-basis:auto;padding:0 8px;font-size:.68rem;color:#2d70ba;white-space:nowrap}
+.slot.tachy-exposure{background:#fff7c9;border-color:#e6ad26;color:#493700;box-shadow:0 0 0 4px rgba(230,173,38,.22)}
+body.theme-night .slot.tachy-exposure{background:#fff7c9;color:#493700;border-color:#e6ad26}
 .osk-body{display:grid;gap:6px}
 .osk-row{display:flex;justify-content:center;gap:5px}
 .osk-key{

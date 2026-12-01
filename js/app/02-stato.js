@@ -15,7 +15,6 @@ const DEFAULT_SETTINGS = {
   voiceURI: "",
   soundOn: true,
   autoRead: true,
-  showHints: true,
   reduceMotion: false,
   allCaps: false,
   readWords: true,

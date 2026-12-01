@@ -37,12 +37,7 @@ function finishLevel() {
   const missing = L.slots.filter(s => !s.filled).length;
   if (missing) {
     toast(`Mancano ancora ${missing} sillabe: non mollare!`);
-    setMascot(`Mancano ${missing} sillabe. Usa il suggerimento se ti serve aiuto.`);
-    const slot = L.slots.find(s => !s.filled);
-    if (slot) {
-      const node = document.querySelector(`.slot[data-index="${slot.index}"]`);
-      if (node) { node.classList.add("target"); setTimeout(() => node.classList.remove("target"), 2000); }
-    }
+    setMascot(`Mancano ${missing} sillabe. Puoi continuare a scriverle nelle caselle.`);
     speakSequence([{ text: "Mancano", group: "ui" }, { text: String(missing) }, { text: "sillabe", group: "ui" }]);
     return;
   }

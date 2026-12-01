@@ -170,7 +170,6 @@
         <span class="mtext"><b>Orsetto Lino</b><span id="mascotText">Tocca una tessera per ascoltarla</span></span>
       </button>
       <div class="toolrow">
-        <button class="tool" id="hintBtn" aria-label="Suggerimento"><span class="ti">💡</span><span class="tl">SUGGERIMENTO</span></button>
         <button class="tool" id="levelKbdBtn" aria-label="Scrivi la frase con la tastiera"><span class="ti">⌨️</span><span class="tl">SCRIVI</span></button>
         <button class="tool" id="exercisesBtn" aria-label="Esercizi"><span class="ti">🧰</span><span class="tl">ESERCIZI</span></button>
         <button class="tool" id="printBtn" aria-label="Stampa la scheda"><span class="ti">🖨️</span><span class="tl">STAMPA</span></button>
@@ -477,6 +476,14 @@
   <div class="osk-head" id="oskHead">
     <span class="grip" aria-hidden="true">⠿</span>
     <span class="osk-title" id="oskTitle">Tastiera</span>
+    <select id="tachyDuration" class="tachy-duration" aria-label="Durata tachitoscopio" hidden>
+      <option value="300">300 ms</option>
+      <option value="600" selected>600 ms</option>
+      <option value="1000">1 secondo</option>
+      <option value="2000">2 secondi</option>
+      <option value="0">Senza timer</option>
+    </select>
+    <button class="osk-btn tachy-btn" id="tachyBtn" aria-label="Mostra la prossima sillaba col tachitoscopio" hidden>Mostra</button>
     <button class="osk-btn" id="oskMinBtn" aria-label="Riduci la tastiera" aria-expanded="true">▾</button>
   </div>
   <div class="osk-body" id="oskBody"></div>

@@ -50,15 +50,10 @@ function buildLevel() {
   img.src = illustrationFile(lvl);
   tv.appendChild(img);
 
-  // suggerimento / riga guida
+  // Nessuna frase già completa in anteprima: la mascotte può dare solo un
+  // aiuto puntuale sulla prossima sillaba.
   const oldHint = $("#hintLine");
   if (oldHint) oldHint.remove();
-  if (lvl.guided && settings.showHints) {
-    const hint = el("div", "hintline");
-    hint.id = "hintLine";
-    hint.innerHTML = `La frase è: <b>${lvl.text}</b>`;
-    $("#slotsWrap").before(hint);
-  }
 
   // slot
   const wrap = $("#slotsWrap");
@@ -141,7 +136,7 @@ function buildLevel() {
   // pannello laterale
   $("#radioSub").textContent = lvl.mode === "coordinated" ? "le due frasi" : lvl.mode === "complex" ? "la frase intera" : "la frase intera";
   updateProgressText();
-  setMascot(lvl.guided ? "Guarda le caselle grigie: sono già fatte!" : "Tocca una tessera per ascoltarla.");
+  setMascot(lvl.guided ? "Scrivi le sillabe nelle caselle o componile con le tessere." : "Tocca una tessera per ascoltarla.");
   syncBottomBarHeight();
 }
 
@@ -1334,6 +1329,7 @@ const TYPE = {
 /* ===== Tastiera flottante ===== */
 const OSK_KEY = "sillabe.osk.v1";
 const OSK = { open: false, min: false, left: null, top: null, drag: null };
+let tachyTimer = null;
 
 function buildOsk() {
   const body = $("#oskBody");
@@ -1506,6 +1502,12 @@ function openOsk() {
   OSK.open = true;
   osk.classList.toggle("min", OSK.min);
   const btn = $("#oskMinBtn");
+  const tachyBtn = $("#tachyBtn");
+  const tachyDuration = $("#tachyDuration");
+  const title = $("#oskTitle");
+  if (tachyBtn) tachyBtn.hidden = TYPE.area !== "level";
+  if (tachyDuration) tachyDuration.hidden = TYPE.area !== "level";
+  if (title) title.textContent = TYPE.area === "level" ? "Tastiera · Tachitoscopio" : "Tastiera";
   if (btn) {
     btn.textContent = OSK.min ? "▸" : "▾";
     btn.setAttribute("aria-expanded", OSK.min ? "false" : "true");
@@ -1568,6 +1570,11 @@ function typingPrepare(opts) {
   TYPE.done = false;
   TYPE.mistakes = 0;
   TYPE.area = area;
+  clearTimeout(tachyTimer);
+  const tachyBtn = $("#tachyBtn");
+  const tachyDuration = $("#tachyDuration");
+  if (tachyBtn) tachyBtn.hidden = area !== "level";
+  if (tachyDuration) tachyDuration.hidden = area !== "level";
   TYPE.img = opts.img || 0;
   TYPE.emoji = opts.emoji || "🔤";
   TYPE.label = opts.label || "parola";
@@ -1603,8 +1610,12 @@ function typingPrepare(opts) {
   const next = $("#tlNext");
   if (next) next.hidden = true;
   renderTyped();
-  setTypingFeedback("Tocca le lettere sulla tastiera. Puoi correggere con ⌫.", "");
-  announce(`Adesso scrivi «${TYPE.target}» con la tastiera.`);
+  setTypingFeedback(area === "level"
+    ? "Scrivi la sillaba nella casella evidenziata."
+    : "Tocca le lettere sulla tastiera. Puoi correggere con ⌫.", "");
+  announce(area === "level"
+    ? "Scrivi una sillaba alla volta nella casella evidenziata. La tastiera sullo schermo è disponibile."
+    : `Adesso scrivi «${TYPE.target}» con la tastiera.`);
   /* La tastiera a schermo è una scelta: con `osk:false` resta chiusa e si
      scrive con la tastiera del dispositivo. */
   if (opts.osk !== false) openOsk();
@@ -1639,6 +1650,7 @@ function setTypingFeedback(text, tone) {
 
 function typeChar(ch) {
   if (!TYPE.active || TYPE.done) return false;
+  if (TYPE.area === "level") return typeLevelSyllable(ch);
   const letter = String(ch || "").toLowerCase();
   if (!/^[a-z '.,!?]$/.test(letter)) return false;
   if (TYPE.typed.length >= TYPE.target.length) return false;
@@ -1653,8 +1665,97 @@ function typeChar(ch) {
   return true;
 }
 
+function typeLevelSyllable(ch) {
+  const letter = String(ch || "").toLowerCase();
+  if (!/^[a-zàèéìòù']$/i.test(letter)) return false;
+  const slot = L.slots.find(s => !s.filled);
+  if (!slot) return false;
+  const slotEl = document.querySelector(`.slot[data-index="${slot.index}"]`);
+  if (!slotEl) return false;
+  clearTimeout(tachyTimer);
+  slotEl.classList.remove("tachy-exposure");
+  if (slot.tachyShown) {
+    slot.tachyShown = false;
+    slotEl.textContent = "";
+  }
+  slot.typed = slot.typed || "";
+  const next = slot.typed + letter;
+  const fold = value => value.normalize("NFD").replace(/[\u0300-\u036f]/g, "");
+  const expected = fold(slot.syllable.toLowerCase());
+  const candidate = fold(next);
+  if (!expected.startsWith(candidate)) {
+    L.mistakes++;
+    fx("wrong");
+    slotEl.classList.add("shake");
+    setTimeout(() => slotEl.classList.remove("shake"), 400);
+    slot.typed = "";
+    slotEl.textContent = "";
+    slotEl.classList.remove("typing-current");
+    setMascot("Questa lettera non continua la sillaba. Riprova.");
+    announce("Lettera non corretta. Riprova la sillaba.");
+    return true;
+  }
+  slot.typed = next;
+  slotEl.textContent = next;
+  slotEl.classList.add("typing-current");
+  slotEl.setAttribute("aria-label", `Scrivi la sillaba ${slot.pos + 1}: ${next}`);
+  fx("click");
+  if (candidate === expected) {
+    const data = L.tiles.find(item => !item.used && item.part === slot.part && item.pos === slot.pos);
+    if (data) placeSyllable(slotEl, slot, data);
+    slot.typed = "";
+    slotEl.classList.remove("typing-current");
+    if (!L.slots.some(item => !item.filled)) {
+      TYPE.done = true;
+      recordTyped();
+      completeLevel();
+    }
+  }
+  return true;
+}
+
+function exposeNextSyllable() {
+  if (!TYPE.active || TYPE.area !== "level" || TYPE.done) return;
+  const slot = L.slots.find(s => !s.filled);
+  if (!slot) return;
+  const slotEl = document.querySelector(`.slot[data-index="${slot.index}"]`);
+  const duration = Number($("#tachyDuration")?.value ?? 600);
+  if (!slotEl) return;
+  clearTimeout(tachyTimer);
+  slot.typed = "";
+  slot.tachyShown = true;
+  slotEl.textContent = slot.syllable;
+  slotEl.classList.add("tachy-exposure");
+  slotEl.setAttribute("aria-label", `Sillaba mostrata col tachitoscopio: ${slot.syllable}`);
+  announce(`Osserva la sillaba per poi scriverla nella casella.`);
+  fx("click");
+  if (duration > 0) {
+    tachyTimer = setTimeout(() => {
+      if (!slot.filled && slot.tachyShown) {
+        slot.tachyShown = false;
+        slotEl.textContent = "";
+        slotEl.classList.remove("tachy-exposure");
+        slotEl.setAttribute("aria-label", `Casella ${slot.pos + 1}, vuota`);
+      }
+    }, duration);
+  }
+}
+
 function typeBackspace() {
-  if (!TYPE.active || TYPE.done || !TYPE.typed) return;
+  if (!TYPE.active || TYPE.done) return;
+  if (TYPE.area === "level") {
+    const slot = L.slots.find(s => !s.filled);
+    if (!slot || !slot.typed) return;
+    slot.typed = slot.typed.slice(0, -1);
+    const slotEl = document.querySelector(`.slot[data-index="${slot.index}"]`);
+    if (slotEl) {
+      slotEl.textContent = slot.typed;
+      slotEl.setAttribute("aria-label", `Scrivi la sillaba ${slot.pos + 1}: ${slot.typed || "vuota"}`);
+      if (!slot.typed) slotEl.classList.remove("typing-current");
+    }
+    return;
+  }
+  if (!TYPE.typed) return;
   TYPE.typed = TYPE.typed.slice(0, -1);
   renderTyped();
   setTypingFeedback("Ultima lettera cancellata.", "");
@@ -1662,6 +1763,18 @@ function typeBackspace() {
 
 function clearTyped() {
   if (!TYPE.active || TYPE.done) return;
+  if (TYPE.area === "level") {
+    const slot = L.slots.find(s => !s.filled);
+    if (!slot) return;
+    slot.typed = "";
+    const slotEl = document.querySelector(`.slot[data-index="${slot.index}"]`);
+    if (slotEl) {
+      slotEl.textContent = "";
+      slotEl.classList.remove("typing-current");
+      slotEl.setAttribute("aria-label", `Casella ${slot.pos + 1}, vuota`);
+    }
+    return;
+  }
   TYPE.typed = "";
   renderTyped();
   setTypingFeedback("Ricomincia da capo.", "");
@@ -1735,6 +1848,12 @@ function recordTyped() {
 }
 
 function stopTyping(hideOsk) {
+  clearTimeout(tachyTimer);
+  $$(".slot.tachy-exposure").forEach(slot => {
+    slot.classList.remove("tachy-exposure");
+    const data = L.slots[Number(slot.dataset.index)];
+    if (data && !data.filled) slot.textContent = "";
+  });
   TYPE.active = false;
   TYPE.done = false;
   TYPE.onDone = null;
@@ -1886,10 +2005,24 @@ function initTypingControls() {
     min.addEventListener("pointerdown", e => e.stopPropagation());
     min.addEventListener("click", e => { e.stopPropagation(); toggleOskMin(); });
   }
+  const tachyBtn = $("#tachyBtn");
+  if (tachyBtn) tachyBtn.addEventListener("pointerdown", e => e.stopPropagation());
   const bind = (sel, fn) => {
     const node = $(sel);
     if (node) node.onclick = fn;
   };
+  bind("#tachyBtn", exposeNextSyllable);
+  const tachyDuration = $("#tachyDuration");
+  if (tachyDuration) {
+    const savedDuration = localStorage.getItem("sillabe.tachy.duration.v1");
+    if (savedDuration && Array.from(tachyDuration.options).some(o => o.value === savedDuration)) {
+      tachyDuration.value = savedDuration;
+    }
+    tachyDuration.addEventListener("change", () =>
+      localStorage.setItem("sillabe.tachy.duration.v1", tachyDuration.value));
+    tachyDuration.addEventListener("pointerdown", e => e.stopPropagation());
+    tachyDuration.addEventListener("click", e => e.stopPropagation());
+  }
   bind("#wordsKbdBtn", () => { fx("click"); openTypingOrKeyboard(); });
   bind("#syllKbdBtn", () => { fx("click"); openTypingOrKeyboard(); });
   bind("#levelKbdBtn", () => { fx("click"); openTypingOrKeyboard(); });

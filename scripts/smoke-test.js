@@ -101,6 +101,7 @@ app.whenReady().then(async () => {
     startLevel(0);
     await sleep(150);
     out.levelActive = document.getElementById('screen-level').classList.contains('active');
+    out.hintLineRemoved = !document.querySelector('#hintLine') && !document.querySelector('#hintBtn');
     out.slotsL1 = document.querySelectorAll('#slotsWrap .slot').length;
     out.prefilledL1 = document.querySelectorAll('#slotsWrap .slot.prefilled').length;
     out.tilesL1 = document.querySelectorAll('#tilePool .tile').length;
@@ -143,16 +144,11 @@ app.whenReady().then(async () => {
     out.typingKeepsSlotSize = Math.round(firstSlot.getBoundingClientRect().height) === out.slotBack;
     out.typingKeepsAppZoom = document.querySelector('.app').style.zoom === zoomBeforeTyping;
 
-    // risolvi il livello 1 programmaticamente
-    const missing = L.slots.filter(s => !s.filled);
-    missing.forEach(s => {
-      const node = document.querySelector('.slot[data-index="' + s.index + '"]');
-      const tile = Array.from(document.querySelectorAll('.tile')).find(t => t.textContent === s.syllable);
-      if (tile && node) { L.selectedTile = { tile, data: L.tiles[Number(tile.dataset.tile)] }; onSlotClick(node); }
-    });
-    await sleep(200);
+    // In «Scrivi» ogni sillaba si digita direttamente nella casella attiva.
     out.levelWaitsForTyping = !L.completed;
-    Array.from(TYPE.target).forEach(ch => typeChar(ch));
+    L.slots.filter(s => !s.filled).forEach(slot => {
+      Array.from(slot.syllable).forEach(ch => typeChar(ch));
+    });
     await waitFor(() => L.completed, 3000);
     out.completedL1 = L.completed;
     out.filledSlots = document.querySelectorAll('.slot.filled').length;
@@ -181,9 +177,11 @@ app.whenReady().then(async () => {
     // suggerimento
     startLevel(10);
     await sleep(120);
-    document.getElementById('hintBtn').click();
+    document.getElementById('mascotBtn').click();
     await sleep(80);
     out.hintTarget = document.querySelectorAll('.slot.target, .tile.blink').length;
+    out.hintOneSlot = document.querySelectorAll('.slot.target').length <= 1;
+    out.hintMatchesNext = document.getElementById('mascotText').textContent.includes(L.slots.find(s => !s.filled).syllable);
 
     // rifai
     document.getElementById('resetBtn').click();
@@ -503,6 +501,7 @@ app.whenReady().then(async () => {
 
   console.log("\n— LIVELLO 1 (guidato) —");
   expect("schermata livello attiva", results.levelActive);
+  expect("nessuna frase-guida o pulsante suggerimento separato", results.hintLineRemoved, results.hintLineRemoved);
   expect("8 caselle", results.slotsL1 === 8, results.slotsL1);
   expect("4 precompilate", results.prefilledL1 === 4, results.prefilledL1);
   expect("7 tessere (4 libere + 3 distrattori)", results.tilesL1 === 7, results.tilesL1);
@@ -541,7 +540,9 @@ app.whenReady().then(async () => {
     `${results.connectorsL40} badge; connettore nelle caselle=${results.subordinateInSlots}`);
 
   console.log("\n— STRUMENTI —");
-  expect("suggerimento evidenzia slot e tessera", results.hintTarget >= 1, results.hintTarget);
+  expect("mascotte suggerisce la sola sillaba successiva",
+    results.hintTarget >= 1 && results.hintOneSlot && results.hintMatchesNext,
+    `${results.hintTarget}/${results.hintOneSlot}/${results.hintMatchesNext}`);
   expect("rifai azzera le caselle", results.afterResetFilled === 0, results.afterResetFilled);
   expect("quiz attivo", results.quizActive);
   expect("4 opzioni per domanda", results.quizOptions === 4, results.quizOptions);

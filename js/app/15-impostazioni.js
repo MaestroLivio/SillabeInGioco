@@ -73,8 +73,6 @@ function openSettings() {
       <label class="switch"><input id="setSound" type="checkbox" ${settings.soundOn ? "checked" : ""}><span></span></label></div>
     <div class="field"><label for="setAuto">Lettura automatica<span class="hint">Legge la frase all'apertura del livello</span></label>
       <label class="switch"><input id="setAuto" type="checkbox" ${settings.autoRead ? "checked" : ""}><span></span></label></div>
-    <div class="field"><label for="setHints">Mostra riga suggerimento<span class="hint">Solo nei livelli guidati</span></label>
-      <label class="switch"><input id="setHints" type="checkbox" ${settings.showHints ? "checked" : ""}><span></span></label></div>
     <div class="field"><label for="setMotion">Riduci animazioni<span class="hint">Per chi preferisce meno movimento</span></label>
       <label class="switch"><input id="setMotion" type="checkbox" ${settings.reduceMotion ? "checked" : ""}><span></span></label></div>
     <div class="field"><label for="setFocus">Modalità concentrazione<span class="hint">Ferma il cielo e i movimenti di attesa</span></label>
@@ -114,7 +112,6 @@ function openSettings() {
   bind("setFocus", "focusMode", i => i.checked);
   bind("setSound", "soundOn", i => i.checked);
   bind("setAuto", "autoRead", i => i.checked);
-  bind("setHints", "showHints", i => { if (L.screen === "level") buildLevel(); return i.checked; });
   bind("setMotion", "reduceMotion", i => i.checked);
   bind("setExercise", "exercise", i => i.value);
 
@@ -153,7 +150,7 @@ function openHelp() {
       <li><b>1. Ascolta</b> la frase con il tasto rosso della radio.</li>
       <li><b>2. Trascina</b> ogni tessera nella casella giusta (con il dito o con il mouse).</li>
       <li><b>3. Tocca</b> una tessera per ascoltarne il suono; toccala e poi tocca la casella per inserirla.</li>
-      <li><b>4. Suggerimento</b> fa lampeggiare la sillaba giusta; <b>Rifai</b> ricomincia il livello.</li>
+      <li><b>4. Orsetto Lino</b> può indicare solo la prossima sillaba; <b>Rifai</b> ricomincia il livello.</li>
       <li><b>5. La prima parola</b>: il percorso che viene prima di tutti, in 120 esercizi
         divisi in 12 tappe. Si parte dalle cinque vocali, si aggiunge una consonante alla
         volta (M, L, R, S, Z, N, F…), poi i digrammi <i>che, chi, ghe, ghi</i> e i suoni
@@ -173,7 +170,7 @@ function openHelp() {
     <p class="muted" style="font-size:.78rem">I cinque percorsi sono: <b>La prima parola</b> (suoni e sillabe),
       <b>La prima frase</b>, <b>Frasi semplici</b>, <b>Frasi che si uniscono</b>, <b>Frasi che si intrecciano</b>.
       Il primo ha una numerazione sua, gli altri quattro restano i 40 livelli.</p>
-    <p class="muted" style="font-size:.78rem">Scorciatoie da tastiera: ← → per cambiare livello o parola, H per il suggerimento, R per rifare, Esc per tornare alla home.</p>
+    <p class="muted" style="font-size:.78rem">Scorciatoie da tastiera: ← → per cambiare livello o parola, R per rifare, Esc per tornare alla home.</p>
     <div class="row" style="justify-content:flex-end;margin-top:12px"><button class="btn ghost small" id="helpDone">Ho capito</button></div>
   `);
   $("#helpDone").onclick = closeSheet;

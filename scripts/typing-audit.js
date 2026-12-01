@@ -219,7 +219,7 @@ app.whenReady().then(async () => {
   check(syll.done, "percorso: la sillaba scritta chiude l'esercizio");
   check(syll.overflowX === 0, "percorso: nessun overflow orizzontale");
 
-  /* --- in modalità scrittura la frase corretta completa il livello --- */
+  /* --- in modalità scrittura le sillabe si digitano direttamente negli slot --- */
   console.log("\n— SCRITTURA DELLE FRASI —");
   const phrase = await js(`
     stopTyping(true);
@@ -229,36 +229,52 @@ app.whenReady().then(async () => {
     const opts = typingOptionsForCurrent();
     typingPrepare(opts);
     const before = !!L.completed;
-    for (const ch of TYPE.target) typeChar(ch);
+    const first = L.slots.find(s => !s.filled);
+    const exposure = document.querySelector('#slotsWrap .slot[data-index="' + first.index + '"]');
+    const tachyDuration = document.querySelector('#tachyDuration');
+    tachyDuration.value = '300';
+    document.querySelector('#tachyBtn').click();
+    const tachyShown = exposure.textContent === first.syllable && exposure.classList.contains('tachy-exposure');
+    await sleep(360);
+    const tachyHidden = exposure.textContent === '';
+    for (const slot of L.slots.filter(s => !s.filled)) {
+      for (const ch of slot.syllable) typeChar(ch);
+    }
     await sleep(450);
     return {
       area: TYPE.area, target: TYPE.target, done: TYPE.done,
-      samePhrase: TYPE.typed === level.sentence.replace(/[.!?]$/, '').toLowerCase(),
+      tachyVisible: !document.querySelector('#tachyBtn').hidden,
+      tachyShown, tachyHidden,
+      allSlotsFilled: L.slots.every(s => s.filled),
+      tilesRemoved: L.tiles.filter(t => t.part >= 0 && !t.used).length === 0,
       levelCompletedAfterTyping: before === false && L.completed,
       saved: (JSON.parse(localStorage.getItem('sillabe.progress.v2') || '{}').sentenceWriting || {})[level.id]
     };
   `);
   console.log(JSON.stringify(phrase));
   check(phrase.area === "level", "frasi: la tastiera si apre direttamente dal livello");
-  check(phrase.done && phrase.samePhrase, "frasi: si può digitare l'intera frase con gli spazi");
-  check(phrase.levelCompletedAfterTyping, "frasi: il livello si completa dopo la digitazione corretta");
+  check(phrase.tachyVisible && phrase.tachyShown && phrase.tachyHidden,
+    "tachitoscopio: sillaba mostrata e nascosta dopo la durata scelta");
+  check(phrase.done && phrase.allSlotsFilled, "frasi: le sillabe corrette si scrivono direttamente nelle caselle");
+  check(phrase.tilesRemoved, "frasi: le tessere scritte spariscono dal vassoio");
+  check(phrase.levelCompletedAfterTyping, "frasi: il livello si completa dopo l'ultima sillaba corretta");
   check(phrase.saved && phrase.saved.typed, "frasi: la digitazione viene registrata nei progressi");
   const phraseApostrophe = await js(`
     stopTyping(true);
     startLevel(2);
     typingPrepare(typingOptionsForCurrent());
     const target = TYPE.target;
-    for (const ch of target) {
-      if (ch === ' ') document.querySelector('#oskBody [aria-label="Inserisci uno spazio"]').click();
-      else if (ch === "'") document.querySelector('#oskBody [aria-label="Inserisci apostrofo"]').click();
-      else document.querySelector('#oskBody .osk-key[data-key="' + ch + '"]').click();
+    for (const slot of L.slots.filter(s => !s.filled)) {
+      for (const ch of slot.syllable) {
+        if (ch === "'") document.querySelector('#oskBody [aria-label="Inserisci apostrofo"]').click();
+        else document.querySelector('#oskBody .osk-key[data-key="' + ch.toLowerCase() + '"]').click();
+      }
     }
     await sleep(350);
-    return { target, typed: TYPE.typed, done: TYPE.done, area: TYPE.area };
+    return { target, done: TYPE.done, area: TYPE.area, complete: L.completed };
   `);
-  check(phraseApostrophe.area === "level" && phraseApostrophe.done &&
-    phraseApostrophe.typed === phraseApostrophe.target,
-    "frasi: tastiera sullo schermo inserisce spazio e apostrofo");
+  check(phraseApostrophe.area === "level" && phraseApostrophe.done && phraseApostrophe.complete,
+    "frasi: tastiera sullo schermo inserisce le sillabe e l'apostrofo");
 
   /* --- una storia illustrata e due esercizi in ciascun percorso --- */
   console.log("\n— STORIE ILLUSTRATE —");

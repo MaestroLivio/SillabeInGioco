@@ -39,7 +39,6 @@ $("#radioBtn").addEventListener("keydown", e => {
   if (e.key === "Enter" || e.key === " ") { e.preventDefault(); $("#radioBtn").click(); }
 });
 
-$("#hintBtn").onclick = giveHint;
 $("#resetBtn").onclick = resetLevel;
 $("#printBtn").onclick = printCurrent;
 $("#finishBtn").onclick = finishLevel;
@@ -50,13 +49,7 @@ $("#shuffleBtn").onclick = () => {
   toast("Tessere mescolate");
 };
 $("#mascotBtn").onclick = () => {
-  const lvl = currentLevel();
-  const firstMissing = L.slots.find(s => !s.filled);
-  if (L.completed) { speak("Hai già finito questo livello. Bravo!"); setMascot("Livello finito, complimenti!"); return; }
-  if (firstMissing) {
-    speakSequence([{ text: "La prossima sillaba è", group: "ui" }, { text: firstMissing.syllable, group: "syl" }], { rate: 0.85 });
-    setMascot(`Ti serve «${firstMissing.syllable}»? Prova a cercarla.`);
-  }
+  giveHint();
 };
 $("#prevBtn").onclick = () => { if (L.levelIndex > 0) startLevel(L.levelIndex - 1); };
 $("#nextBtn").onclick = () => { if (L.levelIndex < LEVELS.length - 1) startLevel(L.levelIndex + 1); };
@@ -169,7 +162,7 @@ document.addEventListener("keydown", e => {
     if (e.key === "Escape") { stopTyping(true); return; }
     if (e.key === "Backspace") { e.preventDefault(); typeBackspace(); return; }
     if (e.key === "Enter") { e.preventDefault(); if (TYPE.done) advanceTyping(); return; }
-    if (!e.ctrlKey && !e.metaKey && !e.altKey && /^[a-zA-Z '.,!?]$/.test(e.key)) {
+    if (!e.ctrlKey && !e.metaKey && !e.altKey && /^[a-zA-Zàèéìòù'.,!?]$/.test(e.key)) {
       e.preventDefault();
       typeChar(e.key);
       return;
@@ -201,7 +194,6 @@ document.addEventListener("keydown", e => {
   if (L.screen !== "level" || $("#overlay").classList.contains("open")) return;
   if (e.key === "ArrowRight") { if (L.levelIndex < LEVELS.length - 1) startLevel(L.levelIndex + 1); }
   if (e.key === "ArrowLeft") { if (L.levelIndex > 0) startLevel(L.levelIndex - 1); }
-  if (e.key.toLowerCase() === "h") giveHint();
   if (e.key.toLowerCase() === "r") resetLevel();
 });
 

@@ -4,6 +4,18 @@ Tutte le modifiche rilevanti di questo progetto sono documentate in questo file.
 Il formato segue [Keep a Changelog](https://keepachangelog.com/it/1.1.0/) e il progetto
 usa il [Versionamento Semantico](https://semver.org/lang/it/).
 
+## [2.12.6] — 2026-12-01
+
+### Aggiunto
+- Tachitoscopio nella tastiera su schermo: esposizione statica della prossima
+  sillaba per 300 ms, 600 ms, 1 o 2 secondi, oppure senza timer.
+- In modalità «Scrivi», le sillabe si digitano direttamente nelle caselle;
+  quelle corrette vengono rimosse dal vassoio e il livello termina all'ultima.
+
+### Modificato
+- Rimossi la frase-guida e il pulsante suggerimento separato. La mascotte
+  fornisce al massimo un aiuto sulla prossima sillaba.
+
 ## [2.12.5] — 2026-12-01
 
 ### Corretto
