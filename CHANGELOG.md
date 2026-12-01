@@ -4,6 +4,12 @@ Tutte le modifiche rilevanti di questo progetto sono documentate in questo file.
 Il formato segue [Keep a Changelog](https://keepachangelog.com/it/1.1.0/) e il progetto
 usa il [Versionamento Semantico](https://semver.org/lang/it/).
 
+## [2.12.3] — 2026-12-01
+
+### Corretto
+- Lo smoke test acquisisce la dimensione iniziale delle caselle solo dopo la
+  stabilizzazione del layout, evitando misure premature nel runner macOS.
+
 ## [2.12.2] — 2026-12-01
 
 ### Corretto

@@ -64,6 +64,20 @@ app.whenReady().then(async () => {
         requestAnimationFrame(resolve)));
       return settled;
     };
+    const waitForStableSlotSize = async () => {
+      let previous = -1;
+      let stableSamples = 0;
+      return waitFor(() => {
+        const height = Math.round(firstSlot.getBoundingClientRect().height);
+        if (window.__fitPending || height !== previous) {
+          stableSamples = 0;
+          previous = height;
+          return false;
+        }
+        stableSamples++;
+        return stableSamples >= 8;
+      }, 15000, 100);
+    };
 
     out.levels = typeof LEVELS !== 'undefined' ? LEVELS.length : -1;
     out.uniqueSentences = new Set(LEVELS.map(l => l.sentence)).size;
@@ -98,6 +112,7 @@ app.whenReady().then(async () => {
        il posto (priorità alle caselle) */
     out.slotSliders = document.querySelectorAll('input[data-slotzoom]').length;
     const firstSlot = document.querySelector('#slotsWrap .slot');
+    out.slotBaselineSettled = await waitForStableSlotSize();
     out.slotH0 = firstSlot ? Math.round(firstSlot.getBoundingClientRect().height) : 0;
     const stagePrima = document.querySelector('#screen-level .stage');
     out.stageH0 = Math.round(stagePrima.getBoundingClientRect().height);
@@ -486,8 +501,9 @@ app.whenReady().then(async () => {
   expect("livello completabile senza errori", results.completedL1);
   expect("tutte le caselle riempite", results.placedSlots === 8, results.placedSlots);
   expect("slider in ogni esercizio", results.slotSliders === 3, results.slotSliders);
-  expect("fit completato dopo lo slider", results.slotGrowSettled && results.slotRestoreSettled,
-    `${results.slotGrowSettled}/${results.slotRestoreSettled}`);
+  expect("fit completato dopo lo slider",
+    results.slotBaselineSettled && results.slotGrowSettled && results.slotRestoreSettled,
+    `${results.slotBaselineSettled}/${results.slotGrowSettled}/${results.slotRestoreSettled}`);
   expect("lo slider ingrandisce le caselle", results.slotH1 > results.slotH0 + 4, `${results.slotH0}→${results.slotH1}`);
   /* La scena cede spazio alle caselle, ma non deve sparire per soglia fissa:
      il livello scelto dipende dall'ingombro reale (Windows compreso). */
