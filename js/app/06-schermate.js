@@ -10,11 +10,20 @@ function showScreen(name) {
   if (document.body.classList.contains("typing-mode") || document.querySelector(".app.typing-mode")) {
     stopTyping(true);
   }
+  // «Scrivi» resta acceso fra un livello e l'altro (riepilogo compreso) e si spegne lasciando il percorso.
   SCREENS.forEach(s => {
     const node = $("#screen-" + s);
     if (node) node.classList.toggle("active", s === name);
   });
   L.screen = name;
+  if (typeof WRITE !== "undefined" && WRITE.on) {
+    if (["level", "results"].includes(name)) {
+      if (name === "level") resumeWriteMode();
+    } else {
+      WRITE.on = false;
+      syncWriteButton();
+    }
+  }
   // non c'è niente da scorrere: la schermata viene ridimensionata per entrare
   // tutta nella finestra (vedi «Adattamento alla finestra»)
   scheduleFit();

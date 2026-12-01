@@ -10,11 +10,18 @@ const path = require("path");
 
 const errors = [];
 const logs = [];
+let watchdog = null;
 
 app.disableHardwareAcceleration();
 app.commandLine.appendSwitch("mute-audio");
 
 app.whenReady().then(async () => {
+  /* Se il renderer si blocca, il test non deve restare appeso fino al
+     timeout del job CI: si chiude con un errore esplicito. */
+  watchdog = setTimeout(() => {
+    console.error("Smoke test: tempo massimo superato (8 minuti).");
+    app.exit(1);
+  }, 8 * 60 * 1000);
   const win = new BrowserWindow({
     width: 1200,
     height: 900,
@@ -103,6 +110,12 @@ app.whenReady().then(async () => {
     document.getElementById('tachyOpenBtn').click();
     await sleep(100);
     out.tachyOpenedFromHome = document.getElementById('screen-tachy').classList.contains('active');
+    const preset = document.getElementById('tachyPreset');
+    preset.value = 'plain';
+    preset.dispatchEvent(new Event('change', { bubbles: true }));
+    out.tachyPresetSaved = JSON.parse(localStorage.getItem('sillabe.tachitoscopio.settings.v1')).preset === 'plain' &&
+      document.getElementById('tachyPrompt').value === 'off' &&
+      document.getElementById('tachyTiming').value === 'manual';
     document.getElementById('tachyKind').value = 'words';
     document.getElementById('tachyActivity').value = 'recognize';
     document.getElementById('tachyTiming').value = 'manual';
@@ -114,16 +127,26 @@ app.whenReady().then(async () => {
     const tachyTarget = document.getElementById('tachyStimulus').textContent;
     out.tachyManualExposure = !!tachyTarget;
     document.getElementById('tachyContinueBtn').click();
+    document.getElementById('tachyRepeatBtn').click();
+    out.tachyRepeat = document.getElementById('tachyStimulus').textContent === tachyTarget &&
+      document.getElementById('tachyResponse').hidden;
+    document.getElementById('tachyContinueBtn').click();
     const tachyChoice = Array.from(document.querySelectorAll('#tachyResponse .tachy-choice'))
       .find(button => button.textContent === tachyTarget);
     if (tachyChoice) tachyChoice.click();
     await sleep(50);
     out.tachyAnswered = document.getElementById('tachyFeedback').textContent.startsWith('Sì,');
     out.tachyNotInKeyboard = !document.getElementById('tachyBtn');
+    document.getElementById('tachyContinueBtn').click();
+    document.getElementById('tachySkipBtn').click();
     document.getElementById('tachyExitBtn').click();
+    out.tachySummary = document.getElementById('tachySummaryText').textContent.includes('Con aiuto: 1. Prove saltate: 1.');
+    document.getElementById('tachyHomeBtn').click();
+    out.tachyFocusRestored = document.activeElement.id === 'tachyOpenBtn';
     await sleep(80);
 
     // L'attività immagine-parola e il richiamo libero sono autonomi dalla scrittura del livello.
+    document.getElementById('tachyOpenBtn').click();
     document.getElementById('tachyActivity').value = 'picture';
     document.getElementById('tachyStartBtn').click();
     await sleep(80);
@@ -132,26 +155,31 @@ app.whenReady().then(async () => {
     const pictureChoice = Array.from(document.querySelectorAll('#tachyResponse .tachy-choice'))
       .find(button => button.textContent === pictureTarget);
     if (pictureChoice) pictureChoice.click();
-    out.tachyPictureTask = !!pictureChoice && document.getElementById('tachyImage').getAttribute('src').includes('illustrations/');
-    document.getElementById('tachyExitBtn').click();
+    out.tachyPictureTask = !!pictureChoice && document.getElementById('tachyImage').getAttribute('src').includes('illustrations/') &&
+      document.getElementById('tachyImage').alt.length > 10;
+    document.getElementById('tachyHomeBtn').click();
     await sleep(60);
 
+    document.getElementById('tachyOpenBtn').click();
     document.getElementById('tachyActivity').value = 'recall';
-    document.getElementById('tachyTiming').value = 'manual';
+    document.getElementById('tachyTiming').value = '300';
     document.getElementById('tachyStartBtn').click();
     await sleep(60);
     document.getElementById('tachyContinueBtn').click();
-    document.getElementById('tachyContinueBtn').click();
+    out.tachyTimed = await waitFor(() => !!document.getElementById('tachyAnswer')) &&
+      document.getElementById('tachyStimulus').textContent === '';
     const recallInput = document.getElementById('tachyAnswer');
     if (recallInput) {
       recallInput.value = TACHY.items[TACHY.index].target;
       recallInput.closest('form').dispatchEvent(new Event('submit', { bubbles: true, cancelable: true }));
     }
     out.tachyFreeRecall = document.getElementById('tachyFeedback').textContent.startsWith('Sì,');
-    document.getElementById('tachyExitBtn').click();
+    document.getElementById('tachyHomeBtn').click();
     await sleep(60);
 
+    document.getElementById('tachyOpenBtn').click();
     document.getElementById('tachyActivity').value = 'build';
+    document.getElementById('tachyTiming').value = 'manual';
     document.getElementById('tachyStartBtn').click();
     await sleep(60);
     document.getElementById('tachyContinueBtn').click();
@@ -163,18 +191,23 @@ app.whenReady().then(async () => {
       if (piece) piece.click();
     }
     out.tachyBuild = document.getElementById('tachyFeedback').textContent.startsWith('Sì,');
-    document.getElementById('tachyExitBtn').click();
+    document.getElementById('tachyHomeBtn').click();
     await sleep(60);
 
     // Lettere e sillabe usano parole-ancora illustrate, senza cambiare percorso.
     document.getElementById('tachyKind').value = 'syllables';
     document.getElementById('tachyActivity').value = 'recognize';
     tachyActivityChanged();
-    out.tachySyllablesHaveVisualAnchors = tachyDataset('syllables').some(item => item.img && item.anchor);
+    out.tachySyllablesHaveVisualAnchors = tachyDataset('syllables').every(item => item.img &&
+      tachyDataset('words').some(word => word.anchor === item.anchor && word.units.includes(item.target))) &&
+      !tachyDataset('syllables').some(item => item.target === 'p');
     document.getElementById('tachyKind').value = 'letters';
     tachyActivityChanged();
     out.tachyLettersHaveVisualAnchors = tachyDataset('letters').some(item => item.img && item.anchor);
-    document.getElementById('tachyExitBtn').click();
+    document.getElementById('homeSettingsBtn').focus();
+    document.getElementById('homeSettingsBtn').click();
+    document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape' }));
+    out.settingsFocusRestored = document.activeElement.id === 'homeSettingsBtn';
     await sleep(60);
 
     // apri livello 1
@@ -219,10 +252,20 @@ app.whenReady().then(async () => {
     out.slotBack = firstSlot ? Math.round(firstSlot.getBoundingClientRect().height) : 0;
 
     const zoomBeforeTyping = document.querySelector('.app').style.zoom;
-    typingPrepare(typingOptionsForCurrent());
+    document.getElementById('levelKbdBtn').click();
+    out.writeModeOn = document.getElementById('levelKbdBtn').getAttribute('aria-pressed') === 'true' &&
+      document.querySelector('.app').classList.contains('typing-level') &&
+      getComputedStyle(document.getElementById('tilesWrap')).display === 'none';
     out.typingSliderVisible = !!document.querySelector('#screen-level .slotzoom input[data-slotzoom]');
     out.typingKeepsSlotSize = Math.round(firstSlot.getBoundingClientRect().height) === out.slotBack;
     out.typingKeepsAppZoom = document.querySelector('.app').style.zoom === zoomBeforeTyping;
+
+    // La mascotte pronuncia la prossima sillaba e la mostra nella casella vuota.
+    const writeNextSlot = L.slots.find(s => !s.filled);
+    document.getElementById('mascotBtn').click();
+    const writeNextEl = document.querySelector('.slot[data-index="' + writeNextSlot.index + '"]');
+    out.writeHintCopy = writeNextEl.classList.contains('show-copy') &&
+      writeNextEl.dataset.copy === writeNextSlot.syllable;
 
     // In «Scrivi» ogni sillaba si digita direttamente nella casella attiva.
     out.levelWaitsForTyping = !L.completed;
@@ -233,11 +276,18 @@ app.whenReady().then(async () => {
     out.completedL1 = L.completed;
     out.filledSlots = document.querySelectorAll('.slot.filled').length;
     out.placedSlots = document.querySelectorAll('.slot.filled, .slot.prefilled').length;
-    stopTyping(true);
 
-    // livello coordinato 21
+    // livello coordinato 21: «Scrivi» resta acceso passando all'esercizio dopo
     startLevel(20);
     await sleep(150);
+    out.writeModePersists = document.getElementById('levelKbdBtn').getAttribute('aria-pressed') === 'true' &&
+      document.querySelector('.app').classList.contains('typing-level') &&
+      getComputedStyle(document.getElementById('tilesWrap')).display === 'none' &&
+      !L.completed;
+    document.getElementById('levelKbdBtn').click();
+    out.writeModeOff = document.getElementById('levelKbdBtn').getAttribute('aria-pressed') === 'false' &&
+      !document.querySelector('.app').classList.contains('typing-level') &&
+      getComputedStyle(document.getElementById('tilesWrap')).display !== 'none';
     out.connectors = document.querySelectorAll('#slotsWrap .connector').length;
     out.connectorLabelL21 = document.querySelector('#slotsWrap .connector .badge-c')?.textContent || '';
     out.expectedConnectorL21 = LEVELS[20].connector;
@@ -583,6 +633,12 @@ app.whenReady().then(async () => {
   expect("il tachitoscopio si apre dalla home", results.tachyOpenedFromHome);
   expect("si può avviare una sessione autonoma", results.tachySessionStarted);
   expect("l'esposizione manuale resta sotto controllo dell'utente", results.tachyManualExposure);
+  expect("l'esposizione temporizzata lascia la risposta aperta", results.tachyTimed);
+  expect("le configurazioni si salvano localmente", results.tachyPresetSaved);
+  expect("rivedi ripete la prova senza mostrare le scelte", results.tachyRepeat);
+  expect("il riepilogo distingue aiuto e prove saltate", results.tachySummary);
+  expect("ritorno alla home ripristina il focus", results.tachyFocusRestored);
+  expect("chiusura impostazioni ripristina il focus", results.settingsFocusRestored);
   expect("la modalità di riconoscimento registra la risposta", results.tachyAnswered);
   expect("il tachitoscopio non è incorporato nella tastiera", results.tachyNotInKeyboard);
   expect("l'immagine-parola è una modalità di esercizio autonoma", results.tachyPictureTask);
@@ -606,6 +662,10 @@ app.whenReady().then(async () => {
     results.slotBaselineSettled && results.slotGrowSettled && results.slotRestoreSettled,
     `${results.slotBaselineSettled}/${results.slotGrowSettled}/${results.slotRestoreSettled}`);
   expect("slider disponibile in modalità scrittura", results.typingSliderVisible, results.typingSliderVisible);
+  expect("«Scrivi» resta premuto e nasconde le tessere", results.writeModeOn, results.writeModeOn);
+  expect("la mascotte mostra la sillaba da ricopiare", results.writeHintCopy, results.writeHintCopy);
+  expect("«Scrivi» resta acceso al livello successivo", results.writeModePersists, results.writeModePersists);
+  expect("«Scrivi» si spegne e riporta le tessere", results.writeModeOff, results.writeModeOff);
   expect("modalità scrittura non ridimensiona caselle e interfaccia",
     results.typingKeepsSlotSize && results.typingKeepsAppZoom,
     `${results.typingKeepsSlotSize}/${results.typingKeepsAppZoom}`);
@@ -745,8 +805,10 @@ app.whenReady().then(async () => {
 
   const ok = failed === 0 && errors.length === 0;
   console.log(`\n${ok ? "✔ SMOKE TEST SUPERATO" : "✖ SMOKE TEST FALLITO"} (${failed} controlli falliti, ${errors.length} errori console)`);
+  clearTimeout(watchdog);
   app.exit(ok ? 0 : 1);
 }).catch(err => {
   console.error("Errore nel test:", err);
+  clearTimeout(watchdog);
   app.exit(1);
 });

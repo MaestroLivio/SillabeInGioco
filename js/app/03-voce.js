@@ -191,10 +191,12 @@ function speak(text, opts = {}) {
   const ready = (audioManifestPromise && audioIndex === null) ? audioManifestPromise : Promise.resolve(audioIndex);
 
   ready.then(() => {
+    if (opts.isCurrent && !opts.isCurrent()) return;
     const file = audioFileFor(text, opts.group);
     if (!file) { speakSynth(opts.fallbackText || text, opts); return; }
     if (!opts.queue) stopAudio();
     playClip(file).then(ok => {
+      if (opts.isCurrent && !opts.isCurrent()) return;
       if (!ok) { speakSynth(opts.fallbackText || text, opts); return; }
       if (opts.onend) opts.onend();
     });

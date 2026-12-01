@@ -24,14 +24,19 @@ sostituiscono una tabella o un sistema comunicativo personalizzato.
 
 ## Struttura dell'attività
 
-1. L'adulto o il bambino sceglie il tipo di stimolo e l'attività.
+1. L'adulto o il bambino sceglie il tipo di stimolo e l'attività. Tre
+   configurazioni iniziali («Lessico illustrato», «Riconoscimento senza
+   immagine», «Lettere e sillabe») restano salvate sul dispositivo e si possono
+   sempre modificare o ripristinare.
 2. Un prompt statico orienta l'attenzione; si può scegliere se l'immagine
    associata appare prima, dopo, resta visibile o non viene mostrata.
 3. Lo stimolo compare per 300 ms, 600 ms, 1 o 2 secondi, oppure resta visibile
-   finché l'utente non decide di proseguire.
+   finché l'utente non decide di proseguire. L'esposizione manuale è
+   l'impostazione iniziale.
 4. La risposta non ha un timer. Si può rivedere lo stimolo, ascoltare la parola,
-   riprovare o interrompere la sessione.
-5. Il riepilogo è descrittivo e non diagnostico; non misura velocità di lettura.
+   saltare la prova, riprovare o terminare la sessione.
+5. Il riepilogo è descrittivo e non diagnostico; distingue risposte autonome,
+   con aiuto, dopo un nuovo tentativo e prove saltate, senza misurare la velocità.
 
 Non ci sono lampeggi, maschere animate, penalità per la lentezza o incremento
 automatico della velocità. La velocità modifica solo il tempo di esposizione,
@@ -74,7 +79,9 @@ efficacia didattica servono revisione di docenti/specialisti e prove con utenti.
 ## Prossimi passi per la validazione
 
 - Ampliare e revisionare il lessico, verificando familiarità, lunghezza,
-  complessità ortografica e qualità delle immagini.
+  complessità ortografica e qualità delle immagini. La revisione del modello LLM
+  è in [REVISIONE_DIDATTICA.md](REVISIONE_DIDATTICA.md): dichiara che il
+  repertorio delle lettere è ancora parziale e che C e G coprono solo i suoni duri.
 - Consentire agli insegnanti di comporre insiemi mirati di lettere, sillabe e
   parole e di stabilire quando usare o sfumare il prompt.
 - Verificare i prompt con persone che usano CAA: significato univoco,

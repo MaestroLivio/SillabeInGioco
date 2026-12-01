@@ -793,6 +793,26 @@ body.theme-night .tl-feedback.bad{color:#f3a19c}
 .typing-mode:not(.typing-level) .bottombar{display:none!important}
 /* Spazio per la tastiera flottante, così non copre le caselle da riempire */
 .app.typing-mode:not(.typing-level) .screen.active{padding-bottom:var(--osk-h,0px)}
+/* «Scrivi» è un interruttore: il pulsante resta premuto finché la modalità
+   è attiva. In quel momento le tessere spariscono e la sillaba si compone
+   solo con la tastiera. */
+.tool[aria-pressed="true"]{
+  background:linear-gradient(180deg,#fff4d6,#ffe7ac);
+  border-color:var(--orange);
+  box-shadow:inset 0 1px 0 #fff,0 0 0 2px rgba(245,154,42,.22)
+}
+.tool[aria-pressed="true"] .tl{color:var(--orange-d)}
+.app.typing-level #tilesWrap{display:none!important}
+/* Sillaba-fantasma da ricopiare: appare nella casella vuota quando si chiede
+   aiuto e scompare alla prima lettera digitata. */
+.slot.show-copy{border-color:var(--orange);border-style:dashed;background:#fffaf0}
+.slot.show-copy:not(.filled):not(.prefilled)::before{
+  content:attr(data-copy);inset:0;border:0;
+  display:flex;align-items:center;justify-content:center;
+  color:#a9823c;font-weight:700;letter-spacing:.02em
+}
+body.theme-night .slot.show-copy{background:#3a3222;border-color:var(--orange)}
+body.theme-night .slot.show-copy:not(.filled):not(.prefilled)::before{color:#f0c77a}
 /* Nei livelli «Scrivi» non cambia l'impaginazione: appare solo la tastiera. */
 .app.typing-level #typelab{display:none!important}
 

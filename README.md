@@ -34,8 +34,9 @@ esercizi, schede stampabili e trofei.
 - Tre modalità d'ingresso alla tessera: **drag & drop** (mouse, dito, penna), **tap su tessera + tap sulla casella**, **tastiera** (Invio/Spazio).
 - **Un'illustrazione originale per ognuna delle 40 frasi e per ognuna delle 20 parole**: scene vettoriali da libro illustrato (personaggi, animali, arredi, paesaggi) in 1280×720, senza alcun testo dentro il disegno.
 - **Quattro storie illustrate**, una per ciascun percorso delle frasi: tre scene, completamento di una frase e riordino di parole intere, con lessico del livello.
-- **Scrittura sillaba per sillaba**: ⌨️ apre la tastiera in qualsiasi livello. In «Scrivi», le lettere entrano direttamente nella casella attiva; ogni sillaba corretta riempie la casella e scompare dal vassoio. Il livello si completa all'ultima sillaba.
+- **Scrittura sillaba per sillaba**: ⌨️ «Scrivi» è un interruttore che resta acceso fra un livello e l’altro. Mentre è attivo le tessere spariscono e si scrive solo con la tastiera visiva o fisica; la mascotte pronuncia la prossima sillaba e la mostra nella casella vuota da ricopiare. Spegnendolo tornano le tessere da trascinare.
 - **Tachitoscopio**, sezione autonoma dalla home: attività di riconoscimento, richiamo scritto, associazione immagine-parola e ricostruzione; allena parole, sillabe e lettere nel contesto di parole-immagine.
+- Tre configurazioni iniziali salvate sul dispositivo (lessico illustrato, riconoscimento senza immagine, lettere e sillabe), scelta del repertorio di parole e riepilogo che distingue risposte autonome, con aiuto, dopo un nuovo tentativo e prove saltate.
 - Prompt visivi configurabili, illustrazione associata prima/dopo/sempre oppure disattivata, audio facoltativo e esposizione regolabile o manuale. Nessun lampeggio o conto alla rovescia animato; la risposta non è a tempo.
 - La TV degli esercizi è **il 40% più grande** e si adatta alla finestra e alla dimensione scelta per le caselle.
 - Tessere **distrattore** sempre presenti, rimescolabili con un tocco.

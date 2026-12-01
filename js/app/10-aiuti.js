@@ -9,6 +9,20 @@ function giveHint() {
   if (!slot) return;
   L.hints++;
   const slotEl = document.querySelector(`.slot[data-index="${slot.index}"]`);
+  if (levelWriteLocked()) {
+    /* In «Scrivi» non ci sono tessere da indicare: la sillaba da ricopiare
+       compare nella casella vuota e viene pronunciata. */
+    if (slotEl) {
+      slotEl.classList.add("target");
+      setTimeout(() => slotEl.classList.remove("target"), 2600);
+      if (!slot.typed) showSlotCopy(slotEl, slot.syllable);
+    }
+    fx("hint");
+    speak(slot.syllable, { group: "syl", rate: Math.max(0.6, settings.rate - 0.25) });
+    setMascot(`La prossima sillaba è «${slot.syllable}». Copiala nella casella.`);
+    announce(`Suggerimento: copia la sillaba ${slot.syllable}.`);
+    return;
+  }
   const tileEl = Array.from(document.querySelectorAll(".tile")).find(t => t.textContent === slot.syllable);
   if (slotEl) {
     slotEl.classList.add("target");
@@ -27,9 +41,10 @@ function giveHint() {
 
 function resetLevel() {
   buildLevel();
+  resumeWriteMode();
   toast("Livello ricominciato da capo");
   announce("Livello azzerato.");
-  if (settings.autoRead) setTimeout(() => speakSentence(currentLevel()), 300);
+  if (settings.autoRead && !WRITE.on) setTimeout(() => speakSentence(currentLevel()), 300);
 }
 
 function finishLevel() {

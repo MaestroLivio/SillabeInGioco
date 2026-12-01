@@ -2,7 +2,7 @@
 <html lang="it">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, minimum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="format-detection" content="telephone=no">
 <meta name="theme-color" content="#3f8ee6">
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' data:; style-src 'self' 'unsafe-inline'; script-src 'self' 'unsafe-inline'; media-src 'self' data: blob:; connect-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
@@ -144,6 +144,14 @@
         </div>
       </div>
       <div class="tachy-fields">
+        <label class="tachy-field">Configurazione iniziale
+          <select id="tachyPreset">
+            <option value="">Personalizzata</option>
+            <option value="lexicon">Lessico illustrato</option>
+            <option value="plain">Riconoscimento senza immagine</option>
+            <option value="sounds">Lettere e sillabe</option>
+          </select>
+        </label>
         <label class="tachy-field">Che cosa vuoi allenare?
           <select id="tachyKind">
             <option value="words">Parole</option>
@@ -170,10 +178,10 @@
         <label class="tachy-field">Tempo di esposizione
           <select id="tachyTiming">
             <option value="300">300 millisecondi</option>
-            <option value="600" selected>600 millisecondi</option>
+            <option value="600">600 millisecondi</option>
             <option value="1000">1 secondo</option>
             <option value="2000">2 secondi</option>
-            <option value="manual">Decido io quando continuare</option>
+            <option value="manual" selected>Decido io quando continuare</option>
           </select>
         </label>
         <label class="tachy-field">Prompt visivo
@@ -191,16 +199,24 @@
             <option value="20">20 prove</option>
           </select>
         </label>
+        <label class="tachy-field">Repertorio delle parole
+          <select id="tachyWordSet">
+            <option value="all">Tutte le parole</option>
+            <option value="simple">Parole brevi e regolari</option>
+            <option value="complex">Parole con gruppi ortografici o più sillabe</option>
+          </select>
+        </label>
         <label class="tachy-check"><input id="tachyAudio" type="checkbox" checked> <span>Voce facoltativa: ascolta lo stimolo</span></label>
       </div>
       <p class="tachy-note" id="tachyActivityNote" role="status">La parola appare brevemente, poi la riconosci fra alcune scelte.</p>
       <p class="tachy-safety">Nessun lampeggio. Il tempo riguarda solo l’esposizione: per rispondere puoi prenderti tutto il tempo che vuoi.</p>
       <button class="btn primary tachy-start" id="tachyStartBtn">▶ Inizia il percorso</button>
+      <button class="btn ghost" id="tachyDefaultsBtn">Ripristina impostazioni iniziali</button>
     </section>
     <section class="tachy-session card" id="tachySession" hidden aria-labelledby="tachySessionHeading">
       <div class="tachy-session-head">
         <div><h2 id="tachySessionHeading">Pronti a guardare?</h2><p id="tachyProgress">Prova 1 di 10</p></div>
-        <button class="btn ghost small" id="tachyExitBtn">Esci dall’attività</button>
+        <button class="btn ghost small" id="tachyExitBtn">Termina</button>
       </div>
       <div class="tachy-prompt" id="tachyPromptCard" aria-live="polite">
         <span class="tachy-prompt-symbol" id="tachyPromptSymbol" aria-hidden="true">👀</span>
@@ -216,11 +232,12 @@
       <div class="tachy-feedback" id="tachyFeedback" role="status" aria-live="polite"></div>
       <div class="tachy-controls">
         <button class="btn ghost" id="tachyRepeatBtn">↻ Rivedi</button>
+        <button class="btn ghost" id="tachySkipBtn">Salta la prova</button>
         <button class="btn primary" id="tachyContinueBtn">Mostra lo stimolo</button>
       </div>
     </section>
     <section class="tachy-summary card" id="tachySummary" hidden aria-labelledby="tachySummaryTitle">
-      <h2 id="tachySummaryTitle">Percorso completato</h2>
+      <h2 id="tachySummaryTitle" tabindex="-1">Riepilogo dell’attività</h2>
       <p id="tachySummaryText"></p>
       <button class="btn primary" id="tachyAgainBtn">Fai un altro percorso</button>
     </section>
@@ -288,7 +305,7 @@
         <span class="mtext"><b>Orsetto Lino</b><span id="mascotText">Tocca una tessera per ascoltarla</span></span>
       </button>
       <div class="toolrow">
-        <button class="tool" id="levelKbdBtn" aria-label="Scrivi la frase con la tastiera"><span class="ti">⌨️</span><span class="tl">SCRIVI</span></button>
+        <button class="tool" id="levelKbdBtn" aria-pressed="false" aria-label="Scrivi la frase con la tastiera"><span class="ti">⌨️</span><span class="tl">SCRIVI</span></button>
         <button class="tool" id="exercisesBtn" aria-label="Esercizi"><span class="ti">🧰</span><span class="tl">ESERCIZI</span></button>
         <button class="tool" id="printBtn" aria-label="Stampa la scheda"><span class="ti">🖨️</span><span class="tl">STAMPA</span></button>
         <button class="tool" id="resetBtn" aria-label="Rifai il livello"><span class="ti">🔄</span><span class="tl">RIFAI</span></button>

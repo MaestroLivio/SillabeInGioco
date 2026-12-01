@@ -4,6 +4,43 @@ Tutte le modifiche rilevanti di questo progetto sono documentate in questo file.
 Il formato segue [Keep a Changelog](https://keepachangelog.com/it/1.1.0/) e il progetto
 usa il [Versionamento Semantico](https://semver.org/lang/it/).
 
+## [2.13.0] — 2026-12-01
+
+### Aggiunto
+- Configurazioni iniziali del Tachitoscopio: «Lessico illustrato», «Riconoscimento
+  senza immagine» e «Lettere e sillabe», salvate sul dispositivo e ripristinabili.
+- Scelta del repertorio di parole (tutte, brevi e regolari, con gruppi ortografici
+  o più sillabe) e riepilogo che distingue risposte autonome, con aiuto, dopo un
+  nuovo tentativo e prove saltate, senza punteggi di velocità.
+- Comandi «Rivedi», «Salta la prova» e «Termina» nel Tachitoscopio; l’esposizione
+  manuale è l’impostazione iniziale e la risposta non ha scadenza.
+- In «Scrivi» la modalità è un interruttore: resta accesa fra un livello e
+  l’altro finché non la si spegne. Mentre è accesa le tessere spariscono e le
+  sillabe si compongono solo con la tastiera visiva o fisica.
+- La mascotte, in modalità «Scrivi», pronuncia la prossima sillaba e la mostra
+  nella casella vuota corrispondente come modello da ricopiare.
+
+### Modificato
+- Prompt e immagini del Tachitoscopio: descrizioni alternative specifiche,
+  immagine nascosta quando non serve, nessun testo che anticipi la soluzione
+  nell’attività immagine → parola.
+- Dataset di sillabe e lettere ancorato alle parole illustrate; i distrattori
+  hanno lunghezza simile al bersaglio.
+- Il focus torna al comando di apertura dopo un dialogo, al ritorno dalla
+  sezione Tachitoscopio e al termine della sessione.
+- Riattivato lo zoom del browser rimuovendo il blocco del viewport.
+
+### Corretto
+- Timer e voce interrotti quando si termina o si salta una prova del
+  Tachitoscopio, senza audio residuo al cambio di schermata.
+- Il riepilogo non somma più le prove saltate come risposte corrette.
+- La chiusura dei dialoghi con Esc e la navigazione da tastiera non escono più
+  dal pannello aperto.
+
+### Documentazione
+- Aggiunti il piano per la prossima versione e la revisione didattica dei
+  repertori, con criteri di accettazione e limiti delle evidenze.
+
 ## [2.12.7] — 2026-12-01
 
 ### Aggiunto

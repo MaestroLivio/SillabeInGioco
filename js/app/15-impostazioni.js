@@ -3,7 +3,9 @@
 /* ------------------------------------------------------------------
    15. IMPOSTAZIONI E AIUTO (sheet)
    ------------------------------------------------------------------ */
+let sheetTrigger = null;
 function openSheet(title, html, opts) {
+  if (!$("#overlay").classList.contains("open")) sheetTrigger = document.activeElement;
   const sheet = document.querySelector("#overlay .sheet");
   if (sheet) sheet.classList.toggle("wide", !!(opts && opts.wide));
   $("#overlayTitle").textContent = title;
@@ -12,7 +14,11 @@ function openSheet(title, html, opts) {
   fitSheet();
   $("#overlayClose").focus();
 }
-function closeSheet() { $("#overlay").classList.remove("open"); }
+function closeSheet() {
+  $("#overlay").classList.remove("open");
+  sheetTrigger?.focus();
+  sheetTrigger = null;
+}
 
 function applySettings() {
   document.documentElement.style.setProperty("--font-scale", settings.fontScale);

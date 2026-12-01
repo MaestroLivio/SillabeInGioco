@@ -10,7 +10,7 @@ function startLevel(index) {
   saveJSON(STORE_KEY, progress);
   buildLevel();
   showScreen("level");
-  if (settings.autoRead) setTimeout(() => speakSentence(currentLevel()), 420);
+  if (settings.autoRead && !WRITE.on) setTimeout(() => speakSentence(currentLevel()), 420);
 }
 
 function currentLevel() { return LEVELS[L.levelIndex]; }
@@ -1326,6 +1326,77 @@ const TYPE = {
   onDone: null         // richiamata per le aree senza registro (viaggio)
 };
 
+/* «SCRIVI» nei livelli è un interruttore: resta acceso finché non lo si
+   spegne, anche passando al livello successivo. Mentre è acceso le tessere
+   spariscono e le sillabe si compongono solo con la tastiera (visiva o
+   fisica); la mascotte mostra la prossima sillaba da ricopiare. */
+const WRITE = { on: false };
+
+function levelWriteLocked() {
+  return WRITE.on && L.screen === "level";
+}
+
+function syncWriteButton() {
+  const btn = $("#levelKbdBtn");
+  if (!btn) return;
+  btn.classList.toggle("active", WRITE.on);
+  btn.setAttribute("aria-pressed", WRITE.on ? "true" : "false");
+  btn.setAttribute("aria-label", WRITE.on
+    ? "Disattiva la scrittura con la tastiera"
+    : "Scrivi la frase con la tastiera");
+}
+
+function showSlotCopy(slotEl, text) {
+  if (!slotEl || !text) return;
+  slotEl.dataset.copy = text;
+  slotEl.classList.add("show-copy");
+  slotEl.setAttribute("aria-label", `Copia la sillaba ${text}`);
+}
+
+function clearSlotCopy(slotEl) {
+  if (!slotEl) return;
+  slotEl.classList.remove("show-copy");
+  delete slotEl.dataset.copy;
+}
+
+/** Accende «Scrivi» e prepara la digitazione del livello in corso. */
+function enterWriteMode() {
+  if (L.screen !== "level") return;
+  WRITE.on = true;
+  syncWriteButton();
+  L.selectedTile = null;
+  $$(".tile.selected").forEach(n => n.classList.remove("selected"));
+  const opts = typingOptionsForCurrent();
+  if (!opts) {
+    WRITE.on = false;
+    syncWriteButton();
+    return;
+  }
+  typingPrepare(opts);
+  setMascot("Modalità scrivi: componi le sillabe con la tastiera. Tocca l'orso per la prossima sillaba.");
+  announce("Modalità scrivi attiva. Le tessere sono nascoste: usa la tastiera.");
+}
+
+/** Spegne «Scrivi» e riporta le tessere da trascinare. */
+function exitWriteMode() {
+  WRITE.on = false;
+  syncWriteButton();
+  stopTyping(true);
+  if (L.screen === "level") {
+    $$(".slot.show-copy").forEach(clearSlotCopy);
+    renderTiles();
+    setMascot("Ora puoi spostare le tessere nelle caselle.");
+    announce("Modalità scrivi disattivata. Le tessere sono di nuovo disponibili.");
+  }
+}
+
+/** Dopo un cambio di livello, se «Scrivi» è acceso si riprende da lì. */
+function resumeWriteMode() {
+  if (!WRITE.on || L.screen !== "level") return;
+  const opts = typingOptionsForCurrent();
+  if (opts) typingPrepare(opts);
+}
+
 /* ===== Tastiera flottante ===== */
 const OSK_KEY = "sillabe.osk.v1";
 const OSK = { open: false, min: false, left: null, top: null, drag: null };
@@ -1576,6 +1647,11 @@ function typingPrepare(opts) {
     app.classList.toggle("typing-level", area === "level");
   }
   lab.hidden = false;
+  if (area === "level") {
+    $$(".slot.show-copy").forEach(node => node.classList.remove("show-copy"));
+    L.selectedTile = null;
+    $$(".tile.selected").forEach(n => n.classList.remove("selected"));
+  }
 
   $("#tlWord").textContent = TYPE.target;
   $("#tlSub").textContent = area === "level" ? "Scrivi tutta la frase" : "Scrivi quello che hai composto";
@@ -1675,12 +1751,14 @@ function typeLevelSyllable(ch) {
     slot.typed = "";
     slotEl.textContent = "";
     slotEl.classList.remove("typing-current");
+    if (slotEl.dataset.copy) slotEl.classList.add("show-copy");
     setMascot("Questa lettera non continua la sillaba. Riprova.");
     announce("Lettera non corretta. Riprova la sillaba.");
     return true;
   }
   slot.typed = next;
   slotEl.textContent = next;
+  slotEl.classList.remove("show-copy");
   slotEl.classList.add("typing-current");
   slotEl.setAttribute("aria-label", `Scrivi la sillaba ${slot.pos + 1}: ${next}`);
   fx("click");
@@ -1708,7 +1786,10 @@ function typeBackspace() {
     if (slotEl) {
       slotEl.textContent = slot.typed;
       slotEl.setAttribute("aria-label", `Scrivi la sillaba ${slot.pos + 1}: ${slot.typed || "vuota"}`);
-      if (!slot.typed) slotEl.classList.remove("typing-current");
+      if (!slot.typed) {
+        slotEl.classList.remove("typing-current");
+        if (slotEl.dataset.copy) slotEl.classList.add("show-copy");
+      }
     }
     return;
   }
@@ -1728,6 +1809,7 @@ function clearTyped() {
     if (slotEl) {
       slotEl.textContent = "";
       slotEl.classList.remove("typing-current");
+      if (slotEl.dataset.copy) slotEl.classList.add("show-copy");
       slotEl.setAttribute("aria-label", `Casella ${slot.pos + 1}, vuota`);
     }
     return;
@@ -1962,7 +2044,11 @@ function initTypingControls() {
   };
   bind("#wordsKbdBtn", () => { fx("click"); openTypingOrKeyboard(); });
   bind("#syllKbdBtn", () => { fx("click"); openTypingOrKeyboard(); });
-  bind("#levelKbdBtn", () => { fx("click"); openTypingOrKeyboard(); });
+  bind("#levelKbdBtn", () => {
+    fx("click");
+    if (WRITE.on) exitWriteMode();
+    else enterWriteMode();
+  });
   bind("#tlListen", () => {
     if (!TYPE.active) return;
     speak(TYPE.target, {
@@ -1977,11 +2063,12 @@ function initTypingControls() {
     stopTyping(true);
     toast("Puoi scrivere la parola quando vuoi 🙂");
   });
+  syncWriteButton();
   window.addEventListener("resize", () => { if (OSK.open) { clampOsk(); refreshOskReserve(); } });
 }
 
 function onTileClick(tile, t) {
-  if (L.completed) return;
+  if (L.completed || levelWriteLocked()) return;
   fx("click");
   speak(t.text, { group: "syl", rate: Math.max(0.6, settings.rate - 0.2) });
   if (tile.classList.contains("selected")) {
@@ -1997,6 +2084,10 @@ function onTileClick(tile, t) {
 }
 
 function onSlotClick(slot) {
+  if (levelWriteLocked()) {
+    setMascot("In modalità scrivi usa la tastiera: tocca l'orso per copiare la sillaba.");
+    return;
+  }
   if (L.completed || !L.selectedTile) {
     if (!L.selectedTile && !slot.classList.contains("prefilled")) {
       setMascot("Prima scegli una tessera, poi tocca la casella.");
@@ -2022,6 +2113,7 @@ let drag = null;
  */
 function startDrag(e, tile, data, area) {
   const scope = area || "level";
+  if (scope === "level" && levelWriteLocked()) return;
   const done = scope === "words" ? W.completed : L.completed;
   if (done) return;
   if (e.pointerType === "mouse" && e.button !== 0) return;
@@ -2107,6 +2199,7 @@ function onDragEnd(e) {
 
 /* --- collocazione e verifica --- */
 function tryPlace(tileEl, data, slotEl) {
+  if (levelWriteLocked()) return;
   if (!slotEl || slotEl.disabled || L.completed) return;
   const idx = Number(slotEl.dataset.index);
   const slot = L.slots[idx];
@@ -2133,6 +2226,8 @@ function tryPlace(tileEl, data, slotEl) {
 
 function placeSyllable(slotEl, slot, data) {
   slotEl.textContent = slot.syllable;
+  slotEl.classList.remove("show-copy");
+  delete slotEl.dataset.copy;
   slotEl.classList.add("filled");
   microBurst(slotEl);
   slotEl.setAttribute("aria-label", `Casella ${slot.pos + 1}: ${slot.syllable}`);

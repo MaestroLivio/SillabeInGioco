@@ -1,7 +1,7 @@
 # Informativa sulla privacy · Sillabe in Gioco
 
-**Ultimo aggiornamento:** 26 ottobre 2026
-**Versione applicazione:** 2.2.6
+**Ultimo aggiornamento:** 1 dicembre 2026
+**Versione applicazione:** 2.13.0
 **Titolare:** Livio Luppino
 
 ## In sintesi
@@ -49,7 +49,8 @@ L'app salva **solo sul dispositivo** due categorie di informazioni:
 | Dato | Dove | Perché | Chi può vederlo |
 |---|---|---|---|
 | Progressi di gioco (livelli completati, stelle, errori, tempi, trofei) | `localStorage` del browser o cartella dati dell'app | Mostrare avanzamento, statistiche e trofei | Solo chi usa quel dispositivo |
-| Impostazioni (dimensione testo, velocità e volume voce, tema, suoni, maiuscolo, lettura parole, esercizio scelto) | `localStorage` del browser o cartella dati dell'app | Ricordare le preferenze di accessibilità | Solo chi usa quel dispositivo |
+| Impostazioni (dimensione testo, velocità e volume voce, tema, suoni, maiuscolo, lettura parole, esercizio scelto, configurazione del Tachitoscopio) | `localStorage` del browser o cartella dati dell'app | Ricordare le preferenze di accessibilità | Solo chi usa quel dispositivo |
+| Progressi del Tachitoscopio (sessioni, prove, risposte autonome, miglior risultato descrittivo) | `localStorage` del browser o cartella dati dell'app | Mostrare un riepilogo non diagnostico e conservare le impostazioni scelte | Solo chi usa quel dispositivo |
 | Profili del «Viaggio delle sillabe», progressi per competenza, percorsi personalizzati, immagini/audio aggiunti dal docente | `localStorage` del browser o cartella dati dell'app | Conservare il percorso individuale e i materiali caricati | Solo chi usa quel dispositivo |
 
 Non vengono salvati nomi, età, email, indirizzi, foto, testi digitati liberamente né
@@ -69,8 +70,8 @@ identificatori del dispositivo. Non esiste alcun campo che raccolga dati del bam
 ## Voce e audio
 
 La lettura ad alta voce usa **file audio preregistrati**, inclusi nel pacchetto
-dell'applicazione: 182 sillabe e lettere, 40 frasi, 163 parole e le battute dell'interfaccia
-(424 clip in tutto).
+dell'applicazione: 380 fra sillabe e suoni, 40 frasi, 677 parole, 109 frasi del
+viaggio e 30 battute dell'interfaccia (1.236 clip in tutto).
 Sono file statici, letti da disco o dal service worker: nessun testo viene inviato a
 un motore di sintesi e nessun dato esce dal dispositivo.
 

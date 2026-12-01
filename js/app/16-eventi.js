@@ -157,9 +157,27 @@ document.addEventListener("pointerdown", e => {
 });
 
 document.addEventListener("keydown", e => {
+  if ($("#overlay").classList.contains("open")) {
+    if (e.key === "Escape") { e.preventDefault(); closeSheet(); }
+    if (e.key === "Tab") {
+      const controls = $$("#overlay button, #overlay input, #overlay select, #overlay textarea, #overlay a[href]")
+        .filter(control => !control.disabled && control.tabIndex >= 0 && control.getClientRects().length);
+      const first = controls[0];
+      const last = controls.at(-1);
+      if (first && (e.shiftKey ? document.activeElement === first : document.activeElement === last)) {
+        e.preventDefault();
+        (e.shiftKey ? last : first).focus();
+      }
+    }
+    return;
+  }
   /* durante l'esercizio di scrittura la tastiera fisica scrive la parola */
   if (TYPE.active) {
-    if (e.key === "Escape") { stopTyping(true); return; }
+    if (e.key === "Escape") {
+      if (typeof WRITE !== "undefined" && WRITE.on && L.screen === "level") exitWriteMode();
+      else stopTyping(true);
+      return;
+    }
     if (e.key === "Backspace") { e.preventDefault(); typeBackspace(); return; }
     if (e.key === "Enter") { e.preventDefault(); if (TYPE.done) advanceTyping(); return; }
     if (!e.ctrlKey && !e.metaKey && !e.altKey && /^[a-zA-Zàèéìòù'.,!?]$/.test(e.key)) {
@@ -170,7 +188,7 @@ document.addEventListener("keydown", e => {
     return;
   }
   if (e.key === "Escape") {
-    if ($("#overlay").classList.contains("open")) { closeSheet(); return; }
+    if (L.screen === "tachy") { tachyGoHome(); return; }
     if (L.screen === "level" || L.screen === "words" || L.screen === "syll") { switchScreenCleanup(); showScreen("home"); }
     return;
   }

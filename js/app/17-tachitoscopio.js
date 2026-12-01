@@ -4,10 +4,57 @@
    17. TACHITOSCOPIO — percorso autonomo di attenzione visiva e lessico
    ------------------------------------------------------------------ */
 const TACHY_PROGRESS_KEY = "sillabe.tachitoscopio.v1";
+const TACHY_SETTINGS_KEY = "sillabe.tachitoscopio.settings.v1";
+const TACHY_DEFAULTS = {
+  kind: "words", activity: "recognize", timing: "manual", prompt: "after",
+  cue: "focus", count: "10", wordSet: "all", audio: true, preset: ""
+};
+const TACHY_PRESETS = {
+  lexicon: { activity: "picture", wordSet: "simple" },
+  plain: { prompt: "off", audio: false },
+  sounds: { kind: "syllables", prompt: "before" }
+};
+const TACHY_FIELDS = {
+  kind: "#tachyKind", activity: "#tachyActivity", timing: "#tachyTiming",
+  prompt: "#tachyPrompt", cue: "#tachyCue", count: "#tachyCount",
+  wordSet: "#tachyWordSet", preset: "#tachyPreset"
+};
+const TACHY_SHORT_WORDS = {
+  ape: ["a", "pe"], mela: ["me", "la"], sole: ["so", "le"], luna: ["lu", "na"],
+  pane: ["pa", "ne"], casa: ["ca", "sa"], dado: ["da", "do"], faro: ["fa", "ro"]
+};
+const TACHY_PICTURE_DESCRIPTIONS = {
+  ape: "Insetto giallo a strisce nere con le ali, sopra i fiori.",
+  mela: "Frutto rosso rotondo con un picciolo e una foglia.",
+  sole: "Disco luminoso giallo con raggi, in cielo.",
+  luna: "Disco chiaro con crateri nel cielo notturno.",
+  pane: "Pagnotta dorata con tagli sulla crosta, sul tavolo.",
+  casa: "Edificio con tetto rosso, porta e finestre.",
+  dado: "Piccolo cubo bianco con pallini rossi sulle facce.",
+  faro: "Torre a strisce sulla costa che illumina il mare.",
+  gatto: "Felino arancione con baffi e coda, seduto sul prato.",
+  cane: "Animale domestico marrone con orecchie pendenti, vicino a un osso.",
+  pesce: "Animale arancione con pinne che nuota sott’acqua.",
+  rana: "Anfibio verde con grandi occhi, sulla superficie dello stagno.",
+  topo: "Piccolo roditore grigio con orecchie tonde, vicino al formaggio.",
+  fiore: "Corolla rosa con centro giallo su uno stelo verde.",
+  palla: "Giocattolo sferico rosso, arancione e giallo sul prato.",
+  treno: "Locomotiva rossa che traina un vagone verde sui binari.",
+  nave: "Imbarcazione con due vele sul mare.",
+  libro: "Pagine rilegate e aperte sul pavimento, vicino a uno scaffale.",
+  ombrello: "Cupola rossa con manico che ripara dalla pioggia.",
+  campana: "Oggetto dorato appeso, con batacchio, che oscilla per suonare."
+};
 const TACHY = {
   items: [],
   index: 0,
   correct: 0,
+  assisted: 0,
+  assistedFirstTry: 0,
+  retried: 0,
+  skipped: 0,
+  helped: false,
+  audioRequest: 0,
   answered: false,
   exposed: false,
   mistakes: 0,
@@ -16,11 +63,9 @@ const TACHY = {
   selected: []
 };
 
-function tachyIllustration(item) {
-  const image = $("#tachyImage");
-  if (!image || !item || !item.img) return;
+function tachyIllustration(item, image = $("#tachyImage")) {
   image.src = `illustrations/${String(item.img).padStart(2, "0")}.png`;
-  image.alt = `Immagine associata a ${item.anchor || item.target}`;
+  image.alt = TACHY_PICTURE_DESCRIPTIONS[item.anchor];
   image.hidden = false;
 }
 
@@ -28,14 +73,14 @@ function tachyDataset(kind) {
   if (kind === "words") {
     return WORDS.map(w => ({
       target: w.word.toLowerCase(), anchor: w.word.toLowerCase(), img: w.img,
-      units: w.units.slice(), type: "word"
+      units: TACHY_SHORT_WORDS[w.word] || w.units, type: "word",
+      wordSet: /^(gatto|pesce|fiore|palla|treno|libro|ombrello|campana)$/.test(w.word) ? "complex" : "simple"
     }));
   }
   if (kind === "syllables") {
     const seen = new Set();
-    return WORDS.flatMap(w => w.units.map(unit => ({
-      target: unit.toLowerCase(), anchor: w.word.toLowerCase(), img: w.img,
-      units: [unit.toLowerCase()], type: "syllable"
+    return tachyDataset("words").flatMap(word => word.units.map(unit => ({
+      target: unit, anchor: word.anchor, img: word.img, type: "syllable"
     }))).filter(item => {
       if (seen.has(item.target)) return false;
       seen.add(item.target);
@@ -56,50 +101,60 @@ function tachyDataset(kind) {
 
 function tachyNormalize(value) {
   return String(value || "").trim().toLocaleLowerCase("it")
-    .normalize("NFD").replace(/[\u0300-\u036f]/g, "")
+    .normalize("NFC")
     .replace(/[’‘]/g, "'");
 }
 
 function tachyActivityChanged() {
   const kind = $("#tachyKind").value;
   const activity = $("#tachyActivity");
-  const pictureMode = activity.value === "picture";
-  const buildMode = activity.value === "build";
-  if (kind !== "words" && (pictureMode || buildMode)) {
+  if (kind !== "words" && ["picture", "build"].includes(activity.value)) {
     activity.value = "recognize";
   }
   $("#tachyActivityNote").textContent = ({
     recognize: "Lo stimolo appare per il tempo scelto; poi puoi riconoscerlo fra alcune opzioni.",
-    picture: "Guarda l’immagine con la sua parola-guida e scegli la parola corrispondente.",
-    recall: "Osserva lo stimolo e poi richiamalo scrivendolo. La tastiera sullo schermo resta disponibile.",
+    picture: "Guarda l’immagine e scegli la parola corrispondente.",
+    recall: "Guarda le lettere, la sillaba o la parola. Poi scrivi ciò che hai visto.",
     build: "Dopo l’esposizione, ricostruisci la parola scegliendo le sue parti nell’ordine."
   })[activity.value];
-  $("#tachyTiming").disabled = pictureMode;
+  const pictureMode = activity.value === "picture";
+  ["#tachyTiming", "#tachyPrompt", "#tachyCue"].forEach(selector => { $(selector).disabled = pictureMode; });
+  $("#tachyWordSet").disabled = kind !== "words";
   activity.querySelector('option[value="picture"]').disabled = kind !== "words";
   activity.querySelector('option[value="build"]').disabled = kind !== "words";
 }
 
+function tachyReadSettings() {
+  const config = Object.fromEntries(Object.entries(TACHY_FIELDS).map(([key, selector]) => [key, $(selector).value]));
+  return { ...config, audio: $("#tachyAudio").checked };
+}
+
+function tachyApplySettings(config) {
+  for (const [key, selector] of Object.entries(TACHY_FIELDS)) {
+    const select = $(selector);
+    select.value = Array.from(select.options).some(option => option.value === config[key])
+      ? config[key] : TACHY_DEFAULTS[key];
+  }
+  $("#tachyAudio").checked = typeof config.audio === "boolean" ? config.audio : TACHY_DEFAULTS.audio;
+  tachyActivityChanged();
+}
+
 function tachyStart() {
-  clearTimeout(TACHY.timer);
-  const kind = $("#tachyKind").value;
-  const activity = $("#tachyActivity").value;
-  TACHY.config = {
-    kind, activity, timing: $("#tachyTiming").value,
-    prompt: $("#tachyPrompt").value,
-    cue: $("#tachyCue").value,
-    count: Number($("#tachyCount").value),
-    audio: $("#tachyAudio").checked
-  };
-  const allItems = tachyDataset(kind).filter(item =>
-    activity !== "build" || (kind === "words" && WORDS.find(w => w.word.toLowerCase() === item.target)?.stage === "syllables"));
-  TACHY.items = shuffleArr(allItems).slice(0, Number($("#tachyCount").value));
+  tachyActivityChanged();
+  TACHY.config = tachyReadSettings();
+  const { kind, wordSet, count } = TACHY.config;
+  const allItems = tachyDataset(kind).filter(item => kind !== "words" || wordSet === "all" || item.wordSet === wordSet);
+  TACHY.items = shuffleArr(allItems).slice(0, Number(count));
   if (!TACHY.items.length) return;
   TACHY.index = 0;
   TACHY.correct = 0;
+  TACHY.assisted = 0;
+  TACHY.assistedFirstTry = 0;
+  TACHY.retried = 0;
+  TACHY.skipped = 0;
   $("#tachySetup").hidden = true;
   $("#tachySummary").hidden = true;
   $("#tachySession").hidden = false;
-  showScreen("tachy");
   tachyRenderTrial();
 }
 
@@ -108,6 +163,7 @@ function tachyRenderTrial() {
   TACHY.answered = false;
   TACHY.exposed = false;
   TACHY.mistakes = 0;
+  TACHY.helped = false;
   TACHY.selected = [];
   const item = TACHY.items[TACHY.index];
   const config = TACHY.config;
@@ -136,29 +192,34 @@ function tachyRenderTrial() {
   promptImage.hidden = true;
   image.hidden = true;
   stimulus.textContent = "";
+  stimulus.removeAttribute("aria-label");
   response.hidden = true;
   response.innerHTML = "";
   feedback.textContent = "";
   $("#tachyListenBtn").hidden = !config.audio;
   continueBtn.hidden = false;
+  $("#tachyRepeatBtn").hidden = true;
+  $("#tachySkipBtn").hidden = false;
   continueBtn.textContent = config.activity === "picture" ? "Mostra le scelte" : "Mostra lo stimolo";
 
   if (config.activity === "picture" || config.prompt === "before") {
-    promptImage.src = `illustrations/${String(item.img).padStart(2, "0")}.png`;
-    promptImage.alt = `Immagine associata alla parola ${item.anchor}`;
-    promptImage.hidden = false;
+    tachyIllustration(item, promptImage);
   }
   if (config.prompt === "always" && config.activity !== "picture") tachyIllustration(item);
-  prompt.hidden = config.prompt === "off" && config.activity !== "picture";
-  if (config.activity === "picture") {
-    stimulus.textContent = "";
-    $("#tachyPromptText").textContent = "Che parola rappresenta questa immagine?";
-  }
+  prompt.hidden = config.cue === "none" && promptImage.hidden;
+  continueBtn.focus();
 }
 
 function tachyExpose() {
   const item = TACHY.items[TACHY.index];
   if (!item) return;
+  clearTimeout(TACHY.timer);
+  TACHY.selected = [];
+  $("#tachyResponse").hidden = true;
+  $("#tachyResponse").replaceChildren();
+  $("#tachyFeedback").textContent = "";
+  $("#tachyRepeatBtn").hidden = true;
+  $("#tachyContinueBtn").hidden = false;
   if (TACHY.config.activity === "picture") {
     tachyShowResponse();
     return;
@@ -169,6 +230,7 @@ function tachyExpose() {
   $("#tachyStimulus").textContent = item.target;
   $("#tachyStimulus").setAttribute("aria-label", `Stimolo: ${item.target}`);
   $("#tachyContinueBtn").textContent = "Nascondi e rispondi";
+  $("#tachyContinueBtn").focus();
   if (TACHY.config.timing === "manual") {
     return;
   }
@@ -177,9 +239,10 @@ function tachyExpose() {
 }
 
 function tachyDistractors(item) {
-  const candidates = TACHY.items.map(entry => entry.target).filter(target => target !== item.target);
-  const unique = Array.from(new Set(candidates));
-  return shuffleArr([item.target, ...shuffleArr(unique).slice(0, 3)]);
+  const candidates = shuffleArr(tachyDataset(TACHY.config.kind).map(entry => entry.target)
+    .filter(target => target !== item.target));
+  candidates.sort((a, b) => Math.abs(a.length - item.target.length) - Math.abs(b.length - item.target.length));
+  return shuffleArr([item.target, ...candidates.slice(0, 3)]);
 }
 
 function tachyShowResponse() {
@@ -206,6 +269,8 @@ function tachyShowResponse() {
   response.innerHTML = "";
   $("#tachyFeedback").textContent = "";
   $("#tachyContinueBtn").hidden = true;
+  $("#tachyRepeatBtn").hidden = TACHY.config.activity === "picture";
+  response.setAttribute("aria-label", $("#tachyPromptText").textContent);
 
   if (TACHY.config.activity === "recall") {
     const form = document.createElement("form");
@@ -214,6 +279,8 @@ function tachyShowResponse() {
     input.id = "tachyAnswer";
     input.type = "text";
     input.autocomplete = "off";
+    input.spellcheck = false;
+    input.setAttribute("autocapitalize", "off");
     input.setAttribute("aria-label", "Scrivi lo stimolo che hai visto");
     input.placeholder = "Scrivi qui";
     const submit = document.createElement("button");
@@ -226,11 +293,13 @@ function tachyShowResponse() {
       tachyCheck(input.value);
     });
     response.appendChild(form);
-    input.focus();
+    response.tabIndex = -1;
+    response.focus();
     return;
   }
   if (TACHY.config.activity === "build") {
     tachyRenderBuild(item, response);
+    response.querySelector("button").focus();
     return;
   }
   const choices = tachyDistractors(item);
@@ -245,6 +314,7 @@ function tachyShowResponse() {
     grid.appendChild(button);
   });
   response.appendChild(grid);
+  grid.firstElementChild.focus();
 }
 
 function tachyRenderBuild(item, response) {
@@ -266,7 +336,10 @@ function tachyRenderBuild(item, response) {
       button.disabled = true;
       TACHY.selected.push({ part, index });
       built.textContent = TACHY.selected.map(entry => entry.part).join("");
-      if (TACHY.selected.length === expected.length) tachyCheck(TACHY.selected.map(entry => entry.part).join(""));
+      if (TACHY.selected.length === expected.length) {
+        tachyCheck(TACHY.selected.map(entry => entry.part).join(""));
+      }
+      if (!TACHY.answered) (choices.querySelector("button:not(:disabled)") || undo).focus();
     });
     choices.appendChild(button);
   });
@@ -275,7 +348,7 @@ function tachyRenderBuild(item, response) {
   undo.className = "btn ghost";
   undo.textContent = "Cancella l’ultima parte";
   undo.addEventListener("click", () => {
-    if (!TACHY.selected.length) return;
+    if (TACHY.answered || !TACHY.selected.length) return;
     const last = TACHY.selected.pop();
     built.textContent = TACHY.selected.map(entry => entry.part).join("");
     const button = Array.from(choices.children).find(node => Number(node.dataset.partIndex) === last.index);
@@ -287,6 +360,10 @@ function tachyRenderBuild(item, response) {
 function tachyCheck(value) {
   const item = TACHY.items[TACHY.index];
   if (!item || TACHY.answered) return;
+  if (!String(value).trim()) {
+    $("#tachyFeedback").textContent = "Scrivi una risposta, oppure salta la prova.";
+    return;
+  }
   if (tachyNormalize(value) !== tachyNormalize(item.target)) {
     TACHY.mistakes++;
     $("#tachyFeedback").textContent = "Non è questa. Puoi riprovare, rivedere lo stimolo o chiedere aiuto.";
@@ -295,33 +372,53 @@ function tachyCheck(value) {
     return;
   }
   TACHY.answered = true;
-  if (TACHY.mistakes === 0) TACHY.correct++;
+  if (TACHY.helped) {
+    TACHY.assisted++;
+    if (!TACHY.mistakes) TACHY.assistedFirstTry++;
+  }
+  else if (TACHY.mistakes) TACHY.retried++;
+  else TACHY.correct++;
   $("#tachyFeedback").textContent = `Sì, ${item.target}. ${item.anchor !== item.target ? `La parola-immagine è ${item.anchor}.` : "Ben riconosciuta."}`;
   $("#tachyContinueBtn").hidden = false;
   $("#tachyContinueBtn").textContent = TACHY.index + 1 >= TACHY.items.length
     ? "Vedi il riepilogo" : "Prossima prova";
   $("#tachyListenBtn").hidden = !TACHY.config.audio;
-  if (TACHY.config.audio) tachySpeak();
+  $("#tachyResponse").querySelectorAll("button, input").forEach(control => { control.disabled = true; });
+  $("#tachyRepeatBtn").hidden = true;
+  $("#tachySkipBtn").hidden = true;
+  $("#tachyContinueBtn").focus();
 }
 
 function tachySpeak() {
   const item = TACHY.items[TACHY.index];
   if (!item) return;
+  if (!TACHY.answered) TACHY.helped = true;
+  const request = ++TACHY.audioRequest;
+  const isCurrent = () => L.screen === "tachy" && request === TACHY.audioRequest;
   if (item.type === "letter") {
     speak(item.target, { group: "syl", parola: item.anchor, posizione: 0 });
   } else {
-    speak(item.target, { group: item.type === "word" ? "parole" : "syl" });
+    speak(item.target, { group: item.type === "word" ? "parole" : "syl", isCurrent });
   }
+}
+
+function tachyStopTrial() {
+  clearTimeout(TACHY.timer);
+  TACHY.audioRequest++;
+  FonemiAudio?.stopPhoneme();
+  stopAudio();
+}
+
+function tachyNextTrial() {
+  tachyStopTrial();
+  TACHY.index++;
+  if (TACHY.index >= TACHY.items.length) tachyFinish();
+  else tachyRenderTrial();
 }
 
 function tachyAdvance() {
   if (TACHY.answered) {
-    TACHY.index++;
-    if (TACHY.index >= TACHY.items.length) {
-      tachyFinish();
-      return;
-    }
-    tachyRenderTrial();
+    tachyNextTrial();
     return;
   }
   if (TACHY.exposed) tachyShowResponse();
@@ -329,56 +426,78 @@ function tachyAdvance() {
 }
 
 function tachyFinish() {
-  clearTimeout(TACHY.timer);
+  tachyStopTrial();
   $("#tachySession").hidden = true;
   $("#tachySummary").hidden = false;
-  const pct = Math.round(TACHY.correct / Math.max(1, TACHY.items.length) * 100);
+  const trials = TACHY.correct + TACHY.assisted + TACHY.retried + TACHY.skipped;
+  const firstTry = TACHY.correct + TACHY.assistedFirstTry;
   $("#tachySummaryText").textContent =
-    `Hai completato ${TACHY.items.length} prove e riconosciuto ${TACHY.correct} stimoli al primo tentativo. Ogni ripetizione è un’occasione per imparare: puoi provare un’attività diversa o scegliere un tempo più lungo.`;
-  const saved = loadJSON(TACHY_PROGRESS_KEY, { sessions: 0, trials: 0, firstTryCorrect: 0, best: 0 });
-  saved.sessions++;
-  saved.trials += TACHY.items.length;
-  saved.firstTryCorrect += TACHY.correct;
-  saved.best = Math.max(saved.best, pct);
-  saveJSON(TACHY_PROGRESS_KEY, saved);
+    `Al primo tentativo senza aiuti: ${TACHY.correct}. Dopo un nuovo tentativo: ${TACHY.retried}. Con aiuto: ${TACHY.assisted}. Prove saltate: ${TACHY.skipped}.`;
+  if (trials) {
+    const saved = loadJSON(TACHY_PROGRESS_KEY, { sessions: 0, trials: 0, firstTryCorrect: 0, best: 0 });
+    saved.sessions++;
+    saved.trials += trials;
+    saved.firstTryCorrect += firstTry;
+    saved.best = Math.max(saved.best, Math.round(firstTry / trials * 100));
+    saveJSON(TACHY_PROGRESS_KEY, saved);
+  }
+  $("#tachySummaryTitle").focus();
 }
 
 function tachyResetToSetup() {
-  clearTimeout(TACHY.timer);
+  tachyStopTrial();
   $("#tachySession").hidden = true;
   $("#tachySummary").hidden = true;
   $("#tachySetup").hidden = false;
+}
+
+function tachyGoHome() {
+  tachyResetToSetup();
+  showScreen("home");
+  $("#tachyOpenBtn").focus();
 }
 
 function initTachitoscopio() {
   $("#tachyOpenBtn").addEventListener("click", () => {
     tachyResetToSetup();
     showScreen("tachy");
+    $("#tachyPreset").focus();
   });
   ["tachyHomeBtn", "tachyCloseBtn", "tachyFooterHomeBtn"].forEach(id =>
-    $("#" + id).addEventListener("click", () => { clearTimeout(TACHY.timer); showScreen("home"); }));
-  $("#tachyKind").addEventListener("change", tachyActivityChanged);
-  $("#tachyActivity").addEventListener("change", tachyActivityChanged);
+    $("#" + id).addEventListener("click", tachyGoHome));
+  $("#tachyPreset").addEventListener("change", event => {
+    const preset = event.target.value;
+    if (preset) tachyApplySettings({ ...TACHY_DEFAULTS, ...TACHY_PRESETS[preset], preset });
+    saveJSON(TACHY_SETTINGS_KEY, tachyReadSettings());
+  });
+  $("#tachySetup").addEventListener("change", event => {
+    if (event.target.id === "tachyPreset") return;
+    $("#tachyPreset").value = "";
+    tachyActivityChanged();
+    saveJSON(TACHY_SETTINGS_KEY, tachyReadSettings());
+  });
+  $("#tachyDefaultsBtn").addEventListener("click", () => {
+    tachyApplySettings(TACHY_DEFAULTS);
+    saveJSON(TACHY_SETTINGS_KEY, TACHY_DEFAULTS);
+    announce("Impostazioni iniziali ripristinate.");
+  });
   $("#tachyStartBtn").addEventListener("click", tachyStart);
   $("#tachyContinueBtn").addEventListener("click", tachyAdvance);
   $("#tachyListenBtn").addEventListener("click", tachySpeak);
   $("#tachyRepeatBtn").addEventListener("click", () => {
-    if (TACHY.config.timing === "manual") {
-      TACHY.exposed = true;
-      $("#tachyStimulus").textContent = TACHY.items[TACHY.index].target;
-      $("#tachyPromptCard").hidden = true;
-      $("#tachyContinueBtn").hidden = false;
-      $("#tachyContinueBtn").textContent = "Nascondi e rispondi";
-    } else {
-      tachyExpose();
-    }
+    TACHY.helped = true;
+    tachyExpose();
   });
-  $("#tachyExitBtn").addEventListener("click", () => {
+  $("#tachySkipBtn").addEventListener("click", () => {
+    TACHY.skipped++;
+    tachyNextTrial();
+  });
+  $("#tachyExitBtn").addEventListener("click", tachyFinish);
+  $("#tachyAgainBtn").addEventListener("click", () => {
     tachyResetToSetup();
-    showScreen("home");
+    $("#tachyPreset").focus();
   });
-  $("#tachyAgainBtn").addEventListener("click", tachyResetToSetup);
-  tachyActivityChanged();
+  tachyApplySettings(loadJSON(TACHY_SETTINGS_KEY, TACHY_DEFAULTS));
 }
 
 initTachitoscopio();
