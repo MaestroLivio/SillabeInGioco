@@ -115,17 +115,18 @@ button:disabled{opacity:.45;cursor:not-allowed}
 .home-grid{
   display:grid;gap:16px;margin-top:16px;align-items:start;
   grid-template-columns:repeat(3,minmax(0,1fr));
-  grid-template-areas:"hero viaggio learn" "hero viaggio tools";
+   grid-template-areas:"hero viaggio learn" "hero viaggio tools" "tachy tachy tachy";
 }
 .home-grid > .card{margin:0;min-width:0}
 .home-grid > .hero{grid-area:hero}
 .home-grid > #viaggioHomeCard{grid-area:viaggio}
 .home-grid > .menu-learn{grid-area:learn}
 .home-grid > .menu-tools{grid-area:tools}
+.home-grid > .tachy-home-card{grid-area:tachy}
 @media (max-width:980px){
   .home-grid{
     grid-template-columns:repeat(2,minmax(0,1fr));
-    grid-template-areas:"hero learn" "viaggio tools";
+     grid-template-areas:"hero learn" "viaggio tools" "tachy tachy";
   }
 }
 /* Menu della home: poche voci, e ogni voce apre il suo sottomenu.
@@ -824,13 +825,6 @@ body.theme-night .osk{background:rgba(30,43,59,.98);border-color:#3a5876;color:#
 }
 .osk-btn:active{transform:translateY(1px)}
 body.theme-night .osk-btn{background:#2b3d52;border-color:#43648a;color:#eaf3ff}
-.tachy-duration{
-  max-width:110px;height:36px;padding:0 6px;border:1px solid #6f8baa;border-radius:8px;
-  background:#fff;color:#20344a;font:700 .72rem var(--font);touch-action:manipulation
-}
-.tachy-btn{width:auto;flex-basis:auto;padding:0 8px;font-size:.68rem;color:#2d70ba;white-space:nowrap}
-.slot.tachy-exposure{background:#fff7c9;border-color:#e6ad26;color:#493700;box-shadow:0 0 0 4px rgba(230,173,38,.22)}
-body.theme-night .slot.tachy-exposure{background:#fff7c9;color:#493700;border-color:#e6ad26}
 .osk-body{display:grid;gap:6px}
 .osk-row{display:flex;justify-content:center;gap:5px}
 .osk-key{
@@ -891,7 +885,7 @@ body.theme-night .osk-key{background:linear-gradient(180deg,#33475f,#2a3b50);bor
    136 unità): scorrono a grandezza piena anche sul computer, col titolo
    agganciato in alto. Rimpicciolirle per farle entrare rendeva i menu
    illeggibili, che è il difetto che lo zoom doveva evitare. */
-#screen-home,#screen-viaggio{
+#screen-home,#screen-viaggio,#screen-tachy{
   height:100vh;height:100dvh;
   /* margine negativo + padding uguale: la barra del titolo resta a filo
      della finestra anche dentro il riquadro che scorre */
@@ -901,10 +895,11 @@ body.theme-night .osk-key{background:linear-gradient(180deg,#33475f,#2a3b50);bor
   scrollbar-gutter:stable;
 }
 #screen-home>.topbar,#screen-viaggio>.topbar{position:sticky;top:0;z-index:6}
+#screen-tachy>.topbar{position:sticky;top:0;z-index:6}
 @media (max-width:680px){
   .home-grid{
     grid-template-columns:1fr;
-    grid-template-areas:"hero" "learn" "tools" "viaggio";
+     grid-template-areas:"hero" "learn" "tools" "viaggio" "tachy";
     gap:12px;margin-top:12px;
   }
   .menu-btn{padding:14px 16px;min-height:56px}
@@ -1127,14 +1122,14 @@ body{
 @media (min-width:981px){
   .home-grid{
     grid-template-columns:repeat(3,minmax(0,1fr));
-    grid-template-areas:"hero hero hero" "viaggio learn tools";
+    grid-template-areas:"hero hero hero" "viaggio learn tools" "tachy tachy tachy";
     align-items:stretch
   }
 }
 @media (min-width:681px) and (max-width:980px){
   .home-grid{
     grid-template-columns:repeat(2,minmax(0,1fr));
-    grid-template-areas:"hero hero" "viaggio learn" "tools tools";
+    grid-template-areas:"hero hero" "viaggio learn" "tools tools" "tachy tachy";
     align-items:stretch
   }
 }
@@ -1435,4 +1430,83 @@ body.reduce-motion .screen.active .card{animation:none!important}
   .stars .star,
   .hero .mascot,
   .hero .mascot::after{animation:none!important}
+}
+
+/* --- Tachitoscopio: percorso autonomo ------------------------------------ */
+.home-grid > .tachy-home-card{
+  --card-a:#8a63c7;--card-b:#32a9a0;
+  display:flex;align-items:center;gap:18px;padding:20px 24px;
+  background:linear-gradient(115deg,#f7f1ff,#eafaf7);
+}
+.tachy-home-art{
+  width:82px;height:82px;flex:0 0 82px;display:grid;place-items:center;
+  border-radius:24px;background:#fff;font-size:2.6rem;box-shadow:0 8px 20px #34214b20
+}
+.tachy-home-copy{flex:1;min-width:0}
+.tachy-home-copy .badge{display:inline-flex;background:#7650ad;color:#fff;border:0;margin-bottom:6px}
+.tachy-home-copy h2{font-size:1.2rem;margin:0 0 4px}
+.tachy-home-copy p{color:var(--ink-soft);margin-bottom:10px}
+.tachy-home-copy .btn{min-height:44px}
+body.theme-night .home-grid > .tachy-home-card{background:linear-gradient(115deg,#302b40,#203c3b)}
+#screen-tachy>.topbar{position:sticky;top:0;z-index:6}
+.tachy-main{max-width:920px;margin:18px auto 110px;padding:0 4px}
+.tachy-setup,.tachy-session,.tachy-summary{padding:clamp(16px,3vw,30px)}
+.tachy-intro{display:flex;align-items:flex-start;gap:16px;margin-bottom:22px}
+.tachy-intro-icon{width:64px;height:64px;flex:0 0 64px;display:grid;place-items:center;border-radius:20px;background:#eee6ff;font-size:2rem}
+.tachy-intro h2,.tachy-summary h2{font-size:1.35rem;margin:0 0 6px}
+.tachy-intro p{max-width:68ch;color:var(--ink-soft);line-height:1.5}
+.tachy-fields{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+.tachy-field{display:flex;flex-direction:column;gap:6px;font-weight:800;font-size:.88rem}
+.tachy-field select{
+  min-height:46px;padding:8px 12px;border:2px solid var(--line);border-radius:12px;
+  background:var(--paper);color:var(--ink);font:inherit
+}
+.tachy-check{display:flex;align-items:center;gap:10px;grid-column:1/-1;padding:8px 2px;font-weight:700}
+.tachy-check input{width:24px;height:24px;accent-color:var(--blue)}
+.tachy-note{min-height:1.5em;margin:12px 0;color:var(--ink-soft);font-size:.9rem}
+.tachy-start{min-height:50px}
+.tachy-session-head{display:flex;justify-content:space-between;align-items:center;gap:12px}
+.tachy-session-head h2{font-size:1.2rem;margin:0 0 4px}
+.tachy-session-head p{color:var(--ink-soft)}
+.tachy-prompt{
+  display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:10px;
+  margin:16px auto;padding:12px;min-height:54px;border-radius:14px;
+  background:#f1f5fb;color:var(--ink);font-size:1rem;font-weight:800;text-align:center
+}
+.tachy-prompt-symbol{font-size:1.35rem}
+.tachy-prompt img{width:74px;height:58px;object-fit:contain;border-radius:8px}
+.tachy-stimulus-wrap{min-height:170px;display:flex;align-items:center;justify-content:center;gap:18px;flex-wrap:wrap}
+.tachy-stimulus{font-family:var(--font-display);font-size:clamp(3rem,12vw,7.5rem);line-height:1.05;font-weight:800;text-align:center}
+.tachy-image{width:min(230px,48vw);max-height:160px;object-fit:contain;border-radius:14px}
+.tachy-listen{display:block;margin:0 auto 10px}
+.tachy-response{margin:12px auto;max-width:720px}
+.tachy-choices{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.tachy-choice{
+  min-height:64px;padding:12px;border:3px solid #d6c6ee;border-radius:16px;
+  background:var(--paper);color:var(--ink);font:800 clamp(1.2rem,4vw,2rem) var(--font-display);
+  touch-action:manipulation
+}
+.tachy-choice:hover,.tachy-choice:focus-visible{border-color:#7650ad;outline:3px solid #7650ad40}
+.tachy-choice:disabled{opacity:.5}
+.tachy-recall-form{display:flex;justify-content:center;gap:10px;flex-wrap:wrap}
+.tachy-recall-form input{min-height:50px;min-width:min(280px,100%);padding:10px 14px;border:2px solid var(--line);border-radius:12px;font:700 1.15rem var(--font)}
+.tachy-built{min-height:56px;margin:8px auto 14px;text-align:center;font:800 2.2rem var(--font-display);letter-spacing:.08em}
+.tachy-feedback{min-height:1.5em;margin:10px 0;text-align:center;font-weight:800;color:var(--green-d)}
+.tachy-controls{display:flex;justify-content:center;align-items:center;gap:10px;flex-wrap:wrap;margin-top:12px}
+.tachy-summary{text-align:center}
+.tachy-summary p{margin:10px 0 18px;font-size:1.05rem}
+.tachy-footer-note{color:var(--ink-soft);font-size:.82rem}
+body.theme-night .tachy-prompt{background:#26374b;color:#eff5ff}
+body.theme-night .tachy-choice{background:#23344a;color:#eff5ff;border-color:#5b4a7a}
+body.theme-night .tachy-field select,body.theme-night .tachy-recall-form input{background:#23344a;color:#eff5ff}
+@media (max-width:680px){
+  .home-grid > .tachy-home-card{padding:16px;align-items:flex-start;gap:12px}
+  .tachy-home-art{width:56px;height:56px;flex-basis:56px;border-radius:17px;font-size:1.8rem}
+  .tachy-fields{grid-template-columns:1fr}
+  .tachy-check{grid-column:auto}
+  .tachy-main{margin-top:10px;padding:0}
+  .tachy-intro-icon{width:48px;height:48px;flex-basis:48px;font-size:1.5rem}
+  .tachy-session-head{align-items:flex-start}
+  .tachy-stimulus-wrap{min-height:130px}
+  .tachy-choice{min-height:58px}
 }

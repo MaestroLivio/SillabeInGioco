@@ -229,22 +229,12 @@ app.whenReady().then(async () => {
     const opts = typingOptionsForCurrent();
     typingPrepare(opts);
     const before = !!L.completed;
-    const first = L.slots.find(s => !s.filled);
-    const exposure = document.querySelector('#slotsWrap .slot[data-index="' + first.index + '"]');
-    const tachyDuration = document.querySelector('#tachyDuration');
-    tachyDuration.value = '300';
-    document.querySelector('#tachyBtn').click();
-    const tachyShown = exposure.textContent === first.syllable && exposure.classList.contains('tachy-exposure');
-    await sleep(360);
-    const tachyHidden = exposure.textContent === '';
     for (const slot of L.slots.filter(s => !s.filled)) {
       for (const ch of slot.syllable) typeChar(ch);
     }
     await sleep(450);
     return {
       area: TYPE.area, target: TYPE.target, done: TYPE.done,
-      tachyVisible: !document.querySelector('#tachyBtn').hidden,
-      tachyShown, tachyHidden,
       allSlotsFilled: L.slots.every(s => s.filled),
       tilesRemoved: L.tiles.filter(t => t.part >= 0 && !t.used).length === 0,
       levelCompletedAfterTyping: before === false && L.completed,
@@ -253,8 +243,6 @@ app.whenReady().then(async () => {
   `);
   console.log(JSON.stringify(phrase));
   check(phrase.area === "level", "frasi: la tastiera si apre direttamente dal livello");
-  check(phrase.tachyVisible && phrase.tachyShown && phrase.tachyHidden,
-    "tachitoscopio: sillaba mostrata e nascosta dopo la durata scelta");
   check(phrase.done && phrase.allSlotsFilled, "frasi: le sillabe corrette si scrivono direttamente nelle caselle");
   check(phrase.tilesRemoved, "frasi: le tessere scritte spariscono dal vassoio");
   check(phrase.levelCompletedAfterTyping, "frasi: il livello si completa dopo l'ultima sillaba corretta");

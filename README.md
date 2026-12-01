@@ -35,7 +35,8 @@ esercizi, schede stampabili e trofei.
 - **Un'illustrazione originale per ognuna delle 40 frasi e per ognuna delle 20 parole**: scene vettoriali da libro illustrato (personaggi, animali, arredi, paesaggi) in 1280×720, senza alcun testo dentro il disegno.
 - **Quattro storie illustrate**, una per ciascun percorso delle frasi: tre scene, completamento di una frase e riordino di parole intere, con lessico del livello.
 - **Scrittura sillaba per sillaba**: ⌨️ apre la tastiera in qualsiasi livello. In «Scrivi», le lettere entrano direttamente nella casella attiva; ogni sillaba corretta riempie la casella e scompare dal vassoio. Il livello si completa all'ultima sillaba.
-- **Tachitoscopio** nella tastiera su schermo: mostra la sillaba successiva per 300 ms, 600 ms, 1 o 2 secondi, oppure senza timer; l'esposizione è statica, senza lampeggi.
+- **Tachitoscopio**, sezione autonoma dalla home: attività di riconoscimento, richiamo scritto, associazione immagine-parola e ricostruzione; allena parole, sillabe e lettere nel contesto di parole-immagine.
+- Prompt visivi configurabili, illustrazione associata prima/dopo/sempre oppure disattivata, audio facoltativo e esposizione regolabile o manuale. Nessun lampeggio o conto alla rovescia animato; la risposta non è a tempo.
 - La TV degli esercizi è **il 40% più grande** e si adatta alla finestra e alla dimensione scelta per le caselle.
 - Tessere **distrattore** sempre presenti, rimescolabili con un tocco.
 - **Slider della dimensione** (1×–1,9×) in fondo alle schermate di lavoro: ingrandisce caselle e tessere e fa cedere il posto alla scena, così le caselle restano sempre intere.
@@ -43,6 +44,10 @@ esercizi, schede stampabili e trofei.
 - Animazioni di comparsa e di conferma, errore (shake), completamento (pop + coriandoli) e transizione fra schermate; rispettano il movimento ridotto.
 - **La tessera vola nella casella** e lascia dieci scintille: il gesto ha un dove
   e un perché, non solo un suono.
+- Il Tachitoscopio riusa le illustrazioni e le parole-guida dell'app come
+  supporti multimodali ispirati alla CAA; non sostituisce un sistema CAA
+  personalizzato. Obiettivi, limiti delle evidenze e criteri di validazione
+  sono documentati in [`docs/TACHITOSCOPIO.md`](docs/TACHITOSCOPIO.md).
 - **Mascotte disegnata dall'app**: l'orsetto Lino è un SVG originale, uguale su
   ogni dispositivo, con una posa di saluto e una di festa.
 

@@ -97,6 +97,86 @@ app.whenReady().then(async () => {
     await sleep(80);
     out.menuClosed = !document.getElementById('subFrasi').classList.contains('open');
 
+    // Tachitoscopio: percorso autonomo, non collegato alla tastiera «Scrivi».
+    out.tachyHomeCard = !!document.getElementById('tachyOpenBtn');
+    out.tachyOwnScreen = SCREENS.includes('tachy') && !!document.getElementById('screen-tachy');
+    document.getElementById('tachyOpenBtn').click();
+    await sleep(100);
+    out.tachyOpenedFromHome = document.getElementById('screen-tachy').classList.contains('active');
+    document.getElementById('tachyKind').value = 'words';
+    document.getElementById('tachyActivity').value = 'recognize';
+    document.getElementById('tachyTiming').value = 'manual';
+    document.getElementById('tachyCount').value = '5';
+    document.getElementById('tachyStartBtn').click();
+    await sleep(100);
+    out.tachySessionStarted = !document.getElementById('tachySession').hidden;
+    document.getElementById('tachyContinueBtn').click();
+    const tachyTarget = document.getElementById('tachyStimulus').textContent;
+    out.tachyManualExposure = !!tachyTarget;
+    document.getElementById('tachyContinueBtn').click();
+    const tachyChoice = Array.from(document.querySelectorAll('#tachyResponse .tachy-choice'))
+      .find(button => button.textContent === tachyTarget);
+    if (tachyChoice) tachyChoice.click();
+    await sleep(50);
+    out.tachyAnswered = document.getElementById('tachyFeedback').textContent.startsWith('Sì,');
+    out.tachyNotInKeyboard = !document.getElementById('tachyBtn');
+    document.getElementById('tachyExitBtn').click();
+    await sleep(80);
+
+    // L'attività immagine-parola e il richiamo libero sono autonomi dalla scrittura del livello.
+    document.getElementById('tachyActivity').value = 'picture';
+    document.getElementById('tachyStartBtn').click();
+    await sleep(80);
+    document.getElementById('tachyContinueBtn').click();
+    const pictureTarget = TACHY.items[TACHY.index].target;
+    const pictureChoice = Array.from(document.querySelectorAll('#tachyResponse .tachy-choice'))
+      .find(button => button.textContent === pictureTarget);
+    if (pictureChoice) pictureChoice.click();
+    out.tachyPictureTask = !!pictureChoice && document.getElementById('tachyImage').getAttribute('src').includes('illustrations/');
+    document.getElementById('tachyExitBtn').click();
+    await sleep(60);
+
+    document.getElementById('tachyActivity').value = 'recall';
+    document.getElementById('tachyTiming').value = 'manual';
+    document.getElementById('tachyStartBtn').click();
+    await sleep(60);
+    document.getElementById('tachyContinueBtn').click();
+    document.getElementById('tachyContinueBtn').click();
+    const recallInput = document.getElementById('tachyAnswer');
+    if (recallInput) {
+      recallInput.value = TACHY.items[TACHY.index].target;
+      recallInput.closest('form').dispatchEvent(new Event('submit', { bubbles: true, cancelable: true }));
+    }
+    out.tachyFreeRecall = document.getElementById('tachyFeedback').textContent.startsWith('Sì,');
+    document.getElementById('tachyExitBtn').click();
+    await sleep(60);
+
+    document.getElementById('tachyActivity').value = 'build';
+    document.getElementById('tachyStartBtn').click();
+    await sleep(60);
+    document.getElementById('tachyContinueBtn').click();
+    document.getElementById('tachyContinueBtn').click();
+    const buildUnits = TACHY.items[TACHY.index].units;
+    for (const unit of buildUnits) {
+      const piece = Array.from(document.querySelectorAll('#tachyResponse .tachy-choice'))
+        .find(button => !button.disabled && button.textContent === unit);
+      if (piece) piece.click();
+    }
+    out.tachyBuild = document.getElementById('tachyFeedback').textContent.startsWith('Sì,');
+    document.getElementById('tachyExitBtn').click();
+    await sleep(60);
+
+    // Lettere e sillabe usano parole-ancora illustrate, senza cambiare percorso.
+    document.getElementById('tachyKind').value = 'syllables';
+    document.getElementById('tachyActivity').value = 'recognize';
+    tachyActivityChanged();
+    out.tachySyllablesHaveVisualAnchors = tachyDataset('syllables').some(item => item.img && item.anchor);
+    document.getElementById('tachyKind').value = 'letters';
+    tachyActivityChanged();
+    out.tachyLettersHaveVisualAnchors = tachyDataset('letters').some(item => item.img && item.anchor);
+    document.getElementById('tachyExitBtn').click();
+    await sleep(60);
+
     // apri livello 1
     startLevel(0);
     await sleep(150);
@@ -498,6 +578,18 @@ app.whenReady().then(async () => {
   expect("5 menu con sottomenu", results.menuBtns === 5, results.menuBtns);
   expect("il sottomenu si apre", results.menuOpen && results.groupVisible, `${results.menuOpen}/${results.groupVisible}`);
   expect("il sottomenu si richiude", results.menuClosed);
+  expect("il tachitoscopio ha una scheda autonoma nella home", results.tachyHomeCard);
+  expect("il tachitoscopio ha una schermata indipendente", results.tachyOwnScreen);
+  expect("il tachitoscopio si apre dalla home", results.tachyOpenedFromHome);
+  expect("si può avviare una sessione autonoma", results.tachySessionStarted);
+  expect("l'esposizione manuale resta sotto controllo dell'utente", results.tachyManualExposure);
+  expect("la modalità di riconoscimento registra la risposta", results.tachyAnswered);
+  expect("il tachitoscopio non è incorporato nella tastiera", results.tachyNotInKeyboard);
+  expect("l'immagine-parola è una modalità di esercizio autonoma", results.tachyPictureTask);
+  expect("il richiamo libero è una modalità disponibile", results.tachyFreeRecall);
+  expect("la ricostruzione con sillabe funziona", results.tachyBuild);
+  expect("le sillabe hanno immagini-parola guida", results.tachySyllablesHaveVisualAnchors);
+  expect("le lettere sono associate a parole illustrate", results.tachyLettersHaveVisualAnchors);
 
   console.log("\n— LIVELLO 1 (guidato) —");
   expect("schermata livello attiva", results.levelActive);

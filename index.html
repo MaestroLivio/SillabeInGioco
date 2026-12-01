@@ -55,6 +55,15 @@
     </div>
 
     <div class="card" id="viaggioHomeCard"></div>
+    <article class="card tachy-home-card" id="tachyHomeCard">
+      <div class="tachy-home-art" aria-hidden="true">👁️‍🗨️</div>
+      <div class="tachy-home-copy">
+        <span class="badge">Nuovo percorso</span>
+        <h2>Tachitoscopio</h2>
+        <p>Guarda, riconosci e ricorda lettere, sillabe e parole con prompt visivi.</p>
+        <button class="btn primary" id="tachyOpenBtn">Apri il tachitoscopio <span aria-hidden="true">→</span></button>
+      </div>
+    </article>
 
     <div class="card menu-card menu-learn">
       <h2>Imparare a leggere</h2>
@@ -113,6 +122,115 @@
       </div>
     </div>
   </div>
+</section>
+
+<section id="screen-tachy" class="screen" aria-label="Tachitoscopio: allenamento visivo e lessicale">
+  <header class="topbar">
+    <div class="titlewrap">
+      <span class="badge">Percorso autonomo</span>
+      <div><h1>Tachitoscopio</h1><p>Osserva · collega · richiama</p></div>
+    </div>
+    <div class="topActions">
+      <button class="icon-btn" id="tachyHomeBtn" aria-label="Torna alla home">🏠</button>
+      <button class="btn-close" id="tachyCloseBtn" aria-label="Chiudi il tachitoscopio">✕</button>
+    </div>
+  </header>
+  <main class="tachy-main">
+    <section class="tachy-setup card" id="tachySetup" aria-labelledby="tachySetupTitle">
+      <div class="tachy-intro">
+        <div class="tachy-intro-icon" aria-hidden="true">👁️</div>
+        <div><h2 id="tachySetupTitle">Alleniamo lo sguardo e le parole</h2>
+          <p>Lo stimolo si può mostrare per un tempo scelto o finché non decidi di continuare. Non è una gara: puoi ripetere, rallentare o fermarti.</p>
+        </div>
+      </div>
+      <div class="tachy-fields">
+        <label class="tachy-field">Che cosa vuoi allenare?
+          <select id="tachyKind">
+            <option value="words">Parole</option>
+            <option value="syllables">Sillabe</option>
+            <option value="letters">Lettere e suoni iniziali</option>
+          </select>
+        </label>
+        <label class="tachy-field">Attività
+          <select id="tachyActivity">
+            <option value="recognize">Guarda e riconosci</option>
+            <option value="picture">Immagine → parola</option>
+            <option value="recall">Guarda e ricorda</option>
+            <option value="build">Ricostruisci con le sillabe</option>
+          </select>
+        </label>
+        <label class="tachy-field">Prompt statico
+          <select id="tachyCue">
+            <option value="focus">Occhi sullo stimolo</option>
+            <option value="guide">Parola guida</option>
+            <option value="countdown">3 · 2 · 1 (senza animazione)</option>
+            <option value="none">Nessun prompt</option>
+          </select>
+        </label>
+        <label class="tachy-field">Tempo di esposizione
+          <select id="tachyTiming">
+            <option value="300">300 millisecondi</option>
+            <option value="600" selected>600 millisecondi</option>
+            <option value="1000">1 secondo</option>
+            <option value="2000">2 secondi</option>
+            <option value="manual">Decido io quando continuare</option>
+          </select>
+        </label>
+        <label class="tachy-field">Prompt visivo
+          <select id="tachyPrompt">
+            <option value="before">Immagine prima dello stimolo</option>
+            <option value="after" selected>Immagine dopo lo stimolo</option>
+            <option value="always">Immagine sempre visibile</option>
+            <option value="off">Senza immagine</option>
+          </select>
+        </label>
+        <label class="tachy-field">Quante prove?
+          <select id="tachyCount">
+            <option value="5">5 prove</option>
+            <option value="10" selected>10 prove</option>
+            <option value="20">20 prove</option>
+          </select>
+        </label>
+        <label class="tachy-check"><input id="tachyAudio" type="checkbox" checked> <span>Voce facoltativa: ascolta lo stimolo</span></label>
+      </div>
+      <p class="tachy-note" id="tachyActivityNote" role="status">La parola appare brevemente, poi la riconosci fra alcune scelte.</p>
+      <p class="tachy-safety">Nessun lampeggio. Il tempo riguarda solo l’esposizione: per rispondere puoi prenderti tutto il tempo che vuoi.</p>
+      <button class="btn primary tachy-start" id="tachyStartBtn">▶ Inizia il percorso</button>
+    </section>
+    <section class="tachy-session card" id="tachySession" hidden aria-labelledby="tachySessionHeading">
+      <div class="tachy-session-head">
+        <div><h2 id="tachySessionHeading">Pronti a guardare?</h2><p id="tachyProgress">Prova 1 di 10</p></div>
+        <button class="btn ghost small" id="tachyExitBtn">Esci dall’attività</button>
+      </div>
+      <div class="tachy-prompt" id="tachyPromptCard" aria-live="polite">
+        <span class="tachy-prompt-symbol" id="tachyPromptSymbol" aria-hidden="true">👀</span>
+        <span id="tachyPromptText">Guarda e ricorda</span>
+        <img id="tachyPromptImage" alt="" hidden>
+      </div>
+      <div class="tachy-stimulus-wrap">
+        <div class="tachy-stimulus" id="tachyStimulus" aria-live="assertive"></div>
+        <img id="tachyImage" class="tachy-image" alt="" hidden>
+      </div>
+      <button class="btn ghost small tachy-listen" id="tachyListenBtn">🔊 Ascolta</button>
+      <div class="tachy-response" id="tachyResponse" hidden></div>
+      <div class="tachy-feedback" id="tachyFeedback" role="status" aria-live="polite"></div>
+      <div class="tachy-controls">
+        <button class="btn ghost" id="tachyRepeatBtn">↻ Rivedi</button>
+        <button class="btn primary" id="tachyContinueBtn">Mostra lo stimolo</button>
+      </div>
+    </section>
+    <section class="tachy-summary card" id="tachySummary" hidden aria-labelledby="tachySummaryTitle">
+      <h2 id="tachySummaryTitle">Percorso completato</h2>
+      <p id="tachySummaryText"></p>
+      <button class="btn primary" id="tachyAgainBtn">Fai un altro percorso</button>
+    </section>
+  </main>
+  <footer class="bottombar">
+    <div class="bottombar-inner">
+      <div class="tachy-footer-note">Puoi fermarti, ripetere o scegliere un tempo più lungo in qualsiasi momento.</div>
+      <button class="btn ghost small" id="tachyFooterHomeBtn">🏠 Torna ai percorsi</button>
+    </div>
+  </footer>
 </section>
 
 <section id="screen-level" class="screen" aria-label="Livello in corso">
@@ -476,14 +594,6 @@
   <div class="osk-head" id="oskHead">
     <span class="grip" aria-hidden="true">⠿</span>
     <span class="osk-title" id="oskTitle">Tastiera</span>
-    <select id="tachyDuration" class="tachy-duration" aria-label="Durata tachitoscopio" hidden>
-      <option value="300">300 ms</option>
-      <option value="600" selected>600 ms</option>
-      <option value="1000">1 secondo</option>
-      <option value="2000">2 secondi</option>
-      <option value="0">Senza timer</option>
-    </select>
-    <button class="osk-btn tachy-btn" id="tachyBtn" aria-label="Mostra la prossima sillaba col tachitoscopio" hidden>Mostra</button>
     <button class="osk-btn" id="oskMinBtn" aria-label="Riduci la tastiera" aria-expanded="true">▾</button>
   </div>
   <div class="osk-body" id="oskBody"></div>
@@ -526,6 +636,7 @@
 <script src="js/app/14-trofei.js"></script>
 <script src="js/app/15-impostazioni.js"></script>
 <script src="js/app/16-eventi.js"></script>
+<script src="js/app/17-tachitoscopio.js"></script>
 <script src="js/viaggio-dati.js"></script>
 <script src="js/viaggio-clips.js"></script>
 <script src="js/viaggio.js"></script>

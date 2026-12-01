@@ -3,7 +3,7 @@
 /* ------------------------------------------------------------------
    6. NAVIGAZIONE SCHERMATE
    ------------------------------------------------------------------ */
-const SCREENS = ["home", "words", "syll", "level", "exercises", "results", "trophies", "viaggio", "stories"];
+const SCREENS = ["home", "words", "syll", "level", "exercises", "results", "trophies", "viaggio", "stories", "tachy"];
 function showScreen(name) {
   const prevScreen = L.screen;
   // cambiando schermata l'esercizio di scrittura non è più quello in corso
@@ -22,7 +22,7 @@ function showScreen(name) {
   // la variabile --bar-h dopo lo scambio, altrimenti il padding resta quello
   // della schermata precedente e l'ultima tessera finisce sotto la barra
   syncBottomBarHeight();
-  if (name === "home" || name === "viaggio") {
+  if (name === "home" || name === "viaggio" || name === "tachy") {
     closeMenus(null);
     if (name === "home") renderHome();
     // sul telefono queste schermate scorrono: si riparte dall'alto

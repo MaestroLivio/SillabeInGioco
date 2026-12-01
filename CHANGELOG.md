@@ -4,17 +4,28 @@ Tutte le modifiche rilevanti di questo progetto sono documentate in questo file.
 Il formato segue [Keep a Changelog](https://keepachangelog.com/it/1.1.0/) e il progetto
 usa il [Versionamento Semantico](https://semver.org/lang/it/).
 
-## [2.12.6] — 2026-12-01
+## [2.12.7] — 2026-12-01
 
 ### Aggiunto
-- Tachitoscopio nella tastiera su schermo: esposizione statica della prossima
-  sillaba per 300 ms, 600 ms, 1 o 2 secondi, oppure senza timer.
+- Tachitoscopio come sezione autonoma dalla home, con attività di riconoscimento,
+  richiamo scritto, associazione immagine-parola e ricostruzione.
+- Stimoli illustrati per parole, sillabe e lettere nel contesto di parole-guida;
+  prompt statici configurabili, immagine prima/dopo/sempre oppure disattivata,
+  voce facoltativa e riepilogo non diagnostico.
+- Esposizione regolabile o manuale, senza lampeggi, pressione sul tempo di
+  risposta o aumento automatico della velocità.
 - In modalità «Scrivi», le sillabe si digitano direttamente nelle caselle;
   quelle corrette vengono rimosse dal vassoio e il livello termina all'ultima.
 
 ### Modificato
 - Rimossi la frase-guida e il pulsante suggerimento separato. La mascotte
   fornisce al massimo un aiuto sulla prossima sillaba.
+- Il Tachitoscopio non è incorporato nella tastiera: è un percorso distinto.
+
+## [2.12.6] — build annullata, non pubblicata
+
+Il tag di questa build non ha una release distribuita: la pubblicazione è stata
+annullata dopo aver chiarito che il Tachitoscopio deve essere una sezione autonoma.
 
 ## [2.12.5] — 2026-12-01
 

@@ -324,7 +324,7 @@ function chooseSlotLevel(app, active, widthMax) {
     i caratteri fino a renderli illeggibili: meglio scorrere. */
 function schermataCheScorre() {
   const active = document.querySelector(".screen.active");
-  return !!active && (active.id === "screen-home" || active.id === "screen-viaggio");
+  return !!active && ["screen-home", "screen-viaggio", "screen-tachy"].includes(active.id);
 }
 
 /** Riduce l'app quanto basta perché la schermata attiva entri nella finestra. */
@@ -1329,7 +1329,6 @@ const TYPE = {
 /* ===== Tastiera flottante ===== */
 const OSK_KEY = "sillabe.osk.v1";
 const OSK = { open: false, min: false, left: null, top: null, drag: null };
-let tachyTimer = null;
 
 function buildOsk() {
   const body = $("#oskBody");
@@ -1502,12 +1501,8 @@ function openOsk() {
   OSK.open = true;
   osk.classList.toggle("min", OSK.min);
   const btn = $("#oskMinBtn");
-  const tachyBtn = $("#tachyBtn");
-  const tachyDuration = $("#tachyDuration");
   const title = $("#oskTitle");
-  if (tachyBtn) tachyBtn.hidden = TYPE.area !== "level";
-  if (tachyDuration) tachyDuration.hidden = TYPE.area !== "level";
-  if (title) title.textContent = TYPE.area === "level" ? "Tastiera · Tachitoscopio" : "Tastiera";
+  if (title) title.textContent = "Tastiera";
   if (btn) {
     btn.textContent = OSK.min ? "▸" : "▾";
     btn.setAttribute("aria-expanded", OSK.min ? "false" : "true");
@@ -1570,11 +1565,6 @@ function typingPrepare(opts) {
   TYPE.done = false;
   TYPE.mistakes = 0;
   TYPE.area = area;
-  clearTimeout(tachyTimer);
-  const tachyBtn = $("#tachyBtn");
-  const tachyDuration = $("#tachyDuration");
-  if (tachyBtn) tachyBtn.hidden = area !== "level";
-  if (tachyDuration) tachyDuration.hidden = area !== "level";
   TYPE.img = opts.img || 0;
   TYPE.emoji = opts.emoji || "🔤";
   TYPE.label = opts.label || "parola";
@@ -1672,12 +1662,6 @@ function typeLevelSyllable(ch) {
   if (!slot) return false;
   const slotEl = document.querySelector(`.slot[data-index="${slot.index}"]`);
   if (!slotEl) return false;
-  clearTimeout(tachyTimer);
-  slotEl.classList.remove("tachy-exposure");
-  if (slot.tachyShown) {
-    slot.tachyShown = false;
-    slotEl.textContent = "";
-  }
   slot.typed = slot.typed || "";
   const next = slot.typed + letter;
   const fold = value => value.normalize("NFD").replace(/[\u0300-\u036f]/g, "");
@@ -1712,33 +1696,6 @@ function typeLevelSyllable(ch) {
     }
   }
   return true;
-}
-
-function exposeNextSyllable() {
-  if (!TYPE.active || TYPE.area !== "level" || TYPE.done) return;
-  const slot = L.slots.find(s => !s.filled);
-  if (!slot) return;
-  const slotEl = document.querySelector(`.slot[data-index="${slot.index}"]`);
-  const duration = Number($("#tachyDuration")?.value ?? 600);
-  if (!slotEl) return;
-  clearTimeout(tachyTimer);
-  slot.typed = "";
-  slot.tachyShown = true;
-  slotEl.textContent = slot.syllable;
-  slotEl.classList.add("tachy-exposure");
-  slotEl.setAttribute("aria-label", `Sillaba mostrata col tachitoscopio: ${slot.syllable}`);
-  announce(`Osserva la sillaba per poi scriverla nella casella.`);
-  fx("click");
-  if (duration > 0) {
-    tachyTimer = setTimeout(() => {
-      if (!slot.filled && slot.tachyShown) {
-        slot.tachyShown = false;
-        slotEl.textContent = "";
-        slotEl.classList.remove("tachy-exposure");
-        slotEl.setAttribute("aria-label", `Casella ${slot.pos + 1}, vuota`);
-      }
-    }, duration);
-  }
 }
 
 function typeBackspace() {
@@ -1848,12 +1805,6 @@ function recordTyped() {
 }
 
 function stopTyping(hideOsk) {
-  clearTimeout(tachyTimer);
-  $$(".slot.tachy-exposure").forEach(slot => {
-    slot.classList.remove("tachy-exposure");
-    const data = L.slots[Number(slot.dataset.index)];
-    if (data && !data.filled) slot.textContent = "";
-  });
   TYPE.active = false;
   TYPE.done = false;
   TYPE.onDone = null;
@@ -2005,24 +1956,10 @@ function initTypingControls() {
     min.addEventListener("pointerdown", e => e.stopPropagation());
     min.addEventListener("click", e => { e.stopPropagation(); toggleOskMin(); });
   }
-  const tachyBtn = $("#tachyBtn");
-  if (tachyBtn) tachyBtn.addEventListener("pointerdown", e => e.stopPropagation());
   const bind = (sel, fn) => {
     const node = $(sel);
     if (node) node.onclick = fn;
   };
-  bind("#tachyBtn", exposeNextSyllable);
-  const tachyDuration = $("#tachyDuration");
-  if (tachyDuration) {
-    const savedDuration = localStorage.getItem("sillabe.tachy.duration.v1");
-    if (savedDuration && Array.from(tachyDuration.options).some(o => o.value === savedDuration)) {
-      tachyDuration.value = savedDuration;
-    }
-    tachyDuration.addEventListener("change", () =>
-      localStorage.setItem("sillabe.tachy.duration.v1", tachyDuration.value));
-    tachyDuration.addEventListener("pointerdown", e => e.stopPropagation());
-    tachyDuration.addEventListener("click", e => e.stopPropagation());
-  }
   bind("#wordsKbdBtn", () => { fx("click"); openTypingOrKeyboard(); });
   bind("#syllKbdBtn", () => { fx("click"); openTypingOrKeyboard(); });
   bind("#levelKbdBtn", () => { fx("click"); openTypingOrKeyboard(); });
