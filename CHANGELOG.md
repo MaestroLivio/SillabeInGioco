@@ -4,6 +4,14 @@ Tutte le modifiche rilevanti di questo progetto sono documentate in questo file.
 Il formato segue [Keep a Changelog](https://keepachangelog.com/it/1.1.0/) e il progetto
 usa il [Versionamento Semantico](https://semver.org/lang/it/).
 
+## [2.12.1] — 2026-12-01
+
+### Corretto
+- Lo smoke test attende il completamento del riadattamento asincrono prima di
+  verificare che lo slider riporti le caselle alla dimensione iniziale. Il test
+  misurava dopo 140 ms, prima della verifica differita del layout (240 ms), e
+  falliva su uno stato intermedio; ora verifica il risultato stabilizzato.
+
 ## [2.12.0] — 2026-11-30
 
 ### Aggiunto

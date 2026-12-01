@@ -53,6 +53,12 @@ app.whenReady().then(async () => {
       }
       return !!cond();
     };
+    const waitForFit = async () => {
+      const settled = await waitFor(() => window.__fitPending === false, 3000, 25);
+      await new Promise(resolve => requestAnimationFrame(() =>
+        requestAnimationFrame(resolve)));
+      return settled;
+    };
 
     out.levels = typeof LEVELS !== 'undefined' ? LEVELS.length : -1;
     out.uniqueSentences = new Set(LEVELS.map(l => l.sentence)).size;
@@ -95,7 +101,7 @@ app.whenReady().then(async () => {
       slotSlider.value = '1.9';
       slotSlider.dispatchEvent(new Event('input', { bubbles: true }));
     }
-    await sleep(140);
+    out.slotGrowSettled = await waitForFit();
     out.slotH1 = firstSlot ? Math.round(firstSlot.getBoundingClientRect().height) : 0;
     out.slotLevel = document.querySelector('.app').dataset.slots;
     const stageEl = document.querySelector('#screen-level .stage');
@@ -105,7 +111,7 @@ app.whenReady().then(async () => {
       slotSlider.value = '1';
       slotSlider.dispatchEvent(new Event('input', { bubbles: true }));
     }
-    await sleep(140);
+    out.slotRestoreSettled = await waitForFit();
     out.slotBack = firstSlot ? Math.round(firstSlot.getBoundingClientRect().height) : 0;
 
     // risolvi il livello 1 programmaticamente
@@ -472,6 +478,8 @@ app.whenReady().then(async () => {
   expect("livello completabile senza errori", results.completedL1);
   expect("tutte le caselle riempite", results.placedSlots === 8, results.placedSlots);
   expect("slider in ogni esercizio", results.slotSliders === 3, results.slotSliders);
+  expect("fit completato dopo lo slider", results.slotGrowSettled && results.slotRestoreSettled,
+    `${results.slotGrowSettled}/${results.slotRestoreSettled}`);
   expect("lo slider ingrandisce le caselle", results.slotH1 > results.slotH0 + 4, `${results.slotH0}→${results.slotH1}`);
   /* La scena cede spazio alle caselle, ma non deve sparire per soglia fissa:
      il livello scelto dipende dall'ingombro reale (Windows compreso). */
