@@ -34,10 +34,10 @@ esercizi, schede stampabili e trofei.
 - Tre modalità d'ingresso alla tessera: **drag & drop** (mouse, dito, penna), **tap su tessera + tap sulla casella**, **tastiera** (Invio/Spazio).
 - **Un'illustrazione originale per ognuna delle 40 frasi e per ognuna delle 20 parole**: scene vettoriali da libro illustrato (personaggi, animali, arredi, paesaggi) in 1280×720, senza alcun testo dentro il disegno.
 - **Quattro storie illustrate**, una per ciascun percorso delle frasi: tre scene, completamento di una frase e riordino di parole intere, con lessico del livello.
-- **Scrittura libera delle frasi**: ⌨️ apre la tastiera in qualsiasi livello, prima o dopo la composizione; spazi e apostrofi sono disponibili e la scrittura non altera stelle o composizione.
+- **Scrittura libera delle frasi**: ⌨️ apre la tastiera in qualsiasi livello, prima o dopo la composizione; spazi e apostrofi sono disponibili. In modalità «Scrivi» il livello si completa solo quando la frase è digitata correttamente.
 - La TV degli esercizi è **il 40% più grande** e si adatta alla finestra e alla dimensione scelta per le caselle.
 - Tessere **distrattore** sempre presenti, rimescolabili con un tocco.
-- **Slider della dimensione** (1×–1,9×) in fondo alle schermate di lavoro: ingrandisce caselle e tessere e fa cedere il posto alla scena, così le caselle restano sempre intere.
+- **Slider della dimensione** (1×–1,9×) in fondo alle schermate di lavoro e nel pannello «Scrivi»: ingrandisce caselle e tessere e fa cedere il posto alla scena, così le caselle restano sempre intere.
 - **Home a menu**: cinque voci con i loro sottomenu (frasi, la prima parola, formazione di parole, giochi, strumenti), un elenco alla volta.
 - Animazioni di comparsa e di conferma, errore (shake), completamento (pop + coriandoli) e transizione fra schermate; rispettano il movimento ridotto.
 - **La tessera vola nella casella** e lascia dieci scintille: il gesto ha un dove

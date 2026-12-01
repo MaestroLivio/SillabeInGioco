@@ -1310,10 +1310,10 @@ function openSyllSteps() {
 
 
 /* ------------------------------------------------------------------
-   8d. «SCRIVI LA PAROLA» — digitazione dopo la composizione
+   8d. «SCRIVI» — digitazione della parola o della frase
 
-   La progressione dell'esercizio è: prima si mettono a posto le lettere (o le
-   sillabe), poi si scrive la parola con la tastiera. La tastiera è un pannello
+   Per parole e sillabe si scrive dopo la composizione; nei livelli la
+   digitazione corretta completa l'esercizio. La tastiera è un pannello
    flottante: si apre dal pulsante TASTIERA, si trascina dall'intestazione e si
    riduce a una barretta, senza mai coprire le caselle da riempire.
    ------------------------------------------------------------------ */
@@ -1328,7 +1328,8 @@ const TYPE = {
   emoji: "🔤",
   label: "parola",
   group: "parole",     // gruppo audio per rileggere il bersaglio
-  onDone: null         // richiamata per le aree senza registro (viaggio)
+  onDone: null,        // richiamata per le aree senza registro (viaggio)
+  slotZoomHome: null
 };
 
 /* ===== Tastiera flottante ===== */
@@ -1559,6 +1560,11 @@ function typingPrepare(opts) {
   } else {
     const bar = screen.querySelector(".bottombar");
     screen.insertBefore(lab, bar || null);
+    const slotZoom = screen.querySelector(".slotzoom");
+    if (slotZoom) {
+      TYPE.slotZoomHome = { parent: slotZoom.parentNode, next: slotZoom.nextSibling };
+      lab.appendChild(slotZoom);
+    }
   }
 
   TYPE.active = true;
@@ -1677,6 +1683,7 @@ function checkTyping() {
     const next = $("#tlNext");
     if (next) next.hidden = false;
     recordTyped();
+    if (TYPE.area === "level") completeLevel();
     speak(TYPE.target, {
       group: TYPE.group,
       rate: Math.max(0.6, settings.rate - 0.1)
@@ -1738,6 +1745,12 @@ function stopTyping(hideOsk) {
   const app = document.querySelector(".app");
   if (app) app.classList.remove("typing-mode");
   const lab = $("#typelab");
+  if (TYPE.slotZoomHome) {
+    const { parent, next } = TYPE.slotZoomHome;
+    const slotZoom = lab && lab.querySelector(".slotzoom");
+    if (parent && slotZoom) parent.insertBefore(slotZoom, next && next.parentNode === parent ? next : null);
+    TYPE.slotZoomHome = null;
+  }
   if (lab) lab.hidden = true;
   document.documentElement.style.setProperty("--osk-h", "0px");
   if (hideOsk) hideOskPanel();
@@ -2076,6 +2089,12 @@ function placeSyllable(slotEl, slot, data) {
 function checkCompletion() {
   const allDone = L.slots.every(s => s.filled);
   if (!allDone || L.completed) return;
+  if (TYPE.active && TYPE.area === "level" && !TYPE.done) return;
+  completeLevel();
+}
+
+function completeLevel() {
+  if (L.completed) return;
   L.completed = true;
   const lvl = currentLevel();
   $$(".slot.filled").forEach(s => s.classList.add("done"));

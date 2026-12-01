@@ -137,6 +137,9 @@ app.whenReady().then(async () => {
       height <= out.slotH0 + 2 && level === "0");
     out.slotBack = firstSlot ? Math.round(firstSlot.getBoundingClientRect().height) : 0;
 
+    typingPrepare(typingOptionsForCurrent());
+    out.typingSliderVisible = !!document.querySelector('#typelab .slotzoom input[data-slotzoom]');
+
     // risolvi il livello 1 programmaticamente
     const missing = L.slots.filter(s => !s.filled);
     missing.forEach(s => {
@@ -145,9 +148,13 @@ app.whenReady().then(async () => {
       if (tile && node) { L.selectedTile = { tile, data: L.tiles[Number(tile.dataset.tile)] }; onSlotClick(node); }
     });
     await sleep(200);
+    out.levelWaitsForTyping = !L.completed;
+    Array.from(TYPE.target).forEach(ch => typeChar(ch));
+    await waitFor(() => L.completed, 3000);
     out.completedL1 = L.completed;
     out.filledSlots = document.querySelectorAll('.slot.filled').length;
     out.placedSlots = document.querySelectorAll('.slot.filled, .slot.prefilled').length;
+    stopTyping(true);
 
     // livello coordinato 21
     startLevel(20);
@@ -504,6 +511,9 @@ app.whenReady().then(async () => {
   expect("fit completato dopo lo slider",
     results.slotBaselineSettled && results.slotGrowSettled && results.slotRestoreSettled,
     `${results.slotBaselineSettled}/${results.slotGrowSettled}/${results.slotRestoreSettled}`);
+  expect("slider disponibile in modalità scrittura", results.typingSliderVisible, results.typingSliderVisible);
+  expect("composizione non completa finché la frase non è scritta", results.levelWaitsForTyping,
+    results.levelWaitsForTyping);
   expect("lo slider ingrandisce le caselle", results.slotH1 > results.slotH0 + 4, `${results.slotH0}→${results.slotH1}`);
   /* La scena cede spazio alle caselle, ma non deve sparire per soglia fissa:
      il livello scelto dipende dall'ingombro reale (Windows compreso). */

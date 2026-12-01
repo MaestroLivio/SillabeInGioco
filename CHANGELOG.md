@@ -4,6 +4,13 @@ Tutte le modifiche rilevanti di questo progetto sono documentate in questo file.
 Il formato segue [Keep a Changelog](https://keepachangelog.com/it/1.1.0/) e il progetto
 usa il [Versionamento Semantico](https://semver.org/lang/it/).
 
+## [2.12.4] — 2026-12-01
+
+### Modificato
+- In modalità «Scrivi», lo slider resta disponibile per ingrandire caselle e
+  tessere. Nei livelli, la composizione delle sillabe non completa più
+  l'esercizio: serve digitare correttamente la frase.
+
 ## [2.12.3] — 2026-12-01
 
 ### Corretto

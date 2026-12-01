@@ -219,7 +219,7 @@ app.whenReady().then(async () => {
   check(syll.done, "percorso: la sillaba scritta chiude l'esercizio");
   check(syll.overflowX === 0, "percorso: nessun overflow orizzontale");
 
-  /* --- le frasi si possono scrivere anche prima di comporle --- */
+  /* --- in modalità scrittura la frase corretta completa il livello --- */
   console.log("\n— SCRITTURA DELLE FRASI —");
   const phrase = await js(`
     stopTyping(true);
@@ -234,15 +234,15 @@ app.whenReady().then(async () => {
     return {
       area: TYPE.area, target: TYPE.target, done: TYPE.done,
       samePhrase: TYPE.typed === level.sentence.replace(/[.!?]$/, '').toLowerCase(),
-      levelStillUncomposed: before === false && !L.completed,
+      levelCompletedAfterTyping: before === false && L.completed,
       saved: (JSON.parse(localStorage.getItem('sillabe.progress.v2') || '{}').sentenceWriting || {})[level.id]
     };
   `);
   console.log(JSON.stringify(phrase));
   check(phrase.area === "level", "frasi: la tastiera si apre direttamente dal livello");
   check(phrase.done && phrase.samePhrase, "frasi: si può digitare l'intera frase con gli spazi");
-  check(phrase.levelStillUncomposed, "frasi: scrivere non completa né altera la composizione sillabica");
-  check(phrase.saved && phrase.saved.typed, "frasi: la scrittura è salvata separatamente dai livelli completati");
+  check(phrase.levelCompletedAfterTyping, "frasi: il livello si completa dopo la digitazione corretta");
+  check(phrase.saved && phrase.saved.typed, "frasi: la digitazione viene registrata nei progressi");
   const phraseApostrophe = await js(`
     stopTyping(true);
     startLevel(2);
