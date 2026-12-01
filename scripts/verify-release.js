@@ -20,6 +20,7 @@
 const fs = require("fs");
 const os = require("os");
 const path = require("path");
+const crypto = require("crypto");
 const { execFileSync } = require("child_process");
 
 const TAG = process.argv[2] || "v2.0.2";
@@ -30,8 +31,8 @@ const EXPECTED = 67;            // illustrazioni attese in ogni artefatto
    I fonemi delle lettere (audio/fonemi/) non passano dal manifest della voce:
    sono registrazioni CC0 con un generatore proprio (`npm run fonemi`), quindi
    il totale è «manifest + file presenti in quella cartella». Contando solo il
-   manifest l'attesa restava più bassa di 30 e ogni pacchetto sembrava pieno di
-   clip di troppo. */
+   manifest l'attesa restava più bassa di 30. Dalla 2.11.0 si aggiungono anche
+   le lezioni registrate in audio/clips/. */
 const EXPECTED_AUDIO = (() => {
   let dalManifest = 424;
   try {
@@ -43,11 +44,16 @@ const EXPECTED_AUDIO = (() => {
     const dir = path.join(__dirname, "..", "audio", "fonemi");
     fonemi = fs.readdirSync(dir).filter(n => /\.mp3$/i.test(n)).length;
   } catch (e) { /* nessuna cartella: si controlla solo la voce */ }
-  /* I fonemi esistono dalla 2.4.0: verificando una release più vecchia
-     l'attesa deve restare quella di allora, senza i 30 clip. */
+  let clips = 0;
+  try {
+    const m = JSON.parse(fs.readFileSync(path.join(__dirname, "..", "audio", "clips", "manifest.json"), "utf8"));
+    clips = Object.keys(m).length;
+  } catch (e) { /* nessun manifest clip: nessun clip aggiuntivo */ }
   const [maggiore, minore] = String(TAG).replace(/^v/, "").split(".").map(Number);
-  const fonemiInRelease = maggiore > 2 || (maggiore === 2 && minore >= 4);
-  return dalManifest + (fonemiInRelease ? fonemi : 0);
+  const versione = maggiore * 10000 + minore * 100;
+  const fonemiInRelease = versione >= 20400;
+  const clipsInRelease = versione >= 21100;
+  return dalManifest + (fonemiInRelease ? fonemi : 0) + (clipsInRelease ? clips : 0);
 })();
 
 const WORK = path.join(os.tmpdir(), `sillabe-release-${TAG.replace(/[^\w.]/g, "")}`);
@@ -321,6 +327,29 @@ function checkManifest(file, assetByName) {
 
   for (const asset of info.assets) {
     const name = asset.name;
+    /* Il TWA Android carica l'app web pubblicata, non incorpora le risorse.
+       Il checksum sidecar viene verificato separatamente sull'APK. */
+    if (/\.apk$/i.test(name)) {
+      rows.push({ name, count: "—", audio: "—", where: "TWA (risorse remote)", mb: (asset.size / 1048576).toFixed(0) });
+      continue;
+    }
+    if (/\.apk\.sha256$/i.test(name)) {
+      const apkName = name.replace(/\.sha256$/i, "");
+      const sidecar = download(name);
+      const apk = download(apkName);
+      if (!sidecar || !apk) {
+        problems.push(`${name}: impossibile scaricare checksum o APK associato`);
+        continue;
+      }
+      const expected = (fs.readFileSync(sidecar, "utf8").match(/^[a-f0-9]{64}/i) || [])[0];
+      const actual = crypto.createHash("sha256").update(fs.readFileSync(apk)).digest("hex");
+      if (!expected || expected.toLowerCase() !== actual) {
+        problems.push(`${name}: SHA-256 non corrisponde all'APK`);
+      } else {
+        console.log(`${name}: SHA-256 verificato`);
+      }
+      continue;
+    }
     const file = download(name);
     if (!file) {
       problems.push(`${name}: download fallito`);
