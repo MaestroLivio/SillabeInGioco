@@ -74,9 +74,10 @@ function pureChecks() {
 async function zoomChecks() {
   console.log("\n— ZOOM SALVATO DA CHROMIUM —");
   /* Una finestra senza blocco porta l'origine file:// a 0.8, come farebbe
-     il vecchio comando «Riduci» del menu. */
+     il vecchio comando «Riduci» del menu. Misura contenuta: i runner CI
+     hanno schermi piccoli e ridimensionano la finestra. */
   const first = new BrowserWindow({
-    width: 1180, height: 840, show: false,
+    width: 900, height: 640, show: false,
     webPreferences: { contextIsolation: true, nodeIntegration: false, sandbox: true }
   });
   await first.loadFile(path.join(ROOT, "index.html"));
@@ -91,7 +92,7 @@ async function zoomChecks() {
      caricamento deve tornare a 1. Qui NON si passa `zoomFactor` fra le
      preferenze, così si verifica il blocco e non solo il valore iniziale. */
   const appWindow = new BrowserWindow({
-    width: 1180, height: 840, show: false,
+    width: 900, height: 640, show: false,
     webPreferences: { contextIsolation: true, nodeIntegration: false, sandbox: true }
   });
   lockZoom(appWindow.webContents);
@@ -100,8 +101,12 @@ async function zoomChecks() {
   const factor = appWindow.webContents.getZoomFactor();
   check(Math.abs(factor - 1) < 0.001, "lo zoom torna a 1 dopo il caricamento", factor);
 
+  const content = appWindow.getContentBounds();
   const inner = await appWindow.webContents.executeJavaScript("[innerWidth, innerHeight, devicePixelRatio]");
-  check(inner[0] === 1180, "la larghezza CSS corrisponde alla finestra", inner.join("×"));
+  /* Il runner CI può avere uno schermo più piccolo della finestra richiesta:
+     il confronto è con la larghezza che Electron ha davvero concesso. */
+  check(Math.abs(inner[0] - content.width) <= 1,
+    "la larghezza CSS corrisponde alla finestra", inner[0] + " vs " + content.width);
 
   /* Il menu «Vista» cambia `settings.fontScale` dentro la pagina: le funzioni
      globali devono essere raggiungibili da executeJavaScript. */
