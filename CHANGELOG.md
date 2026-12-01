@@ -4,6 +4,12 @@ Tutte le modifiche rilevanti di questo progetto sono documentate in questo file.
 Il formato segue [Keep a Changelog](https://keepachangelog.com/it/1.1.0/) e il progetto
 usa il [Versionamento Semantico](https://semver.org/lang/it/).
 
+## [2.12.2] — 2026-12-01
+
+### Corretto
+- Lo smoke test attende che il ridimensionamento delle caselle si rifletta nel
+  layout prima di verificarlo, anche quando il renderer CI è rallentato.
+
 ## [2.12.1] — 2026-12-01
 
 ### Corretto
