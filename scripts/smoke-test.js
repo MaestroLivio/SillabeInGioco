@@ -53,8 +53,13 @@ app.whenReady().then(async () => {
       }
       return !!cond();
     };
-    const waitForFit = async () => {
-      const settled = await waitFor(() => window.__fitPending === false, 3000, 25);
+    const waitForSlotState = async condition => {
+      const settled = await waitFor(() => {
+        const height = firstSlot ? Math.round(firstSlot.getBoundingClientRect().height) : 0;
+        const app = document.querySelector('.app');
+        const stage = document.querySelector('#screen-level .stage');
+        return condition(height, app?.dataset.slots, stage);
+      }, 15000, 40);
       await new Promise(resolve => requestAnimationFrame(() =>
         requestAnimationFrame(resolve)));
       return settled;
@@ -101,7 +106,9 @@ app.whenReady().then(async () => {
       slotSlider.value = '1.9';
       slotSlider.dispatchEvent(new Event('input', { bubbles: true }));
     }
-    out.slotGrowSettled = await waitForFit();
+    out.slotGrowSettled = await waitForSlotState((height, level, stage) =>
+      height > out.slotH0 + 4 &&
+      (level !== "0" || getComputedStyle(stage).display === "none"));
     out.slotH1 = firstSlot ? Math.round(firstSlot.getBoundingClientRect().height) : 0;
     out.slotLevel = document.querySelector('.app').dataset.slots;
     const stageEl = document.querySelector('#screen-level .stage');
@@ -111,7 +118,8 @@ app.whenReady().then(async () => {
       slotSlider.value = '1';
       slotSlider.dispatchEvent(new Event('input', { bubbles: true }));
     }
-    out.slotRestoreSettled = await waitForFit();
+    out.slotRestoreSettled = await waitForSlotState((height, level) =>
+      height <= out.slotH0 + 2 && level === "0");
     out.slotBack = firstSlot ? Math.round(firstSlot.getBoundingClientRect().height) : 0;
 
     // risolvi il livello 1 programmaticamente
