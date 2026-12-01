@@ -4,10 +4,11 @@
  * Sicurezza: contextIsolation attivo, nessun nodeIntegration nel renderer,
  * navigazione esterna bloccata, permessi concessi solo per la sintesi vocale.
  */
-const { app, BrowserWindow, Menu, shell, ipcMain, dialog } = require("electron");
+const { app, BrowserWindow, Menu, shell, ipcMain, dialog, screen } = require("electron");
 const path = require("path");
 const fs = require("fs");
 const updater = require("./updater");
+const windowState = require("./window");
 
 const APP_TITLE = "Sillabe in Gioco";
 const isMac = process.platform === "darwin";
@@ -26,11 +27,20 @@ if (!app.requestSingleInstanceLock()) {
 }
 
 function createWindow() {
+  const stateFile = path.join(app.getPath("userData"), "window-state.json");
+  const saved = windowState.loadWindowState(stateFile);
+  const initial = windowState.resolveWindowState({
+    saved,
+    displays: screen.getAllDisplays(),
+    primaryWorkArea: screen.getPrimaryDisplay().workArea,
+    // su Windows il primo avvio usa tutto lo schermo, come il browser;
+    // poi vale l'ultima misura scelta dall'utente
+    firstRunMaximized: process.platform === "win32"
+  });
   mainWindow = new BrowserWindow({
-    width: 1180,
-    height: 840,
-    minWidth: 760,
-    minHeight: 620,
+    ...initial.bounds,
+    minWidth: windowState.MIN_WIDTH,
+    minHeight: windowState.MIN_HEIGHT,
     title: APP_TITLE,
     backgroundColor: "#dff1ff",
     show: false,
@@ -43,15 +53,30 @@ function createWindow() {
       nodeIntegration: false,
       sandbox: true,
       spellcheck: false,
+      // il fattore salvato da Chromium per file:// non deve rimpicciolire
+      // l'interfaccia rispetto alla versione web
+      zoomFactor: 1,
       devTools: !app.isPackaged
     }
   });
 
+  windowState.lockZoom(mainWindow.webContents);
+
   mainWindow.loadFile(path.join(__dirname, "..", "index.html"));
+
+  if (initial.maximized) mainWindow.maximize();
 
   mainWindow.once("ready-to-show", () => {
     mainWindow.show();
     mainWindow.focus();
+  });
+
+  mainWindow.on("close", () => {
+    if (!mainWindow) return;
+    windowState.saveWindowState(stateFile, {
+      bounds: mainWindow.getNormalBounds(),
+      maximized: mainWindow.isMaximized()
+    });
   });
 
   /* link esterni aperti nel browser di sistema, mai dentro l'app */
@@ -144,9 +169,13 @@ function buildMenu() {
     {
       label: "Vista",
       submenu: [
-        { role: "resetZoom", label: "Dimensione normale" },
-        { role: "zoomIn", label: "Ingrandisci" },
-        { role: "zoomOut", label: "Riduci" },
+        /* Niente zoom del browser: rimpicciolirebbe la pagina senza che
+           l'adattamento alla finestra lo sappia, e il valore resterebbe
+           salvato per il prossimo avvio. La dimensione del testo si cambia
+           con il ridimensionamento interno, che rimisura anche il layout. */
+        { label: "Testo più grande", click: () => changeTextScale(0.05) },
+        { label: "Testo più piccolo", click: () => changeTextScale(-0.05) },
+        { label: "Dimensione predefinita", click: () => changeTextScale(0) },
         { type: "separator" },
         { role: "togglefullscreen", label: "Schermo intero" },
         ...(app.isPackaged ? [] : [{ type: "separator" }, { role: "toggleDevTools", label: "Strumenti sviluppatore" }])
@@ -165,6 +194,23 @@ function buildMenu() {
     }
   ];
   return Menu.buildFromTemplate(template);
+}
+
+/** Cambia la dimensione del testo con lo stesso meccanismo della schermata
+    impostazioni: `--font-scale` fra 0.9 e 1.5, poi riadattamento alla finestra. */
+function changeTextScale(delta) {
+  if (!mainWindow) return;
+  const script = delta === 0
+    ? "settings.fontScale = 1;"
+    : "settings.fontScale = Math.max(0.9, Math.min(1.5, Math.round((settings.fontScale + (" + delta + ")) * 100) / 100));";
+  mainWindow.webContents.executeJavaScript(`(() => {
+    ${script}
+    saveJSON(SETTINGS_KEY, settings);
+    applySettings();
+    syncBottomBarHeight();
+    scheduleFit();
+    return settings.fontScale;
+  })()`).catch(() => { /* pagina non ancora pronta */ });
 }
 
 async function printSheet() {

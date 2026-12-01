@@ -328,6 +328,12 @@ Genera in `dist/`:
 
 Requisiti: Windows 10/11 a 64 bit.
 
+La finestra ricorda posizione, dimensione e stato massimizzato; al primo avvio
+si apre massimizzata. Per leggere meglio usa **Vista → Testo più grande** oppure
+la dimensione del testo nelle impostazioni: è un ingrandimento interno che
+rimisura il layout, non lo zoom del browser (che resta bloccato a 1 in tutte le
+versioni desktop, così l'interfaccia non si rimpicciolisce rispetto alla web).
+
 > [!NOTE]
 > L'installer non è firmato con un certificato EV, quindi SmartScreen può mostrare un avviso:
 > *Ulteriori informazioni → Esegui comunque*.
@@ -439,6 +445,7 @@ SillabeInGioco/
 ├── scripts/clips/              # Registrazione (VoiceStudio) e verifica delle clip
 ├── desktop/
 │   ├── main.js                 # Processo principale Electron (finestra, menu, permessi)
+│   ├── window.js               # Stato della finestra e blocco dello zoom
 │   └── preload.js              # Bridge sicuro contextIsolation
 ├── chromeos/
 │   ├── manifest.json           # Manifest estensione MV3

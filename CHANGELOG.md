@@ -4,6 +4,19 @@ Tutte le modifiche rilevanti di questo progetto sono documentate in questo file.
 Il formato segue [Keep a Changelog](https://keepachangelog.com/it/1.1.0/) e il progetto
 usa il [Versionamento Semantico](https://semver.org/lang/it/).
 
+## [2.13.1] — 2026-12-01
+
+### Corretto
+- **Versione desktop su Windows: caratteri più piccoli e spazio non sfruttato.**
+  Chromium salva il fattore di zoom per origine: un valore ridotto in passato
+  (menu «Vista → Riduci» o Ctrl+−) restava attivo anche dopo il riavvio, così
+  l'app disegnava il contenuto più stretto della finestra mentre la PWA restava
+  a zoom 1. Ora lo zoom è bloccato a 1 all'avvio e dopo ogni caricamento, il
+  pizzico è disattivato e i comandi zoom del menu sono sostituiti da «Testo più
+  grande/piccolo», che usa il ridimensionamento interno e rimisura il layout.
+- La finestra ricorda posizione, dimensione e stato massimizzato; al primo
+  avvio su Windows si apre massimizzata e usa tutto lo schermo.
+
 ## [2.13.0] — 2026-12-01
 
 ### Aggiunto

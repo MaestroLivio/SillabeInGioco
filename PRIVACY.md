@@ -1,7 +1,7 @@
 # Informativa sulla privacy · Sillabe in Gioco
 
 **Ultimo aggiornamento:** 1 dicembre 2026
-**Versione applicazione:** 2.13.0
+**Versione applicazione:** 2.13.1
 **Titolare:** Livio Luppino
 
 ## In sintesi
@@ -52,6 +52,7 @@ L'app salva **solo sul dispositivo** due categorie di informazioni:
 | Impostazioni (dimensione testo, velocità e volume voce, tema, suoni, maiuscolo, lettura parole, esercizio scelto, configurazione del Tachitoscopio) | `localStorage` del browser o cartella dati dell'app | Ricordare le preferenze di accessibilità | Solo chi usa quel dispositivo |
 | Progressi del Tachitoscopio (sessioni, prove, risposte autonome, miglior risultato descrittivo) | `localStorage` del browser o cartella dati dell'app | Mostrare un riepilogo non diagnostico e conservare le impostazioni scelte | Solo chi usa quel dispositivo |
 | Profili del «Viaggio delle sillabe», progressi per competenza, percorsi personalizzati, immagini/audio aggiunti dal docente | `localStorage` del browser o cartella dati dell'app | Conservare il percorso individuale e i materiali caricati | Solo chi usa quel dispositivo |
+| Posizione, dimensione e stato della finestra desktop | File `window-state.json` nella cartella dati dell'app | Riaprire la finestra come l'utente l'aveva lasciata | Solo chi usa quel dispositivo |
 
 Non vengono salvati nomi, età, email, indirizzi, foto, testi digitati liberamente né
 identificatori del dispositivo. Non esiste alcun campo che raccolga dati del bambino.
