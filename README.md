@@ -6,6 +6,14 @@ esercizi, schede stampabili e trofei.
 
 **5 percorsi storici · 120 esercizi suoni e sillabe · 40 livelli di frasi · 20 parole da comporre · 20 suoni difficili · e il «Viaggio delle sillabe» con 136 unità, 469 parole illustrate, 109 frasi, oltre 1.900 esercizi generati e 130 lezioni in stampato maiuscolo · nessun dato che lascia il dispositivo.**
 
+> [!WARNING]
+> **Progetto in sviluppo iniziale.**
+> L'applicazione è in una fase iniziale di sviluppo: funzionalità, contenuti e
+> formato dei dati salvati possono cambiare senza preavviso e possono contenere
+> errori. Scaricala e usala **a tuo rischio**: non è fornita alcuna garanzia di
+> funzionamento, stabilità o idoneità a uno scopo specifico. Non sostituisce il
+> lavoro di insegnanti, logopedisti o altri professionisti.
+
 ![Home](build/screenshots/01-home.png)
 
 ---
@@ -568,5 +576,8 @@ e testi didattici.
 
 Progetto didattico senza scopo di lucro: l'uso in classe, in studio logopedico e in famiglia
 è libero e gratuito.
+
+**Stato del progetto:** sviluppo iniziale. Il software è fornito «così com'è», senza garanzie;
+scaricarlo e usarlo è a proprio rischio.
 
 Copyright © 2026 Livio Luppino
