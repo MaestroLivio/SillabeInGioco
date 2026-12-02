@@ -905,7 +905,7 @@ body.theme-night .osk-key{background:linear-gradient(180deg,#33475f,#2a3b50);bor
    136 unità): scorrono a grandezza piena anche sul computer, col titolo
    agganciato in alto. Rimpicciolirle per farle entrare rendeva i menu
    illeggibili, che è il difetto che lo zoom doveva evitare. */
-#screen-home,#screen-viaggio,#screen-tachy{
+#screen-home,#screen-viaggio{
   height:100vh;height:100dvh;
   /* margine negativo + padding uguale: la barra del titolo resta a filo
      della finestra anche dentro il riquadro che scorre */
@@ -1469,9 +1469,9 @@ body.reduce-motion .screen.active .card{animation:none!important}
 .tachy-home-copy .btn{min-height:44px}
 body.theme-night .home-grid > .tachy-home-card{background:linear-gradient(115deg,#302b40,#203c3b)}
 #screen-tachy>.topbar{position:sticky;top:0;z-index:6}
-.tachy-main{max-width:920px;margin:18px auto 110px;padding:0 4px}
+.tachy-main{max-width:920px;margin:12px auto 0;padding:0 4px}
 .tachy-setup,.tachy-session,.tachy-summary{padding:clamp(16px,3vw,30px)}
-.tachy-intro{display:flex;align-items:flex-start;gap:16px;margin-bottom:22px}
+.tachy-intro{display:flex;align-items:flex-start;gap:16px;margin-bottom:18px}
 .tachy-intro-icon{width:64px;height:64px;flex:0 0 64px;display:grid;place-items:center;border-radius:20px;background:#eee6ff;font-size:2rem}
 .tachy-intro h2,.tachy-summary h2{font-size:1.35rem;margin:0 0 6px}
 .tachy-intro p{max-width:68ch;color:var(--ink-soft);line-height:1.5}
@@ -1483,7 +1483,7 @@ body.theme-night .home-grid > .tachy-home-card{background:linear-gradient(115deg
 }
 .tachy-check{display:flex;align-items:center;gap:10px;grid-column:1/-1;padding:8px 2px;font-weight:700}
 .tachy-check input{width:24px;height:24px;accent-color:var(--blue)}
-.tachy-note{min-height:1.5em;margin:12px 0;color:var(--ink-soft);font-size:.9rem}
+.tachy-note{min-height:1.5em;margin:10px 0;color:var(--ink-soft);font-size:.9rem}
 .tachy-start{min-height:50px}
 .tachy-session-head{display:flex;justify-content:space-between;align-items:center;gap:12px}
 .tachy-session-head h2{font-size:1.2rem;margin:0 0 4px}
@@ -1519,14 +1519,44 @@ body.theme-night .home-grid > .tachy-home-card{background:linear-gradient(115deg
 body.theme-night .tachy-prompt{background:#26374b;color:#eff5ff}
 body.theme-night .tachy-choice{background:#23344a;color:#eff5ff;border-color:#5b4a7a}
 body.theme-night .tachy-field select,body.theme-night .tachy-recall-form input{background:#23344a;color:#eff5ff}
+/* Su finestra larga i campi stanno su tre colonne invece di quattro righe:
+   il Tachitoscopio non scorre, e una riga in meno evita di rimpicciolire
+   tutto per guadagnare pochi pixel. L'ultimo campo (repertorio) è largo,
+   così l'etichetta più lunga resta leggibile. */
+@media (min-width:900px){
+  .tachy-fields{grid-template-columns:repeat(3,minmax(0,1fr))}
+  .tachy-field-wide{grid-column:span 2}
+}
+/* Finestra bassa: si compattano spazi e controlli, non il testo. */
+@media (max-height:720px){
+  .tachy-main{margin-top:8px}
+  .tachy-setup,.tachy-session,.tachy-summary{padding:14px 18px}
+  .tachy-intro{margin-bottom:12px;gap:12px}
+  .tachy-intro-icon{width:48px;height:48px;flex-basis:48px;font-size:1.5rem}
+  .tachy-intro p{line-height:1.35}
+  .tachy-field{gap:3px}
+  .tachy-field select{min-height:40px;padding:6px 10px}
+  .tachy-note,.tachy-safety{margin:6px 0;font-size:.82rem}
+  .tachy-start{min-height:44px}
+}
 @media (max-width:680px){
   .home-grid > .tachy-home-card{padding:16px;align-items:flex-start;gap:12px}
   .tachy-home-art{width:56px;height:56px;flex-basis:56px;border-radius:17px;font-size:1.8rem}
-  .tachy-fields{grid-template-columns:1fr}
-  .tachy-check{grid-column:auto}
-  .tachy-main{margin-top:10px;padding:0}
+  /* Il Tachitoscopio non scorre: su schermo stretto i campi restano su due
+     colonne e si compattano, così l'adattamento non deve rimpicciolire
+     il testo fino a renderlo difficile da leggere. */
+  .tachy-setup,.tachy-session,.tachy-summary{padding:12px}
+  .tachy-intro{margin-bottom:10px;gap:10px}
+  .tachy-intro p{font-size:.85rem;line-height:1.35}
+  .tachy-fields{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px 10px}
+  .tachy-field{font-size:.78rem;gap:3px}
+  .tachy-field select{min-height:40px;padding:6px 8px;font-size:.85rem}
+  .tachy-check{grid-column:1/-1;padding:4px 2px}
+  .tachy-note,.tachy-safety{font-size:.8rem;margin:8px 0}
+  .tachy-start{min-height:46px}
+  .tachy-main{margin-top:8px;padding:0}
   .tachy-intro-icon{width:48px;height:48px;flex-basis:48px;font-size:1.5rem}
   .tachy-session-head{align-items:flex-start}
-  .tachy-stimulus-wrap{min-height:130px}
+  .tachy-stimulus-wrap{min-height:120px}
   .tachy-choice{min-height:58px}
 }

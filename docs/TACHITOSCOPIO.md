@@ -37,6 +37,9 @@ sostituiscono una tabella o un sistema comunicativo personalizzato.
    saltare la prova, riprovare o terminare la sessione.
 5. Il riepilogo è descrittivo e non diagnostico; distingue risposte autonome,
    con aiuto, dopo un nuovo tentativo e prove saltate, senza misurare la velocità.
+6. Le schermate non richiedono di scorrere: si adattano alla finestra
+   compattando prima spazi e controlli, così il bambino raggiunge i pulsanti
+   senza dover trascinare.
 
 Non ci sono lampeggi, maschere animate, penalità per la lentezza o incremento
 automatico della velocità. La velocità modifica solo il tempo di esposizione,

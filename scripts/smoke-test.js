@@ -110,6 +110,10 @@ app.whenReady().then(async () => {
     document.getElementById('tachyOpenBtn').click();
     await sleep(100);
     out.tachyOpenedFromHome = document.getElementById('screen-tachy').classList.contains('active');
+    /* Il Tachitoscopio non deve mai chiedere di trascinare: le sue schermate
+       si adattano come gli esercizi, non scorrono come home e viaggio. */
+    out.tachyNoPageScroll = !schermataCheScorre() &&
+      !/(auto|scroll)/.test(getComputedStyle(document.getElementById('screen-tachy')).overflowY);
     const preset = document.getElementById('tachyPreset');
     preset.value = 'plain';
     preset.dispatchEvent(new Event('change', { bubbles: true }));
@@ -631,6 +635,7 @@ app.whenReady().then(async () => {
   expect("il tachitoscopio ha una scheda autonoma nella home", results.tachyHomeCard);
   expect("il tachitoscopio ha una schermata indipendente", results.tachyOwnScreen);
   expect("il tachitoscopio si apre dalla home", results.tachyOpenedFromHome);
+  expect("il tachitoscopio non richiede di scorrere la pagina", results.tachyNoPageScroll);
   expect("si può avviare una sessione autonoma", results.tachySessionStarted);
   expect("l'esposizione manuale resta sotto controllo dell'utente", results.tachyManualExposure);
   expect("l'esposizione temporizzata lascia la risposta aperta", results.tachyTimed);

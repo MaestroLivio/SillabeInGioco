@@ -25,6 +25,11 @@ app.whenReady().then(async () => {
     webPreferences: { contextIsolation: true, nodeIntegration: false, sandbox: true }
   });
   await win.loadFile(path.join(ROOT, "index.html"));
+  /* Chromium ricorda lo zoom per origine: una prova manuale a zoom ridotto
+     (o il vecchio difetto desktop) lascerebbe qui una finestra CSS più grande
+     del vero e l'audit non vedrebbe gli sforamenti. L'app desktop blocca lo
+     zoom a 1: la misura deve partire dallo stesso valore. */
+  win.webContents.setZoomFactor(1);
   await new Promise(r => setTimeout(r, 800));
 
   /**
@@ -266,6 +271,14 @@ app.whenReady().then(async () => {
   await audit("PRIMA PAROLA desktop (parola)", `startSyll(93);`);
   await audit("RISULTATO desktop", `showScreen('results');`);
   await audit("TROFEI desktop", `showScreen('trophies');`);
+  /* Il Tachitoscopio non scorre: impostazioni, sessione e riepilogo devono
+     entrare nella finestra come gli esercizi, anche a finestra bassa e su
+     telefono. Prima erano elenchi che scorrevano, e il bambino doveva
+     trascinare per raggiungere i pulsanti. */
+  await audit("TACHITOSCOPIO impostazioni desktop", `document.getElementById('tachyOpenBtn').click();`);
+  await audit("TACHITOSCOPIO sessione desktop", `document.getElementById('tachyStartBtn').click();`);
+  await audit("TACHITOSCOPIO risposta desktop", `document.getElementById('tachyContinueBtn').click(); document.getElementById('tachyContinueBtn').click();`);
+  await audit("TACHITOSCOPIO riepilogo desktop", `tachyFinish();`);
 
   /* --- pannelli: impostazioni, aiuto, elenco delle tappe --- */
   await audit("PANNELLO impostazioni", `openSettings();`);
@@ -292,6 +305,10 @@ app.whenReady().then(async () => {
   await win.webContents.executeJavaScript(`applySlotScale(1,false);`);
   await audit("PAROLE finestra bassa 1280x640", `startWord(3);`);
   await audit("TROFEI finestra bassa 1280x640", `showScreen('trophies');`);
+  await audit("TACHITOSCOPIO impostazioni finestra bassa 1280x640", `document.getElementById('tachyOpenBtn').click();`);
+  await audit("TACHITOSCOPIO sessione finestra bassa 1280x640", `document.getElementById('tachyStartBtn').click();`);
+  await audit("TACHITOSCOPIO risposta finestra bassa 1280x640", `document.getElementById('tachyContinueBtn').click(); document.getElementById('tachyContinueBtn').click();`);
+  await audit("TACHITOSCOPIO riepilogo finestra bassa 1280x640", `tachyFinish();`);
 
   /* --- tablet e telefono --- */
   await fit(768, 1024);
@@ -302,6 +319,10 @@ app.whenReady().then(async () => {
   const phone = await audit("LIVELLO 1 telefono 390x844", `startLevel(0);`);
   if (!phone.tileCleared) problems.push("telefono: la barra inferiore copre le tessere");
   await audit("PRIMA PAROLA telefono 390x844", `startSyll(93);`);
+  await audit("TACHITOSCOPIO impostazioni telefono 390x844", `document.getElementById('tachyOpenBtn').click();`);
+  await audit("TACHITOSCOPIO sessione telefono 390x844", `document.getElementById('tachyStartBtn').click();`);
+  await audit("TACHITOSCOPIO risposta telefono 390x844", `document.getElementById('tachyContinueBtn').click(); document.getElementById('tachyContinueBtn').click();`);
+  await audit("TACHITOSCOPIO riepilogo telefono 390x844", `tachyFinish();`);
   await audit("HOME telefono 390x844", `showScreen('home');`);
   await checkHomeCards("HOME telefono 390x844");
 

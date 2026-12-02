@@ -1,7 +1,7 @@
 # Informativa sulla privacy · Sillabe in Gioco
 
 **Ultimo aggiornamento:** 1 dicembre 2026
-**Versione applicazione:** 2.13.1
+**Versione applicazione:** 2.13.2
 **Titolare:** Livio Luppino
 
 ## In sintesi

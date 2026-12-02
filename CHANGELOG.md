@@ -4,6 +4,20 @@ Tutte le modifiche rilevanti di questo progetto sono documentate in questo file.
 Il formato segue [Keep a Changelog](https://keepachangelog.com/it/1.1.0/) e il progetto
 usa il [Versionamento Semantico](https://semver.org/lang/it/).
 
+## [2.13.2] — 2026-12-02
+
+### Corretto
+- **Tachitoscopio senza scorrimento.** Impostazioni, sessione e riepilogo non
+  chiedono più di trascinare: il contenuto si adatta alla finestra compattando
+  spazi e campi e, solo se serve, riduce l'interfaccia entro la soglia leggibile.
+  Il bambino raggiunge i pulsanti senza saper scorrere.
+- Su finestra larga i campi delle impostazioni passano a tre colonne e il
+  repertorio delle parole resta su due; su finestra bassa si compattano prima
+  spazi e controlli, così il testo resta più grande.
+- L'audit di layout controlla ora anche le tre schermate del Tachitoscopio a
+  finestra desktop, finestra bassa e telefono, e forza lo zoom 1 per non misurare
+  una finestra falsata dallo zoom salvato dal browser.
+
 ## [2.13.1] — 2026-12-01
 
 ### Corretto

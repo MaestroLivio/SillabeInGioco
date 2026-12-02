@@ -37,7 +37,7 @@ esercizi, schede stampabili e trofei.
 - **Scrittura sillaba per sillaba**: ⌨️ «Scrivi» è un interruttore che resta acceso fra un livello e l’altro. Mentre è attivo le tessere spariscono e si scrive solo con la tastiera visiva o fisica; la mascotte pronuncia la prossima sillaba e la mostra nella casella vuota da ricopiare. Spegnendolo tornano le tessere da trascinare.
 - **Tachitoscopio**, sezione autonoma dalla home: attività di riconoscimento, richiamo scritto, associazione immagine-parola e ricostruzione; allena parole, sillabe e lettere nel contesto di parole-immagine.
 - Tre configurazioni iniziali salvate sul dispositivo (lessico illustrato, riconoscimento senza immagine, lettere e sillabe), scelta del repertorio di parole e riepilogo che distingue risposte autonome, con aiuto, dopo un nuovo tentativo e prove saltate.
-- Prompt visivi configurabili, illustrazione associata prima/dopo/sempre oppure disattivata, audio facoltativo e esposizione regolabile o manuale. Nessun lampeggio o conto alla rovescia animato; la risposta non è a tempo.
+- Prompt visivi configurabili, illustrazione associata prima/dopo/sempre oppure disattivata, audio facoltativo e esposizione regolabile o manuale. Nessun lampeggio o conto alla rovescia animato; la risposta non è a tempo. Le schermate del Tachitoscopio non richiedono di scorrere: si adattano alla finestra compattando spazi e controlli.
 - La TV degli esercizi è **il 40% più grande** e si adatta alla finestra e alla dimensione scelta per le caselle.
 - Tessere **distrattore** sempre presenti, rimescolabili con un tocco.
 - **Slider della dimensione** (1×–1,9×) in fondo alle schermate di lavoro: ingrandisce caselle e tessere e fa cedere il posto alla scena, così le caselle restano sempre intere.

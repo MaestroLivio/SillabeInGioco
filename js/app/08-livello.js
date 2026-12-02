@@ -321,10 +321,12 @@ function chooseSlotLevel(app, active, widthMax) {
 /** Vero per le schermate che scorrono a scala piena invece di essere
     rimpicciolite: la home e la mappa del viaggio. Sono elenchi che crescono
     (sottomenu che si aprono, 136 unità) e lo zoom per farli entrare ridurrebbe
-    i caratteri fino a renderli illeggibili: meglio scorrere. */
+    i caratteri fino a renderli illeggibili: meglio scorrere.
+    Il Tachitoscopio non scorre: le sue schermate hanno contenuto fisso e
+    vengono adattate come gli esercizi, così il bambino non deve trascinare. */
 function schermataCheScorre() {
   const active = document.querySelector(".screen.active");
-  return !!active && ["screen-home", "screen-viaggio", "screen-tachy"].includes(active.id);
+  return !!active && ["screen-home", "screen-viaggio"].includes(active.id);
 }
 
 /** Riduce l'app quanto basta perché la schermata attiva entri nella finestra. */
