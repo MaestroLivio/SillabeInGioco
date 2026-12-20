@@ -226,8 +226,8 @@ app.whenReady().then(async () => {
       const attese = [
         ["benvenuto", ".home-grid > .hero"],
         ["Il tuo percorso", "#viaggioHomeCard"],
-        ["Imparare a leggere", ".home-grid > .menu-learn"],
-        ["Giochi e strumenti", ".home-grid > .menu-tools"]
+        ["Imparare a leggere", "#menuFrasi"],
+        ["Giochi e strumenti", "#menuGiochi"]
       ];
       /* Sul telefono la home scorre di proposito: in quel caso conta che la
          scheda sia dentro l'area scorrevole, non dentro la finestra. */
