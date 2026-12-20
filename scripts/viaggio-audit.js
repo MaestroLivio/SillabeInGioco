@@ -170,7 +170,7 @@ app.whenReady().then(async () => {
     window.prompt = () => "1234";
     DBG.openViaggio("map"); document.querySelector("#viaggioDocenteBtn").click(); await sleep(120);
     check("pannello docente", !!$("#vDocBody"));
-    check("schede docente", $$("[data-dtab]").length === 5, String($$("[data-dtab]").length));
+    check("schede docente", $$("[data-dtab]").length === 6, String($$("[data-dtab]").length));
     const tabParole = $$("[data-dtab]").find(b => b.dataset.dtab === "parole");
     if (tabParole) { tabParole.click(); await sleep(80); }
     check("form parole", !!$("#vWordText"));
