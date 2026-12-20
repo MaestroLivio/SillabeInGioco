@@ -17,6 +17,11 @@
 
   const $ = sel => document.querySelector(sel);
   const $$ = sel => Array.from(document.querySelectorAll(sel));
+  /* I testi inseriti dal docente (nomi, parole, frasi) sono dati: quando
+     entrano in innerHTML vanno sempre escapati, mai interpretati come HTML. */
+  const escapeHTML = s => String(s == null ? "" : s).replace(/[&<>"']/g, c => ({
+    "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
+  })[c]);
   const VKEY = "sillabe.viaggio.v1";
   const TIPI = {
     "ascolta-a": { icona: "👂", nome: "Ascolta la sillaba", desc: "Scegli la sillaba che senti." },
@@ -280,12 +285,12 @@
     speak(text, opts);
   }
 
-  function speakToken(text, group) {
+  function speakToken(text, group, opts) {
     if (!text) return;
-    // L', UN', D' sono articoli elisi: il clip isolato non esiste e la voce
-    // di sistema li leggerebbe come lettere. La frase intera ha il suo audio.
+    // L', UN', D' sono articoli elisi: il clip isolato non esiste. La frase
+    // intera ha il suo audio.
     if (/^[A-ZÀ-Ù]+'$/i.test(String(text).trim())) return;
-    speakV(text, { group: group || "parole" });
+    speakV(text, Object.assign({ group: group || "parole" }, opts || {}));
   }
 
   function audioOf(ex) {
@@ -295,34 +300,56 @@
     const a = audioOf(ex);
     if (!a) return;
     if (a.sequenza) {
-      speakSequence(a.sequenza.map(x => ({ text: x.testo, group: x.gruppo || "syl" })));
+      speakSequence(a.sequenza.map(x => ({ text: x.testo, group: x.gruppo || "syl", parola: x.parola, posizione: x.posizione })));
       return;
     }
-    if (a.testo) speakV(a.testo, { group: a.gruppo || "parole", fallbackText: a.fallback, rate: store.config.audioLento ? 0.65 : undefined });
+    if (a.testo) speakV(a.testo, { group: a.gruppo || "parole", parola: a.parola, posizione: a.posizione, fallbackText: a.fallback, rate: store.config.audioLento ? 0.65 : undefined });
   }
   function speakSegmented(ex) {
     if (!ex) return;
-    let syllables = [];
+    let voci = [];
+    const daParola = (w) => w && w.sillabe ? w.sillabe.map((s, i) => ({ text: String(s).toLowerCase(), parola: w.testo, posizione: i })) : [];
     if (ex.stimolo && ex.stimolo.parolaId) {
       const w = D.parola(ex.stimolo.parolaId);
-      if (w) syllables = w.sillabe;
+      if (w) voci = daParola(w);
     } else if (ex.stimolo && Array.isArray(ex.stimolo.sillabe) && ex.stimolo.sillabe.length) {
-      syllables = ex.stimolo.sillabe;
+      const w = ex.stimolo.parola ? D.parola(ex.stimolo.parola) : null;
+      voci = w ? daParola(w) : ex.stimolo.sillabe.map(s => String(s).toLowerCase());
     } else if (ex.stimolo && Array.isArray(ex.stimolo.parole) && ex.stimolo.parole.length) {
-      syllables = ex.stimolo.parole.flatMap(p => p.sillabe || []);
+      ex.stimolo.parole.forEach(p => {
+        (p.sillabe || []).forEach((s, i) => voci.push({ text: String(s).toLowerCase(), parola: p.testo, posizione: i }));
+      });
     }
-    if (!syllables.length && ex.stimolo && ex.stimolo.fraseId) {
+    if (!voci.length && ex.stimolo && ex.stimolo.fraseId) {
       const f = D.frase(ex.stimolo.fraseId);
-      if (f) syllables = f.parole.flatMap(p => p.sillabe);
+      if (f) f.parole.forEach(p => {
+        (p.sillabe || []).forEach((s, i) => voci.push({ text: String(s).toLowerCase(), parola: p.testo, posizione: i }));
+      });
     }
-    if (!syllables.length) { playExerciseAudio(ex); return; }
-    speakSyllables(syllables.map(s => String(s).toLowerCase()));
+    if (!voci.length) { playExerciseAudio(ex); return; }
+    speakSyllables(voci);
+  }
+
+  /* Le consegne fisse hanno il loro clip in audio/ui/. Quelle che nominano la
+     sillaba o il gruppo della volta si leggono con il clip generico della
+     stessa famiglia, così nessun esercizio resta senza voce. */
+  function uiKeyFor(text) {
+    const t = String(text || "");
+    if (!t) return "";
+    if (/^Dove si trova la sillaba .+ nella parola\?$/.test(t)) return "Dove si trova la sillaba nella parola?";
+    if (/^Dove si trova il gruppo .+ nella parola\?$/.test(t)) return "Dove si trova il gruppo nella parola?";
+    if (/^Dove si trova il suono .+ nella parola\?$/.test(t)) return "Dove si trova il suono nella parola?";
+    if (/^Tocca tutte le sillabe .+ nella frase\.$/.test(t)) return "Tocca tutte le sillabe nella frase.";
+    if (/^Tocca tutte le parole che contengono il gruppo .+\.$/.test(t)) return "Tocca tutte le parole che contengono il gruppo.";
+    if (/^Tocca tutte le parole che contengono il suono .+\.$/.test(t)) return "Tocca tutte le parole che contengono il suono.";
+    if (/^Inventa una frase con le parole disponibili\. Usa la sillaba .+ più volte\.$/.test(t)) return "Inventa una frase con le parole disponibili.";
+    return t;
   }
 
   function playPrompt(ex) {
     if (!ex) return;
-    const text = ex.consegna || "";
-    if (text) speakV(text, { group: "ui", rate: store.config.audioLento ? 0.7 : 1.0 });
+    const key = uiKeyFor(ex.consegnaAudio || ex.consegna || "");
+    if (key) speakV(key, { group: "ui", rate: store.config.audioLento ? 0.7 : 1.0 });
   }
 
   function optIcon(ex) {
@@ -404,7 +431,7 @@
   function renderProfileSelect() {
     const sel = $("#viaggioProfile");
     if (!sel) return;
-    sel.innerHTML = store.profili.map(p => `<option value="${p.id}" ${p.id === store.attivo ? "selected" : ""}>${p.avatar || "👤"} ${p.nome}</option>`).join("");
+    sel.innerHTML = store.profili.map(p => `<option value="${escapeHTML(p.id)}" ${p.id === store.attivo ? "selected" : ""}>${escapeHTML(p.avatar || "👤")} ${escapeHTML(p.nome)}</option>`).join("");
     sel.onchange = () => {
       const old = store.attivo;
       persistActiveConfig();
@@ -826,9 +853,8 @@
       card.type = "button";
       card.className = "v-excard" + (done ? " done" : "");
       card.innerHTML = `<span class="v-icon" aria-hidden="true">${optIcon(ex)}</span>
-        <span class="v-body"><span class="v-name">${optName(ex)}</span><span class="v-desc">${optDesc(ex)}</span></span>
-        <span class="v-tag">${ex.difficolta}</span>`;
-      card.setAttribute("aria-label", `${optName(ex)}. ${ex.consegna}. Difficoltà ${ex.difficolta}.${done ? " Già completato." : ""}`);
+        <span class="v-body"><span class="v-name">${optName(ex)}</span><span class="v-desc">${optDesc(ex)}</span></span>`;
+      card.setAttribute("aria-label", `${optName(ex)}. ${ex.consegna}.${done ? " Già completato." : ""}`);
       card.onclick = () => startExercise(i);
       list.appendChild(card);
     });
@@ -1019,7 +1045,9 @@
           const key = btn.dataset.p + ":" + btn.dataset.s;
           if (V.selected.has(key)) { V.selected.delete(key); btn.classList.remove("selected"); }
           else { V.selected.add(key); btn.classList.add("selected"); }
-          speakV(btn.textContent, { group: "syl" });
+          const fSel = D.frase(ex.stimolo.fraseId);
+          const pSel = fSel && fSel.parole[Number(btn.dataset.p)];
+          speakV(btn.textContent, { group: "syl", parola: pSel ? pSel.testo : undefined, posizione: Number(btn.dataset.s) });
         });
       });
       const check = document.createElement("button");
@@ -1045,7 +1073,6 @@
             <button class="btn ghost small" id="vBackUnit">← ${V.game ? "Giochi" : "Attività"}</button>
             <span class="v-pill">${V.game ? V.game.emoji + " " + V.game.nome : (u ? u.testo : "")}</span>
             <span class="v-pill">${V.index + 1} / ${V.exercises.length}</span>
-            <span class="v-pill">${ex.difficolta}</span>
           </div>
           <div class="v-actions">
             <button class="btn ghost small" id="vPlayPrompt">🔊 Consegna</button>
@@ -1198,7 +1225,7 @@
     if (a && V.wrongCount >= 2) {
       speakSequence([{ text: "Quasi! Era", group: "ui" }, { text: a.text, group: a.group }], { rate: 0.95 });
     } else {
-      speakV("Riprova. " + (ex.aiuto || ""), { group: "ui", rate: 0.95 });
+      speakV("Riprova", { group: "ui", rate: 0.95 });
     }
     announce("Risposta errata. " + (V.wrongCount >= 2 ? ex.feedback.errato : "Riprova."));
   }
@@ -1219,7 +1246,6 @@
     V.helpUsed = true;
     updateFeedback(`<b>Aiuto:</b> ${ex.aiuto || "Ascolta di nuovo il suono."}`, "");
     playExerciseAudio(ex);
-    speakV(ex.aiuto || ex.consegna, { group: "ui", rate: store.config.audioLento ? 0.75 : 0.95 });
     if (V.wrongCount > 0) revealCorrect(ex);
     announce("Aiuto: " + (ex.aiuto || ""));
   }
@@ -1331,14 +1357,16 @@
     if (tile.testo !== expected) {
       const slot = els(`.v-slot[data-slot="${idx}"]`);
       if (slot) { slot.classList.add("wrong"); setTimeout(() => slot.classList.remove("wrong"), 450); }
-      speakToken(tile.testo, V.order.isFrase ? "parole" : "syl");
+      const wOrd = !V.order.isFrase && V.current && V.current.stimolo && V.current.stimolo.parolaId ? D.parola(V.current.stimolo.parolaId) : null;
+      speakToken(tile.testo, V.order.isFrase ? "parole" : "syl", wOrd ? { parola: wOrd.testo, posizione: idx } : null);
       updateFeedback("Questa tessera non va in questa casella. Riascolta e riprova.", "no");
       answerWrong(V.current);
       return;
     }
     V.slots[idx] = { testo: tile.testo, tileId: tile.id };
     tile.used = true;
-    speakToken(tile.testo, V.order.isFrase ? "parole" : "syl");
+    const wOrdOk = !V.order.isFrase && V.current && V.current.stimolo && V.current.stimolo.parolaId ? D.parola(V.current.stimolo.parolaId) : null;
+    speakToken(tile.testo, V.order.isFrase ? "parole" : "syl", wOrdOk ? { parola: wOrdOk.testo, posizione: idx } : null);
     renderOrder();
     if (V.slots.every(Boolean)) {
       const seq = V.slots.map(s => s.testo);
@@ -1487,7 +1515,15 @@
     if (V.memory.matched.has(id) || V.memory.open.includes(id)) return;
     V.memory.open.push(id);
     const card = V.memory.cards.find(c => c.id === id);
-    if (card) speakV(card.kind === "img" ? card.parola : card.testo, { group: card.kind === "img" ? "parole" : "syl" });
+    if (card) {
+      const coppie = (V.current && V.current.stimolo && V.current.stimolo.coppie) || [];
+      const coppia = card.kind === "img" ? null : coppie.find(c => c.pairId === card.pairId);
+      speakV(card.kind === "img" ? card.parola : card.testo, {
+        group: card.kind === "img" ? "parole" : "syl",
+        parola: coppia ? coppia.parola : undefined,
+        posizione: coppia ? 0 : undefined
+      });
+    }
     renderMemory();
     if (V.memory.open.length === 2) {
       V.memory.busy = true;
@@ -1583,7 +1619,7 @@
     if (pctAcc >= 80) { fx("win"); confetti(); }
     renderViaggio();
     if (settings.autoRead) {
-      setTimeout(() => speakV(`Hai risposto bene a ${s.corrette} attività su ${s.tentativi}.`, { group: "ui", rate: 1 }), 350);
+      setTimeout(() => speakV(pctAcc >= 80 ? "Bravo!" : "Riprova", { group: "ui" }), 350);
     }
   }
 
@@ -1839,7 +1875,8 @@
       /* al cambio di parola la pausa è più lunga: il confine si sente */
       const pausa = prima && prima !== parola ? 320 : 120;
       if (/^[A-ZÀ-Ù]+'$/i.test(n.textContent.trim())) { setTimeout(next, 150); return; }
-      speakV(n.textContent, { group: "syl", rate: 0.85, onend: () => setTimeout(next, pausa) });
+      const parolaTesto = parola ? parola.textContent.replace(/[^A-Za-zÀ-ù']/g, "") : undefined;
+      speakV(n.textContent, { group: "syl", parola: parolaTesto, rate: 0.85, onend: () => setTimeout(next, pausa) });
     };
     next();
   }
@@ -1880,7 +1917,7 @@
     ];
     box.innerHTML = `<div class="card">
       <div class="v-view-head">
-        <div><h2>🎓 Pannello insegnante</h2><div class="v-sub">Profilo attivo: ${p.avatar} <b>${p.nome}</b> · i dati restano su questo dispositivo.</div></div>
+        <div><h2>🎓 Pannello insegnante</h2><div class="v-sub">Profilo attivo: ${escapeHTML(p.avatar)} <b>${escapeHTML(p.nome)}</b> · i dati restano su questo dispositivo.</div></div>
         <div class="v-actions">
           <button class="btn ghost small" id="vDocBack">← Mappa</button>
           <button class="btn ghost small" id="vDocAddProfile">➕ Profilo</button>
@@ -1991,7 +2028,7 @@
       <div class="v-actions"><button class="btn ghost small" id="vDocOrderReset">Ripristina l'ordine del curricolo</button></div>
     </div>
     <div class="v-panel">
-      <h3>3. Difficoltà e aiuti</h3>
+      <h3>3. Aiuti e ritmo</h3>
       <div class="field"><label for="vDocPos">Posizione da mettere in evidenza</label>
         <select id="vDocPos">
           <option value="tutte" ${store.config.posizione === "tutte" ? "selected" : ""}>Tutte</option>
@@ -2145,7 +2182,7 @@
     else custom.forEach((c, i) => {
       const row = document.createElement("div");
       row.className = "v-order-row";
-      row.innerHTML = `<span class="v-on"><b>${c.testo}</b> · ${c.sillabe.join("-")} · ${c.categoria}</span><button class="v-mini" data-del="${i}" aria-label="Elimina">✕</button>`;
+      row.innerHTML = `<span class="v-on"><b>${escapeHTML(c.testo)}</b> · ${escapeHTML(c.sillabe.join("-"))} · ${escapeHTML(c.categoria)}</span><button class="v-mini" data-del="${i}" aria-label="Elimina">✕</button>`;
       list.appendChild(row);
     });
     list.querySelectorAll("[data-del]").forEach(b => b.onclick = () => {
@@ -2234,7 +2271,7 @@
     else custom.forEach((f, i) => {
       const row = document.createElement("div");
       row.className = "v-order-row";
-      row.innerHTML = `<span class="v-on"><b>${f.testo}</b> · ${f.target} · ${f.parole.length} parole</span><button class="v-mini" data-delf="${i}" aria-label="Elimina">✕</button>`;
+      row.innerHTML = `<span class="v-on"><b>${escapeHTML(f.testo)}</b> · ${escapeHTML(f.target)} · ${f.parole.length} parole</span><button class="v-mini" data-delf="${i}" aria-label="Elimina">✕</button>`;
       list.appendChild(row);
     });
     list.querySelectorAll("[data-delf]").forEach(b => b.onclick = () => {
@@ -2286,7 +2323,7 @@
     const all = store.progressi[p.id] || {};
     const rows = D.UNITA.map(u => ({ u, rec: all[u.id], m: mastery(u.id) })).filter(x => x.rec && x.rec.tentativi > 0);
     body.innerHTML = `<div class="v-panel">
-      <h3>10. Risultati del profilo ${p.avatar} ${p.nome}</h3>
+      <h3>10. Risultati del profilo ${escapeHTML(p.avatar)} ${escapeHTML(p.nome)}</h3>
       <div class="v-actions" style="margin-bottom:8px">
         <button class="btn ghost small" id="vExportCsv">⬇ Esporta CSV</button>
         <button class="btn ghost small" id="vExportPdf">🖨️ Esporta PDF / stampa</button>

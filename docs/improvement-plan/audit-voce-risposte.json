@@ -1,0 +1,308 @@
+{
+  "savedAt": "2026-12-20T08:29:41.573Z",
+  "results": {
+    "VOC-01": {
+      "esito": "",
+      "note": ""
+    },
+    "VOC-02": {
+      "esito": "S",
+      "note": ""
+    },
+    "VOC-03": {
+      "esito": "",
+      "note": ""
+    },
+    "VOC-04": {
+      "esito": "",
+      "note": ""
+    },
+    "LET-02": {
+      "esito": "N",
+      "note": ""
+    },
+    "LET-03": {
+      "esito": "S",
+      "note": ""
+    },
+    "LET-04": {
+      "esito": "S",
+      "note": ""
+    },
+    "LET-05": {
+      "esito": "",
+      "note": ""
+    },
+    "LET-06": {
+      "esito": "",
+      "note": ""
+    },
+    "LET-07": {
+      "esito": "",
+      "note": ""
+    },
+    "LET-08": {
+      "esito": "",
+      "note": ""
+    },
+    "SIL-02": {
+      "esito": "",
+      "note": ""
+    },
+    "SIL-03": {
+      "esito": "",
+      "note": ""
+    },
+    "SIL-04": {
+      "esito": "",
+      "note": ""
+    },
+    "SIL-05": {
+      "esito": "",
+      "note": ""
+    },
+    "SIL-06": {
+      "esito": "",
+      "note": ""
+    },
+    "SIL-07": {
+      "esito": "",
+      "note": ""
+    },
+    "FRA-01": {
+      "esito": "",
+      "note": ""
+    },
+    "FRA-02": {
+      "esito": "",
+      "note": ""
+    },
+    "FRA-03": {
+      "esito": "",
+      "note": ""
+    },
+    "FRA-04": {
+      "esito": "",
+      "note": ""
+    },
+    "FRA-05": {
+      "esito": "",
+      "note": ""
+    },
+    "FRA-06": {
+      "esito": "",
+      "note": ""
+    },
+    "FRA-07": {
+      "esito": "",
+      "note": ""
+    },
+    "QUA-01": {
+      "esito": "",
+      "note": ""
+    },
+    "QUA-02": {
+      "esito": "",
+      "note": ""
+    },
+    "QUA-03": {
+      "esito": "",
+      "note": ""
+    },
+    "QUA-04": {
+      "esito": "",
+      "note": ""
+    },
+    "QUA-05": {
+      "esito": "",
+      "note": ""
+    },
+    "QUA-06": {
+      "esito": "",
+      "note": ""
+    },
+    "TEC-01": {
+      "esito": "",
+      "note": ""
+    },
+    "TEC-02": {
+      "esito": "",
+      "note": ""
+    },
+    "TEC-03": {
+      "esito": "",
+      "note": ""
+    },
+    "TEC-04": {
+      "esito": "",
+      "note": ""
+    },
+    "LET-01-01": {
+      "esito": "N",
+      "note": "si sente \"ka\" nel suono a e non la a di ape. Usa la a di ape nel suono a"
+    },
+    "LET-01-02": {
+      "esito": "S",
+      "note": ""
+    },
+    "LET-01-03": {
+      "esito": "S",
+      "note": ""
+    },
+    "LET-01-04": {
+      "esito": "S",
+      "note": ""
+    },
+    "LET-01-05": {
+      "esito": "S",
+      "note": ""
+    },
+    "LET-01-06": {
+      "esito": "S",
+      "note": ""
+    },
+    "LET-01-07": {
+      "esito": "",
+      "note": ""
+    },
+    "LET-01-08": {
+      "esito": "",
+      "note": ""
+    },
+    "LET-01-09": {
+      "esito": "S",
+      "note": ""
+    },
+    "LET-01-10": {
+      "esito": "",
+      "note": ""
+    },
+    "LET-01-11": {
+      "esito": "",
+      "note": ""
+    },
+    "LET-01-12": {
+      "esito": "",
+      "note": ""
+    },
+    "LET-01-13": {
+      "esito": "S",
+      "note": ""
+    },
+    "LET-01-14": {
+      "esito": "",
+      "note": ""
+    },
+    "LET-01-15": {
+      "esito": "S",
+      "note": ""
+    },
+    "LET-01-16": {
+      "esito": "",
+      "note": ""
+    },
+    "LET-01-17": {
+      "esito": "",
+      "note": ""
+    },
+    "LET-01-18": {
+      "esito": "N",
+      "note": "il suono non è corretto"
+    },
+    "LET-01-19": {
+      "esito": "N",
+      "note": "né il suono né la parola gli si sentono bene"
+    },
+    "LET-01-20": {
+      "esito": "N",
+      "note": "il suono p non si distingue , sembra cu"
+    },
+    "LET-01-21": {
+      "esito": "N",
+      "note": "il suono /w/ non si sente bene"
+    },
+    "LET-01-22": {
+      "esito": "N",
+      "note": "il suono non si distingue bene, si sente prruu"
+    },
+    "LET-01-23": {
+      "esito": "N",
+      "note": "si sente sciu nel suono"
+    },
+    "LET-01-24": {
+      "esito": "N",
+      "note": "si sente sciu nel suono"
+    },
+    "LET-01-25": {
+      "esito": "S",
+      "note": ""
+    },
+    "LET-01-26": {
+      "esito": "",
+      "note": ""
+    },
+    "LET-01-27": {
+      "esito": "",
+      "note": ""
+    },
+    "LET-01-28": {
+      "esito": "",
+      "note": ""
+    },
+    "LET-01-29": {
+      "esito": "",
+      "note": ""
+    },
+    "SIL-01a": {
+      "esito": "",
+      "note": ""
+    },
+    "SIL-01b": {
+      "esito": "",
+      "note": ""
+    },
+    "SIL-01c": {
+      "esito": "",
+      "note": ""
+    },
+    "SIL-01d": {
+      "esito": "",
+      "note": ""
+    },
+    "SIL-01e": {
+      "esito": "",
+      "note": ""
+    },
+    "SIL-01f": {
+      "esito": "",
+      "note": ""
+    },
+    "SIL-01g": {
+      "esito": "",
+      "note": ""
+    },
+    "SIL-01h": {
+      "esito": "",
+      "note": ""
+    },
+    "SIL-01i": {
+      "esito": "",
+      "note": ""
+    },
+    "SIL-01j": {
+      "esito": "",
+      "note": ""
+    },
+    "SIL-01k": {
+      "esito": "",
+      "note": ""
+    },
+    "SIL-01l": {
+      "esito": "",
+      "note": ""
+    }
+  },
+  "final": {
+    "noteFinali": "il suono neutro che hai inserito suona come una e, invece dovresti inserire un suono neutro con una u appena accennata, ma molto neutra\n\n"
+  }
+}

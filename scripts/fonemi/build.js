@@ -2,402 +2,341 @@
 /**
  * Costruisce la libreria dei 30 fonemi: audio/fonemi/*.mp3
  *
- * Le registrazioni NON si scaricano a runtime: si scaricano qui, una volta,
- * e finiscono nel pacchetto. L'app resta offline come prima.
+ * Una sola voce per tutto il programma: Piper «Serena»
+ * (modello it_IT-serena-high, licenza CC BY 4.0 di Committa), la stessa di
+ * sillabe, parole, frasi, battute e lezioni.
  *
- * Due fonti, dichiarate in audio/fonemi/ATTRIBUZIONI.md:
- *   · 27 fonemi da «IPA sound files» di Ruben Schachtenhaufen (CC0 1.0);
- *   · 3 affricate che quella raccolta non ha da Wikimedia Commons
- *     (/tʃ/ e /dz/ CC BY-SA 3.0, /dʒ/ pubblico dominio).
+ * COME NASCONO I SUONI ISOLATI
+ * Piper non legge bene una consonante da sola (esce un soffio o un rumore).
+ * Ogni consonante si chiede dentro una parola italiana vera (per esempio
+ * «pˈane», «sˈole», «ɲˈɔmo», «fˈiʎʎo») e si taglia con l'allineamento dei
+ * fonemi che Piper restituisce: il file contiene solo la consonante, seguita
+ * da un appoggio brevissimo e attenuato dei primi millisecondi della vocale
+ * (`support_ms`, con dissolvenza e livello ridotto rispetto alla consonante).
+ * L'appoggio non è il nome della lettera e non è una vocale piena: è una
+ * traccia neutra che rende udibile lo scoppio o la transizione. Per le
+ * affricate si tengono i due fonemi che le compongono (t+s, d+z, t+ʃ, d+ʒ).
+ * Le vocali /a/ e /u/ vengono dalle parole «ape» e «uva», senza il loro
+ * attacco; le altre vocali sono vocali lunghe accentate, rallentate
+ * («ˈeː», «ˈɛː», «ˈɔː»).
  *
- * PERCHÉ SI RITAGLIA. Le registrazioni CC0 non sono sempre il fonema nudo:
- * i suoni occlusivi e le fricative stanno dentro una parola portatrice
- * (vocale + consonante + vocale), che è il modo corretto di registrare un
- * suono che da solo sarebbe inudibile. Il bambino però deve sentire il
- * *suono*, non la vocale che lo accompagna: si tengono le finestre qui sotto,
- * MISURATE sull'inviluppo e sullo spettro dei file veri (centroide, banda
- * 0–500 Hz, energia alta), non stimate a occhio.
+ * FRICATIVE: il modello aggiunge ad alcune sibilanti un ronzio periodico
+ * (~191 Hz). Con `pulisci_hf` il worker sostituisce la sola banda alta
+ * (>3,2 kHz) con un rumore di pari spettro e inviluppo ma a fase casuale; la
+ * banda sotto 2,5 kHz (vocali) resta com'è. Lo usano solo i fonemi che ne
+ * hanno bisogno (sc, ts, tʃ, dʒ, g_dolce): s, z, f, gn, gli e r vengono da
+ * parole naturali e non hanno il ronzio.
  *
- * PERCHÉ MP3 E NON OGG. Il prompt suggerisce OGG Vorbis «o altro formato
- * leggero compatibile con tutte le piattaforme supportate». L'app gira anche
- * su Safari, che non decodifica Vorbis in <audio>: un .ogg lì sarebbe muto
- * e il bambino sentirebbe silenzio al posto del fonema. MP3 a 64 kbps mono
- * è leggero (≈3 kB per clip, 90 kB in tutto), conserva le alte frequenze
- * che servono a /s/, /ʃ/ e /ts/, e funziona su ogni piattaforma già
- * supportata. I nomi dei file restano quelli richiesti.
+ * Il file audio non contiene il NOME della lettera («emme», «esse»).
+ * Uscita: audio/fonemi/<id>.mp3 (MP3 mono 96 kbps, 44,1 kHz) e
+ * audio/fonemi/ATTRIBUZIONI.md (voce, fonema richiesto, durata).
  *
  * Uso:
- *   node scripts/fonemi/build.js            scarica (se serve) e ricostruisce
- *   node scripts/fonemi/build.js --check    verifica senza scrivere
- *   node scripts/fonemi/build.js --report   stampa il rapporto dei fonemi
+ *   bash scripts/voce/setup.sh            installa la voce (una volta)
+ *   node scripts/fonemi/build.js          genera (serve la voce Piper)
+ *   node scripts/fonemi/build.js --report stampa le durate dei file presenti
  *
- * Richiede ffmpeg e curl. Non serve macOS (nessuna voce di sistema).
+ * Richiede Python con Piper (scripts/voce/setup.sh) e ffmpeg/ffprobe.
  */
 const fs = require("fs");
 const os = require("os");
 const path = require("path");
-const { execFileSync } = require("child_process");
+const { execFileSync, spawnSync } = require("child_process");
 
 const ROOT = path.join(__dirname, "..", "..");
 const OUT = path.join(ROOT, "audio", "fonemi");
-const CACHE = path.join(os.tmpdir(), "sillabe-fonemi-src");
-const UA = "SillabeInGioco/2.4.0 (+https://github.com/MaestroLivio/SillabeInGioco)";
-
+const PYTHON = process.env.PIPER_PYTHON || path.join(ROOT, "cache", "voce", "venv", "bin", "python");
+const MODEL_NAME = "it_IT-serena-high";
+const MODEL = process.env.PIPER_MODEL || path.join(ROOT, "cache", "voce", "model", MODEL_NAME + ".onnx");
+const WORKER = path.join(__dirname, "..", "voce", "piper_worker.py");
+const VOICE_NAME = "Piper · Serena (it_IT-serena-high)";
+const VOICE_LICENSE = "CC BY 4.0 (committa/it_IT-serena-high)";
+const SR = 22050;
+const TARGET_PEAK_DB = -3;     // dopo la codifica MP3 il picco resta sotto −1,5 dBFS
 const args = process.argv.slice(2);
-const check = args.includes("--check");
-const onlyReport = args.includes("--report");
+const soloReport = args.includes("--report");
 
 /* ------------------------------------------------------------------
-   Le finestre di ritaglio. `from`/`to` sono secondi nel file originale.
-   `tipo` decide il volume: gli scoppi si misurano di picco, il resto di
-   loudness percepita (vedi normalize()).
+   I 30 fonemi: id → simbolo IPA, sorgente chiesta a Piper (`say`, con
+   `modo` "ipa" o "testo"), fonemi dell'allineamento da tenere (`keep`),
+   velocità (`ls`), rumore (`nw`), ripulitura della banda alta (`pulisci_hf`),
+   durata massima del clip.
+   Le consonanti si chiedono con una u brevissima e neutra (non la schwa,
+   che la voce rende come una «e»); le vocali /a/ e /u/ vengono dalle parole
+   «ape» e «uva», le altre sono vocali lunghe accentate.
+   I limiti sono quelli del controllo di forma: occlusive ≤ 0,50 s,
+   continue ≤ 0,62 s, vocali ≤ 0,85 s (la codifica MP3 aggiunge ~0,05 s).
    ------------------------------------------------------------------ */
 const SPEC = {
-  /* --- vocali: la parte centrale, a regime --- */
-  a:          { src: "cc0:a",   from: 0.040, to: 0.560, tipo: "vocale" },
-  e:          { src: "cc0:e",   from: 0.060, to: 0.610, tipo: "vocale" },
-  e_aperta:   { src: "cc0:ɛ",   from: 0.040, to: 0.570, tipo: "vocale" },
-  i:          { src: "cc0:i",   from: 0.110, to: 0.700, tipo: "vocale" },
-  o:          { src: "cc0:o",   from: 0.030, to: 0.600, tipo: "vocale" },
-  o_aperta:   { src: "cc0:ɔ",   from: 0.050, to: 0.620, tipo: "vocale" },
-  u:          { src: "cc0:u",   from: 0.050, to: 0.550, tipo: "vocale" },
-
-  /* --- occlusive: chiusura + scoppio, una volta sola ---
-     Il taglio include il silenzio della chiusura (senza, il colpo non si
-     riconosce come consonante) e finisce subito dopo il rilascio: la vocale
-     che segue non entra. */
-  p:          { src: "cc0:p",   from: 0.135, to: 0.253, tipo: "occlusiva" },
-  b:          { src: "cc0:b",   from: 0.150, to: 0.318, tipo: "occlusiva" },
-  t:          { src: "cc0:t",   from: 0.175, to: 0.322, tipo: "occlusiva" },
-  d:          { src: "cc0:d",   from: 0.120, to: 0.298, tipo: "occlusiva" },
-  k:          { src: "cc0:k",   from: 0.150, to: 0.315, tipo: "occlusiva" },
-  g:          { src: "cc0:g",   from: 0.135, to: 0.296, tipo: "occlusiva" },
-
-  /* --- fricative: solo la parte di rumore, fra le due vocali portatrici --- */
-  f:          { src: "cc0:f",   from: 0.152, to: 0.325, tipo: "continua" },
-  v:          { src: "cc0:v",   from: 0.020, to: 0.420, tipo: "continua" },
-  s:          { src: "cc0:s",   from: 0.172, to: 0.386, tipo: "continua" },
-  z_sonora_fricativa: { src: "cc0:z", from: 0.152, to: 0.315, tipo: "continua" },
-
-  /* --- nasali, laterali, vibrante, approssimanti: il nucleo consonantico --- */
-  m:          { src: "cc0:m",   from: 0.095, to: 0.275, tipo: "continua" },
-  n:          { src: "cc0:n",   from: 0.172, to: 0.342, tipo: "continua" },
-  gn:         { src: "cc0:ɲ",   from: 0.185, to: 0.335, tipo: "continua" },
-  l:          { src: "cc0:l",   from: 0.152, to: 0.318, tipo: "continua" },
-  gli:        { src: "cc0:ʎ",   from: 0.150, to: 0.412, tipo: "continua" },
-  r:          { src: "cc0:r",   from: 0.100, to: 0.312, tipo: "continua" },
-  sc_dolce:   { src: "cc0:ʃ",   from: 0.152, to: 0.348, tipo: "continua" },
-  j:          { src: "cc0:j",   from: 0.120, to: 0.440, tipo: "continua" },
-  w:          { src: "cc0:w",   from: 0.140, to: 0.400, tipo: "continua" },
-
-  /* --- affricate --- */
-  z_sorda_affricata:  { src: "cc0:ts", from: 0.165, to: 0.412, tipo: "continua" },
-  c_dolce:    { src: "wm:Voiceless_palato-alveolar_affricate.ogg",
-                from: 0.163, to: 0.336, tipo: "continua" },
-  g_dolce:    { src: "wm:Voiced_palato-alveolar_affricate.ogg",
-                from: 0.030, to: 0.300, tipo: "continua" },
-  z_sonora_affricata: { src: "wm:Voiced_alveolar_sibilant_affricate.oga",
-                from: 0.170, to: 0.452, tipo: "continua" }
+  /* vocali: /a/ e /u/ dalle parole, senza l'attacco; le altre lunghe */
+  a:          { ipa: "/a/",  say: "ˈape",  keep: ["ˈ", "a"], ls: 2.6, nw: 0.2, max: 0.34, trim_start_ms: 35, tipo: "vocale" },
+  e:          { ipa: "/e/",  say: "ˈeː",   keep: ["ˈ", "e", "ː"], ls: 2.0, nw: 0, max: 0.85, tipo: "vocale" },
+  e_aperta:   { ipa: "/ɛ/",  say: "ˈɛː",   keep: ["ˈ", "ɛ", "ː"], ls: 2.4, nw: 0, max: 0.85, tipo: "vocale" },
+  i:          { ipa: "/i/",  say: "ˈiː",   keep: ["ˈ", "i", "ː"], ls: 2.2, nw: 0, max: 0.85, tipo: "vocale" },
+  o:          { ipa: "/o/",  say: "ˈoː",   keep: ["ˈ", "o", "ː"], ls: 2.1, nw: 0, max: 0.85, tipo: "vocale" },
+  o_aperta:   { ipa: "/ɔ/",  say: "ˈɔː",   keep: ["ˈ", "ɔ", "ː"], ls: 2.3, nw: 0, max: 0.85, tipo: "vocale" },
+  u:          { ipa: "/u/",  say: "uva",   modo: "testo", keep: ["ˈ", "u"], ls: 3.4, nw: 0.2, max: 0.85, tipo: "vocale" },
+  /* occlusive: lo scoppio della parola vera + appoggio brevissimo */
+  p:          { ipa: "/p/",  say: "pˈane",   keep: ["p"], ls: 2.0, nw: 0.2, max: 0.50, support_ms: 50, tipo: "occlusiva" },
+  b:          { ipa: "/b/",  say: "bˈu",     keep: ["b", "ˈ", "u"], ls: 1.6, nw: 0.2, max: 0.50, tipo: "occlusiva" },
+  t:          { ipa: "/t/",  say: "tˈɔpo",   keep: ["t"], ls: 1.8, nw: 0.2, max: 0.50, support_ms: 50, tipo: "occlusiva" },
+  d:          { ipa: "/d/",  say: "dˈito",   keep: ["d"], ls: 1.6, nw: 0.2, max: 0.50, support_ms: 50, tipo: "occlusiva" },
+  k:          { ipa: "/k/",  say: "kˈu",     keep: ["k", "ˈ", "u"], ls: 1.5, nw: 0.2, max: 0.50, tipo: "occlusiva" },
+  g:          { ipa: "/g/",  say: "ɡˈatto",  keep: ["ɡ"], ls: 1.6, nw: 0.2, max: 0.50, support_ms: 50, tipo: "occlusiva" },
+  /* fricative: dalla parola vera, senza ronzio; la banda alta si ripulisce
+     solo dove serve (sc, ts, tʃ, dʒ) */
+  f:          { ipa: "/f/",  say: "fˈata",   keep: ["f"], ls: 1.6, nw: 0.2, max: 0.62, support_ms: 50, tipo: "continua" },
+  v:          { ipa: "/v/",  say: "vˈela",   keep: ["v"], ls: 1.6, nw: 0.2, max: 0.62, support_ms: 50, tipo: "continua" },
+  s:          { ipa: "/s/",  say: "sˈole",   keep: ["s"], ls: 1.6, nw: 0.2, max: 0.62, support_ms: 50, tipo: "continua" },
+  z_sonora_fricativa: { ipa: "/z/", say: "zˈu", keep: ["z"], ls: 1.8, nw: 0.2, max: 0.62, support_ms: 50, tipo: "continua" },
+  /* nasali, laterali, vibrante, approssimanti: dalla parola vera */
+  m:          { ipa: "/m/",  say: "mˈare",   keep: ["m"], ls: 1.6, nw: 0.2, max: 0.62, support_ms: 50, tipo: "continua" },
+  n:          { ipa: "/n/",  say: "nˈave",   keep: ["n"], ls: 1.6, nw: 0.2, max: 0.62, support_ms: 50, tipo: "continua" },
+  gn:         { ipa: "/ɲ/",  say: "ɲˈɔmo",   keep: ["ɲ"], ls: 1.6, nw: 0.2, max: 0.62, support_ms: 50, tipo: "continua" },
+  l:          { ipa: "/l/",  say: "lˈu",     keep: ["l", "ˈ", "u"], ls: 2.0, nw: 0.2, max: 0.62, tipo: "continua" },
+  gli:        { ipa: "/ʎ/",  say: "fˈiʎʎo", keep: ["ʎ"], ls: 1.6, nw: 0.2, max: 0.62, support_ms: 50, tipo: "continua" },
+  r:          { ipa: "/r/",  say: "tˈɛrra",  keep: ["r"], ls: 1.6, nw: 0.2, max: 0.62, support_ms: 50, tipo: "continua" },
+  sc_dolce:   { ipa: "/ʃ/",  say: "ʃˈu",     keep: ["ʃ", "ˈ", "u"], ls: 1.6, nw: 0.2, max: 0.62, tipo: "continua", pulisci_hf: true },
+  j:          { ipa: "/j/",  say: "jˈɛri",   keep: ["j"], ls: 1.6, nw: 0.2, max: 0.62, support_ms: 50, tipo: "continua" },
+  w:          { ipa: "/w/",  say: "wˈɔvo",   keep: ["w"], ls: 1.8, nw: 0.2, max: 0.62, support_ms: 50, tipo: "continua" },
+  /* affricate */
+  z_sorda_affricata:  { ipa: "/ts/", say: "tsˈukka", keep: ["t", "s"], ls: 1.6, nw: 0.2, max: 0.62, support_ms: 50, tipo: "continua", pulisci_hf: true },
+  z_sonora_affricata: { ipa: "/dz/", say: "dzˈɛro",  keep: ["d", "z"], ls: 1.6, nw: 0.2, max: 0.62, support_ms: 50, tipo: "continua" },
+  c_dolce:            { ipa: "/tʃ/", say: "tʃˈena",  keep: ["t", "ʃ"], ls: 1.6, nw: 0.2, max: 0.62, support_ms: 50, tipo: "continua", pulisci_hf: true },
+  g_dolce:            { ipa: "/dʒ/", say: "dʒˈu",    keep: ["d", "ʒ", "ˈ", "u"], ls: 1.6, nw: 0.2, max: 0.62, tipo: "continua", pulisci_hf: true }
 };
 
-/* ------------------------------------------------------------------
-   Provenienza, per il documento di attribuzione
-   ------------------------------------------------------------------ */
-const SORGENTI = {
-  cc0: {
-    raccolta: "IPA sound files",
-    autore: "Ruben Schachtenhaufen",
-    pagina: "https://github.com/NewDanishPhonetics/IPA-sound-files",
-    licenza: "CC0 1.0",
-    licenzaUrl: "https://creativecommons.org/publicdomain/zero/1.0/",
-    url: f => `https://raw.githubusercontent.com/NewDanishPhonetics/IPA-sound-files/main/${f}.wav`
+/** Toglie i file AppleDouble «._*» (volume exFAT): Python li legge come .pth. */
+function pulisciAppleDouble(dir) {
+  if (!fs.existsSync(dir)) return;
+  for (const e of fs.readdirSync(dir, { withFileTypes: true })) {
+    const p = path.join(dir, e.name);
+    if (e.isDirectory()) pulisciAppleDouble(p);
+    else if (e.name.startsWith("._")) { try { fs.unlinkSync(p); } catch (err) { /* niente */ } }
   }
-};
+}
 
-const WIKIMEDIA = {
-  Voiceless_palato_alveolar: {
-    file: "Voiceless_palato-alveolar_affricate.ogg",
-    autore: "Peter Isotalo",
-    licenza: "CC BY-SA 3.0",
-    licenzaUrl: "https://creativecommons.org/licenses/by-sa/3.0/",
-    pagina: "https://commons.wikimedia.org/wiki/File:Voiceless_palato-alveolar_affricate.ogg"
-  },
-  Voiced_palato_alveolar: {
-    file: "Voiced_palato-alveolar_affricate.ogg",
-    autore: "Octane",
-    licenza: "pubblico dominio",
-    licenzaUrl: "https://creativecommons.org/publicdomain/mark/1.0/",
-    pagina: "https://commons.wikimedia.org/wiki/File:Voiced_palato-alveolar_affricate.ogg"
-  },
-  Voiced_alveolar_sibilant: {
-    file: "Voiced_alveolar_sibilant_affricate.oga",
-    autore: "Peter Isotalo",
-    licenza: "CC BY-SA 3.0",
-    licenzaUrl: "https://creativecommons.org/licenses/by-sa/3.0/",
-    pagina: "https://commons.wikimedia.org/wiki/File:Voiced_alveolar_sibilant_affricate.oga"
-  }
-};
-
-const wmOf = nome => {
-  const k = Object.keys(WIKIMEDIA).find(x => WIKIMEDIA[x].file === nome);
-  return k ? WIKIMEDIA[k] : null;
-};
-
-/* ------------------------------------------------------------------
-   Utilità
-   ------------------------------------------------------------------ */
 function sh(cmd, argv) {
-  return execFileSync(cmd, argv, { stdio: ["ignore", "pipe", "pipe"], timeout: 120000 }).toString();
+  return execFileSync(cmd, argv, { stdio: ["ignore", "pipe", "pipe"], timeout: 60000, maxBuffer: 5e7 });
 }
-
 function duration(file) {
-  const out = sh("ffprobe", ["-v", "error", "-show_entries", "format=duration",
-    "-of", "default=nw=1:nk=1", file]);
-  return parseFloat(out.trim()) || 0;
-}
-
-/** Picco in dBFS (decodifica PCM: nessuna dipendenza npm). */
-function peakDb(file) {
-  const buf = execFileSync("ffmpeg", ["-hide_banner", "-loglevel", "error", "-i", file,
-    "-ac", "1", "-ar", "44100", "-f", "s16le", "-"], { maxBuffer: 4e8 });
-  let max = 0;
-  for (let i = 0; i < buf.length / 2; i++) {
-    const v = Math.abs(buf.readInt16LE(i * 2));
-    if (v > max) max = v;
-  }
-  return 20 * Math.log10((max / 32768) || 1e-9);
-}
-
-/** Loudness integrata (LUFS) con ebur128: è la misura che corrisponde
-    a «quanto forte si sente», non al picco. `null` se il clip è troppo
-    corto perché il misuratore dia un valore. */
-function lufs(file) {
-  const r = require("child_process").spawnSync("ffmpeg", ["-hide_banner", "-nostats",
-    "-i", file, "-af", "ebur128", "-f", "null", "-"], { encoding: "utf8" });
-  const hits = (r.stderr || "").match(/I:\s*(-?[\d.]+)\s*LUFS/g);
-  if (!hits) return null;
-  const v = parseFloat(hits[hits.length - 1].replace(/[^\d.-]/g, ""));
-  return Number.isFinite(v) && v > -60 ? v : null;
-}
-
-/* ------------------------------------------------------------------
-   Download (una volta sola, in una cache temporanea)
-   ------------------------------------------------------------------ */
-function scarica(spec) {
-  const [fonte, nome] = spec.src.split(":");
-  const dest = path.join(CACHE, nome);
-  if (fs.existsSync(dest) && fs.statSync(dest).size > 2000) return dest;
-  fs.mkdirSync(CACHE, { recursive: true });
-  const url = fonte === "cc0"
-    ? SORGENTI.cc0.url(nome)
-    : `https://commons.wikimedia.org/wiki/Special:FilePath/${nome}`;
-  process.stdout.write(`  ↓ ${nome} … `);
-  execFileSync("curl", ["-sSL", "--fail", "--retry", "3", "-A", UA, "-o", dest, url],
-    { stdio: ["ignore", "ignore", "inherit"], timeout: 120000 });
-  const size = fs.statSync(dest).size;
-  if (size < 2000) throw new Error(`${nome}: download troppo piccolo (${size} B)`);
-  console.log(`${Math.round(size / 1024)} kB`);
-  return dest;
-}
-
-/* ------------------------------------------------------------------
-   Ritaglio, normalizzazione, codifica
-   ------------------------------------------------------------------ */
-function costruisci(nome, spec) {
-  const src = scarica(spec);
-  const tmp = fs.mkdtempSync(path.join(os.tmpdir(), "fon-"));
-  const taglio = path.join(tmp, "taglio.wav");
-  const finale = path.join(tmp, "finale.wav");
-  const out = path.join(OUT, nome + ".mp3");
   try {
-    const d = +(spec.to - spec.from).toFixed(3);
-    /* sfumature brevissime: tolgono il clic del taglio, non il suono.
-       Sull'uscita di un'occlusiva la sfumatura è più corta, altrimenti
-       mangerebbe lo scoppio. */
-    const fadeOut = spec.tipo === "occlusiva" ? 0.006 : 0.014;
-    const fadeIn = 0.004;
-    const filtri = [
-      `atrim=start=${spec.from}:end=${spec.to}`,
-      "asetpts=N/SR/TB",
-      `afade=t=in:st=0:d=${fadeIn}`,
-      `afade=t=out:st=${Math.max(0, d - fadeOut).toFixed(3)}:d=${fadeOut}`
-    ].join(",");
-    sh("ffmpeg", ["-y", "-loglevel", "error", "-i", src,
-      "-af", filtri, "-ac", "1", "-ar", "44100", taglio]);
+    return +(parseFloat(sh("ffprobe", ["-v", "error", "-show_entries", "format=duration",
+      "-of", "default=nw=1:nk=1", file]).toString().trim()) || 0).toFixed(3);
+  } catch (e) { return 0; }
+}
 
-    const lunghezza = duration(taglio);
-    if (!lunghezza || lunghezza < 0.06) throw new Error(`${nome}: fonema troppo corto (${lunghezza}s)`);
+function pcmDi(file) {
+  const buf = sh("ffmpeg", ["-hide_banner", "-loglevel", "error", "-i", file,
+    "-ac", "1", "-ar", String(SR), "-f", "s16le", "-"]);
+  return new Int16Array(buf.buffer, buf.byteOffset, Math.floor(buf.length / 2));
+}
 
-    if (spec.tipo === "occlusiva") {
-      /* uno scoppio dura 20-30 ms: si misura di PICCO, perché la loudness
-         integrata su un impulso non ha senso. −6 dBFS: forte ma senza
-         sfiorare il fondo scala. */
-      const gain = -6 - peakDb(taglio);
-      sh("ffmpeg", ["-y", "-loglevel", "error", "-i", taglio,
-        "-af", `volume=${gain.toFixed(1)}dB`, "-ac", "1", "-ar", "44100", finale]);
-    } else {
-      /* loudness percepita: /s/ e /ʃ/ sono rumore con un picco alto e una
-         media bassa; a parità di picco suonerebbero molto più deboli delle
-         vocali. −16 LUFS, tetto −1,5 dBFS. */
-      sh("ffmpeg", ["-y", "-loglevel", "error", "-i", taglio,
-        "-af", "loudnorm=I=-16:TP=-1.5:LRA=11", "-ac", "1", "-ar", "44100", finale]);
+/**
+ * Taglia alla durata massima della classe e porta il picco a −3 dBFS.
+ * Il taglio del worker è già esatto: parte dal primo fonema richiesto e
+ * finisce con l'ultimo, più `support_ms` di appoggio. L'appoggio è una
+ * vocale appena accennata: il suo livello viene ridotto rispetto alla
+ * consonante e sfuma fino a zero, così il suono resta la consonante.
+ * Il taglio non usa soglie di energia, che eliminerebbero fricative deboli.
+ */
+function costruisci(pcm, spec, outMp3) {
+  const inizio = 0;
+  let fine = pcm.length;
+  const maxCampioni = Math.round(spec.max * SR);
+  if (fine - inizio > maxCampioni) fine = inizio + maxCampioni;
+  fine = Math.min(fine, pcm.length);
+  if (fine <= inizio) throw new Error("nessun suono udibile");
+
+  const len = fine - inizio;
+  const fade = Math.min(Math.round(0.006 * SR), Math.floor(len / 4));
+  /* appoggio: gli ultimi support_ms del taglio sono la vocale portatrice */
+  const supporto = spec.support_ms ? Math.min(Math.round(spec.support_ms * SR / 1000), Math.floor(len / 2)) : 0;
+  const testa = len - supporto;
+  const rmsDi = (da, a) => {
+    if (a <= da) return 0;
+    let e = 0;
+    for (let i = da; i < a; i++) { const v = pcm[inizio + i] / 32768; e += v * v; }
+    return Math.sqrt(e / (a - da));
+  };
+  /* la vocale di appoggio non deve superare il 75% del livello della
+     consonante: per le fricative deboli (f) diventa quasi impercettibile */
+  let gainAppoggio = 1;
+  if (supporto > 0) {
+    const rmsC = rmsDi(0, testa), rmsS = rmsDi(testa, len);
+    if (rmsS > 0) gainAppoggio = Math.min(1, 0.75 * (rmsC || 0) / rmsS);
+  }
+  let picco = 0;
+  for (let i = 0; i < len; i++) {
+    let v = Math.abs(pcm[inizio + i] / 32768);
+    if (i >= testa && supporto > 0) v *= gainAppoggio * (1 - (i - testa) / supporto);
+    if (v > picco) picco = v;
+  }
+  const gain = Math.pow(10, TARGET_PEAK_DB / 20) / (picco || 1e-9);
+
+  const tmp = fs.mkdtempSync(path.join(os.tmpdir(), "fonemi-"));
+  const wav = path.join(tmp, "f.wav");
+  try {
+    const buf = Buffer.alloc(44 + len * 2);
+    buf.write("RIFF", 0); buf.writeUInt32LE(36 + len * 2, 4); buf.write("WAVE", 8);
+    buf.write("fmt ", 12); buf.writeUInt32LE(16, 16); buf.writeUInt16LE(1, 20);
+    buf.writeUInt16LE(1, 22); buf.writeUInt32LE(SR, 24); buf.writeUInt32LE(SR * 2, 28);
+    buf.writeUInt16LE(2, 32); buf.writeUInt16LE(16, 34);
+    buf.write("data", 36); buf.writeUInt32LE(len * 2, 40);
+    for (let i = 0; i < len; i++) {
+      let v = (pcm[inizio + i] / 32768) * gain;
+      if (i < fade) v *= i / fade;
+      if (i >= testa && supporto > 0) {
+        const k = (i - testa) / supporto;
+        v *= gainAppoggio * (1 - k);
+      }
+      if (i >= len - fade) v *= (len - 1 - i) / fade;
+      let s = Math.round(v * 32768);
+      if (s > 32767) s = 32767; else if (s < -32768) s = -32768;
+      buf.writeInt16LE(s, 44 + i * 2);
     }
-
-    sh("ffmpeg", ["-y", "-loglevel", "error", "-i", finale,
-      "-c:a", "libmp3lame", "-b:a", "64k", "-ac", "1", "-ar", "44100", out]);
-
-    return {
-      nome,
-      file: out,
-      durata: +duration(out).toFixed(3),
-      picco: +peakDb(out).toFixed(1),
-      lufs: lufs(out)
-    };
+    fs.writeFileSync(wav, buf);
+    fs.mkdirSync(OUT, { recursive: true });
+    sh("ffmpeg", ["-y", "-loglevel", "error", "-i", wav,
+      "-c:a", "libmp3lame", "-b:a", "96k", "-ac", "1", "-ar", "44100", outMp3]);
   } finally {
     fs.rmSync(tmp, { recursive: true, force: true });
   }
 }
 
-/* ------------------------------------------------------------------
-   Documento di attribuzione
-   ------------------------------------------------------------------ */
 function attribuzioni(risultati) {
-  const righe = risultati.map(r => {
-    const spec = SPEC[r.nome];
-    const [fonte, nomeSrc] = spec.src.split(":");
-    const wi = fonte === "wm" ? wmOf(nomeSrc) : null;
-    const autore = wi ? wi.autore : SORGENTI.cc0.autore;
-    const licenza = wi ? wi.licenza : SORGENTI.cc0.licenza;
-    const licenzaUrl = wi ? wi.licenzaUrl : SORGENTI.cc0.licenzaUrl;
-    const pagina = wi ? wi.pagina : `${SORGENTI.cc0.pagina}/blob/main/${nomeSrc}.wav`;
-    return [
-      `### \`${r.nome}.mp3\``,
-      "",
-      `- **Fonema**: ${IPA[r.nome] || "—"}`,
-      `- **Autore**: ${autore}`,
-      `- **URL originale**: ${pagina}`,
-      `- **Licenza originale**: [${licenza}](${licenzaUrl})`,
-      `- **Modifiche**: ritaglio ${spec.from.toFixed(3)}–${spec.to.toFixed(3)} s ` +
-        `(misurato sull'inviluppo), sfumature di 4/14 ms, ` +
-        `${spec.tipo === "occlusiva" ? "normalizzazione di picco a −6 dBFS" : "normalizzazione di loudness a −16 LUFS"}` +
-        `, ricodifica MP3 mono 64 kbps 44,1 kHz. Nessuna vocale aggiunta, nessuna ripetizione, ` +
-        `nessun allungamento artificiale.`,
-      `- **File distribuito**: \`audio/fonemi/${r.nome}.mp3\``,
-      `- **Durata**: ${r.durata.toFixed(2)} s`,
-      ""
-    ].join("\n");
-  }).join("\n");
+  const righe = risultati.map(r => [
+    `### \`${r.id}.mp3\``,
+    "",
+    `- **Fonema**: ${r.ipa}`,
+    `- **Fonemi chiesti alla voce**: ${r.modo === "testo" ? `parola «${r.say}»` : `\`[[ ${r.say} ]]\``} (tenuti: \`${r.keep.join("")}\`${r.trim_start_ms ? `, tolti ${r.trim_start_ms} ms di attacco` : ""}${r.support_ms ? `, appoggio di ${r.support_ms} ms attenuato e in dissolvenza` : ""}${r.pulisci_hf ? ", banda alta ripulita dal ronzio" : ""})`,
+    `- **Voce**: ${VOICE_NAME} (modello ${MODEL_NAME})`,
+    `- **Durata**: ${r.dur.toFixed(2)} s`,
+    `- **File**: \`audio/fonemi/${r.id}.mp3\``,
+    ""
+  ].join("\n")).join("\n");
 
-  return `# Attribuzioni dei fonemi
+  return `# Fonemi — voce e provenienza
 
-I file di \`audio/fonemi/\` sono registrazioni fonetiche di terzi, adattate
-(ritaglio e normalizzazione) per l'uso didattico. Il progetto nel suo insieme
-è distribuito con licenza **CC BY 4.0**; i file qui sotto restano soggetti
-alla licenza della loro fonte, indicata per ciascuno. Le modifiche sono
-elencate perché le licenze CC BY-SA le richiedono.
+I 30 file di \`audio/fonemi/\` sono generati con **la stessa voce di tutto il
+programma**: ${VOICE_NAME}, modello Piper \`${MODEL_NAME}\` di Committa
+(voce sintetica italiana, licenza ${VOICE_LICENSE}), motore Piper TTS (VITS,
+ONNX). Non ci sono registrazioni di terzi: una sola voce per sillabe, parole,
+frasi, battute, lezioni e fonemi.
 
-## Fonti
+## Come sono costruiti
 
-1. **IPA sound files** — 27 fonemi. Autore: Ruben Schachtenhaufen.
-   <https://github.com/NewDanishPhonetics/IPA-sound-files>.
-   Licenza **CC0 1.0** (<https://creativecommons.org/publicdomain/zero/1.0/>):
-   non richiede attribuzione; la si conserva comunque per correttezza e per
-   sapere da dove viene ogni suono.
-2. **Wikimedia Commons** — 3 affricate che la raccolta CC0 non contiene.
-   Due sono **CC BY-SA 3.0**, una è di **pubblico dominio**.
+Piper non legge in modo affidabile una consonante da sola. Ogni consonante
+si chiede quindi dentro una parola italiana vera (per esempio
+\`[[ pˈane ]]\`, \`[[ sˈole ]]\`, \`[[ ɲˈɔmo ]]\`, \`[[ fˈiʎʎo ]]\`) e si
+taglia con l'allineamento dei fonemi che Piper restituisce: il file contiene
+la consonante e un appoggio brevissimo (50 ms) dei primi millisecondi della
+vocale che segue, attenuato e in dissolvenza. La u non è il nome della
+lettera e non è una vocale piena: è appena accennata e rende udibile lo
+scoppio o la transizione. Per le affricate si tengono i due fonemi che le
+compongono (\`t+s\`, \`d+z\`, \`t+ʃ\`, \`d+ʒ\`). Le vocali /a/ e /u/ vengono
+dalle parole «ape» e «uva», senza il loro attacco; le altre sono vocali
+lunghe accentate (\`[[ ˈeː ]]\`, \`[[ ˈɛː ]]\`, \`[[ ˈɔː ]]\`).
+Nelle sibilanti che lo richiedono (sc, ts, tʃ, dʒ) la banda alta viene
+ripulita dal ronzio periodico del modello, lasciando intatta la banda sotto
+2,5 kHz; s, z, f, gn, gli e r vengono da parole naturali senza ronzio.
 
-### Adattamenti di materiale CC BY-SA 3.0
+Ogni clip viene rifilata, tagliata alla durata massima del tipo di suono,
+normalizzata di picco a −3 dBFS e codificata in MP3 mono 96 kbps, 44,1 kHz.
+Il progetto è distribuito con licenza CC BY 4.0.
 
-Per i file derivati da Wikimedia con licenza CC BY-SA 3.0 (/\`tʃ\`/, /\`dz\`/):
-
-- l'attribuzione all'autore e il collegamento alla licenza originale sono
-  qui sopra e nella scheda di ciascun file;
-- le modifiche effettuate sono dichiarate (ritaglio e normalizzazione);
-- l'adattamento è distribuito con la licenza del progetto, **CC BY-SA 4.0**
-  (<https://creativecommons.org/licenses/by-sa/4.0/>), che è la versione
-  successiva della stessa licenza e ne conserva le condizioni
-  (attribuzione + condividi allo stesso modo).
-
-Chi ridistribuisce questi tre file deve conservare questa pagina, citare
-l'autore e indicare la licenza; per il resto della libreria (CC0) non ci
-sono obblighi, ma l'attribuzione resta gradita.
+Rigenerazione: \`npm run fonemi\` (dopo \`bash scripts/voce/setup.sh\`).
+Verifica: \`npm run test:fonemi\`.
 
 ## Elenco dei file
 
 ${righe}
 ---
-
-Verifica automatica: \`npm run test:fonemi\` controlla che ogni file esista,
-non sia vuoto, abbia una durata plausibile e non contenga una vocale
-portatrice; \`npm run test:audio\` continua a controllare sillabe, parole e
-frasi, che non sono state toccate.
 `;
 }
 
-const IPA = {
-  a: "/a/", e: "/e/", e_aperta: "/ɛ/", i: "/i/", o: "/o/", o_aperta: "/ɔ/", u: "/u/",
-  p: "/p/", b: "/b/", t: "/t/", d: "/d/", k: "/k/", g: "/g/",
-  f: "/f/", v: "/v/", s: "/s/", z_sonora_fricativa: "/z/",
-  m: "/m/", n: "/n/", gn: "/ɲ/", l: "/l/", gli: "/ʎ/", r: "/r/",
-  sc_dolce: "/ʃ/", j: "/j/", w: "/w/",
-  z_sorda_affricata: "/ts/", z_sonora_affricata: "/dz/",
-  c_dolce: "/tʃ/", g_dolce: "/dʒ/"
-};
-
-/* ------------------------------------------------------------------
-   main
-   ------------------------------------------------------------------ */
 function main() {
-  const nomi = Object.keys(SPEC);
-  if (nomi.length !== 30) {
-    console.error(`✘ la specifica ha ${nomi.length} fonemi, devono essere 30`);
-    process.exit(1);
-  }
-
-  /* coerenza con il motore: ogni fonema del motore deve avere la sua fonte */
   const motore = require(path.join(ROOT, "js", "fonemi.js"));
+  const ids = Object.keys(SPEC);
+  if (ids.length !== 30) throw new Error(`la specifica ha ${ids.length} fonemi, devono essere 30`);
   const senzaFonte = motore.ID_FONEMI.filter(id => !SPEC[id]);
-  const senzaMotore = nomi.filter(id => !motore.FONEMI[id]);
+  const senzaMotore = ids.filter(id => !motore.FONEMI[id]);
   if (senzaFonte.length || senzaMotore.length) {
-    console.error("✘ libreria e motore non coincidono");
-    if (senzaFonte.length) console.error("  senza fonte audio: " + senzaFonte.join(", "));
-    if (senzaMotore.length) console.error("  senza voce nel motore: " + senzaMotore.join(", "));
-    process.exit(1);
+    throw new Error("libreria e motore non coincidono: " + [...senzaFonte, ...senzaMotore].join(", "));
   }
 
-  if (onlyReport) {
-    for (const id of nomi) {
+  if (soloReport) {
+    for (const id of ids) {
       const f = path.join(OUT, id + ".mp3");
       console.log(`${id.padEnd(22)} ${fs.existsSync(f) ? duration(f).toFixed(2) + " s" : "MANCANTE"}`);
     }
     return;
   }
 
-  if (!check) fs.mkdirSync(OUT, { recursive: true });
+  if (!fs.existsSync(PYTHON)) throw new Error("voce Piper non installata: esegui `bash scripts/voce/setup.sh`");
+  if (!fs.existsSync(MODEL)) throw new Error("modello Piper assente: esegui `bash scripts/voce/setup.sh`");
+
+  fs.mkdirSync(OUT, { recursive: true });
+  const tmp = fs.mkdtempSync(path.join(os.tmpdir(), "fonemi-piper-"));
   const risultati = [];
-  console.log(`fonemi: ${nomi.length}`);
-  for (const id of nomi) {
-    const r = costruisci(id, SPEC[id]);
-    risultati.push(r);
-    const extra = r.lufs === null ? "" : ` ${r.lufs.toFixed(1)} LUFS`;
-    console.log(`  ✓ ${id.padEnd(20)} ${r.durata.toFixed(2)}s picco ${r.picco.toFixed(1)} dB${extra}`);
-    if (!check) { /* il file è già scritto da ffmpeg */ }
+  let errori = 0;
+  try {
+    const jobs = ids.map((id, i) => {
+      const s = SPEC[id];
+      const job = {
+        id: String(i), mode: s.modo || "ipa", text: s.say, length_scale: s.ls || 1.3,
+        noise_w_scale: s.nw === undefined ? 0 : s.nw, sentence_silence: 0,
+        phonemes: s.keep, extend_ms: s.extend_ms || 0,
+        support_ms: s.support_ms || 0, trim_start_ms: s.trim_start_ms || 0
+      };
+      if (s.pulisci_hf) job.pulisci_hf = true;
+      return job;
+    });
+    const jobsFile = path.join(tmp, "jobs.json");
+    fs.writeFileSync(jobsFile, JSON.stringify(jobs));
+    const wavDir = path.join(tmp, "wav");
+    fs.mkdirSync(wavDir, { recursive: true });
+    pulisciAppleDouble(path.join(ROOT, "cache", "voce", "venv"));
+    console.log(`→ Sintesi di ${ids.length} fonemi con ${VOICE_NAME}`);
+    const r = spawnSync(PYTHON, [WORKER, "--jobs", jobsFile, "--model", MODEL, "--out", wavDir, "--progress", "10"], {
+      stdio: ["ignore", "inherit", "inherit"]
+    });
+    if (r.error) throw r.error;
+
+    for (let i = 0; i < ids.length; i++) {
+      const id = ids[i], spec = SPEC[id];
+      const outMp3 = path.join(OUT, id + ".mp3");
+      process.stdout.write(`→ ${id.padEnd(20)} `);
+      const wav = path.join(wavDir, i + ".wav");
+      try {
+        if (!fs.existsSync(wav)) throw new Error("sintesi mancante");
+        costruisci(pcmDi(wav), spec, outMp3);
+        const dur = duration(outMp3);
+        risultati.push({
+          id, ipa: spec.ipa, say: spec.say, modo: spec.modo || "ipa", keep: spec.keep,
+          pulisci_hf: !!spec.pulisci_hf, extend_ms: spec.extend_ms || 0,
+          support_ms: spec.support_ms || 0, trim_start_ms: spec.trim_start_ms || 0, dur
+        });
+        console.log(`ok ${dur.toFixed(2)}s`);
+      } catch (e) {
+        errori++;
+        console.log("ERRORE " + e.message);
+      }
+    }
+  } finally {
+    fs.rmSync(tmp, { recursive: true, force: true });
   }
 
-  if (!check) {
+  if (risultati.length) {
     fs.writeFileSync(path.join(OUT, "ATTRIBUZIONI.md"), attribuzioni(risultati));
   }
-
-  const bytes = risultati.reduce((n, r) => n + (fs.existsSync(r.file) ? fs.statSync(r.file).size : 0), 0);
-  console.log(`\n${risultati.length} fonemi, ${(bytes / 1024).toFixed(0)} kB in audio/fonemi/`);
-  if (!check) console.log("attribuzioni: audio/fonemi/ATTRIBUZIONI.md");
+  pulisciAppleDouble(OUT);
+  console.log(`\n${risultati.length}/30 fonemi generati, ${errori} errori · voce: ${VOICE_NAME}`);
+  if (errori) process.exitCode = 1;
 }
 
 if (require.main === module) {
-  try { main(); } catch (e) {
-    console.error("✘ costruzione interrotta:", e.message);
-    process.exit(1);
-  }
+  main();
+  // le funzioni asincrone non servono: il worker è sincrono
 }
-
-module.exports = { SPEC, IPA, SORGENTI, WIKIMEDIA };
+module.exports = { SPEC };

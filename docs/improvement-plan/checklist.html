@@ -1,0 +1,173 @@
+<!doctype html>
+<html lang="it">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Selezione proposte · Piano di miglioramento</title>
+  <style>
+    :root { color-scheme: light; font: 16px/1.5 system-ui, sans-serif; color: #17243a; background: #f3f6fb; }
+    body { max-width: 920px; margin: 0 auto; padding: 1.25rem; }
+    h1 { line-height: 1.2; }
+    .intro, fieldset, .toolbar { background: white; border: 1px solid #d5deeb; border-radius: 12px; padding: 1rem; margin: 1rem 0; }
+    fieldset { display: grid; gap: .75rem; }
+    legend { font-weight: 700; padding: 0 .35rem; }
+    label.option { display: grid; grid-template-columns: 1.5rem 1fr; gap: .5rem; padding: .65rem; border-radius: 8px; background: #f7f9fc; }
+    input[type=checkbox] { width: 1.25rem; height: 1.25rem; margin: .15rem 0 0; }
+    .meta { color: #42526b; font-size: .92rem; }
+    button { min-height: 44px; padding: .6rem .9rem; margin: .2rem .4rem .2rem 0; border: 2px solid #2459a6; border-radius: 8px; color: #173d73; background: white; font: inherit; font-weight: 650; cursor: pointer; }
+    button:focus-visible, input:focus-visible { outline: 3px solid #e08b00; outline-offset: 3px; }
+    button.primary { color: white; background: #2459a6; }
+    #status { min-height: 1.5em; font-weight: 600; }
+    @media (max-width: 520px) { body { padding: .75rem; } }
+  </style>
+</head>
+<body>
+  <main>
+    <h1>Seleziona le proposte da approfondire</h1>
+    <section class="intro" aria-labelledby="istruzioni">
+      <h2 id="istruzioni">Come usare questa checklist</h2>
+      <p>Seleziona le proposte che vuoi portare alla fase successiva. Le scelte
+        restano in questo browser; non vengono inviate a un server. Scarica il
+        JSON e condividilo oppure comunica gli ID selezionati.</p>
+      <p><strong>Questa selezione non avvia implementazioni.</strong> Versione
+        analizzata: v2.12.0.</p>
+    </section>
+    <div class="toolbar" aria-label="Azioni checklist">
+      <button type="button" id="all">Seleziona tutte</button>
+      <button type="button" id="none">Deseleziona tutte</button>
+      <button type="button" class="primary" id="download">Scarica selezione JSON</button>
+      <p id="status" role="status" aria-live="polite"></p>
+    </div>
+    <div id="items"></div>
+    <section class="intro" aria-labelledby="tachy-title">
+      <h2 id="tachy-title">Nuova sezione · Tachitoscopio</h2>
+      <p>Proposta esplorativa: non è una funzione presente nella baseline.
+        Seleziona le caratteristiche da includere nella definizione/prototipo.
+        I prompt visivi sono segnali statici configurabili (ad esempio
+        fissazione, bersaglio, parola-guida o esempio), non flash. La selezione
+        non avvia lo sviluppo.</p>
+      <fieldset id="tachy-options">
+        <legend>Funzioni da valutare</legend>
+      </fieldset>
+    </section>
+  </main>
+  <script>
+    "use strict";
+    const proposals = [
+      ["A11Y-01","Accessibilità","Consentire zoom e verificare reflow","P1","Rimuovere i limiti allo zoom dopo verifica; collaudare ingrandimento e reflow senza perdita di contenuto."],
+      ["PRIV-01","Privacy e documentazione","Riallineare l'informativa alla versione corrente","P1","Verificare ogni affermazione sulla versione effettiva prima di aggiornare l'informativa."],
+      ["A11Y-02","Accessibilità","Completare focus e tastiera per dialoghi e schermate","P1","Verificare focus, Escape, ripristino e annuncio al cambio schermata."],
+      ["SEC-01","Sicurezza","Verificare rendering dei contenuti personalizzati","P1","Testare input ostili, persistenza e import/export; rendere sicuro il rendering."],
+      ["CI-01","Qualità e CI","Rendere deterministica l'installazione in CI","P2","Rimuovere il fallback silenzioso a npm install e verificare i workflow."],
+      ["OFF-01","Offline e distribuzione","Collaudare il ciclo offline PWA","P2","Provare avvio, riapertura, audio, aggiornamento cache e storage limitato."],
+      ["A11Y-03","Accessibilità","Eseguire verifica assistiva e contrasto","P2","Verificare tastiera, screen reader, temi, contrasto e annunci, documentando i limiti."],
+      ["PED-01","Didattica e contenuti","Validare campione di parole, consegne e progressione","P2","Revisionare campione con docenti/specialisti e una rubrica definita."],
+      ["UX-01","UX e ricerca utenti","Testare orientamento e comprensione dei flussi","P2","Osservare compiti con docenti e bambini con adeguate tutele e consenso."],
+      ["PERF-01","Prestazioni","Misurare avvio, peso e cache su dispositivi reali","P3","Misurare prima di proporre ottimizzazioni o soglie."],
+      ["DOC-01","Documentazione","Rendere espliciti limiti e supporto per docenti","P3","Allineare guida e limiti documentati dopo la validazione delle informazioni."],
+      ["TACHY-01","Nuova funzione — Tachitoscopio","Definire e prototipare un tachitoscopio didattico","P3","Definire obiettivi, prompt visivi statici, stimoli, accessibilità e controlli di sicurezza prima di un prototipo."],
+      ["A11Y-04","Accessibilità · nuovi rilievi","Aggiungere un landmark principale alla schermata","P2","Lighthouse segnala landmark main mancante nella home; definire un main coerente per schermata."],
+      ["A11Y-05","Accessibilità · nuovi rilievi","Ripristinare il focus dopo la chiusura del dialogo","P1","Dopo Escape il focus resta sul pulsante Chiudi nascosto; ripristinarlo al trigger e verificare focus containment."],
+      ["SMOKE-02","Qualità e test · nuovi rilievi","Risolvare il fallimento riproducibile dello slider nello smoke test","P1","Il controllo misura 46 px prima e 53 px dopo; chiarire causa e correggere senza indebolire la regressione."],
+      ["SEC-02","Sicurezza e dipendenze · nuovi rilievi","Triagiare advisory npm e preparare un piano di aggiornamento","P1","npm audit rileva 20 advisory; analizzare runtime Electron e toolchain prima di ogni aggiornamento major."]
+    ];
+    const features = [
+      ["TACHY-PROMPT","Prompt visivi configurabili: fissazione, punto/bersaglio, parola-guida, esempio e countdown statico/non animato."],
+      ["TACHY-STIMULI","Stimoli: lettere, sillabe, gruppi ortografici, parole, non-parole, brevi frasi, immagini e associazioni immagine-parola."],
+      ["TACHY-TASKS","Modalità: esposizione/riconoscimento, identificazione, scelta multipla, richiamo libero, ordinamento o confronto."],
+      ["TACHY-LAYOUT","Presentazione: posizione dello stimolo, singola o più tessere, griglia, allineamento e dimensione configurabili."],
+      ["TACHY-TIMING","Durata di esposizione, pausa, intervallo, numero di prove, avvio manuale e modalità senza tempo."],
+      ["TACHY-MASK","Maschera/occlusione opzionale prima o dopo lo stimolo; disattivabile e senza flash."],
+      ["TACHY-HIGHLIGHT","Evidenziazione statica del bersaglio con più segnali (colore e forma/contorno/testo), mai solo colore."],
+      ["TACHY-AUDIO","Audio/voce facoltativi, riascoltabili, con volume e velocità regolabili; modalità solo visiva."],
+      ["TACHY-CHOICE","Risposta tramite selezione, tastiera o touch; drag non obbligatorio."],
+      ["TACHY-ADAPT","Difficoltà regolabile per complessità e durata; suggerimenti adattivi sotto controllo dell'insegnante."],
+      ["TACHY-SETS","Sessioni/preimpostazioni per obiettivo e set di stimoli personalizzabili dall'insegnante."],
+      ["TACHY-DISTRACTORS","Numero e somiglianza dei distrattori configurabili, con risposta corretta sempre spiegabile."],
+      ["TACHY-LEVELS","Livelli per struttura sillabica, lunghezza, familiarità lessicale e complessità ortografica."],
+      ["TACHY-PAUSE","Pausa, ripetizione, uscita immediata e nessuna penalità per risposte lente."],
+      ["TACHY-FEEDBACK","Feedback discreto configurabile, spiegazione della risposta e opzione per nascondere punteggio."],
+      ["TACHY-PROGRESS","Riepilogo locale per sessione/abilità, cancellabile ed esportabile solo su scelta."],
+      ["TACHY-ACCESS","Testo ridimensionabile, contrasto, movimento ridotto, tastiera/screen reader e modalità non temporizzata."],
+      ["TACHY-OFFLINE","Funzionamento offline e uso di contenuti locali."],
+      ["TACHY-SAFETY","Prevenzione dei lampeggi, limiti configurabili, avvertenza e disattivazione di maschere/effetti."],
+      ["TACHY-PREVIEW","Anteprima dello stimolo e delle impostazioni prima di iniziare."]
+    ];
+    const key = "sillabe-improvement-selection-v1";
+    const tachyKey = "sillabe-tachistoscope-selection-v1";
+    let selected = new Set();
+    let selectedFeatures = new Set();
+    try { selected = new Set(JSON.parse(localStorage.getItem(key) || "[]")); } catch (_) {}
+    try { selectedFeatures = new Set(JSON.parse(localStorage.getItem(tachyKey) || "[]")); } catch (_) {}
+    const container = document.getElementById("items");
+    const featureContainer = document.getElementById("tachy-options");
+    const status = document.getElementById("status");
+    const esc = (s) => s.replace(/[&<>"']/g, c => ({ "&":"&amp;", "<":"&lt;", ">":"&gt;", '"':"&quot;", "'":"&#39;" }[c]));
+    const categories = [...new Set(proposals.map(p => p[1]))];
+    for (const category of categories) {
+      const fieldset = document.createElement("fieldset");
+      const legend = document.createElement("legend");
+      legend.textContent = category;
+      fieldset.append(legend);
+      for (const p of proposals.filter(item => item[1] === category)) {
+        const label = document.createElement("label");
+        label.className = "option";
+        const input = document.createElement("input");
+        input.type = "checkbox"; input.value = p[0]; input.checked = selected.has(p[0]);
+        const text = document.createElement("span");
+        text.innerHTML = `<strong>${esc(p[0])} · ${esc(p[2])}</strong><br><span class="meta">${esc(p[3])} · ${esc(p[4])}</span>`;
+        input.addEventListener("change", persist);
+        label.append(input, text); fieldset.append(label);
+      }
+      container.append(fieldset);
+    }
+    for (const feature of features) {
+      const label = document.createElement("label");
+      label.className = "option";
+      const input = document.createElement("input");
+      input.type = "checkbox"; input.value = feature[0]; input.checked = selectedFeatures.has(feature[0]);
+      const text = document.createElement("span");
+      text.innerHTML = `<strong>${esc(feature[0])}</strong><br><span class="meta">${esc(feature[1])}</span>`;
+      input.addEventListener("change", persistFeatures);
+      label.append(input, text); featureContainer.append(label);
+    }
+    function persist() {
+      selected = new Set([...container.querySelectorAll("input:checked")].map(el => el.value));
+      try { localStorage.setItem(key, JSON.stringify([...selected])); } catch (_) {}
+      status.textContent = `${selected.size} proposte selezionate.`;
+    }
+    function persistFeatures() {
+      selectedFeatures = new Set([...featureContainer.querySelectorAll("input:checked")].map(el => el.value));
+      try { localStorage.setItem(tachyKey, JSON.stringify([...selectedFeatures])); } catch (_) {}
+      status.textContent = `${selected.size} proposte e ${selectedFeatures.size} opzioni tachitoscopio selezionate.`;
+    }
+    document.getElementById("all").addEventListener("click", () => {
+      container.querySelectorAll("input").forEach(el => { el.checked = true; }); persist();
+      featureContainer.querySelectorAll("input").forEach(el => { el.checked = true; }); persistFeatures();
+    });
+    document.getElementById("none").addEventListener("click", () => {
+      container.querySelectorAll("input").forEach(el => { el.checked = false; }); persist();
+      featureContainer.querySelectorAll("input").forEach(el => { el.checked = false; }); persistFeatures();
+    });
+    document.getElementById("download").addEventListener("click", () => {
+      persist();
+      const result = {
+        baseline: "v2.12.0",
+        selectedAt: new Date().toISOString(),
+        selectedIds: [...selected],
+        selectedTachistoscopeFeatures: features.filter(f => selectedFeatures.has(f[0])).map(f => ({ id: f[0], description: f[1] })),
+        proposals: proposals.filter(p => selected.has(p[0])).map(p => ({
+          id: p[0], category: p[1], title: p[2], priority: p[3], summary: p[4]
+        }))
+      };
+      const blob = new Blob([JSON.stringify(result, null, 2)], { type: "application/json" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url; a.download = "selezione-miglioramenti.json"; a.click();
+      URL.revokeObjectURL(url);
+      status.textContent = `${selected.size} proposte esportate nel JSON.`;
+    });
+    persist();
+  </script>
+</body>
+</html>

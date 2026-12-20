@@ -1,352 +1,275 @@
-# Attribuzioni dei fonemi
+# Fonemi — voce e provenienza
 
-I file di `audio/fonemi/` sono registrazioni fonetiche di terzi, adattate
-(ritaglio e normalizzazione) per l'uso didattico — con un'eccezione: la /o/, che
-è stata registrata per questo progetto (vedi l'elenco in fondo), perché quella
-della raccolta somigliava troppo a una /u/. Il progetto nel suo insieme
-è distribuito con licenza **CC BY 4.0**; i file qui sotto restano soggetti
-alla licenza della loro fonte, indicata per ciascuno. Le modifiche sono
-elencate perché le licenze CC BY-SA le richiedono.
+I 30 file di `audio/fonemi/` sono generati con **la stessa voce di tutto il
+programma**: Piper · Serena (it_IT-serena-high), modello Piper `it_IT-serena-high` di Committa
+(voce sintetica italiana, licenza CC BY 4.0 (committa/it_IT-serena-high)), motore Piper TTS (VITS,
+ONNX). Non ci sono registrazioni di terzi: una sola voce per sillabe, parole,
+frasi, battute, lezioni e fonemi.
 
-## Fonti
+## Come sono costruiti
 
-1. **IPA sound files** — 26 fonemi (la /o/ è rifatta in casa, vedi sotto).
-   Autore: Ruben Schachtenhaufen.
-   <https://github.com/NewDanishPhonetics/IPA-sound-files>.
-   Licenza **CC0 1.0** (<https://creativecommons.org/publicdomain/zero/1.0/>):
-   non richiede attribuzione; la si conserva comunque per correttezza e per
-   sapere da dove viene ogni suono.
-2. **Wikimedia Commons** — 3 affricate che la raccolta CC0 non contiene.
-   Due sono **CC BY-SA 3.0**, una è di **pubblico dominio**.
+Piper non legge in modo affidabile una consonante da sola. Ogni consonante
+si chiede quindi dentro una parola italiana vera (per esempio
+`[[ pˈane ]]`, `[[ sˈole ]]`, `[[ ɲˈɔmo ]]`, `[[ fˈiʎʎo ]]`) e si
+taglia con l'allineamento dei fonemi che Piper restituisce: il file contiene
+la consonante e un appoggio brevissimo (50 ms) dei primi millisecondi della
+vocale che segue, attenuato e in dissolvenza. La u non è il nome della
+lettera e non è una vocale piena: è appena accennata e rende udibile lo
+scoppio o la transizione. Per le affricate si tengono i due fonemi che le
+compongono (`t+s`, `d+z`, `t+ʃ`, `d+ʒ`). Le vocali /a/ e /u/ vengono
+dalle parole «ape» e «uva», senza il loro attacco; le altre sono vocali
+lunghe accentate (`[[ ˈeː ]]`, `[[ ˈɛː ]]`, `[[ ˈɔː ]]`).
+Nelle sibilanti che lo richiedono (sc, ts, tʃ, dʒ) la banda alta viene
+ripulita dal ronzio periodico del modello, lasciando intatta la banda sotto
+2,5 kHz; s, z, f, gn, gli e r vengono da parole naturali senza ronzio.
 
-### Adattamenti di materiale CC BY-SA 3.0
+Ogni clip viene rifilata, tagliata alla durata massima del tipo di suono,
+normalizzata di picco a −3 dBFS e codificata in MP3 mono 96 kbps, 44,1 kHz.
+Il progetto è distribuito con licenza CC BY 4.0.
 
-Per i file derivati da Wikimedia con licenza CC BY-SA 3.0 (/`tʃ`/, /`dz`/):
-
-- l'attribuzione all'autore e il collegamento alla licenza originale sono
-  qui sopra e nella scheda di ciascun file;
-- le modifiche effettuate sono dichiarate (ritaglio e normalizzazione);
-- l'adattamento è distribuito con la licenza del progetto, **CC BY-SA 4.0**
-  (<https://creativecommons.org/licenses/by-sa/4.0/>), che è la versione
-  successiva della stessa licenza e ne conserva le condizioni
-  (attribuzione + condividi allo stesso modo).
-
-Chi ridistribuisce questi tre file deve conservare questa pagina, citare
-l'autore e indicare la licenza; per il resto della libreria (CC0) non ci
-sono obblighi, ma l'attribuzione resta gradita.
+Rigenerazione: `npm run fonemi` (dopo `bash scripts/voce/setup.sh`).
+Verifica: `npm run test:fonemi`.
 
 ## Elenco dei file
 
 ### `a.mp3`
 
 - **Fonema**: /a/
-- **Autore**: Ruben Schachtenhaufen
-- **URL originale**: https://github.com/NewDanishPhonetics/IPA-sound-files/blob/main/a.wav
-- **Licenza originale**: [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/)
-- **Modifiche**: ritaglio 0.040–0.560 s (misurato sull'inviluppo), sfumature di 4/14 ms, normalizzazione di loudness a −16 LUFS, ricodifica MP3 mono 64 kbps 44,1 kHz. Nessuna vocale aggiunta, nessuna ripetizione, nessun allungamento artificiale.
-- **File distribuito**: `audio/fonemi/a.mp3`
-- **Durata**: 0.52 s
+- **Fonemi chiesti alla voce**: `[[ ˈape ]]` (tenuti: `ˈa`, tolti 35 ms di attacco)
+- **Voce**: Piper · Serena (it_IT-serena-high) (modello it_IT-serena-high)
+- **Durata**: 0.28 s
+- **File**: `audio/fonemi/a.mp3`
 
 ### `e.mp3`
 
 - **Fonema**: /e/
-- **Autore**: Ruben Schachtenhaufen
-- **URL originale**: https://github.com/NewDanishPhonetics/IPA-sound-files/blob/main/e.wav
-- **Licenza originale**: [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/)
-- **Modifiche**: ritaglio 0.060–0.610 s (misurato sull'inviluppo), sfumature di 4/14 ms, normalizzazione di loudness a −16 LUFS, ricodifica MP3 mono 64 kbps 44,1 kHz. Nessuna vocale aggiunta, nessuna ripetizione, nessun allungamento artificiale.
-- **File distribuito**: `audio/fonemi/e.mp3`
-- **Durata**: 0.55 s
+- **Fonemi chiesti alla voce**: `[[ ˈeː ]]` (tenuti: `ˈeː`)
+- **Voce**: Piper · Serena (it_IT-serena-high) (modello it_IT-serena-high)
+- **Durata**: 0.49 s
+- **File**: `audio/fonemi/e.mp3`
 
 ### `e_aperta.mp3`
 
 - **Fonema**: /ɛ/
-- **Autore**: Ruben Schachtenhaufen
-- **URL originale**: https://github.com/NewDanishPhonetics/IPA-sound-files/blob/main/ɛ.wav
-- **Licenza originale**: [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/)
-- **Modifiche**: ritaglio 0.040–0.570 s (misurato sull'inviluppo), sfumature di 4/14 ms, normalizzazione di loudness a −16 LUFS, ricodifica MP3 mono 64 kbps 44,1 kHz. Nessuna vocale aggiunta, nessuna ripetizione, nessun allungamento artificiale.
-- **File distribuito**: `audio/fonemi/e_aperta.mp3`
-- **Durata**: 0.53 s
+- **Fonemi chiesti alla voce**: `[[ ˈɛː ]]` (tenuti: `ˈɛː`)
+- **Voce**: Piper · Serena (it_IT-serena-high) (modello it_IT-serena-high)
+- **Durata**: 0.35 s
+- **File**: `audio/fonemi/e_aperta.mp3`
 
 ### `i.mp3`
 
 - **Fonema**: /i/
-- **Autore**: Ruben Schachtenhaufen
-- **URL originale**: https://github.com/NewDanishPhonetics/IPA-sound-files/blob/main/i.wav
-- **Licenza originale**: [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/)
-- **Modifiche**: ritaglio 0.110–0.700 s (misurato sull'inviluppo), sfumature di 4/14 ms, normalizzazione di loudness a −16 LUFS, ricodifica MP3 mono 64 kbps 44,1 kHz. Nessuna vocale aggiunta, nessuna ripetizione, nessun allungamento artificiale.
-- **File distribuito**: `audio/fonemi/i.mp3`
-- **Durata**: 0.59 s
+- **Fonemi chiesti alla voce**: `[[ ˈiː ]]` (tenuti: `ˈiː`)
+- **Voce**: Piper · Serena (it_IT-serena-high) (modello it_IT-serena-high)
+- **Durata**: 0.38 s
+- **File**: `audio/fonemi/i.mp3`
 
 ### `o.mp3`
 
 - **Fonema**: /o/
-- **Autore**: sintesi vocale *Emma (Premium)* di macOS, voce italiana; clip prodotto
-  per questo progetto.
-- **URL originale**: nessuno (non è materiale di terzi)
-- **Licenza**: [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/), come il
-  resto del progetto
-- **Perché è stata rifatta**: la /o/ della raccolta CC0 è una vocale arretrata che
-  all'orecchio di un bambino somiglia alla /u/. Questa è una /o/ italiana ed è la
-  stessa voce che pronuncia le sillabe e le parole dell'app.
-- **Modifiche**: sintesi a 75 parole al minuto, rifilo dei silenzi ai bordi, 0,20 s
-  di coda per non troncare la vocale, sfumature di 20/100 ms, normalizzazione di
-  loudness a −16 LUFS, ricodifica MP3 mono 64 kbps 44,1 kHz.
-- **File distribuito**: `audio/fonemi/o.mp3`
-- **Durata**: 0.40 s
+- **Fonemi chiesti alla voce**: `[[ ˈoː ]]` (tenuti: `ˈoː`)
+- **Voce**: Piper · Serena (it_IT-serena-high) (modello it_IT-serena-high)
+- **Durata**: 0.42 s
+- **File**: `audio/fonemi/o.mp3`
 
 ### `o_aperta.mp3`
 
 - **Fonema**: /ɔ/
-- **Autore**: Ruben Schachtenhaufen
-- **URL originale**: https://github.com/NewDanishPhonetics/IPA-sound-files/blob/main/ɔ.wav
-- **Licenza originale**: [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/)
-- **Modifiche**: ritaglio 0.050–0.620 s (misurato sull'inviluppo), sfumature di 4/14 ms, normalizzazione di loudness a −16 LUFS, ricodifica MP3 mono 64 kbps 44,1 kHz. Nessuna vocale aggiunta, nessuna ripetizione, nessun allungamento artificiale.
-- **File distribuito**: `audio/fonemi/o_aperta.mp3`
-- **Durata**: 0.57 s
+- **Fonemi chiesti alla voce**: `[[ ˈɔː ]]` (tenuti: `ˈɔː`)
+- **Voce**: Piper · Serena (it_IT-serena-high) (modello it_IT-serena-high)
+- **Durata**: 0.50 s
+- **File**: `audio/fonemi/o_aperta.mp3`
 
 ### `u.mp3`
 
 - **Fonema**: /u/
-- **Autore**: Ruben Schachtenhaufen
-- **URL originale**: https://github.com/NewDanishPhonetics/IPA-sound-files/blob/main/u.wav
-- **Licenza originale**: [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/)
-- **Modifiche**: ritaglio 0.050–0.550 s (misurato sull'inviluppo), sfumature di 4/14 ms, normalizzazione di loudness a −16 LUFS, ricodifica MP3 mono 64 kbps 44,1 kHz. Nessuna vocale aggiunta, nessuna ripetizione, nessun allungamento artificiale.
-- **File distribuito**: `audio/fonemi/u.mp3`
-- **Durata**: 0.50 s
+- **Fonemi chiesti alla voce**: parola «uva» (tenuti: `ˈu`)
+- **Voce**: Piper · Serena (it_IT-serena-high) (modello it_IT-serena-high)
+- **Durata**: 0.30 s
+- **File**: `audio/fonemi/u.mp3`
 
 ### `p.mp3`
 
 - **Fonema**: /p/
-- **Autore**: Ruben Schachtenhaufen
-- **URL originale**: https://github.com/NewDanishPhonetics/IPA-sound-files/blob/main/p.wav
-- **Licenza originale**: [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/)
-- **Modifiche**: ritaglio 0.135–0.253 s (misurato sull'inviluppo), sfumature di 4/14 ms, normalizzazione di picco a −6 dBFS, ricodifica MP3 mono 64 kbps 44,1 kHz. Nessuna vocale aggiunta, nessuna ripetizione, nessun allungamento artificiale.
-- **File distribuito**: `audio/fonemi/p.mp3`
-- **Durata**: 0.12 s
+- **Fonemi chiesti alla voce**: `[[ pˈane ]]` (tenuti: `p`, appoggio di 50 ms attenuato e in dissolvenza)
+- **Voce**: Piper · Serena (it_IT-serena-high) (modello it_IT-serena-high)
+- **Durata**: 0.10 s
+- **File**: `audio/fonemi/p.mp3`
 
 ### `b.mp3`
 
 - **Fonema**: /b/
-- **Autore**: Ruben Schachtenhaufen
-- **URL originale**: https://github.com/NewDanishPhonetics/IPA-sound-files/blob/main/b.wav
-- **Licenza originale**: [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/)
-- **Modifiche**: ritaglio 0.150–0.318 s (misurato sull'inviluppo), sfumature di 4/14 ms, normalizzazione di picco a −6 dBFS, ricodifica MP3 mono 64 kbps 44,1 kHz. Nessuna vocale aggiunta, nessuna ripetizione, nessun allungamento artificiale.
-- **File distribuito**: `audio/fonemi/b.mp3`
-- **Durata**: 0.17 s
+- **Fonemi chiesti alla voce**: `[[ bˈu ]]` (tenuti: `bˈu`)
+- **Voce**: Piper · Serena (it_IT-serena-high) (modello it_IT-serena-high)
+- **Durata**: 0.27 s
+- **File**: `audio/fonemi/b.mp3`
 
 ### `t.mp3`
 
 - **Fonema**: /t/
-- **Autore**: Ruben Schachtenhaufen
-- **URL originale**: https://github.com/NewDanishPhonetics/IPA-sound-files/blob/main/t.wav
-- **Licenza originale**: [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/)
-- **Modifiche**: ritaglio 0.175–0.322 s (misurato sull'inviluppo), sfumature di 4/14 ms, normalizzazione di picco a −6 dBFS, ricodifica MP3 mono 64 kbps 44,1 kHz. Nessuna vocale aggiunta, nessuna ripetizione, nessun allungamento artificiale.
-- **File distribuito**: `audio/fonemi/t.mp3`
-- **Durata**: 0.15 s
+- **Fonemi chiesti alla voce**: `[[ tˈɔpo ]]` (tenuti: `t`, appoggio di 50 ms attenuato e in dissolvenza)
+- **Voce**: Piper · Serena (it_IT-serena-high) (modello it_IT-serena-high)
+- **Durata**: 0.12 s
+- **File**: `audio/fonemi/t.mp3`
 
 ### `d.mp3`
 
 - **Fonema**: /d/
-- **Autore**: Ruben Schachtenhaufen
-- **URL originale**: https://github.com/NewDanishPhonetics/IPA-sound-files/blob/main/d.wav
-- **Licenza originale**: [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/)
-- **Modifiche**: ritaglio 0.120–0.298 s (misurato sull'inviluppo), sfumature di 4/14 ms, normalizzazione di picco a −6 dBFS, ricodifica MP3 mono 64 kbps 44,1 kHz. Nessuna vocale aggiunta, nessuna ripetizione, nessun allungamento artificiale.
-- **File distribuito**: `audio/fonemi/d.mp3`
-- **Durata**: 0.18 s
+- **Fonemi chiesti alla voce**: `[[ dˈito ]]` (tenuti: `d`, appoggio di 50 ms attenuato e in dissolvenza)
+- **Voce**: Piper · Serena (it_IT-serena-high) (modello it_IT-serena-high)
+- **Durata**: 0.12 s
+- **File**: `audio/fonemi/d.mp3`
 
 ### `k.mp3`
 
 - **Fonema**: /k/
-- **Autore**: Ruben Schachtenhaufen
-- **URL originale**: https://github.com/NewDanishPhonetics/IPA-sound-files/blob/main/k.wav
-- **Licenza originale**: [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/)
-- **Modifiche**: ritaglio 0.150–0.315 s (misurato sull'inviluppo), sfumature di 4/14 ms, normalizzazione di picco a −6 dBFS, ricodifica MP3 mono 64 kbps 44,1 kHz. Nessuna vocale aggiunta, nessuna ripetizione, nessun allungamento artificiale.
-- **File distribuito**: `audio/fonemi/k.mp3`
-- **Durata**: 0.17 s
+- **Fonemi chiesti alla voce**: `[[ kˈu ]]` (tenuti: `kˈu`)
+- **Voce**: Piper · Serena (it_IT-serena-high) (modello it_IT-serena-high)
+- **Durata**: 0.21 s
+- **File**: `audio/fonemi/k.mp3`
 
 ### `g.mp3`
 
 - **Fonema**: /g/
-- **Autore**: Ruben Schachtenhaufen
-- **URL originale**: https://github.com/NewDanishPhonetics/IPA-sound-files/blob/main/g.wav
-- **Licenza originale**: [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/)
-- **Modifiche**: ritaglio 0.135–0.296 s (misurato sull'inviluppo), sfumature di 4/14 ms, normalizzazione di picco a −6 dBFS, ricodifica MP3 mono 64 kbps 44,1 kHz. Nessuna vocale aggiunta, nessuna ripetizione, nessun allungamento artificiale.
-- **File distribuito**: `audio/fonemi/g.mp3`
-- **Durata**: 0.16 s
+- **Fonemi chiesti alla voce**: `[[ ɡˈatto ]]` (tenuti: `ɡ`, appoggio di 50 ms attenuato e in dissolvenza)
+- **Voce**: Piper · Serena (it_IT-serena-high) (modello it_IT-serena-high)
+- **Durata**: 0.13 s
+- **File**: `audio/fonemi/g.mp3`
 
 ### `f.mp3`
 
 - **Fonema**: /f/
-- **Autore**: Ruben Schachtenhaufen
-- **URL originale**: https://github.com/NewDanishPhonetics/IPA-sound-files/blob/main/f.wav
-- **Licenza originale**: [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/)
-- **Modifiche**: ritaglio 0.152–0.325 s (misurato sull'inviluppo), sfumature di 4/14 ms, normalizzazione di loudness a −16 LUFS, ricodifica MP3 mono 64 kbps 44,1 kHz. Nessuna vocale aggiunta, nessuna ripetizione, nessun allungamento artificiale.
-- **File distribuito**: `audio/fonemi/f.mp3`
-- **Durata**: 0.17 s
+- **Fonemi chiesti alla voce**: `[[ fˈata ]]` (tenuti: `f`, appoggio di 50 ms attenuato e in dissolvenza)
+- **Voce**: Piper · Serena (it_IT-serena-high) (modello it_IT-serena-high)
+- **Durata**: 0.14 s
+- **File**: `audio/fonemi/f.mp3`
 
 ### `v.mp3`
 
 - **Fonema**: /v/
-- **Autore**: Ruben Schachtenhaufen
-- **URL originale**: https://github.com/NewDanishPhonetics/IPA-sound-files/blob/main/v.wav
-- **Licenza originale**: [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/)
-- **Modifiche**: ritaglio 0.020–0.420 s (misurato sull'inviluppo), sfumature di 4/14 ms, normalizzazione di loudness a −16 LUFS, ricodifica MP3 mono 64 kbps 44,1 kHz. Nessuna vocale aggiunta, nessuna ripetizione, nessun allungamento artificiale.
-- **File distribuito**: `audio/fonemi/v.mp3`
-- **Durata**: 0.40 s
+- **Fonemi chiesti alla voce**: `[[ vˈela ]]` (tenuti: `v`, appoggio di 50 ms attenuato e in dissolvenza)
+- **Voce**: Piper · Serena (it_IT-serena-high) (modello it_IT-serena-high)
+- **Durata**: 0.12 s
+- **File**: `audio/fonemi/v.mp3`
 
 ### `s.mp3`
 
 - **Fonema**: /s/
-- **Autore**: Ruben Schachtenhaufen
-- **URL originale**: https://github.com/NewDanishPhonetics/IPA-sound-files/blob/main/s.wav
-- **Licenza originale**: [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/)
-- **Modifiche**: ritaglio 0.172–0.386 s (misurato sull'inviluppo), sfumature di 4/14 ms, normalizzazione di loudness a −16 LUFS, ricodifica MP3 mono 64 kbps 44,1 kHz. Nessuna vocale aggiunta, nessuna ripetizione, nessun allungamento artificiale.
-- **File distribuito**: `audio/fonemi/s.mp3`
+- **Fonemi chiesti alla voce**: `[[ sˈole ]]` (tenuti: `s`, appoggio di 50 ms attenuato e in dissolvenza)
+- **Voce**: Piper · Serena (it_IT-serena-high) (modello it_IT-serena-high)
 - **Durata**: 0.21 s
+- **File**: `audio/fonemi/s.mp3`
 
 ### `z_sonora_fricativa.mp3`
 
 - **Fonema**: /z/
-- **Autore**: Ruben Schachtenhaufen
-- **URL originale**: https://github.com/NewDanishPhonetics/IPA-sound-files/blob/main/z.wav
-- **Licenza originale**: [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/)
-- **Modifiche**: ritaglio 0.152–0.315 s (misurato sull'inviluppo), sfumature di 4/14 ms, normalizzazione di loudness a −16 LUFS, ricodifica MP3 mono 64 kbps 44,1 kHz. Nessuna vocale aggiunta, nessuna ripetizione, nessun allungamento artificiale.
-- **File distribuito**: `audio/fonemi/z_sonora_fricativa.mp3`
-- **Durata**: 0.16 s
+- **Fonemi chiesti alla voce**: `[[ zˈu ]]` (tenuti: `z`, appoggio di 50 ms attenuato e in dissolvenza)
+- **Voce**: Piper · Serena (it_IT-serena-high) (modello it_IT-serena-high)
+- **Durata**: 0.14 s
+- **File**: `audio/fonemi/z_sonora_fricativa.mp3`
 
 ### `m.mp3`
 
 - **Fonema**: /m/
-- **Autore**: Ruben Schachtenhaufen
-- **URL originale**: https://github.com/NewDanishPhonetics/IPA-sound-files/blob/main/m.wav
-- **Licenza originale**: [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/)
-- **Modifiche**: ritaglio 0.095–0.275 s (misurato sull'inviluppo), sfumature di 4/14 ms, normalizzazione di loudness a −16 LUFS, ricodifica MP3 mono 64 kbps 44,1 kHz. Nessuna vocale aggiunta, nessuna ripetizione, nessun allungamento artificiale.
-- **File distribuito**: `audio/fonemi/m.mp3`
-- **Durata**: 0.18 s
+- **Fonemi chiesti alla voce**: `[[ mˈare ]]` (tenuti: `m`, appoggio di 50 ms attenuato e in dissolvenza)
+- **Voce**: Piper · Serena (it_IT-serena-high) (modello it_IT-serena-high)
+- **Durata**: 0.12 s
+- **File**: `audio/fonemi/m.mp3`
 
 ### `n.mp3`
 
 - **Fonema**: /n/
-- **Autore**: Ruben Schachtenhaufen
-- **URL originale**: https://github.com/NewDanishPhonetics/IPA-sound-files/blob/main/n.wav
-- **Licenza originale**: [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/)
-- **Modifiche**: ritaglio 0.172–0.342 s (misurato sull'inviluppo), sfumature di 4/14 ms, normalizzazione di loudness a −16 LUFS, ricodifica MP3 mono 64 kbps 44,1 kHz. Nessuna vocale aggiunta, nessuna ripetizione, nessun allungamento artificiale.
-- **File distribuito**: `audio/fonemi/n.mp3`
-- **Durata**: 0.17 s
+- **Fonemi chiesti alla voce**: `[[ nˈave ]]` (tenuti: `n`, appoggio di 50 ms attenuato e in dissolvenza)
+- **Voce**: Piper · Serena (it_IT-serena-high) (modello it_IT-serena-high)
+- **Durata**: 0.15 s
+- **File**: `audio/fonemi/n.mp3`
 
 ### `gn.mp3`
 
 - **Fonema**: /ɲ/
-- **Autore**: Ruben Schachtenhaufen
-- **URL originale**: https://github.com/NewDanishPhonetics/IPA-sound-files/blob/main/ɲ.wav
-- **Licenza originale**: [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/)
-- **Modifiche**: ritaglio 0.185–0.335 s (misurato sull'inviluppo), sfumature di 4/14 ms, normalizzazione di loudness a −16 LUFS, ricodifica MP3 mono 64 kbps 44,1 kHz. Nessuna vocale aggiunta, nessuna ripetizione, nessun allungamento artificiale.
-- **File distribuito**: `audio/fonemi/gn.mp3`
-- **Durata**: 0.15 s
+- **Fonemi chiesti alla voce**: `[[ ɲˈɔmo ]]` (tenuti: `ɲ`, appoggio di 50 ms attenuato e in dissolvenza)
+- **Voce**: Piper · Serena (it_IT-serena-high) (modello it_IT-serena-high)
+- **Durata**: 0.19 s
+- **File**: `audio/fonemi/gn.mp3`
 
 ### `l.mp3`
 
 - **Fonema**: /l/
-- **Autore**: Ruben Schachtenhaufen
-- **URL originale**: https://github.com/NewDanishPhonetics/IPA-sound-files/blob/main/l.wav
-- **Licenza originale**: [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/)
-- **Modifiche**: ritaglio 0.152–0.318 s (misurato sull'inviluppo), sfumature di 4/14 ms, normalizzazione di loudness a −16 LUFS, ricodifica MP3 mono 64 kbps 44,1 kHz. Nessuna vocale aggiunta, nessuna ripetizione, nessun allungamento artificiale.
-- **File distribuito**: `audio/fonemi/l.mp3`
+- **Fonemi chiesti alla voce**: `[[ lˈu ]]` (tenuti: `lˈu`)
+- **Voce**: Piper · Serena (it_IT-serena-high) (modello it_IT-serena-high)
 - **Durata**: 0.17 s
+- **File**: `audio/fonemi/l.mp3`
 
 ### `gli.mp3`
 
 - **Fonema**: /ʎ/
-- **Autore**: Ruben Schachtenhaufen
-- **URL originale**: https://github.com/NewDanishPhonetics/IPA-sound-files/blob/main/ʎ.wav
-- **Licenza originale**: [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/)
-- **Modifiche**: ritaglio 0.150–0.412 s (misurato sull'inviluppo), sfumature di 4/14 ms, normalizzazione di loudness a −16 LUFS, ricodifica MP3 mono 64 kbps 44,1 kHz. Nessuna vocale aggiunta, nessuna ripetizione, nessun allungamento artificiale.
-- **File distribuito**: `audio/fonemi/gli.mp3`
-- **Durata**: 0.26 s
+- **Fonemi chiesti alla voce**: `[[ fˈiʎʎo ]]` (tenuti: `ʎ`, appoggio di 50 ms attenuato e in dissolvenza)
+- **Voce**: Piper · Serena (it_IT-serena-high) (modello it_IT-serena-high)
+- **Durata**: 0.20 s
+- **File**: `audio/fonemi/gli.mp3`
 
 ### `r.mp3`
 
 - **Fonema**: /r/
-- **Autore**: Ruben Schachtenhaufen
-- **URL originale**: https://github.com/NewDanishPhonetics/IPA-sound-files/blob/main/r.wav
-- **Licenza originale**: [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/)
-- **Modifiche**: ritaglio 0.100–0.312 s (misurato sull'inviluppo), sfumature di 4/14 ms, normalizzazione di loudness a −16 LUFS, ricodifica MP3 mono 64 kbps 44,1 kHz. Nessuna vocale aggiunta, nessuna ripetizione, nessun allungamento artificiale.
-- **File distribuito**: `audio/fonemi/r.mp3`
-- **Durata**: 0.21 s
+- **Fonemi chiesti alla voce**: `[[ tˈɛrra ]]` (tenuti: `r`, appoggio di 50 ms attenuato e in dissolvenza)
+- **Voce**: Piper · Serena (it_IT-serena-high) (modello it_IT-serena-high)
+- **Durata**: 0.17 s
+- **File**: `audio/fonemi/r.mp3`
 
 ### `sc_dolce.mp3`
 
 - **Fonema**: /ʃ/
-- **Autore**: Ruben Schachtenhaufen
-- **URL originale**: https://github.com/NewDanishPhonetics/IPA-sound-files/blob/main/ʃ.wav
-- **Licenza originale**: [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/)
-- **Modifiche**: ritaglio 0.152–0.348 s (misurato sull'inviluppo), sfumature di 4/14 ms, normalizzazione di loudness a −16 LUFS, ricodifica MP3 mono 64 kbps 44,1 kHz. Nessuna vocale aggiunta, nessuna ripetizione, nessun allungamento artificiale.
-- **File distribuito**: `audio/fonemi/sc_dolce.mp3`
-- **Durata**: 0.20 s
+- **Fonemi chiesti alla voce**: `[[ ʃˈu ]]` (tenuti: `ʃˈu`, banda alta ripulita dal ronzio)
+- **Voce**: Piper · Serena (it_IT-serena-high) (modello it_IT-serena-high)
+- **Durata**: 0.50 s
+- **File**: `audio/fonemi/sc_dolce.mp3`
 
 ### `j.mp3`
 
 - **Fonema**: /j/
-- **Autore**: Ruben Schachtenhaufen
-- **URL originale**: https://github.com/NewDanishPhonetics/IPA-sound-files/blob/main/j.wav
-- **Licenza originale**: [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/)
-- **Modifiche**: ritaglio 0.120–0.440 s (misurato sull'inviluppo), sfumature di 4/14 ms, normalizzazione di loudness a −16 LUFS, ricodifica MP3 mono 64 kbps 44,1 kHz. Nessuna vocale aggiunta, nessuna ripetizione, nessun allungamento artificiale.
-- **File distribuito**: `audio/fonemi/j.mp3`
-- **Durata**: 0.32 s
+- **Fonemi chiesti alla voce**: `[[ jˈɛri ]]` (tenuti: `j`, appoggio di 50 ms attenuato e in dissolvenza)
+- **Voce**: Piper · Serena (it_IT-serena-high) (modello it_IT-serena-high)
+- **Durata**: 0.17 s
+- **File**: `audio/fonemi/j.mp3`
 
 ### `w.mp3`
 
 - **Fonema**: /w/
-- **Autore**: Ruben Schachtenhaufen
-- **URL originale**: https://github.com/NewDanishPhonetics/IPA-sound-files/blob/main/w.wav
-- **Licenza originale**: [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/)
-- **Modifiche**: ritaglio 0.140–0.400 s (misurato sull'inviluppo), sfumature di 4/14 ms, normalizzazione di loudness a −16 LUFS, ricodifica MP3 mono 64 kbps 44,1 kHz. Nessuna vocale aggiunta, nessuna ripetizione, nessun allungamento artificiale.
-- **File distribuito**: `audio/fonemi/w.mp3`
-- **Durata**: 0.26 s
+- **Fonemi chiesti alla voce**: `[[ wˈɔvo ]]` (tenuti: `w`, appoggio di 50 ms attenuato e in dissolvenza)
+- **Voce**: Piper · Serena (it_IT-serena-high) (modello it_IT-serena-high)
+- **Durata**: 0.12 s
+- **File**: `audio/fonemi/w.mp3`
 
 ### `z_sorda_affricata.mp3`
 
 - **Fonema**: /ts/
-- **Autore**: Ruben Schachtenhaufen
-- **URL originale**: https://github.com/NewDanishPhonetics/IPA-sound-files/blob/main/ts.wav
-- **Licenza originale**: [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/)
-- **Modifiche**: ritaglio 0.165–0.412 s (misurato sull'inviluppo), sfumature di 4/14 ms, normalizzazione di loudness a −16 LUFS, ricodifica MP3 mono 64 kbps 44,1 kHz. Nessuna vocale aggiunta, nessuna ripetizione, nessun allungamento artificiale.
-- **File distribuito**: `audio/fonemi/z_sorda_affricata.mp3`
-- **Durata**: 0.25 s
-
-### `c_dolce.mp3`
-
-- **Fonema**: /tʃ/
-- **Autore**: Peter Isotalo
-- **URL originale**: https://commons.wikimedia.org/wiki/File:Voiceless_palato-alveolar_affricate.ogg
-- **Licenza originale**: [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0/)
-- **Modifiche**: ritaglio 0.163–0.336 s (misurato sull'inviluppo), sfumature di 4/14 ms, normalizzazione di loudness a −16 LUFS, ricodifica MP3 mono 64 kbps 44,1 kHz. Nessuna vocale aggiunta, nessuna ripetizione, nessun allungamento artificiale.
-- **File distribuito**: `audio/fonemi/c_dolce.mp3`
-- **Durata**: 0.17 s
-
-### `g_dolce.mp3`
-
-- **Fonema**: /dʒ/
-- **Autore**: Octane
-- **URL originale**: https://commons.wikimedia.org/wiki/File:Voiced_palato-alveolar_affricate.ogg
-- **Licenza originale**: [pubblico dominio](https://creativecommons.org/publicdomain/mark/1.0/)
-- **Modifiche**: ritaglio 0.030–0.300 s (misurato sull'inviluppo), sfumature di 4/14 ms, normalizzazione di loudness a −16 LUFS, ricodifica MP3 mono 64 kbps 44,1 kHz. Nessuna vocale aggiunta, nessuna ripetizione, nessun allungamento artificiale.
-- **File distribuito**: `audio/fonemi/g_dolce.mp3`
-- **Durata**: 0.27 s
+- **Fonemi chiesti alla voce**: `[[ tsˈukka ]]` (tenuti: `ts`, appoggio di 50 ms attenuato e in dissolvenza, banda alta ripulita dal ronzio)
+- **Voce**: Piper · Serena (it_IT-serena-high) (modello it_IT-serena-high)
+- **Durata**: 0.20 s
+- **File**: `audio/fonemi/z_sorda_affricata.mp3`
 
 ### `z_sonora_affricata.mp3`
 
 - **Fonema**: /dz/
-- **Autore**: Peter Isotalo
-- **URL originale**: https://commons.wikimedia.org/wiki/File:Voiced_alveolar_sibilant_affricate.oga
-- **Licenza originale**: [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0/)
-- **Modifiche**: ritaglio 0.170–0.452 s (misurato sull'inviluppo), sfumature di 4/14 ms, normalizzazione di loudness a −16 LUFS, ricodifica MP3 mono 64 kbps 44,1 kHz. Nessuna vocale aggiunta, nessuna ripetizione, nessun allungamento artificiale.
-- **File distribuito**: `audio/fonemi/z_sonora_affricata.mp3`
-- **Durata**: 0.28 s
+- **Fonemi chiesti alla voce**: `[[ dzˈɛro ]]` (tenuti: `dz`, appoggio di 50 ms attenuato e in dissolvenza)
+- **Voce**: Piper · Serena (it_IT-serena-high) (modello it_IT-serena-high)
+- **Durata**: 0.22 s
+- **File**: `audio/fonemi/z_sonora_affricata.mp3`
+
+### `c_dolce.mp3`
+
+- **Fonema**: /tʃ/
+- **Fonemi chiesti alla voce**: `[[ tʃˈena ]]` (tenuti: `tʃ`, appoggio di 50 ms attenuato e in dissolvenza, banda alta ripulita dal ronzio)
+- **Voce**: Piper · Serena (it_IT-serena-high) (modello it_IT-serena-high)
+- **Durata**: 0.17 s
+- **File**: `audio/fonemi/c_dolce.mp3`
+
+### `g_dolce.mp3`
+
+- **Fonema**: /dʒ/
+- **Fonemi chiesti alla voce**: `[[ dʒˈu ]]` (tenuti: `dʒˈu`, banda alta ripulita dal ronzio)
+- **Voce**: Piper · Serena (it_IT-serena-high) (modello it_IT-serena-high)
+- **Durata**: 0.42 s
+- **File**: `audio/fonemi/g_dolce.mp3`
 
 ---
-
-Verifica automatica: `npm run test:fonemi` controlla che ogni file esista,
-non sia vuoto, abbia una durata plausibile e non contenga una vocale
-portatrice; `npm run test:audio` continua a controllare sillabe, parole e
-frasi, che non sono state toccate.

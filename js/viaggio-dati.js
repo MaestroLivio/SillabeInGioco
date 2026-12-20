@@ -1082,6 +1082,213 @@
   S("gnu-1", "GNU", 1, [["LO", "LO"], ["GNU", "GNU"], ["È", "È"], ["NEL", "NEL"], ["ZOO", "ZO-O"]], ["🐃", "🦁"], { soluzioni: [["LO", "GNU", "È", "NEL", "ZOO"]] });
   S("qui-1", "QUI", 1, [["QUI", "QUI"], ["E", "E"], ["QUI", "QUI"]], ["👇"], { soluzioni: [["QUI", "E", "QUI"]] });
 
+  /* Frasi aggiuntive (DID-01): due per ogni unità-sillaba (una per MA, MI,
+     PA, LA che ne avevano già due), con parole già presenti nell'app. */
+  S("a-2", "A", 1, [["L'", "L'"], ["APE", "A-PE"], ["VOLA", "VO-LA"], ["SULLA", "SUL-LA"], ["BOA", "BO-A"]], ["🐝", "🛟"], { soluzioni: [["L'", "APE", "VOLA", "SULLA", "BOA"]] });
+  S("a-3", "A", 1, [["L'", "L'"], ["AMICO", "A-MI-CO"], ["MANGIA", "MAN-GIA"], ["L'", "L'"], ["ARANCIA", "A-RAN-CIA"]], ["👦", "🍊"], { soluzioni: [["L'", "AMICO", "MANGIA", "L'", "ARANCIA"]] });
+  S("e-2", "E", 1, [["L'", "L'"], ["ELEFANTE", "E-LE-FAN-TE"], ["BEVE", "BE-VE"]], ["🐘"], { soluzioni: [["L'", "ELEFANTE", "BEVE"]] });
+  S("e-3", "E", 1, [["L'", "L'"], ["AEREO", "A-E-RE-O"], ["HA", "HA"], ["UN'", "UN'"], ["ELICA", "E-LI-CA"]], ["✈️", "🌀"], { soluzioni: [["L'", "AEREO", "HA", "UN'", "ELICA"]] });
+  S("i-2", "I", 1, [["L'", "L'"], ["IGLOO", "I-GLOO"], ["HA", "HA"], ["UNA", "U-NA"], ["PORTA", "POR-TA"]], ["🧊", "🚪"], { soluzioni: [["L'", "IGLOO", "HA", "UNA", "PORTA"]] });
+  S("i-3", "I", 1, [["L'", "L'"], ["IBISCO", "I-BI-SCO"], ["È", "È"], ["UN", "UN"], ["FIORE", "FIO-RE"]], ["🌺"], { soluzioni: [["L'", "IBISCO", "È", "UN", "FIORE"]] });
+  S("o-2", "O", 1, [["L'", "L'"], ["ORO", "O-RO"], ["È", "È"], ["NEL", "NEL"], ["MUSEO", "MU-SE-O"]], ["🪙", "🏛️"], { soluzioni: [["L'", "ORO", "È", "NEL", "MUSEO"]] });
+  S("o-3", "O", 1, [["LO", "LO"], ["ZOO", "ZO-O"], ["HA", "HA"], ["UN", "UN"], ["LEONE", "LE-O-NE"]], ["🦁"], { soluzioni: [["LO", "ZOO", "HA", "UN", "LEONE"]] });
+  S("u-2", "U", 1, [["L'", "L'"], ["UVA", "U-VA"], ["È", "È"], ["SUL", "SUL"], ["TAVOLO", "TA-VO-LO"]], ["🍇"], { soluzioni: [["L'", "UVA", "È", "SUL", "TAVOLO"]] });
+  S("u-3", "U", 1, [["L'", "L'"], ["UNICORNO", "U-NI-COR-NO"], ["GUARDA", "GUAR-DA"], ["L'", "L'"], ["UNIVERSO", "U-NI-VER-SO"]], ["🦄", "🌌"], { soluzioni: [["L'", "UNICORNO", "GUARDA", "L'", "UNIVERSO"]] });
+  S("ma-3", "MA", 1, [["IL", "IL"], ["MAGO", "MA-GO"], ["GUARDA", "GUAR-DA"], ["IL", "IL"], ["MARE", "MA-RE"]], ["🧙", "🌊"], { soluzioni: [["IL", "MAGO", "GUARDA", "IL", "MARE"]] });
+  S("me-2", "ME", 1, [["IL", "IL"], ["MEDICO", "ME-DI-CO"], ["MANGIA", "MAN-GIA"], ["LA", "LA"], ["MERENDA", "ME-REN-DA"]], ["👨‍⚕️", "🍎"], { soluzioni: [["IL", "MEDICO", "MANGIA", "LA", "MERENDA"]] });
+  S("me-3", "ME", 1, [["LA", "LA"], ["MELA", "ME-LA"], ["È", "È"], ["SUL", "SUL"], ["TAVOLO", "TA-VO-LO"]], ["🍎"], { soluzioni: [["LA", "MELA", "È", "SUL", "TAVOLO"]] });
+  S("mi-3", "MI", 1, [["L'", "L'"], ["AMICO", "A-MI-CO"], ["MANGIA", "MAN-GIA"], ["LA", "LA"], ["MINESTRA", "MI-NE-STRA"]], ["👦", "🍲"], { soluzioni: [["L'", "AMICO", "MANGIA", "LA", "MINESTRA"]] });
+  S("mo-2", "MO", 1, [["IL", "IL"], ["GNOMO", "GNO-MO"], ["MANGIA", "MAN-GIA"], ["UN", "UN"], ["POMODORO", "PO-MO-DO-RO"]], ["🧙", "🍅"], { soluzioni: [["IL", "GNOMO", "MANGIA", "UN", "POMODORO"]] });
+  S("mo-3", "MO", 1, [["IL", "IL"], ["MOSTRO", "MO-STRO"], ["FA", "FA"], ["RUMORE", "RU-MO-RE"]], ["👹", "🔊"], { soluzioni: [["IL", "MOSTRO", "FA", "RUMORE"]] });
+  S("mu-2", "MU", 1, [["IL", "IL"], ["MURATORE", "MU-RA-TO-RE"], ["GUARDA", "GUAR-DA"], ["IL", "IL"], ["MURO", "MU-RO"]], ["👷", "🧱"], { soluzioni: [["IL", "MURATORE", "GUARDA", "IL", "MURO"]] });
+  S("mu-3", "MU", 1, [["IL", "IL"], ["MUSEO", "MU-SE-O"], ["È", "È"], ["SULLA", "SUL-LA"], ["COLLINA", "COL-LI-NA"]], ["🏛️", "⛰️"], { soluzioni: [["IL", "MUSEO", "È", "SULLA", "COLLINA"]] });
+  S("pa-3", "PA", 1, [["IL", "IL"], ["PAPÀ", "PA-PÀ"], ["TAGLIA", "TA-GLIA"], ["IL", "IL"], ["PANE", "PA-NE"]], ["👨", "🍞"], { soluzioni: [["IL", "PAPÀ", "TAGLIA", "IL", "PANE"]] });
+  S("pe-2", "PE", 1, [["L'", "L'"], ["APE", "A-PE"], ["VOLA", "VO-LA"], ["SULLA", "SUL-LA"], ["PERA", "PE-RA"]], ["🐝", "🍐"], { soluzioni: [["L'", "APE", "VOLA", "SULLA", "PERA"]] });
+  S("pe-3", "PE", 1, [["IL", "IL"], ["PEPERONE", "PE-PE-RO-NE"], ["È", "È"], ["SUL", "SUL"], ["TAVOLO", "TA-VO-LO"]], ["🫑"], { soluzioni: [["IL", "PEPERONE", "È", "SUL", "TAVOLO"]] });
+  S("pi-2", "PI", 1, [["IL", "IL"], ["PIRATA", "PI-RA-TA"], ["HA", "HA"], ["UNA", "U-NA"], ["PIPA", "PI-PA"]], ["🏴‍☠️", "🪈"], { soluzioni: [["IL", "PIRATA", "HA", "UNA", "PIPA"]] });
+  S("pi-3", "PI", 1, [["LA", "LA"], ["PIGNA", "PI-GNA"], ["È", "È"], ["SULLA", "SUL-LA"], ["MONTAGNA", "MON-TA-GNA"]], ["🌰", "⛰️"], { soluzioni: [["LA", "PIGNA", "È", "SULLA", "MONTAGNA"]] });
+  S("po-2", "PO", 1, [["IL", "IL"], ["TOPO", "TO-PO"], ["MANGIA", "MAN-GIA"], ["IL", "IL"], ["POPONE", "PO-PO-NE"]], ["🐭", "🍈"], { soluzioni: [["IL", "TOPO", "MANGIA", "IL", "POPONE"]] });
+  S("po-3", "PO", 1, [["IL", "IL"], ["LUPO", "LU-PO"], ["MANGIA", "MAN-GIA"], ["LA", "LA"], ["POLENTA", "PO-LEN-TA"]], ["🐺", "🍲"], { soluzioni: [["IL", "LUPO", "MANGIA", "LA", "POLENTA"]] });
+  S("pu-2", "PU", 1, [["IL", "IL"], ["PUPAZZO", "PU-PAZ-ZO"], ["GUARDA", "GUAR-DA"], ["LA", "LA"], ["PUMA", "PU-MA"]], ["🤡", "🐆"], { soluzioni: [["IL", "PUPAZZO", "GUARDA", "LA", "PUMA"]] });
+  S("pu-3", "PU", 1, [["LA", "LA"], ["PUMA", "PU-MA"], ["GUARDA", "GUAR-DA"], ["IL", "IL"], ["PUPAZZO", "PU-PAZ-ZO"]], ["🐆", "🤡"], { soluzioni: [["LA", "PUMA", "GUARDA", "IL", "PUPAZZO"]] });
+  S("la-3", "LA", 1, [["LA", "LA"], ["SORELLA", "SO-REL-LA"], ["GUARDA", "GUAR-DA"], ["LA", "LA"], ["LAVAGNA", "LA-VA-GNA"]], ["👧", "📋"], { soluzioni: [["LA", "SORELLA", "GUARDA", "LA", "LAVAGNA"]] });
+  S("le-2", "LE", 1, [["IL", "IL"], ["LEONE", "LE-O-NE"], ["GUARDA", "GUAR-DA"], ["LA", "LA"], ["LEPRE", "LE-PRE"]], ["🦁", "🐇"], { soluzioni: [["IL", "LEONE", "GUARDA", "LA", "LEPRE"]] });
+  S("le-3", "LE", 1, [["LA", "LA"], ["BALENA", "BA-LE-NA"], ["È", "È"], ["NEL", "NEL"], ["MARE", "MA-RE"]], ["🐋", "🌊"], { soluzioni: [["LA", "BALENA", "È", "NEL", "MARE"]] });
+  S("li-2", "LI", 1, [["IL", "IL"], ["SALICE", "SA-LI-CE"], ["È", "È"], ["SULLA", "SUL-LA"], ["COLLINA", "COL-LI-NA"]], ["🌳", "⛰️"], { soluzioni: [["IL", "SALICE", "È", "SULLA", "COLLINA"]] });
+  S("li-3", "LI", 1, [["IL", "IL"], ["TULIPANO", "TU-LI-PA-NO"], ["È", "È"], ["NEL", "NEL"], ["VASO", "VA-SO"]], ["🌷", "🏺"], { soluzioni: [["IL", "TULIPANO", "È", "NEL", "VASO"]] });
+  S("lo-2", "LO", 1, [["IL", "IL"], ["MELONE", "ME-LO-NE"], ["È", "È"], ["SUL", "SUL"], ["TAVOLO", "TA-VO-LO"]], ["🍈"], { soluzioni: [["IL", "MELONE", "È", "SUL", "TAVOLO"]] });
+  S("lo-3", "LO", 1, [["IL", "IL"], ["BUFALO", "BU-FA-LO"], ["GUARDA", "GUAR-DA"], ["IL", "IL"], ["LOTO", "LO-TO"]], ["🐃", "🪷"], { soluzioni: [["IL", "BUFALO", "GUARDA", "IL", "LOTO"]] });
+  S("lu-2", "LU", 1, [["LA", "LA"], ["LUMACA", "LU-MA-CA"], ["GUARDA", "GUAR-DA"], ["LA", "LA"], ["LUNA", "LU-NA"]], ["🐌", "🌙"], { soluzioni: [["LA", "LUMACA", "GUARDA", "LA", "LUNA"]] });
+  S("lu-3", "LU", 1, [["IL", "IL"], ["LUPO", "LU-PO"], ["GUARDA", "GUAR-DA"], ["LA", "LA"], ["LUNA", "LU-NA"]], ["🐺", "🌙"], { soluzioni: [["IL", "LUPO", "GUARDA", "LA", "LUNA"]] });
+  S("ta-2", "TA", 1, [["LA", "LA"], ["FATA", "FA-TA"], ["MANGIA", "MAN-GIA"], ["LA", "LA"], ["PATATA", "PA-TA-TA"]], ["🧚", "🥔"], { soluzioni: [["LA", "FATA", "MANGIA", "LA", "PATATA"]] });
+  S("ta-3", "TA", 1, [["IL", "IL"], ["PIRATA", "PI-RA-TA"], ["GUARDA", "GUAR-DA"], ["LA", "LA"], ["MONTAGNA", "MON-TA-GNA"]], ["🏴‍☠️", "⛰️"], { soluzioni: [["IL", "PIRATA", "GUARDA", "LA", "MONTAGNA"]] });
+  S("te-2", "TE", 1, [["IL", "IL"], ["TELEFONO", "TE-LE-FO-NO"], ["È", "È"], ["SUL", "SUL"], ["TAVOLO", "TA-VO-LO"]], ["📞"], { soluzioni: [["IL", "TELEFONO", "È", "SUL", "TAVOLO"]] });
+  S("te-3", "TE", 1, [["IL", "IL"], ["NIPOTE", "NI-PO-TE"], ["HA", "HA"], ["UNA", "U-NA"], ["RETE", "RE-TE"]], ["👦", "🕸️"], { soluzioni: [["IL", "NIPOTE", "HA", "UNA", "RETE"]] });
+  S("ti-2", "TI", 1, [["IL", "IL"], ["TIMO", "TI-MO"], ["È", "È"], ["NEL", "NEL"], ["VASO", "VA-SO"]], ["🌿", "🏺"], { soluzioni: [["IL", "TIMO", "È", "NEL", "VASO"]] });
+  S("ti-3", "TI", 1, [["IL", "IL"], ["QUOTIDIANO", "QUO-TI-DIA-NO"], ["È", "È"], ["SUL", "SUL"], ["TAVOLO", "TA-VO-LO"]], ["📰"], { soluzioni: [["IL", "QUOTIDIANO", "È", "SUL", "TAVOLO"]] });
+  S("to-2", "TO", 1, [["IL", "IL"], ["GATTO", "GAT-TO"], ["GUARDA", "GUAR-DA"], ["IL", "IL"], ["TOPO", "TO-PO"]], ["🐱", "🐭"], { soluzioni: [["IL", "GATTO", "GUARDA", "IL", "TOPO"]] });
+  S("to-3", "TO", 1, [["IL", "IL"], ["GELATO", "GE-LA-TO"], ["È", "È"], ["SUL", "SUL"], ["TAVOLO", "TA-VO-LO"]], ["🍨"], { soluzioni: [["IL", "GELATO", "È", "SUL", "TAVOLO"]] });
+  S("tu-2", "TU", 1, [["IL", "IL"], ["TULIPANO", "TU-LI-PA-NO"], ["HA", "HA"], ["UNA", "U-NA"], ["FOGLIA", "FO-GLIA"]], ["🌷", "🏺"], { soluzioni: [["IL", "TULIPANO", "HA", "UNA", "FOGLIA"]] });
+  S("tu-3", "TU", 1, [["IL", "IL"], ["TUBO", "TU-BO"], ["È", "È"], ["SUL", "SUL"], ["TAVOLO", "TA-VO-LO"]], ["🧵"], { soluzioni: [["IL", "TUBO", "È", "SUL", "TAVOLO"]] });
+  S("sa-2", "SA", 1, [["LA", "LA"], ["ROSA", "RO-SA"], ["È", "È"], ["NEL", "NEL"], ["VASO", "VA-SO"]], ["🌹", "🏺"], { soluzioni: [["LA", "ROSA", "È", "NEL", "VASO"]] });
+  S("sa-3", "SA", 1, [["IL", "IL"], ["SAPONE", "SA-PO-NE"], ["È", "È"], ["SULLA", "SUL-LA"], ["VASCA", "VA-SCA"]], ["🧼", "🛁"], { soluzioni: [["IL", "SAPONE", "È", "SULLA", "VASCA"]] });
+  S("se-2", "SE", 1, [["LA", "LA"], ["SEDIA", "SE-DIA"], ["È", "È"], ["IN", "IN"], ["CAMERA", "CA-ME-RA"]], ["🪑", "🛏️"], { soluzioni: [["LA", "SEDIA", "È", "IN", "CAMERA"]] });
+  S("se-3", "SE", 1, [["IL", "IL"], ["SEDANO", "SE-DA-NO"], ["È", "È"], ["SUL", "SUL"], ["TAVOLO", "TA-VO-LO"]], ["🥬"], { soluzioni: [["IL", "SEDANO", "È", "SUL", "TAVOLO"]] });
+  S("si-2", "SI", 1, [["LA", "LA"], ["SIRENA", "SI-RE-NA"], ["AMA", "A-MA"], ["IL", "IL"], ["SILENZIO", "SI-LEN-ZIO"]], ["🧜‍♀️", "🤫"], { soluzioni: [["LA", "SIRENA", "AMA", "IL", "SILENZIO"]] });
+  S("si-3", "SI", 1, [["LA", "LA"], ["SUSINA", "SU-SI-NA"], ["È", "È"], ["SUL", "SUL"], ["TAVOLO", "TA-VO-LO"]], ["🍑"], { soluzioni: [["LA", "SUSINA", "È", "SUL", "TAVOLO"]] });
+  S("so-2", "SO", 1, [["IL", "IL"], ["VASO", "VA-SO"], ["È", "È"], ["SUL", "SUL"], ["TAVOLO", "TA-VO-LO"]], ["🏺"], { soluzioni: [["IL", "VASO", "È", "SUL", "TAVOLO"]] });
+  S("so-3", "SO", 1, [["L'", "L'"], ["ORSO", "OR-SO"], ["GUARDA", "GUAR-DA"], ["L'", "L'"], ["ISOLA", "I-SO-LA"]], ["🐻", "🏝️"], { soluzioni: [["L'", "ORSO", "GUARDA", "L'", "ISOLA"]] });
+  S("su-2", "SU", 1, [["IL", "IL"], ["SUGO", "SU-GO"], ["È", "È"], ["SUL", "SUL"], ["TAVOLO", "TA-VO-LO"]], ["🍅"], { soluzioni: [["IL", "SUGO", "È", "SUL", "TAVOLO"]] });
+  S("su-3", "SU", 1, [["IL", "IL"], ["SUGHERO", "SU-GHE-RO"], ["È", "È"], ["SUL", "SUL"], ["TAVOLO", "TA-VO-LO"]], ["🪵"], { soluzioni: [["IL", "SUGHERO", "È", "SUL", "TAVOLO"]] });
+  S("na-2", "NA", 1, [["LA", "LA"], ["RANA", "RA-NA"], ["GUARDA", "GUAR-DA"], ["LA", "LA"], ["LUNA", "LU-NA"]], ["🐸", "🌙"], { soluzioni: [["LA", "RANA", "GUARDA", "LA", "LUNA"]] });
+  S("na-3", "NA", 1, [["LA", "LA"], ["BANANA", "BA-NA-NA"], ["È", "È"], ["SUL", "SUL"], ["TAVOLO", "TA-VO-LO"]], ["🍌"], { soluzioni: [["LA", "BANANA", "È", "SUL", "TAVOLO"]] });
+  S("ne-2", "NE", 1, [["IL", "IL"], ["CANE", "CA-NE"], ["MANGIA", "MAN-GIA"], ["IL", "IL"], ["PANE", "PA-NE"]], ["🐶", "🍞"], { soluzioni: [["IL", "CANE", "MANGIA", "IL", "PANE"]] });
+  S("ne-3", "NE", 1, [["IL", "IL"], ["LIMONE", "LI-MO-NE"], ["È", "È"], ["SUL", "SUL"], ["TAVOLO", "TA-VO-LO"]], ["🍋"], { soluzioni: [["IL", "LIMONE", "È", "SUL", "TAVOLO"]] });
+  S("ni-2", "NI", 1, [["IL", "IL"], ["CONIGLIO", "CO-NI-GLIO"], ["È", "È"], ["IN", "IN"], ["TANA", "TA-NA"]], ["🐰", "🕳️"], { soluzioni: [["IL", "CONIGLIO", "È", "IN", "TANA"]] });
+  S("ni-3", "NI", 1, [["LA", "LA"], ["VANIGLIA", "VA-NI-GLIA"], ["È", "È"], ["NEL", "NEL"], ["GELATO", "GE-LA-TO"]], ["🍦"], { soluzioni: [["LA", "VANIGLIA", "È", "NEL", "GELATO"]] });
+  S("no-2", "NO", 1, [["IL", "IL"], ["TRENO", "TRE-NO"], ["VA", "VA"], ["NEL", "NEL"], ["DESERTO", "DE-SER-TO"]], ["🚂", "🏜️"], { soluzioni: [["IL", "TRENO", "VA", "NEL", "DESERTO"]] });
+  S("no-3", "NO", 1, [["IL", "IL"], ["BUDINO", "BU-DI-NO"], ["È", "È"], ["SUL", "SUL"], ["TAVOLO", "TA-VO-LO"]], ["🍮"], { soluzioni: [["IL", "BUDINO", "È", "SUL", "TAVOLO"]] });
+  S("nu-2", "NU", 1, [["LA", "LA"], ["NUBE", "NU-BE"], ["COPRE", "CO-PRE"], ["LA", "LA"], ["LUNA", "LU-NA"]], ["☁️", "🌙"], { soluzioni: [["LA", "NUBE", "COPRE", "LA", "LUNA"]] });
+  S("nu-3", "NU", 1, [["LA", "LA"], ["NUTRIA", "NU-TRIA"], ["GUARDA", "GUAR-DA"], ["LA", "LA"], ["NUBE", "NU-BE"]], ["🦫", "☁️"], { soluzioni: [["LA", "NUTRIA", "GUARDA", "LA", "NUBE"]] });
+  S("ra-2", "RA", 1, [["IL", "IL"], ["PIRATA", "PI-RA-TA"], ["MANGIA", "MAN-GIA"], ["LA", "LA"], ["PERA", "PE-RA"]], ["🏴‍☠️", "🍐"], { soluzioni: [["IL", "PIRATA", "MANGIA", "LA", "PERA"]] });
+  S("ra-3", "RA", 1, [["LA", "LA"], ["CHITARRA", "CHI-TAR-RA"], ["È", "È"], ["IN", "IN"], ["CAMERA", "CA-ME-RA"]], ["🎸", "🛏️"], { soluzioni: [["LA", "CHITARRA", "È", "IN", "CAMERA"]] });
+  S("re-2", "RE", 1, [["LA", "LA"], ["SIRENA", "SI-RE-NA"], ["È", "È"], ["NEL", "NEL"], ["MARE", "MA-RE"]], ["🧜‍♀️", "🌊"], { soluzioni: [["LA", "SIRENA", "È", "NEL", "MARE"]] });
+  S("re-3", "RE", 1, [["LA", "LA"], ["REGINA", "RE-GI-NA"], ["HA", "HA"], ["UN", "UN"], ["FIORE", "FIO-RE"]], ["👸", "🌸"], { soluzioni: [["LA", "REGINA", "HA", "UN", "FIORE"]] });
+  S("ri-2", "RI", 1, [["IL", "IL"], ["RISO", "RI-SO"], ["È", "È"], ["SUL", "SUL"], ["TAVOLO", "TA-VO-LO"]], ["🍚", "🥣"], { soluzioni: [["IL", "RISO", "È", "SUL", "TAVOLO"]] });
+  S("ri-3", "RI", 1, [["LA", "LA"], ["RIGA", "RI-GA"], ["È", "È"], ["SULLA", "SUL-LA"], ["LAVAGNA", "LA-VA-GNA"]], ["➖", "📋"], { soluzioni: [["LA", "RIGA", "È", "SULLA", "LAVAGNA"]] });
+  S("ro-2", "RO", 1, [["IL", "IL"], ["TORO", "TO-RO"], ["È", "È"], ["NEL", "NEL"], ["PRATO", "PRA-TO"]], ["🐂", "🌱"], { soluzioni: [["IL", "TORO", "È", "NEL", "PRATO"]] });
+  S("ro-3", "RO", 1, [["IL", "IL"], ["FARO", "FA-RO"], ["È", "È"], ["SULLA", "SUL-LA"], ["RIVA", "RI-VA"]], ["🗼", "🌊"], { soluzioni: [["IL", "FARO", "È", "SULLA", "RIVA"]] });
+  S("ru-2", "RU", 1, [["IL", "IL"], ["RUBINETTO", "RU-BI-NET-TO"], ["FA", "FA"], ["RUMORE", "RU-MO-RE"]], ["🚰", "🔊"], { soluzioni: [["IL", "RUBINETTO", "FA", "RUMORE"]] });
+  S("ru-3", "RU", 1, [["LA", "LA"], ["RUGA", "RU-GA"], ["È", "È"], ["SULLA", "SUL-LA"], ["FRONTE", "FRON-TE"]], ["👵"], { soluzioni: [["LA", "RUGA", "È", "SULLA", "FRONTE"]] });
+  S("fa-2", "FA", 1, [["LA", "LA"], ["GIRAFFA", "GI-RAF-FA"], ["MANGIA", "MAN-GIA"], ["LA", "LA"], ["FRUTTA", "FRUT-TA"]], ["🦒", "🍎"], { soluzioni: [["LA", "GIRAFFA", "MANGIA", "LA", "FRUTTA"]] });
+  S("fa-3", "FA", 1, [["LA", "LA"], ["FALENA", "FA-LE-NA"], ["VOLA", "VO-LA"], ["NEL", "NEL"], ["BOSCO", "BO-SCO"]], ["🦋", "🌳"], { soluzioni: [["LA", "FALENA", "VOLA", "NEL", "BOSCO"]] });
+  S("fe-2", "FE", 1, [["LA", "LA"], ["FENICE", "FE-NI-CE"], ["VOLA", "VO-LA"], ["NEL", "NEL"], ["BOSCO", "BO-SCO"]], ["🔥", "🐦"], { soluzioni: [["LA", "FENICE", "VOLA", "NEL", "BOSCO"]] });
+  S("fe-3", "FE", 1, [["IL", "IL"], ["FRIGORIFERO", "FRI-GO-RI-FE-RO"], ["È", "È"], ["IN", "IN"], ["CUCINA", "CU-CI-NA"]], ["🧊", "🍳"], { soluzioni: [["IL", "FRIGORIFERO", "È", "IN", "CUCINA"]] });
+  S("fi-2", "FI", 1, [["IL", "IL"], ["FICO", "FI-CO"], ["HA", "HA"], ["UNA", "U-NA"], ["FOGLIA", "FO-GLIA"]], ["🌿"], { soluzioni: [["IL", "FICO", "HA", "UNA", "FOGLIA"]] });
+  S("fi-3", "FI", 1, [["IL", "IL"], ["FIGLIO", "FI-GLIO"], ["HA", "HA"], ["UN", "UN"], ["FISCHIO", "FI-SCHIO"]], ["👦", "📣"], { soluzioni: [["IL", "FIGLIO", "HA", "UN", "FISCHIO"]] });
+  S("fo-2", "FO", 1, [["IL", "IL"], ["GUFO", "GU-FO"], ["GUARDA", "GUAR-DA"], ["LA", "LA"], ["FOCA", "FO-CA"]], ["🦉", "🦭"], { soluzioni: [["IL", "GUFO", "GUARDA", "LA", "FOCA"]] });
+  S("fo-3", "FO", 1, [["IL", "IL"], ["MICROFONO", "MI-CRO-FO-NO"], ["È", "È"], ["SUL", "SUL"], ["TAVOLO", "TA-VO-LO"]], ["🎤"], { soluzioni: [["IL", "MICROFONO", "È", "SUL", "TAVOLO"]] });
+  S("fu-2", "FU", 1, [["IL", "IL"], ["FUMO", "FU-MO"], ["VA", "VA"], ["IN", "IN"], ["ALTO", "AL-TO"]], ["💨", "⬆️"], { soluzioni: [["IL", "FUMO", "VA", "IN", "ALTO"]] });
+  S("fu-3", "FU", 1, [["IL", "IL"], ["FUMETTO", "FU-MET-TO"], ["È", "È"], ["SUL", "SUL"], ["TAVOLO", "TA-VO-LO"]], ["💬"], { soluzioni: [["IL", "FUMETTO", "È", "SUL", "TAVOLO"]] });
+  S("va-2", "VA", 1, [["IL", "IL"], ["DIVANO", "DI-VA-NO"], ["È", "È"], ["IN", "IN"], ["CAMERA", "CA-ME-RA"]], ["🛋️"], { soluzioni: [["IL", "DIVANO", "È", "IN", "CAMERA"]] });
+  S("va-3", "VA", 1, [["IL", "IL"], ["VAPORE", "VA-PO-RE"], ["VA", "VA"], ["IN", "IN"], ["ALTO", "AL-TO"]], ["💨", "⬆️"], { soluzioni: [["IL", "VAPORE", "VA", "IN", "ALTO"]] });
+  S("ve-2", "VE", 1, [["LA", "LA"], ["NAVE", "NA-VE"], ["VA", "VA"], ["NEL", "NEL"], ["MARE", "MA-RE"]], ["🚢", "🌊"], { soluzioni: [["LA", "NAVE", "VA", "NEL", "MARE"]] });
+  S("ve-3", "VE", 1, [["IL", "IL"], ["VETRO", "VE-TRO"], ["È", "È"], ["SUL", "SUL"], ["TAVOLO", "TA-VO-LO"]], ["🥛"], { soluzioni: [["IL", "VETRO", "È", "SUL", "TAVOLO"]] });
+  S("vi-2", "VI", 1, [["IL", "IL"], ["VINO", "VI-NO"], ["È", "È"], ["SUL", "SUL"], ["TAVOLO", "TA-VO-LO"]], ["🍷"], { soluzioni: [["IL", "VINO", "È", "SUL", "TAVOLO"]] });
+  S("vi-3", "VI", 1, [["LA", "LA"], ["VITE", "VI-TE"], ["È", "È"], ["SULLA", "SUL-LA"], ["COLLINA", "COL-LI-NA"]], ["🍇", "⛰️"], { soluzioni: [["LA", "VITE", "È", "SULLA", "COLLINA"]] });
+  S("vo-2", "VO", 1, [["IL", "IL"], ["PAVONE", "PA-VO-NE"], ["GUARDA", "GUAR-DA"], ["LA", "LA"], ["NUVOLA", "NU-VO-LA"]], ["🦚", "☁️"], { soluzioni: [["IL", "PAVONE", "GUARDA", "LA", "NUVOLA"]] });
+  S("vo-3", "VO", 1, [["IL", "IL"], ["CAVOLO", "CA-VO-LO"], ["È", "È"], ["SUL", "SUL"], ["TAVOLO", "TA-VO-LO"]], ["🥬"], { soluzioni: [["IL", "CAVOLO", "È", "SUL", "TAVOLO"]] });
+  S("vu-2", "VU", 1, [["LA", "LA"], ["VUVUZELA", "VU-VU-ZE-LA"], ["È", "È"], ["SUL", "SUL"], ["TAVOLO", "TA-VO-LO"]], ["📯"], { soluzioni: [["LA", "VUVUZELA", "È", "SUL", "TAVOLO"]] });
+  S("vu-3", "VU", 1, [["LA", "LA"], ["VUVUZELA", "VU-VU-ZE-LA"], ["FA", "FA"], ["RUMORE", "RU-MO-RE"]], ["📯", "🔊"], { soluzioni: [["LA", "VUVUZELA", "FA", "RUMORE"]] });
+  S("ba-2", "BA", 1, [["IL", "IL"], ["BAGNO", "BA-GNO"], ["HA", "HA"], ["UNA", "U-NA"], ["VASCA", "VA-SCA"]], ["🛁"], { soluzioni: [["IL", "BAGNO", "HA", "UNA", "VASCA"]] });
+  S("ba-3", "BA", 1, [["L'", "L'"], ["ERBA", "ER-BA"], ["È", "È"], ["SULLA", "SUL-LA"], ["COLLINA", "COL-LI-NA"]], ["🌿", "⛰️"], { soluzioni: [["L'", "ERBA", "È", "SULLA", "COLLINA"]] });
+  S("be-2", "BE", 1, [["IL", "IL"], ["CANE", "CA-NE"], ["BEVE", "BE-VE"]], ["🐶", "💧"], { soluzioni: [["IL", "CANE", "BEVE"]] });
+  S("be-3", "BE", 1, [["LA", "LA"], ["BEVANDA", "BE-VAN-DA"], ["È", "È"], ["SUL", "SUL"], ["TAVOLO", "TA-VO-LO"]], ["🥤"], { soluzioni: [["LA", "BEVANDA", "È", "SUL", "TAVOLO"]] });
+  S("bi-2", "BI", 1, [["IL", "IL"], ["BISCOTTO", "BI-SCOT-TO"], ["È", "È"], ["SUL", "SUL"], ["TAVOLO", "TA-VO-LO"]], ["🍪"], { soluzioni: [["IL", "BISCOTTO", "È", "SUL", "TAVOLO"]] });
+  S("bi-3", "BI", 1, [["LA", "LA"], ["BILANCIA", "BI-LAN-CIA"], ["È", "È"], ["IN", "IN"], ["CUCINA", "CU-CI-NA"]], ["⚖️", "🍳"], { soluzioni: [["LA", "BILANCIA", "È", "IN", "CUCINA"]] });
+  S("bo-2", "BO", 1, [["IL", "IL"], ["GLOBO", "GLO-BO"], ["È", "È"], ["SUL", "SUL"], ["TAVOLO", "TA-VO-LO"]], ["🌍"], { soluzioni: [["IL", "GLOBO", "È", "SUL", "TAVOLO"]] });
+  S("bo-3", "BO", 1, [["LA", "LA"], ["BOA", "BO-A"], ["È", "È"], ["NEL", "NEL"], ["MARE", "MA-RE"]], ["🛟", "🌊"], { soluzioni: [["LA", "BOA", "È", "NEL", "MARE"]] });
+  S("bu-2", "BU", 1, [["IL", "IL"], ["BUE", "BU-E"], ["MANGIA", "MAN-GIA"], ["L'", "L'"], ["ERBA", "ER-BA"]], ["🐂", "🌿"], { soluzioni: [["IL", "BUE", "MANGIA", "L'", "ERBA"]] });
+  S("bu-3", "BU", 1, [["IL", "IL"], ["BUFALO", "BU-FA-LO"], ["È", "È"], ["NEL", "NEL"], ["PRATO", "PRA-TO"]], ["🐃", "🌱"], { soluzioni: [["IL", "BUFALO", "È", "NEL", "PRATO"]] });
+  S("da-2", "DA", 1, [["IL", "IL"], ["DROMEDARIO", "DRO-ME-DA-RIO"], ["È", "È"], ["NEL", "NEL"], ["DESERTO", "DE-SER-TO"]], ["🐫", "🏜️"], { soluzioni: [["IL", "DROMEDARIO", "È", "NEL", "DESERTO"]] });
+  S("da-3", "DA", 1, [["L'", "L'"], ["ONDA", "ON-DA"], ["È", "È"], ["NEL", "NEL"], ["MARE", "MA-RE"]], ["🌊"], { soluzioni: [["L'", "ONDA", "È", "NEL", "MARE"]] });
+  S("de-2", "DE", 1, [["IL", "IL"], ["PIEDE", "PIE-DE"], ["HA", "HA"], ["UN", "UN"], ["DITO", "DI-TO"]], ["🦶"], { soluzioni: [["IL", "PIEDE", "HA", "UN", "DITO"]] });
+  S("de-3", "DE", 1, [["L'", "L'"], ["EDERA", "E-DE-RA"], ["È", "È"], ["SULLA", "SUL-LA"], ["CASA", "CA-SA"]], ["🌿", "🏠"], { soluzioni: [["L'", "EDERA", "È", "SULLA", "CASA"]] });
+  S("di-2", "DI", 1, [["IL", "IL"], ["MEDICO", "ME-DI-CO"], ["GUARDA", "GUAR-DA"], ["IL", "IL"], ["DITO", "DI-TO"]], ["👨‍⚕️", "👆"], { soluzioni: [["IL", "MEDICO", "GUARDA", "IL", "DITO"]] });
+  S("di-3", "DI", 1, [["LA", "LA"], ["DIGA", "DI-GA"], ["È", "È"], ["SULLA", "SUL-LA"], ["RIVA", "RI-VA"]], ["🏗️", "🌊"], { soluzioni: [["LA", "DIGA", "È", "SULLA", "RIVA"]] });
+  S("do-2", "DO", 1, [["IL", "IL"], ["BRODO", "BRO-DO"], ["È", "È"], ["SUL", "SUL"], ["TAVOLO", "TA-VO-LO"]], ["🍲", "🥣"], { soluzioni: [["IL", "BRODO", "È", "SUL", "TAVOLO"]] });
+  S("do-3", "DO", 1, [["IL", "IL"], ["DOMINO", "DO-MI-NO"], ["È", "È"], ["SUL", "SUL"], ["TAVOLO", "TA-VO-LO"]], ["🁣"], { soluzioni: [["IL", "DOMINO", "È", "SUL", "TAVOLO"]] });
+  S("du-2", "DU", 1, [["IL", "IL"], ["DUCA", "DU-CA"], ["HA", "HA"], ["UNA", "U-NA"], ["CORONA", "CO-RO-NA"]], ["🤴", "👑"], { soluzioni: [["IL", "DUCA", "HA", "UNA", "CORONA"]] });
+  S("du-3", "DU", 1, [["DUE", "DU-E"], ["GNU", "GNU"], ["NEL", "NEL"], ["ZOO", "ZO-O"]], ["🐂", "🦁"], { soluzioni: [["DUE", "GNU", "NEL", "ZOO"]] });
+  S("za-2", "ZA", 1, [["LO", "LO"], ["ZABAIONE", "ZA-BA-IO-NE"], ["È", "È"], ["SUL", "SUL"], ["TAVOLO", "TA-VO-LO"]], ["🥛"], { soluzioni: [["LO", "ZABAIONE", "È", "SUL", "TAVOLO"]] });
+  S("za-3", "ZA", 1, [["LA", "LA"], ["ZAGARA", "ZA-GA-RA"], ["È", "È"], ["SUL", "SUL"], ["TAVOLO", "TA-VO-LO"]], ["🌼"], { soluzioni: [["LA", "ZAGARA", "È", "SUL", "TAVOLO"]] });
+  S("ze-2", "ZE", 1, [["LA", "LA"], ["ZEBRA", "ZE-BRA"], ["È", "È"], ["NEL", "NEL"], ["DESERTO", "DE-SER-TO"]], ["🦓", "🏜️"], { soluzioni: [["LA", "ZEBRA", "È", "NEL", "DESERTO"]] });
+  S("ze-3", "ZE", 1, [["ZERO", "ZE-RO"], ["È", "È"], ["UN", "UN"], ["NUMERO", "NU-ME-RO"]], ["0️⃣", "🔢"], { soluzioni: [["ZERO", "È", "UN", "NUMERO"]] });
+  S("zi-2", "ZI", 1, [["LA", "LA"], ["ZIA", "ZI-A"], ["HA", "HA"], ["UNO", "U-NO"], ["ZAINO", "ZAI-NO"]], ["👩", "🎒"], { soluzioni: [["LA", "ZIA", "HA", "UNO", "ZAINO"]] });
+  S("zi-3", "ZI", 1, [["I", "I"], ["ZII", "ZI-I"], ["E", "E"], ["LA", "LA"], ["ZIA", "ZI-A"]], ["👬", "👩"], { soluzioni: [["I", "ZII", "E", "LA", "ZIA"]] });
+  S("zo-2", "ZO", 1, [["LO", "LO"], ["ZOO", "ZO-O"], ["È", "È"], ["IN", "IN"], ["CITTÀ", "CIT-TÀ"]], ["🦁", "🏙️"], { soluzioni: [["LO", "ZOO", "È", "IN", "CITTÀ"]] });
+  S("zo-3", "ZO", 1, [["LA", "LA"], ["ZONA", "ZO-NA"], ["HA", "HA"], ["UNA", "U-NA"], ["CASA", "CA-SA"]], ["🗺️", "🏠"], { soluzioni: [["LA", "ZONA", "HA", "UNA", "CASA"]] });
+  S("ca-2", "CA", 1, [["IL", "IL"], ["CANE", "CA-NE"], ["GUARDA", "GUAR-DA"], ["LA", "LA"], ["FOCA", "FO-CA"]], ["🐶", "🦭"], { soluzioni: [["IL", "CANE", "GUARDA", "LA", "FOCA"]] });
+  S("ca-3", "CA", 1, [["LA", "LA"], ["ZUCCA", "ZUC-CA"], ["È", "È"], ["IN", "IN"], ["CUCINA", "CU-CI-NA"]], ["🎃", "🍳"], { soluzioni: [["LA", "ZUCCA", "È", "IN", "CUCINA"]] });
+  S("co-2", "CO", 1, [["L'", "L'"], ["AMICO", "A-MI-CO"], ["MANGIA", "MAN-GIA"], ["LA", "LA"], ["CIOCCOLATA", "CIOC-CO-LA-TA"]], ["👦", "🍫"], { soluzioni: [["L'", "AMICO", "MANGIA", "LA", "CIOCCOLATA"]] });
+  S("co-3", "CO", 1, [["IL", "IL"], ["GIOCO", "GIO-CO"], ["È", "È"], ["SUL", "SUL"], ["TAVOLO", "TA-VO-LO"]], ["🧩"], { soluzioni: [["IL", "GIOCO", "È", "SUL", "TAVOLO"]] });
+  S("cu-2", "CU", 1, [["IL", "IL"], ["CUBO", "CU-BO"], ["È", "È"], ["SUL", "SUL"], ["TAVOLO", "TA-VO-LO"]], ["🧊"], { soluzioni: [["IL", "CUBO", "È", "SUL", "TAVOLO"]] });
+  S("cu-3", "CU", 1, [["LA", "LA"], ["CUCINA", "CU-CI-NA"], ["HA", "HA"], ["UN", "UN"], ["TAVOLO", "TA-VO-LO"]], ["🍳", "🪑"], { soluzioni: [["LA", "CUCINA", "HA", "UN", "TAVOLO"]] });
+  S("ce-2", "CE", 1, [["LA", "LA"], ["CENA", "CE-NA"], ["È", "È"], ["SUL", "SUL"], ["TAVOLO", "TA-VO-LO"]], ["🍽️"], { soluzioni: [["LA", "CENA", "È", "SUL", "TAVOLO"]] });
+  S("ce-3", "CE", 1, [["LA", "LA"], ["LUCE", "LU-CE"], ["È", "È"], ["IN", "IN"], ["CAMERA", "CA-ME-RA"]], ["💡", "🛏️"], { soluzioni: [["LA", "LUCE", "È", "IN", "CAMERA"]] });
+  S("ci-2", "CI", 1, [["LA", "LA"], ["CILIEGIA", "CI-LIE-GIA"], ["È", "È"], ["SULLA", "SUL-LA"], ["TORTA", "TOR-TA"]], ["🍒", "🎂"], { soluzioni: [["LA", "CILIEGIA", "È", "SULLA", "TORTA"]] });
+  S("ci-3", "CI", 1, [["LA", "LA"], ["BICI", "BI-CI"], ["VA", "VA"], ["IN", "IN"], ["CITTÀ", "CIT-TÀ"]], ["🚲", "🏙️"], { soluzioni: [["LA", "BICI", "VA", "IN", "CITTÀ"]] });
+  S("che-2", "CHE", 1, [["IL", "IL"], ["PELUCHE", "PE-LU-CHE"], ["È", "È"], ["SULLA", "SUL-LA"], ["SEDIA", "SE-DIA"]], ["🧸", "🪑"], { soluzioni: [["IL", "PELUCHE", "È", "SULLA", "SEDIA"]] });
+  S("che-3", "CHE", 1, [["LO", "LO"], ["ZUCCHERO", "ZUC-CHE-RO"], ["È", "È"], ["SUL", "SUL"], ["TAVOLO", "TA-VO-LO"]], ["🍬"], { soluzioni: [["LO", "ZUCCHERO", "È", "SUL", "TAVOLO"]] });
+  S("chi-2", "CHI", 1, [["LA", "LA"], ["CHITARRA", "CHI-TAR-RA"], ["È", "È"], ["SULLA", "SUL-LA"], ["SEDIA", "SE-DIA"]], ["🎸", "🪑"], { soluzioni: [["LA", "CHITARRA", "È", "SULLA", "SEDIA"]] });
+  S("chi-3", "CHI", 1, [["IL", "IL"], ["CHILO", "CHI-LO"], ["È", "È"], ["SULLA", "SUL-LA"], ["BILANCIA", "BI-LAN-CIA"]], ["⚖️"], { soluzioni: [["IL", "CHILO", "È", "SULLA", "BILANCIA"]] });
+  S("ga-2", "GA", 1, [["LA", "LA"], ["SPIGA", "SPI-GA"], ["È", "È"], ["NEL", "NEL"], ["CAMPO", "CAM-PO"]], ["🌾", "🏞️"], { soluzioni: [["LA", "SPIGA", "È", "NEL", "CAMPO"]] });
+  S("ga-3", "GA", 1, [["IL", "IL"], ["REGALO", "RE-GA-LO"], ["È", "È"], ["SUL", "SUL"], ["TAVOLO", "TA-VO-LO"]], ["🎁"], { soluzioni: [["IL", "REGALO", "È", "SUL", "TAVOLO"]] });
+  S("go-2", "GO", 1, [["IL", "IL"], ["LAGO", "LA-GO"], ["È", "È"], ["NEL", "NEL"], ["BOSCO", "BO-SCO"]], ["🏞️", "🌳"], { soluzioni: [["IL", "LAGO", "È", "NEL", "BOSCO"]] });
+  S("go-3", "GO", 1, [["IL", "IL"], ["SUGO", "SU-GO"], ["È", "È"], ["SULLA", "SUL-LA"], ["POLENTA", "PO-LEN-TA"]], ["🍅", "🍲"], { soluzioni: [["IL", "SUGO", "È", "SULLA", "POLENTA"]] });
+  S("gu-2", "GU", 1, [["IL", "IL"], ["GUFO", "GU-FO"], ["GUARDA", "GUAR-DA"], ["IL", "IL"], ["GUSCIO", "GU-SCIO"]], ["🦉", "🥚"], { soluzioni: [["IL", "GUFO", "GUARDA", "IL", "GUSCIO"]] });
+  S("gu-3", "GU", 1, [["IL", "IL"], ["GUSCIO", "GU-SCIO"], ["È", "È"], ["SULLA", "SUL-LA"], ["MANO", "MA-NO"]], ["🥚"], { soluzioni: [["IL", "GUSCIO", "È", "SULLA", "MANO"]] });
+  S("ge-2", "GE", 1, [["IL", "IL"], ["GEMELLO", "GE-MEL-LO"], ["MANGIA", "MAN-GIA"], ["IL", "IL"], ["GELATO", "GE-LA-TO"]], ["👦", "🍨"], { soluzioni: [["IL", "GEMELLO", "MANGIA", "IL", "GELATO"]] });
+  S("ge-3", "GE", 1, [["IL", "IL"], ["GERANIO", "GE-RA-NIO"], ["È", "È"], ["NEL", "NEL"], ["VASO", "VA-SO"]], ["🌺", "🏺"], { soluzioni: [["IL", "GERANIO", "È", "NEL", "VASO"]] });
+  S("gi-2", "GI", 1, [["LA", "LA"], ["REGINA", "RE-GI-NA"], ["GUARDA", "GUAR-DA"], ["IL", "IL"], ["GIRASOLE", "GI-RA-SO-LE"]], ["👸", "🌻"], { soluzioni: [["LA", "REGINA", "GUARDA", "IL", "GIRASOLE"]] });
+  S("gi-3", "GI", 1, [["LA", "LA"], ["GITA", "GI-TA"], ["È", "È"], ["AL", "AL"], ["LAGO", "LA-GO"]], ["🎒", "🏞️"], { soluzioni: [["LA", "GITA", "È", "AL", "LAGO"]] });
+  S("ghe-2", "GHE", 1, [["IL", "IL"], ["GHEPARDO", "GHE-PAR-DO"], ["È", "È"], ["NEL", "NEL"], ["DESERTO", "DE-SER-TO"]], ["🐆", "🏜️"], { soluzioni: [["IL", "GHEPARDO", "È", "NEL", "DESERTO"]] });
+  S("ghe-3", "GHE", 1, [["IL", "IL"], ["GHERIGLIO", "GHE-RI-GLIO"], ["MANGIA", "MAN-GIA"], ["LE", "LE"], ["ALGHE", "AL-GHE"]], ["🐿️", "🌿"], { soluzioni: [["IL", "GHERIGLIO", "MANGIA", "LE", "ALGHE"]] });
+  S("ghi-2", "GHI", 1, [["LA", "LA"], ["GHISA", "GHI-SA"], ["È", "È"], ["SULLA", "SUL-LA"], ["BILANCIA", "BI-LAN-CIA"]], ["⚖️"], { soluzioni: [["LA", "GHISA", "È", "SULLA", "BILANCIA"]] });
+  S("ghi-3", "GHI", 1, [["IL", "IL"], ["GHIRO", "GHI-RO"], ["GUARDA", "GUAR-DA"], ["LA", "LA"], ["LUNA", "LU-NA"]], ["🐿️", "🌙"], { soluzioni: [["IL", "GHIRO", "GUARDA", "LA", "LUNA"]] });
+  S("cia-2", "CIA", 1, [["L'", "L'"], ["ARANCIA", "A-RAN-CIA"], ["È", "È"], ["SUL", "SUL"], ["TAVOLO", "TA-VO-LO"]], ["🍊"], { soluzioni: [["L'", "ARANCIA", "È", "SUL", "TAVOLO"]] });
+  S("cia-3", "CIA", 1, [["LA", "LA"], ["CIABATTA", "CIA-BAT-TA"], ["È", "È"], ["IN", "IN"], ["CAMERA", "CA-ME-RA"]], ["🥿", "🛏️"], { soluzioni: [["LA", "CIABATTA", "È", "IN", "CAMERA"]] });
+  S("cio-2", "CIO", 1, [["LA", "LA"], ["CIOTOLA", "CIO-TO-LA"], ["È", "È"], ["SUL", "SUL"], ["TAVOLO", "TA-VO-LO"]], ["🥣"], { soluzioni: [["LA", "CIOTOLA", "È", "SUL", "TAVOLO"]] });
+  S("cio-3", "CIO", 1, [["UN", "UN"], ["BEL", "BEL"], ["BACIO", "BA-CIO"], ["ALLA", "AL-LA"], ["MAMMA", "MAM-MA"]], ["😘", "👩"], { soluzioni: [["UN", "BEL", "BACIO", "ALLA", "MAMMA"]] });
+  S("ciu-2", "CIU", 1, [["IL", "IL"], ["CIUCO", "CIU-CO"], ["MANGIA", "MAN-GIA"], ["L'", "L'"], ["ACCIUGA", "AC-CIU-GA"]], ["🐴", "🐟"], { soluzioni: [["IL", "CIUCO", "MANGIA", "L'", "ACCIUGA"]] });
+  S("ciu-3", "CIU", 1, [["L'", "L'"], ["ACCIUGA", "AC-CIU-GA"], ["È", "È"], ["SUL", "SUL"], ["TAVOLO", "TA-VO-LO"]], ["🐟"], { soluzioni: [["L'", "ACCIUGA", "È", "SUL", "TAVOLO"]] });
+  S("gia-2", "GIA", 1, [["IL", "IL"], ["GIAGUARO", "GIA-GUA-RO"], ["È", "È"], ["NEL", "NEL"], ["BOSCO", "BO-SCO"]], ["🐆", "🌳"], { soluzioni: [["IL", "GIAGUARO", "È", "NEL", "BOSCO"]] });
+  S("gia-3", "GIA", 1, [["IL", "IL"], ["GIACINTO", "GIA-CIN-TO"], ["È", "È"], ["NEL", "NEL"], ["VASO", "VA-SO"]], ["🌼", "🏺"], { soluzioni: [["IL", "GIACINTO", "È", "NEL", "VASO"]] });
+  S("gio-2", "GIO", 1, [["IL", "IL"], ["GIOIELLO", "GIO-IEL-LO"], ["È", "È"], ["IN", "IN"], ["SCATOLA", "SCA-TO-LA"]], ["💎", "📦"], { soluzioni: [["IL", "GIOIELLO", "È", "IN", "SCATOLA"]] });
+  S("gio-3", "GIO", 1, [["IL", "IL"], ["FAGIOLO", "FA-GIO-LO"], ["È", "È"], ["NEL", "NEL"], ["VASO", "VA-SO"]], ["🫘", "🍲"], { soluzioni: [["IL", "FAGIOLO", "È", "NEL", "VASO"]] });
+  S("giu-2", "GIU", 1, [["IL", "IL"], ["GIUDICE", "GIU-DI-CE"], ["GUARDA", "GUAR-DA"], ["IL", "IL"], ["QUADRO", "QUA-DRO"]], ["👨‍⚖️", "🖼️"], { soluzioni: [["IL", "GIUDICE", "GUARDA", "IL", "QUADRO"]] });
+  S("giu-3", "GIU", 1, [["GIULIA", "GIU-LIA"], ["HA", "HA"], ["UNA", "U-NA"], ["TORTA", "TOR-TA"]], ["👧", "🎂"], { soluzioni: [["GIULIA", "HA", "UNA", "TORTA"]] });
+  S("sca-2", "SCA", 1, [["LA", "LA"], ["VASCA", "VA-SCA"], ["HA", "HA"], ["UNA", "U-NA"], ["SPUGNA", "SPU-GNA"]], ["🛁", "🧽"], { soluzioni: [["LA", "VASCA", "HA", "UNA", "SPUGNA"]] });
+  S("sca-3", "SCA", 1, [["LA", "LA"], ["SCALA", "SCA-LA"], ["È", "È"], ["IN", "IN"], ["CASA", "CA-SA"]], ["🪜", "🏠"], { soluzioni: [["LA", "SCALA", "È", "IN", "CASA"]] });
+  S("sco-2", "SCO", 1, [["LO", "LO"], ["SCOIATTOLO", "SCO-IAT-TO-LO"], ["È", "È"], ["NEL", "NEL"], ["BOSCO", "BO-SCO"]], ["🐿️", "🌳"], { soluzioni: [["LO", "SCOIATTOLO", "È", "NEL", "BOSCO"]] });
+  S("sco-3", "SCO", 1, [["LO", "LO"], ["SCOGLIO", "SCO-GLIO"], ["È", "È"], ["NEL", "NEL"], ["MARE", "MA-RE"]], ["🪨", "🌊"], { soluzioni: [["LO", "SCOGLIO", "È", "NEL", "MARE"]] });
+  S("scu-2", "SCU", 1, [["LO", "LO"], ["SCUDO", "SCU-DO"], ["HA", "HA"], ["UNA", "U-NA"], ["STELLA", "STEL-LA"]], ["🛡️", "⭐"], { soluzioni: [["LO", "SCUDO", "HA", "UNA", "STELLA"]] });
+  S("scu-3", "SCU", 1, [["LA", "LA"], ["SCUSA", "SCU-SA"], ["È", "È"], ["BREVE", "BRE-VE"]], ["🤷"], { soluzioni: [["LA", "SCUSA", "È", "BREVE"]] });
+  S("sce-2", "SCE", 1, [["IL", "IL"], ["PESCE", "PE-SCE"], ["È", "È"], ["NEL", "NEL"], ["MARE", "MA-RE"]], ["🐟", "🌊"], { soluzioni: [["IL", "PESCE", "È", "NEL", "MARE"]] });
+  S("sce-3", "SCE", 1, [["LO", "LO"], ["SCERIFFO", "SCE-RIF-FO"], ["È", "È"], ["SULLA", "SUL-LA"], ["SCENA", "SCE-NA"]], ["🤠", "🎬"], { soluzioni: [["LO", "SCERIFFO", "È", "SULLA", "SCENA"]] });
+  S("sci-2", "SCI", 1, [["LO", "LO"], ["SCIROPPO", "SCI-ROP-PO"], ["È", "È"], ["SUL", "SUL"], ["TAVOLO", "TA-VO-LO"]], ["🍯"], { soluzioni: [["LO", "SCIROPPO", "È", "SUL", "TAVOLO"]] });
+  S("sci-3", "SCI", 1, [["LO", "LO"], ["SCIVOLO", "SCI-VO-LO"], ["È", "È"], ["NEL", "NEL"], ["PRATO", "PRA-TO"]], ["🛝", "🌱"], { soluzioni: [["LO", "SCIVOLO", "È", "NEL", "PRATO"]] });
+  S("scia-2", "SCIA", 1, [["LO", "LO"], ["SCIAME", "SCIA-ME"], ["VOLA", "VO-LA"], ["NEL", "NEL"], ["BOSCO", "BO-SCO"]], ["🐝", "🌳"], { soluzioni: [["LO", "SCIAME", "VOLA", "NEL", "BOSCO"]] });
+  S("scia-3", "SCIA", 1, [["LA", "LA"], ["SCIA", "SCIA"], ["È", "È"], ["NEL", "NEL"], ["MARE", "MA-RE"]], ["🌊"], { soluzioni: [["LA", "SCIA", "È", "NEL", "MARE"]] });
+  S("scio-2", "SCIO", 1, [["IL", "IL"], ["GUSCIO", "GU-SCIO"], ["È", "È"], ["SUL", "SUL"], ["TAVOLO", "TA-VO-LO"]], ["🥚"], { soluzioni: [["IL", "GUSCIO", "È", "SUL", "TAVOLO"]] });
+  S("scio-3", "SCIO", 1, [["LO", "LO"], ["SCIOPERO", "SCIO-PE-RO"], ["È", "È"], ["IN", "IN"], ["CITTÀ", "CIT-TÀ"]], ["✊", "🏙️"], { soluzioni: [["LO", "SCIOPERO", "È", "IN", "CITTÀ"]] });
+  S("sciu-2", "SCIU", 1, [["L'", "L'"], ["ASCIUGAMANO", "A-SCIU-GA-MA-NO"], ["È", "È"], ["SULLA", "SUL-LA"], ["VASCA", "VA-SCA"]], ["🧻", "🛁"], { soluzioni: [["L'", "ASCIUGAMANO", "È", "SULLA", "VASCA"]] });
+  S("sciu-3", "SCIU", 1, [["NON", "NON"], ["SCIUPARE", "SCIU-PA-RE"], ["IL", "IL"], ["FIORE", "FIO-RE"]], ["🌸"], { soluzioni: [["NON", "SCIUPARE", "IL", "FIORE"]] });
+  S("gna-2", "GNA", 1, [["LA", "LA"], ["SPUGNA", "SPU-GNA"], ["È", "È"], ["IN", "IN"], ["VASCA", "VA-SCA"]], ["🧽", "🛁"], { soluzioni: [["LA", "SPUGNA", "È", "IN", "VASCA"]] });
+  S("gna-3", "GNA", 1, [["LA", "LA"], ["LAVAGNA", "LA-VA-GNA"], ["È", "È"], ["IN", "IN"], ["SCUOLA", "SCUO-LA"]], ["📋", "🏫"], { soluzioni: [["LA", "LAVAGNA", "È", "IN", "SCUOLA"]] });
+  S("gne-2", "GNE", 1, [["L'", "L'"], ["INGEGNERE", "IN-GE-GNE-RE"], ["GUARDA", "GUAR-DA"], ["LA", "LA"], ["MONTAGNA", "MON-TA-GNA"]], ["👷", "⛰️"], { soluzioni: [["L'", "INGEGNERE", "GUARDA", "LA", "MONTAGNA"]] });
+  S("gne-3", "GNE", 1, [["LE", "LE"], ["COMPAGNE", "COM-PA-GNE"], ["E", "E"], ["L'", "L'"], ["INGEGNERE", "IN-GE-GNE-RE"]], ["👭", "👷"], { soluzioni: [["LE", "COMPAGNE", "E", "L'", "INGEGNERE"]] });
+  S("gni-2", "GNI", 1, [["I", "I"], ["RAGNI", "RA-GNI"], ["E", "E"], ["I", "I"], ["COMPAGNI", "COM-PA-GNI"]], ["🕷️", "👬"], { soluzioni: [["I", "RAGNI", "E", "I", "COMPAGNI"]] });
+  S("gni-3", "GNI", 1, [["I", "I"], ["COMPAGNI", "COM-PA-GNI"], ["GIOCANO", "GIO-CA-NO"]], ["👬"], { soluzioni: [["I", "COMPAGNI", "GIOCANO"]] });
+  S("gno-2", "GNO", 1, [["IL", "IL"], ["LEGNO", "LE-GNO"], ["È", "È"], ["NEL", "NEL"], ["FOCOLARE", "FO-CO-LA-RE"]], ["🪵", "🔥"], { soluzioni: [["IL", "LEGNO", "È", "NEL", "FOCOLARE"]] });
+  S("gno-3", "GNO", 1, [["IL", "IL"], ["PUGNO", "PU-GNO"], ["È", "È"], ["SULLA", "SUL-LA"], ["PORTA", "POR-TA"]], ["✊", "🚪"], { soluzioni: [["IL", "PUGNO", "È", "SULLA", "PORTA"]] });
+  S("gnu-2", "GNU", 1, [["IL", "IL"], ["GNU", "GNU"], ["È", "È"], ["NEL", "NEL"], ["BOSCO", "BO-SCO"]], ["🐂", "🌳"], { soluzioni: [["IL", "GNU", "È", "NEL", "BOSCO"]] });
+  S("gnu-3", "GNU", 1, [["IL", "IL"], ["GNU", "GNU"], ["BEVE", "BE-VE"], ["L'", "L'"], ["ACQUA", "AC-QUA"]], ["🐂", "💧"], { soluzioni: [["IL", "GNU", "BEVE", "L'", "ACQUA"]] });
+  S("glia-2", "GLIA", 1, [["LA", "LA"], ["TOVAGLIA", "TO-VA-GLIA"], ["È", "È"], ["SUL", "SUL"], ["TAVOLO", "TA-VO-LO"]], ["🧻"], { soluzioni: [["LA", "TOVAGLIA", "È", "SUL", "TAVOLO"]] });
+  S("glia-3", "GLIA", 1, [["LA", "LA"], ["FOGLIA", "FO-GLIA"], ["È", "È"], ["SUL", "SUL"], ["TAVOLO", "TA-VO-LO"]], ["🍃"], { soluzioni: [["LA", "FOGLIA", "È", "SUL", "TAVOLO"]] });
+  S("glie-2", "GLIE", 1, [["LA", "LA"], ["MOGLIE", "MO-GLIE"], ["GUARDA", "GUAR-DA"], ["LE", "LE"], ["FIGLIE", "FI-GLIE"]], ["👰", "👧"], { soluzioni: [["LA", "MOGLIE", "GUARDA", "LE", "FIGLIE"]] });
+  S("glie-3", "GLIE", 1, [["LE", "LE"], ["FIGLIE", "FI-GLIE"], ["GIOCANO", "GIO-CA-NO"]], ["👧"], { soluzioni: [["LE", "FIGLIE", "GIOCANO"]] });
+  S("glio-2", "GLIO", 1, [["IL", "IL"], ["CONIGLIO", "CO-NI-GLIO"], ["MANGIA", "MAN-GIA"], ["LA", "LA"], ["FOGLIA", "FO-GLIA"]], ["🐰", "🍃"], { soluzioni: [["IL", "CONIGLIO", "MANGIA", "LA", "FOGLIA"]] });
+  S("glio-3", "GLIO", 1, [["IL", "IL"], ["SONAGLIO", "SO-NA-GLIO"], ["È", "È"], ["SULLA", "SUL-LA"], ["PORTA", "POR-TA"]], ["🔔", "🚪"], { soluzioni: [["IL", "SONAGLIO", "È", "SULLA", "PORTA"]] });
+  S("qua-2", "QUA", 1, [["IL", "IL"], ["QUADERNO", "QUA-DER-NO"], ["È", "È"], ["SUL", "SUL"], ["TAVOLO", "TA-VO-LO"]], ["📓"], { soluzioni: [["IL", "QUADERNO", "È", "SUL", "TAVOLO"]] });
+  S("qua-3", "QUA", 1, [["L'", "L'"], ["ACQUA", "AC-QUA"], ["È", "È"], ["IN", "IN"], ["VASCA", "VA-SCA"]], ["💧", "🛁"], { soluzioni: [["L'", "ACQUA", "È", "IN", "VASCA"]] });
+  S("que-2", "QUE", 1, [["QUESTO", "QUE-STO"], ["ACQUERELLO", "AC-QUE-REL-LO"], ["È", "È"], ["SUL", "SUL"], ["TAVOLO", "TA-VO-LO"]], ["🎨"], { soluzioni: [["QUESTO", "ACQUERELLO", "È", "SUL", "TAVOLO"]] });
+  S("que-3", "QUE", 1, [["QUESTO", "QUE-STO"], ["È", "È"], ["IL", "IL"], ["QUESITO", "QUE-SI-TO"]], ["❓"], { soluzioni: [["QUESTO", "È", "IL", "QUESITO"]] });
+  S("qui-2", "QUI", 1, [["IL", "IL"], ["CANE", "CA-NE"], ["È", "È"], ["QUI", "QUI"]], ["🐶", "👇"], { soluzioni: [["IL", "CANE", "È", "QUI"]] });
+  S("qui-3", "QUI", 1, [["LA", "LA"], ["PALLA", "PAL-LA"], ["È", "È"], ["QUI", "QUI"]], ["⚽", "👇"], { soluzioni: [["LA", "PALLA", "È", "QUI"]] });
+  S("quo-2", "QUO", 1, [["IL", "IL"], ["QUOTIDIANO", "QUO-TI-DIA-NO"], ["È", "È"], ["SUL", "SUL"], ["DIVANO", "DI-VA-NO"]], ["📰"], { soluzioni: [["IL", "QUOTIDIANO", "È", "SUL", "DIVANO"]] });
+  S("quo-3", "QUO", 1, [["LA", "LA"], ["QUOTA", "QUO-TA"], ["È", "È"], ["NEL", "NEL"], ["QUADERNO", "QUA-DER-NO"]], ["📓"], { soluzioni: [["LA", "QUOTA", "È", "NEL", "QUADERNO"]] });
+
   function joinParole(list) {
     let out = "";
     list.forEach((w, i) => {
@@ -1089,6 +1296,37 @@
       out += (out.endsWith("'") ? "" : " ") + w;
     });
     return out;
+  }
+
+  /* Complessità interna della frase (DID-01): gradino 1..5 e misure per
+     ordinare le frasi di un'unità dalla più semplice alla più ricca.
+     Non è un voto e non viene mostrato al bambino. */
+  const PAROLE_FUNZIONE = new Set(["IL", "LA", "LO", "LE", "I", "UN", "UNA", "UNO", "E", "È", "HA", "A", "AL", "ALLA", "CON", "IN", "NEL", "DAL", "NON", "CHE", "CHI", "QUESTO", "QUA", "QUI", "SUL", "SULLA", "SULLO", "DUE", "L'", "UN'"]);
+  function analisiFrase(parole) {
+    let maxSillabe = 0, totSillabe = 0, digramma = false, complessa = false;
+    const vocali = "aeiouàèéìòù";
+    const contenuto = parole.filter(p => !PAROLE_FUNZIONE.has(p.testo));
+    (contenuto.length ? contenuto : parole).forEach(p => {
+      const n = p.sillabe.length;
+      maxSillabe = Math.max(maxSillabe, n);
+      const low = p.testo.toLowerCase();
+      if (/ch|gh|gn|gl|sc|qu|ci|ce|gi|ge/.test(low)) digramma = true;
+      if (/([bcdfglmnprstvz])\1/.test(low)) complessa = true;
+      p.sillabe.forEach(s => {
+        const sl = s.toLowerCase();
+        if (sl && !vocali.includes(sl[sl.length - 1])) complessa = true;
+        const onset = sl.match(/^[^aeiouàèéìòù]+/);
+        if (onset && onset[0].length >= 2 && !/^(sc|gl|gn|ch|gh|qu)/.test(onset[0])) complessa = true;
+      });
+    });
+    parole.forEach(p => { totSillabe += p.sillabe.length; });
+    const nParole = parole.length;
+    let ordine = 1;
+    if (maxSillabe >= 4 || nParole >= 6) ordine = 5;
+    else if (complessa) ordine = 4;
+    else if (maxSillabe >= 3) ordine = 3;
+    else if (digramma) ordine = 2;
+    return { ordine, maxSillabe, totSillabe, nParole };
   }
 
   const FRASI = FRASI_RAW.map((raw, idx) => {
@@ -1111,10 +1349,15 @@
       });
     }
     const testo = joinParole(parole.map(p => p.testo));
+    const analisi = analisiFrase(parole);
     return {
       id: raw.id,
       indice: idx,
       testo,
+      ordine: analisi.ordine,
+      maxSillabe: analisi.maxSillabe,
+      totSillabe: analisi.totSillabe,
+      nParole: analisi.nParole,
       audioKey: raw.id,
       parole,
       sillabaBersaglio: raw.target.toUpperCase(),
@@ -1133,7 +1376,10 @@
 
   function frasiPerUnita(testo) {
     const t = String(testo).toUpperCase();
-    return FRASI.filter(f => f.sillabaBersaglio === t);
+    return FRASI.filter(f => f.sillabaBersaglio === t)
+      .sort((a, b) => a.ordine - b.ordine || a.maxSillabe - b.maxSillabe ||
+        a.totSillabe - b.totSillabe || a.nParole - b.nParole ||
+        String(a.id).localeCompare(String(b.id)));
   }
   function frase(id) { return FRASE_PER_ID[id] || null; }
 
@@ -1704,8 +1950,8 @@
     const coppie = distinct.map((w, i) => ({ pairId: `p${i}`, parolaId: w.id, sillaba: w.testo, immagine: w.immagine, parola: w.testo }));
     return exBase(u, "memory-parola", "memory", "lettura", "intermedio",
       "Trova le coppie: ogni immagine con la sua parola.", {
-        stimolo: { tipo: "memory", coppie, audio: { testo: u.testo, gruppo: "syl" } },
-        audio: { testo: u.testo, gruppo: "syl" },
+        stimolo: { tipo: "memory", coppie, audio: u.tipo === "modulo" ? null : { testo: u.testo, gruppo: "syl" } },
+        audio: u.tipo === "modulo" ? null : { testo: u.testo, gruppo: "syl" },
         opzioni: [],
         soluzione: coppie.map(c => c.pairId),
         aiuto: "Ascolta il nome e cerca la parola scritta.",

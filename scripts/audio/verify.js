@@ -3,7 +3,8 @@
  * Verifica i file audio dell'app.
  *
  * Controlla che:
- *  1. il manifest audio esista ed elenchi i quattro gruppi;
+ *  1. il manifest audio esista, elenchi i cinque gruppi e dichiari la voce
+ *     unica (Piper «Serena», it_IT-serena-high), la stessa di clip e fonemi;
  *  2. ogni voce del manifest punti a un file realmente presente;
  *  3. ogni sillaba dei livelli abbia il proprio clip (inclusi i distrattori);
  *  4. ogni frase e ogni parola degli esercizi abbiano il clip;
@@ -36,7 +37,42 @@ const manifest = JSON.parse(fs.readFileSync(MANIFEST, "utf8"));
 for (const g of ["syl", "parole", "frasi", "frasiViaggio", "ui"]) {
   if (!manifest.groups || !manifest.groups[g]) fail(`gruppo «${g}» assente dal manifest`);
 }
-if (manifest.voice !== "Emma") warn(`voce del manifest: ${manifest.voice} (attesa «Emma», neurale)`);
+const VOCE_UNICA = "Piper · Serena (it_IT-serena-high)";
+if (manifest.voice !== VOCE_UNICA) {
+  fail(`voce del manifest: «${manifest.voice}» (attesa «${VOCE_UNICA}»: una sola voce per tutto il programma)`);
+}
+if (manifest.model !== "it_IT-serena-high") {
+  fail(`modello del manifest: ${manifest.model} (atteso it_IT-serena-high)`);
+}
+if (manifest.engine !== "Piper TTS (VITS, ONNX)") {
+  fail(`motore del manifest: ${manifest.engine} (atteso Piper TTS (VITS, ONNX))`);
+}
+if (manifest.language !== "Italian") {
+  fail(`lingua del manifest: ${manifest.language} (attesa Italian)`);
+}
+
+/* La stessa voce deve valere per le clip del viaggio (audio/clips/) e per i
+   fonemi (audio/fonemi/): niente voci di terzi o voci di sistema. */
+const clipsManifest = path.join(AUDIO, "clips", "manifest.json");
+if (!fs.existsSync(clipsManifest)) {
+  fail("audio/clips/manifest.json assente");
+} else {
+  try {
+    const cm = JSON.parse(fs.readFileSync(clipsManifest, "utf8"));
+    for (const [id, rec] of Object.entries(cm)) {
+      if (rec.voce !== VOCE_UNICA) fail(`clip ${id}: voce «${rec.voce}», attesa «${VOCE_UNICA}»`);
+      if (rec.lingua !== "Italian") fail(`clip ${id}: lingua «${rec.lingua}», attesa Italian`);
+    }
+  } catch (e) {
+    fail("audio/clips/manifest.json illeggibile: " + e.message);
+  }
+}
+const attribuzioni = path.join(AUDIO, "fonemi", "ATTRIBUZIONI.md");
+if (!fs.existsSync(attribuzioni)) {
+  fail("manca audio/fonemi/ATTRIBUZIONI.md (voce e provenienza dei fonemi)");
+} else if (!/it_IT-serena-high/.test(fs.readFileSync(attribuzioni, "utf8"))) {
+  fail("audio/fonemi/ATTRIBUZIONI.md non dichiara la voce it_IT-serena-high");
+}
 
 /* --- 2. durata di un MP3 --- */
 function duration(file) {
@@ -56,20 +92,31 @@ function duration(file) {
 /* --- 3. ogni voce del manifest ha il suo file --- */
 const referenced = new Set();
 let checked = 0;
+const daVerificare = [];
 for (const [group, entries] of Object.entries(manifest.groups)) {
   for (const [key, info] of Object.entries(entries)) {
     if (!info || !info.file) { fail(`${group}/«${key}»: voce senza percorso`); continue; }
-    const abs = path.join(ROOT, info.file);
-    referenced.add(path.resolve(abs));
-    if (!fs.existsSync(abs)) { fail(`${group}/«${key}»: file mancante ${info.file}`); continue; }
-    const size = fs.statSync(abs).size;
-    if (size < 800) { fail(`${group}/«${key}»: file troppo piccolo (${size} B), probabile audio vuoto`); continue; }
-    const dur = duration(abs);
-    if (dur === null) { fail(`${group}/«${key}»: durata illeggibile`); continue; }
-    if (dur < 0.12) fail(`${group}/«${key}»: durata ${dur.toFixed(2)}s troppo breve, sillaba troncata`);
-    if (group === "syl" && dur > 2.2) fail(`${group}/«${key}»: durata ${dur.toFixed(2)}s sospetta (compitata?)`);
-    if ((group === "frasi" || group === "frasiViaggio") && dur < 0.6) fail(`${group}/«${key}»: frase troppo breve (${dur.toFixed(2)}s)`);
-    checked++;
+    const daControllare = [{ etichetta: `${group}/«${key}»`, rec: info }];
+    if (info.varianti && typeof info.varianti === "object") {
+      for (const [vk, vrec] of Object.entries(info.varianti)) {
+        if (!vrec || !vrec.file) { fail(`${group}/«${key}»: variante «${vk}» senza percorso`); continue; }
+        daControllare.push({ etichetta: `${group}/«${key}»/variante «${vk}»`, rec: vrec });
+      }
+    }
+    for (const { etichetta, rec } of daControllare) {
+      if (rec.avviso) daVerificare.push(etichetta);
+      const abs = path.join(ROOT, rec.file);
+      referenced.add(path.resolve(abs));
+      if (!fs.existsSync(abs)) { fail(`${etichetta}: file mancante ${rec.file}`); continue; }
+      const size = fs.statSync(abs).size;
+      if (size < 800) { fail(`${etichetta}: file troppo piccolo (${size} B), probabile audio vuoto`); continue; }
+      const dur = duration(abs);
+      if (dur === null) { fail(`${etichetta}: durata illeggibile`); continue; }
+      if (dur < 0.12) fail(`${etichetta}: durata ${dur.toFixed(2)}s troppo breve, sillaba troncata`);
+      if (group === "syl" && dur > 2.2) fail(`${etichetta}: durata ${dur.toFixed(2)}s sospetta (compitata?)`);
+      if ((group === "frasi" || group === "frasiViaggio") && dur < 0.6) fail(`${etichetta}: frase troppo breve (${dur.toFixed(2)}s)`);
+      checked++;
+    }
   }
 }
 
@@ -105,6 +152,8 @@ const onDisk = [];
          loro test (test:fonemi, test:clips). Non sono file orfani. */
       if (e.name === "fonemi" || e.name === "clips") continue;
       walk(p);
+    } else if (e.name.startsWith("._")) {
+      fail(`file AppleDouble da rimuovere: ${path.relative(ROOT, p)}`);
     } else if (p.endsWith(".mp3")) onDisk.push(path.resolve(p));
   }
 })(AUDIO);
@@ -136,6 +185,39 @@ if (!libreria.ok) {
   for (const p of libreria.problemi) fail(`fonemi: ${p}`);
 }
 
+/* --- 6c. una sola voce, nessuna voce di sistema ---
+   Nessun percorso dell'app chiama speechSynthesis o il vecchio speakSynth:
+   la voce è la stessa Serena registrata nei file. */
+for (const rel of ["js/app/03-voce.js", "js/viaggio-clips.js", "js/viaggio.js"]) {
+  const src = fs.readFileSync(path.join(ROOT, rel), "utf8");
+  if (/speechSynthesis|speakSynth/.test(src)) fail(`${rel}: contiene ancora la voce di sistema`);
+}
+
+/* --- 6d. le varianti di sillaba coprono tutte le parole dell'app ---
+   Ogni sillaba ambigua di PAROLE deve risolversi in una chiave audio:
+   la base o una variante presente nel manifest (per esempio SA→za in CASA,
+   SO→zo in NASO, SI→zi in SUSINA, ZIO→tsjo in NEGOZIO e dzjo in ZIO). */
+const Viaggio = require(path.join(ROOT, "js", "viaggio-dati.js"));
+if (!Fonemi.SILLABE_AMBIGUE || typeof Fonemi.pronunciaSillaba !== "function") {
+  fail("js/fonemi.js: mancano SILLABE_AMBIGUE o pronunciaSillaba per le varianti di sillaba");
+} else {
+  for (const w of Viaggio.PAROLE) {
+    w.sillabe.forEach((s, i) => {
+      const base = s.toLowerCase();
+      if (!Fonemi.SILLABE_AMBIGUE[s.toUpperCase()]) return;
+      const chiave = Fonemi.pronunciaSillaba(s, w.testo, i);
+      if (chiave === "ambiguo") { fail(`parola ${w.testo}: sillaba «${s}» ambigua senza chiave audio`); return; }
+      const info = (manifest.groups.syl || {})[base];
+      if (!info) return;
+      if (chiave !== base) {
+        if (!info.varianti || !info.varianti[chiave] || !info.varianti[chiave].file) {
+          fail(`sillaba «${base}» in ${w.testo}: manca la variante audio «${chiave}»`);
+        }
+      }
+    });
+  }
+}
+
 /* --- 7. i nomi dei file devono essere portabili su Windows ---
    Git non riesce a fare il checkout di un file chiamato `con.mp3`: CON è un
    nome di dispositivo riservato e la build Windows fallisce con
@@ -153,6 +235,11 @@ for (const abs of onDisk) {
   const key = `${dir}/${base}`.toLowerCase();
   if (seenLower.has(key)) fail(`${dir}: nomi che differiscono solo per maiuscole (${base}, ${seenLower.get(key)})`);
   seenLower.set(key, base);
+}
+
+if (daVerificare.length) {
+  warn(`${daVerificare.length} clip segnate «qualità da verificare» dal filtro di generazione: ` +
+    daVerificare.slice(0, 12).join(", ") + (daVerificare.length > 12 ? " …" : ""));
 }
 
 /* --- esito --- */

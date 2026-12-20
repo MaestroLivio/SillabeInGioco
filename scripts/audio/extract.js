@@ -103,7 +103,22 @@ const uiSource = [
   "Ascolta il suono e scegli quello giusto.",
   "Ascolta il gruppo e scegli quello giusto.",
   "Qual è l'ultima sillaba della parola?",
-  "Trova le coppie: ogni immagine con la sua parola."
+  "Trova le coppie: ogni immagine con la sua parola.",
+  /* consegne nuove e forme generiche per quelle che nominano la sillaba */
+  "Tocca tutte le immagini che finiscono con la sillaba che senti.",
+  "Ascolta il gruppo e trova la parola che lo contiene.",
+  "Completa la parola con il gruppo giusto.",
+  "Ascolta la parola e trova l'immagine giusta.",
+  "Ascolta il suono e trova la parola che lo contiene.",
+  "Completa la parola con il suono giusto.",
+  "Qual è davvero la prima sillaba della parola? Attento: non basta guardare le prime lettere.",
+  "Qual è davvero la prima sillaba? Attento: non basta guardare le prime due lettere.",
+  "Dove si trova la sillaba nella parola?",
+  "Dove si trova il gruppo nella parola?",
+  "Dove si trova il suono nella parola?",
+  "Tocca tutte le sillabe nella frase.",
+  "Tocca tutte le parole che contengono il gruppo.",
+  "Tocca tutte le parole che contengono il suono."
 ];
 
 /* --- 4b. laboratorio «Formazione di parole» ---

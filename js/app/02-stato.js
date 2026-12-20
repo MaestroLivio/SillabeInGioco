@@ -12,7 +12,6 @@ const DEFAULT_SETTINGS = {
   focusMode: false,
   rate: 0.9,
   volume: 0.9,
-  voiceURI: "",
   soundOn: true,
   autoRead: true,
   reduceMotion: false,

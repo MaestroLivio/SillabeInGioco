@@ -46,7 +46,7 @@ jobs:
           node-version: 20
 
       - name: Installa dipendenze
-        run: npm ci || npm install
+        run: npm ci
 
       - name: Icone
         run: npm run icons

@@ -23,7 +23,7 @@ jobs:
           node-version: 20
 
       - name: Installa dipendenze
-        run: npm ci || npm install
+        run: npm ci
 
       - name: Valida i 40 livelli
         run: npm run validate
@@ -43,7 +43,7 @@ jobs:
           node-version: 20
 
       - name: Installa dipendenze
-        run: npm ci || npm install
+        run: npm ci
 
       - name: Test end-to-end
         run: npm test
@@ -67,7 +67,7 @@ jobs:
           node-version: 20
 
       - name: Installa dipendenze
-        run: npm ci || npm install
+        run: npm ci
 
       - name: Icone
         run: npm run icons && npm run icons:native
@@ -106,7 +106,7 @@ jobs:
           node-version: 20
 
       - name: Installa dipendenze
-        run: npm ci || npm install
+        run: npm ci
 
       - name: Icone
         run: npm run icons
@@ -165,7 +165,7 @@ jobs:
           echo "ANDROID_KEYSTORE_PATH=$RUNNER_TEMP/keystore/release.jks" >> "$GITHUB_ENV"
 
       - name: Installa dipendenze
-        run: npm ci || npm install
+        run: npm ci
 
       - name: Build APK release firmato
         env:

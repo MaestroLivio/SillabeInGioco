@@ -86,7 +86,7 @@
 
   /* ------------------------------------------------------------------
      3. LE CLIP
-     `voce` è il testo letto da VoiceStudio (italiano, voce registrata).
+     `voce` è il testo letto dalla voce registrata (Piper «Serena», italiano).
      `scene` è la sequenza: `w` è il peso (quanto resta a schermo).
      ------------------------------------------------------------------ */
   const CLIPS = [
@@ -335,9 +335,14 @@
      STAMPATO MAIUSCOLO come nei libri di prima classe, mentre la voce legge
      le sillabe in minuscolo (maiuscole isolate = il motore le compita).
      ------------------------------------------------------------------ */
-  const NOMI_LETTERA = {
-    B: "bi", C: "ci", D: "di", F: "effe", G: "gi", L: "elle", M: "emme",
-    N: "enne", P: "pi", Q: "cu", R: "erre", S: "esse", T: "ti", V: "vu", Z: "zeta"
+  /* Come si fa sentire il suono di una consonante dentro una frase, senza
+     dirne il nome: le lettere con un segno diacritico vengono lette dal
+     motore come il fonema puro (m, p, k, s, …). Per C e G dolci e per la
+     Z si usa una formula senza nome di lettera. */
+  const SUONO_SCRITTO = {
+    B: "b\u031a", C: "k\u031a", D: "d\u031a", F: "f\u031a", G: "g\u031a",
+    L: "l\u0325", M: "m\u0325", N: "n\u0325", P: "p\u031a", Q: "k\u031a",
+    R: "r\u0325", S: "s\u0325", T: "t\u031a", V: "v\u0325"
   };
   const VOCALE_FINALE = /(IA|IO|IU|A|E|I|O|U)$/;
   const COLORE_LEZIONE = "#7a5cf0";
@@ -391,8 +396,15 @@
       const { tono, voc } = taglia(S);
       /* una parola uguale alla sillaba (scia) non è un esempio: si salta */
       const es = esempiDi(u.id, 4).filter(h => h.parola.testo !== S).slice(0, 2);
-      const formula = tono.length === 1 && NOMI_LETTERA[tono] && voc
-        ? `La ${NOMI_LETTERA[tono]} con la ${voc} fa ${S.toLowerCase()}.` : "";
+      let formula = "";
+      if (tono.length === 1 && voc) {
+        const finale = S.toLowerCase();
+        const v = voc.toLowerCase();
+        if (tono === "Z") formula = `Il suono sonoro con la ${v} fa ${finale}.`;
+        else if (tono === "C" && u.famiglia === "CE_CI") formula = `Il suono dolce con la ${v} fa ${finale}.`;
+        else if (tono === "G" && u.famiglia === "GE_GI") formula = `Il suono dolce con la ${v} fa ${finale}.`;
+        else if (SUONO_SCRITTO[tono]) formula = `La ${SUONO_SCRITTO[tono]} con la ${v} fa ${finale}.`;
+      }
       const parti = [`Impariamo la sillaba ${S.toLowerCase()}.`, formula];
       if (es[0]) {
         const w = es[0].parola;
@@ -435,7 +447,7 @@
       const serie = testi.join(", ").toLowerCase();
       const serieUp = testi.join(" · ");
       const primo = esempiDi(us[0].id, 1)[0];
-      const lettera = f.id.length === 1 ? NOMI_LETTERA[f.id] : "";
+      const lettera = f.id.length === 1 ? f.id : "";
       let voce, capSerie, capCambia, scene;
 
       if (f.id === "VOCALI") {
@@ -467,7 +479,9 @@
           { w: 1.1, cap: "Ripetili con me, uno alla volta.", html: row(testi.map((t, i) => chip(t, "", i * 0.12))) }
         ];
       } else {
-        voce = `${lettera ? "La famiglia della " + lettera : f.nome}. ${serie}. Cambia solo la vocale: la consonante resta sempre la stessa. Ripetile con me: ${serie}.`;
+        if (f.id === "Z") voce = `La famiglia del suono sonoro: ${serie}. Cambia solo la vocale: la consonante resta sempre la stessa. Ripetile con me: ${serie}.`;
+        else if (SUONO_SCRITTO[f.id]) voce = `La famiglia del suono ${SUONO_SCRITTO[f.id]}: ${serie}. Cambia solo la vocale: la consonante resta sempre la stessa. Ripetile con me: ${serie}.`;
+        else voce = `La famiglia di ${testi[0].toLowerCase()}: ${serie}. Cambia solo la vocale: la consonante resta sempre la stessa. Ripetile con me: ${serie}.`;
         capSerie = `${f.nome.toUpperCase()}: ${serieUp}.`;
         capCambia = "Cambia solo la vocale: la consonante resta la stessa.";
         scene = [
@@ -703,12 +717,10 @@
       try { S.audio.pause(); } catch (e) { /* già fermo */ }
       S.audio = null;
     }
-    try { if (window.speechSynthesis) window.speechSynthesis.cancel(); } catch (e) { /* niente */ }
   }
 
-  /* La voce registrata è la norma; se una lezione non è ancora stata
-     registrata, la stessa didascalia viene letta dalla voce di sistema
-     italiana, così nessuna lezione resta muta. */
+  /* La voce registrata è l'unica voce. Se un file manca, restano le
+     didascalie e un avviso: nessuna voce del dispositivo. */
   function avviaRegistrata() {
     S.device = false;
     S.duration = durataOf(S.clip);
@@ -736,20 +748,17 @@
     }).catch(() => { S.audio = null; });
   }
 
-  function avviaSintesi() {
-    S.device = true;
+  function avviaSenzaVoce() {
+    S.device = false;
     const testo = S.clip.voce || S.clip.titolo || "";
     /* una lettura italiana sta intorno ai 14 caratteri al secondo */
     S.duration = Math.max(6, testo.length / 14.2);
     startClock(0);
-    try {
-      if (window.speakSynth) window.speakSynth(testo, { rate: 1 });
-      else if (window.speechSynthesis) {
-        const u = new SpeechSynthesisUtterance(testo);
-        u.lang = "it-IT";
-        window.speechSynthesis.speak(u);
-      }
-    } catch (e) { /* senza voce restano le didascalie, sempre leggibili */ }
+    const wrap = $("#vClip");
+    if (wrap) wrap.classList.add("is-missing");
+    const sub = $("#vClipSub");
+    if (sub) sub.textContent = "Audio non disponibile per questa clip";
+    if (typeof vToast === "function") vToast("Audio non disponibile: leggi la didascalia.");
   }
 
   function play() {
@@ -762,7 +771,7 @@
     loadManifest().then(() => {
       if (!S.open) return;
       if (S.manifest && S.manifest[S.clip.id]) avviaRegistrata();
-      else avviaSintesi();
+      else avviaSenzaVoce();
     });
   }
 
@@ -778,13 +787,11 @@
       S.playing = false;
       cancelAnimationFrame(S.raf);
       if (S.audio) { try { S.audio.pause(); } catch (e) { /* nulla */ } }
-      if (S.device) { try { if (window.speechSynthesis) window.speechSynthesis.pause(); } catch (e) { /* nulla */ } }
       if (pause) { pause.textContent = "▶ Riprendi"; pause.setAttribute("aria-pressed", "true"); }
     } else {
       if (S.elapsed >= S.duration - 0.2) { play(); return; }
       startClock(S.elapsed);
       if (S.audio) { try { S.audio.play(); } catch (e) { /* nulla */ } }
-      if (S.device) { try { if (window.speechSynthesis) window.speechSynthesis.resume(); } catch (e) { /* nulla */ } }
     }
   }
 
@@ -807,6 +814,7 @@
     S.reduce = reduceMotion();
     const wrap = $("#vClip");
     wrap.hidden = false;
+    wrap.classList.remove("is-missing");
     wrap.classList.toggle("is-still", S.reduce);
     wrap.classList.add("is-on");
     $("#vClipTitle").textContent = clip.titolo;

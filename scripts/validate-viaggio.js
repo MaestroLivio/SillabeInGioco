@@ -91,11 +91,36 @@ D.FRASI.forEach(f => {
   f.soluzioniValide.forEach(sol => {
     if (!Array.isArray(sol) || !sol.length) fail(`${f.id}: soluzione valida vuota`);
   });
+  /* DID-01: complessità interna calcolata, mai mostrata al bambino */
+  if (!(Number.isInteger(f.ordine) && f.ordine >= 1 && f.ordine <= 5)) fail(`${f.id}: ordine interno non valido (${f.ordine})`);
+  ["maxSillabe", "totSillabe", "nParole"].forEach(campo => {
+    if (!(Number.isInteger(f[campo]) && f[campo] > 0)) fail(`${f.id}: ${campo} non valido (${f[campo]})`);
+  });
+});
+const testiFrase = new Set();
+D.FRASI.forEach(f => {
+  if (testiFrase.has(f.testo)) fail(`Frase duplicata: «${f.testo}»`);
+  testiFrase.add(f.testo);
 });
 
-/* --- 4. tutte le sillabe hanno almeno una frase --- */
+/* --- 4. DID-01: almeno 3 frasi per unità-sillaba, in ordine crescente --- */
 const sillabeSenzaFrase = D.UNITA.filter(u => u.tipo === "sillaba" && !D.frasiPerUnita(u.testo).length);
 if (sillabeSenzaFrase.length) fail(`Sillabe senza frasi (${sillabeSenzaFrase.length}): ${sillabeSenzaFrase.map(u => u.testo).join(", ")}`);
+D.UNITA.filter(u => u.tipo === "sillaba").forEach(u => {
+  const lista = D.frasiPerUnita(u.testo);
+  if (lista.length < 3) fail(`Unità ${u.testo}: ${lista.length} frasi, minimo 3 (DID-01)`);
+  for (let i = 1; i < lista.length; i++) {
+    const a = lista[i - 1], b = lista[i];
+    const ca = [a.ordine, a.maxSillabe, a.totSillabe, a.nParole];
+    const cb = [b.ordine, b.maxSillabe, b.totSillabe, b.nParole];
+    const k = ca.findIndex((v, idx) => v !== cb[idx]);
+    if (k >= 0 && cb[k] < ca[k]) {
+      fail(`${u.testo}: frasi non ordinate per complessità (${a.id} ${ca.join("/")} prima di ${b.id} ${cb.join("/")})`);
+    }
+  }
+});
+if (D.FRASI.length < 300) fail(`Frasi del viaggio: ${D.FRASI.length}, attese almeno 300 (DID-01)`);
+{ const ordini = new Set(D.FRASI.map(f => f.ordine)); [1, 2, 3, 4, 5].forEach(n => { if (!ordini.has(n)) warn(`Nessuna frase nel gradino interno ${n}`); }); }
 
 /* --- 5. generatore: quantità, validità, varietà --- */
 let totaleEsercizi = 0;
@@ -209,9 +234,28 @@ else {
       if (!info || !info.file) return;
       const abs = path.join(ROOT, info.file);
       if (!fs.existsSync(abs) || fs.statSync(abs).size < 500) missingFiles.push(`${g}/${k}`);
+      Object.entries(info.varianti || {}).forEach(([vk, vinfo]) => {
+        if (!vinfo || !vinfo.file) { missingFiles.push(`${g}/${k}/${vk}`); return; }
+        const vabs = path.join(ROOT, vinfo.file);
+        if (!fs.existsSync(vabs) || fs.statSync(vabs).size < 500) missingFiles.push(`${g}/${k}/${vk}`);
+      });
     });
   });
   if (missingFiles.length) fail(`Clip audio mancanti o vuoti (${missingFiles.length}): ${missingFiles.slice(0, 20).join(", ")}`);
+  /* VOC-02: ogni sillaba ambigua di PAROLE ha la variante audio giusta */
+  if (typeof Fonemi.pronunciaSillaba === "function") {
+    D.PAROLE.forEach(w => w.sillabe.forEach((s, i) => {
+      if (!Fonemi.SILLABE_AMBIGUE || !Fonemi.SILLABE_AMBIGUE[s.toUpperCase()]) return;
+      const chiave = Fonemi.pronunciaSillaba(s, w.testo, i);
+      if (chiave === "ambiguo") { fail(`${w.testo}: sillaba «${s}» senza chiave audio`); return; }
+      const base = s.toLowerCase();
+      const info = (groups.syl || {})[base];
+      if (!info) return;
+      if (chiave !== base && !(info.varianti && info.varianti[chiave] && info.varianti[chiave].file)) {
+        fail(`${w.testo}: manca la variante audio «${chiave}» per la sillaba «${base}»`);
+      }
+    }));
+  }
 }
 
 /* --- report --- */

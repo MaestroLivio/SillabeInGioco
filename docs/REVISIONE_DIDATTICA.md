@@ -95,3 +95,17 @@ contiene all'inizio.
 
 Riferimenti e criteri generali: [Tachitoscopio — obiettivi e criteri
 didattici](TACHITOSCOPIO.md).
+
+## Aggiornamento 2.14.0 — 20 dicembre 2026
+
+- Voce unica Piper «Serena» (`it_IT-serena-high`) per sillabe, parole, frasi,
+  battute, clip, lezioni e fonemi; nessuna voce di sistema.
+- Varianti di sillaba per suono: ZIO /dzjo/ e /tsjo/ (NEGOZIO, SILENZIO, SPAZIO),
+  SA /sa/–/za/, SO /so/–/zo/, SI /si/–/zi/, scelte da parola e posizione.
+- Lessico completo per tutte le parole dell'app (E/O aperte e chiuse, S/Z
+  sorde e sonore): nessuna parola proposta resta ambigua.
+- Formule delle lezioni senza nomi di lettera: si presenta il suono («La m con
+  la a fa ma»).
+- 313 frasi del viaggio, almeno tre per unità-sillaba, ordinate per complessità
+  interna (campo `ordine`, senza etichette visibili).
+- Restano da fare le prove sul campo con bambini e insegnanti (VER-01).

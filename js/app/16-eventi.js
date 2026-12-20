@@ -4,7 +4,7 @@
    16. EVENTI GLOBALI
    ------------------------------------------------------------------ */
 function switchScreenCleanup() {
-  if (synth) synth.cancel();
+  stopAudio();
 }
 
 $("#homeSettingsBtn").onclick = openSettings;
@@ -129,7 +129,7 @@ $("#syllNextBtn").onclick = () => syllNext(1);
 
 $("#quizRepeatBtn").onclick = () => {
   const item = quiz.items[quiz.i];
-  if (item) speak(item.speak, { group: ["parole", "syl"], rate: Math.max(0.65, settings.rate - 0.1) });
+  if (item) speak(item.speak, { group: ["parole", "syl"], parola: item.parola, posizione: item.posizione, rate: Math.max(0.65, settings.rate - 0.1) });
 };
 $("#quizSkipBtn").onclick = () => { quiz.i++; if (quiz.i < quiz.items.length) renderQuestion(); else finishQuiz(); };
 
@@ -226,7 +226,6 @@ renderHome();
 $$(".screen").forEach(s => s.classList.remove("active"));
 $("#screen-home").classList.add("active");
 fitScreen();
-if (synth) refreshVoices();
 
 /* Preferenza aggiornamenti: si legge una volta sola all'avvio (solo desktop).
    Il controllo vero e proprio lo fa il processo principale. */

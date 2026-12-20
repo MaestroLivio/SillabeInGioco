@@ -33,9 +33,6 @@ function applySettings() {
 }
 
 function openSettings() {
-  const voiceOpts = (voices.filter(v => /it/i.test(v.lang)).length ? voices.filter(v => /it/i.test(v.lang)) : voices)
-    .map(v => `<option value="${v.voiceURI}" ${settings.voiceURI === v.voiceURI ? "selected" : ""}>${v.name} (${v.lang})</option>`)
-    .join("");
   /* Scelta dell'esercizio da parte del docente: le prime voci sono i
      blocchi, poi i singoli esercizi. Il valore è salvato fra le
      impostazioni, così resta selezionato anche dopo il riavvio. */
@@ -62,8 +59,7 @@ function openSettings() {
       <input id="setVolume" type="range" min="0" max="1" step="0.05" value="${settings.volume}"></div>
     <div class="field"><label for="setFonemeGap">Pausa fra i suoni<span class="hint">0,1 s veloce · 0,6 s lenta</span></label>
       <input id="setFonemeGap" type="range" min="0.1" max="0.6" step="0.02" value="${settings.fonemeGap}"></div>
-    <div class="field"><label for="setVoice">Voce italiana<span class="hint">Dipende dal sistema</span></label>
-      <select id="setVoice"><option value="">Automatica</option>${voiceOpts}</select></div>
+    <p class="muted" style="margin:-2px 0 10px;font-size:.72rem">Voce: Piper «Serena» (italiana, offline, uguale su ogni dispositivo).</p>
     <div class="field"><label for="setCaps">Tutto maiuscolo<span class="hint">Tutti i testi in MAIUSCOLO, tastiera compresa</span></label>
       <label class="switch"><input id="setCaps" type="checkbox" ${settings.allCaps ? "checked" : ""}><span></span></label></div>
     <div class="field"><label for="setReadWords">Leggi le parole<span class="hint">La voce legge la parola intera</span></label>
@@ -111,7 +107,6 @@ function openSettings() {
   bind("setRate", "rate", i => parseFloat(i.value));
   bind("setVolume", "volume", i => parseFloat(i.value));
   bind("setFonemeGap", "fonemeGap", i => parseFloat(i.value));
-  bind("setVoice", "voiceURI", i => { refreshVoices(); return i.value; });
   bind("setCaps", "allCaps", i => i.checked);
   bind("setReadWords", "readWords", i => i.checked);
   bind("setTheme", "theme", i => i.value);

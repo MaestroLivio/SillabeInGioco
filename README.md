@@ -1,10 +1,10 @@
 # Sillabe in Gioco · Laboratorio di Letto‑Scrittura
 
 App didattica per l'apprendimento della letto‑scrittura in italiano: si compongono frasi
-trascinando tessere sillabiche, con sintesi vocale, illustrazioni generate al volo,
+trascinando tessere sillabiche, con voce italiana registrata, illustrazioni generate al volo,
 esercizi, schede stampabili e trofei.
 
-**5 percorsi storici · 120 esercizi suoni e sillabe · 40 livelli di frasi · 20 parole da comporre · 20 suoni difficili · e il «Viaggio delle sillabe» con 136 unità, 469 parole illustrate, 109 frasi, oltre 1.900 esercizi generati e 130 lezioni in stampato maiuscolo · nessun dato che lascia il dispositivo.**
+**5 percorsi storici · 120 esercizi suoni e sillabe · 40 livelli di frasi · 20 parole da comporre · 20 suoni difficili · e il «Viaggio delle sillabe» con 136 unità, 469 parole illustrate, 313 frasi, oltre 1.900 esercizi generati e 130 lezioni in stampato maiuscolo · nessun dato che lascia il dispositivo.**
 
 > [!WARNING]
 > **Progetto in sviluppo iniziale.**
@@ -85,34 +85,42 @@ Si ascolta la parola intera (*formiche, chitarra, cesto, città…*) e si scegli
 fra quattro; la scheda del suono mostra il gruppo e la parola con il gruppo evidenziato.
 
 ### Voce
-- **Voci preregistrate con voce neurale italiana**, incluse nel pacchetto: 380 sillabe,
-  40 frasi, 677 parole, 109 frasi del viaggio e le battute dell'interfaccia
-  (1.236 clip, ≈3,7 MB). Identiche su ogni dispositivo, anche senza voci italiane
-  installate nel sistema.
+- **Una sola voce, preregistrata**: Piper «Serena» (`it_IT-serena-high`, CC BY 4.0),
+  inclusa nel pacchetto. Il manifest audio conta 1.454 clip (380 sillabe, 40 frasi,
+  677 parole, 313 frasi del viaggio e 44 battute dell'interfaccia), più 152 clip del
+  viaggio e 30 fonemi: MP3 mono 96 kbps, identici su ogni dispositivo, anche senza
+  voci italiane installate nel sistema.
+- **Ogni sillaba ha il suono della parola.** SA, SO, SI e ZIO hanno varianti registrate
+  (`audio/syl/`): `js/fonemi.js` sceglie il file da parola e posizione. ZIO il parente
+  suona /dzjo/, mentre in NEGOZIO, SILENZIO e SPAZIO suona /tsjo/; SA è /sa/ in SALE e
+  /za/ in CASA; SO è /so/ in SOLE e /zo/ in NASO; SI è /si/ in SIRENA e /zi/ in SUSINA.
 - **Le sillabe non vengono più compitate.** Con la sintesi di sistema alcune sillabe
   isolate (`ac`, `ap`, `ia`, `ta`, `uc`) venivano lette come sigle, lettera per lettera;
   i clip preregistrati eliminano il problema alla radice. Un test di regressione
   (`npm run test:pronuncia`) confronta ogni sillaba critica con la sua lettura
   compitata e fallisce se le due coincidono.
-- **Le lettere suonano come fonema, non come nome**, e ora sono registrazioni
-  fonetiche vere, non ritagli della voce. `audio/fonemi/` contiene **30 suoni**: i 27
-  delle *IPA sound files* di Ruben Schachtenhaufen (CC0) più `/tʃ/`, `/dʒ/` e `/dz/`
-  da Wikimedia Commons (vedi `audio/fonemi/ATTRIBUZIONI.md`). La tessera `s` fa sentire
-  /s/, non «esse»; la `m` /m/, non «emme». La lettera non è più un suono isolato:
+- **Le lettere suonano come fonema, non come nome**. `audio/fonemi/` contiene **30 suoni**
+  isolati, generati con la stessa voce Piper «Serena» di sillabe e parole: ogni
+  consonante è seguita da una u brevissima e neutra ed è letta adagio; le vocali /a/ e /u/
+  vengono dalle parole «ape» e «uva», le altre sono più lunghe. I file sono MP3 mono 96 kbps (vedi `audio/fonemi/ATTRIBUZIONI.md`). La tessera `s` fa
+  sentire /s/, non «esse»; la `m` /m/, non «emme». La lettera non è più un suono isolato:
   `js/fonemi.js` legge **la parola e la posizione della lettera**, quindi la `c` di
   CASA è /k/ e quella di CENA è /tʃ/, la `g` di GATTO è /g/ e quella di GELO è /dʒ/,
-  la `s` di SOLE è sorda e quella di CASA sonora, la `z` di ZERO è /dz/ e quella di
-  ZIO è /ts/. La `i` di CIA e la `h` di CHI sono mute e non producono suono; la doppia
-  di GATTO e PALLA è un suono solo. Le vocali aperte e chiuse vengono dal lessico
-  della parola (o, se la parola non c'è, da un ripiego **dichiarato ambiguo**).
+  la `s` di SOLE è sorda e quella di CASA sonora, la `z` di ZERO e ZIO è /dz/ (sonora),
+  quella di ZUPPA, PIZZA e NEGOZIO è /ts/ (sorda). La `i` di CIA e la `h` di CHI sono
+  mute e non producono suono; la doppia di GATTO e PALLA è un suono solo. Tutte le
+  parole dell'app hanno la voce nel lessico (E/O aperte e chiuse comprese); una parola
+  fuori lessico usa un ripiego **dichiarato ambiguo**.
 - **Ascolto in sequenza**: il pulsante **SUONI** del laboratorio parole fa sentire i
   fonemi uno dopo l'altro (`/s/ — /o/ — /l/ — /e/`), con la pausa regolabile dalle
-  impostazioni. Non è una fusione fonetica: resta l'ascolto dei singoli suoni, e la
-  parola intera resta la registrazione naturale.
+  impostazioni. Ogni consonante porta con sé una u brevissima e neutra. Non è una
+  fusione fonetica: resta l'ascolto dei singoli suoni, e la parola intera resta la
+  registrazione naturale.
 - Il test `npm run test:fonemi` controlla i 30 file, le associazioni grafema→fonema
   delle parole di prova, il lessico, le sequenze e l'assenza di doppie riproduzioni.
-- **Sintesi di sistema come riserva** (Web Speech API, `it-IT`): se un file audio manca,
-  l'app torna a leggere con la voce del dispositivo e preferisce le voci neurali/premium.
+- **Niente voce di sistema**: l'app non chiama la Web Speech API (`speechSynthesis`).
+  Se un file audio manca, lo segnala con un avviso e non legge il contenuto con un'altra
+  voce.
 - Lettura **scandita sillaba per sillaba** con la pausa giusta tra una sillaba e l'altra.
 - **Un solo suono per gesto**: un tocco legge la sillaba una volta sola (il *pointerdown* non
   parla, parlano il *click* per il tap e l'inizio del trascinamento).
@@ -147,7 +155,7 @@ Scheda di lavoro A4 pronta per la classe: frase, caselle da riempire, tessere da
 
 ### Personalizzazione
 - Dimensione del testo (90%–150%).
-- Velocità della voce e scelta della voce italiana di sistema.
+- Velocità e volume della voce.
 - **Tutto maiuscolo on/off**: tessere, caselle e parole in MAIUSCOLO per chi sta imparando
   a riconoscere le lettere; le etichette dell'interfaccia restano in minuscolo leggibile.
 - **Lettura delle parole on/off**: spegne la voce sulle parole intere (restano le sillabe).
@@ -179,7 +187,7 @@ nella stessa scheda.
   CIA/GIA/SCA/GN/GLI/QU/CQU; segmenti vocali+consonante; strutture complesse.
 - **136 unità** (104 sillabe, 20 segmenti, 3 grafemi, 9 moduli) e **469 parole
   illustrate** con sillabazione verificata, categoria, difficoltà e prerequisiti.
-- **109 frasi** con la sillaba bersaglio ripetuta e occorrenze calcolate sulla
+- **313 frasi** con la sillaba bersaglio ripetuta, almeno tre per unità-sillaba e ordinate per complessità interna, con occorrenze calcolate sulla
   sillabazione vera, non con una ricerca di lettere.
 - **Oltre 1.900 esercizi** generati: ascolto, discriminazione, immagine,
   posizione, segmentazione, completamento, treno, memory, frasi da riordinare,
@@ -201,17 +209,18 @@ nella stessa scheda.
   …) e una per ciascuna delle 99 sillabe, con scena `M + A → MA`, la sillaba
   isolata e una parola che la contiene. Nella scheda dell'unità la card 🎓
   propone la lezione della sillaba e quella della famiglia prima degli esercizi;
-  durante il gioco la stessa lezione è a un tocco dal pulsante 🎓. Le lezioni
-  usano la voce registrata quando c'è e la voce italiana di sistema quando il
-  file non è ancora stato registrato (`npm run clips -- --filtro=lezioni`).
+  durante il gioco la stessa lezione è a un tocco dal pulsante 🎓. Tutte le 130
+  lezioni sono registrate con la voce unica, e le formule nominano il suono
+  della lettera («La m con la a fa ma»), mai il nome («emme»). Se un file
+  manca restano didascalia e avviso, senza voce di sistema.
 - **Ogni pittogramma si può ascoltare**: le figure degli esercizi hanno un
   altoparlante dedicato che dice che cosa rappresentano, senza scegliere la
   risposta.
 - **Scrivere la parola composta è facoltativo**: dopo il treno delle sillabe
   l'app propone la scrittura con la tastiera del dispositivo o con quella a
   schermo, e si può saltare senza penalità.
-- **Offline** come il resto dell'app; audio preregistrato con voce italiana e
-  fallback alla sintesi di sistema.
+- **Offline** come il resto dell'app; audio preregistrato con la voce unica,
+  nessuna sintesi di sistema.
 
 ![Una clip di spiegazione durante il gioco](build/screenshots/14-viaggio-clip.png)
 
@@ -394,11 +403,12 @@ non `file://`.
 | `npm run validate` | Verifica i 40 livelli: unicità frasi, sillabe, distrattori, gruppi |
 | `npm run illustrations` | Rigenera le 67 illustrazioni (SVG + PNG) dal generatore vettoriale |
 | `npm run test:illustrations` | Valida le illustrazioni: dimensione, soggetti attesi, nessun duplicato |
-| `npm run audio` | Rigenera tutti i clip vocali (sillabe, frasi, parole, interfaccia) con la voce neurale |
+| `bash scripts/voce/setup.sh` | Installa la voce Piper «Serena» in `cache/voce/` (una volta sola; serve `espeak-ng`) |
+| `npm run audio` | Rigenera tutti i clip vocali (sillabe, frasi, parole, interfaccia) con la voce Piper «Serena» |
 | `npm run audio -- --only=syl` | Rigenera solo un gruppo (`syl`, `frasi`, `frasiViaggio`, `parole`, `ui`) |
 | `npm run illustrations:parole` | Genera le schede SVG delle parole del viaggio (emoji + cornice) |
 | `npm run test:viaggio` | Valida contenuti e generatore del viaggio: sillabazioni, immagini, frasi, ≥12 esercizi per unità, trappole, audio |
-| `npm run clips` | Registra con VoiceStudio le voci delle 22 clip (lingua impostata su italiano, non «Auto») in `audio/clips/` |
+| `npm run clips` | Registra con Piper «Serena» le voci delle clip, delle spiegazioni e delle lezioni in `audio/clips/` |
 | `npm run test:clips` | Verifica le clip: copertura dei modelli, scene con didascalia, mp3 presenti, durata dichiarata, lingua italiana, cache offline |
 | `npm run test:viaggio:ui` | Audit Electron del viaggio: mappa, unità, esercizi, memoria, treno, frasi, pannello docente |
 | `npm run test:audio` | Verifica i clip: copertura di sillabe/frasi/parole, durate, file orfani |
@@ -435,12 +445,14 @@ SillabeInGioco/
 ├── favicon.png
 ├── icons/                      # Icone PNG 16→1024 + maskable
 ├── illustrations/              # 67 illustrazioni: NN.png (1280×720) + NN.svg (sorgente)
-├── audio/                      # Voci preregistrate (voce neurale, offline)
+├── audio/                      # Voci preregistrate (Piper «Serena», offline)
 │   ├── manifest.json           # Indice: token -> file, con durata e forma pronunciata
-│   ├── syl/                    # 182 sillabe e lettere
+│   ├── syl/                    # 380 sillabe
 │   ├── frasi/                  # 40 frasi complete (01.mp3 … 40.mp3)
-│   ├── parole/                 # 163 parole degli esercizi
-│   ├── clips/                  # 22 voci delle clip «spiega» e «riepiloga» + manifest
+│   ├── parole/                 # 677 parole degli esercizi e del viaggio
+│   ├── frasiViaggio/           # 313 frasi del viaggio
+│   ├── clips/                  # 152 voci di clip, spiegazioni e lezioni + manifest
+│   ├── fonemi/                 # 30 suoni isolati (fonemi) + ATTRIBUZIONI.md
 │   └── ui/                     # Battute fisse dell'interfaccia
 ├── js/
 │   ├── app/                    # Logica dell'app, un file per sezione (01-dati … 16-eventi)
@@ -449,8 +461,9 @@ SillabeInGioco/
 │   ├── viaggio-clips.js        # Scene, lezioni e lettore delle clip (motion graphics)
 │   └── viaggio.js              # Interfaccia e sessione del viaggio
 ├── scripts/illustrations/      # Generatore vettoriale delle scene (draw, props, scenes)
-├── scripts/audio/              # Estrazione testi, sintesi neurale, verifica pronuncia
-├── scripts/clips/              # Registrazione (VoiceStudio) e verifica delle clip
+├── scripts/audio/              # Estrazione testi, sintesi Piper, verifica pronuncia
+├── scripts/clips/              # Registrazione (Piper) e verifica delle clip
+├── scripts/voce/               # Installazione voce Piper (setup.sh) e worker di sintesi
 ├── desktop/
 │   ├── main.js                 # Processo principale Electron (finestra, menu, permessi)
 │   ├── window.js               # Stato della finestra e blocco dello zoom
@@ -494,7 +507,7 @@ SillabeInGioco/
 │                                                          │
 │  DATI          RAW[40] → LEVELS · WORDS[20] · SOUNDS[20] │
 │  STATO         localStorage (progressi + impostazioni)   │
-│  VOCE          clip MP3 preregistrati · sintesi di riserva│
+│  VOCE          clip MP3 preregistrati · una sola voce      │
 │  SUONI         WebAudio API · oscillatori sintetici      │
 │  GRAFICA       60 PNG/SVG pre-generati, nessun testo     │
 │  INPUT         Pointer Events (mouse/penna/dito) + HTML5 │
@@ -521,7 +534,7 @@ Scelte tecniche rilevanti:
 
 Nessuna raccolta dati, nessun analytics, nessuna pubblicità.
 I progressi restano in `localStorage` (web) o nella cartella dati dell'app (desktop).
-La voce usa clip MP3 preregistrati inclusi nell'app; solo come riserva l'app passa al motore di sintesi del sistema operativo, senza inviare dati altrove.
+La voce usa esclusivamente clip MP3 preregistrati inclusi nell'app: nessun testo viene inviato a un motore di sintesi, né locale né remoto.
 
 L'unica connessione in uscita è il **controllo aggiornamenti** della versione desktop: una richiesta anonima del file `aggiornamento.json` a GitHub, disattivabile dalle impostazioni. Non trasporta dati dell'utente. Nella versione web e ChromeOS non c'è alcuna connessione oltre al caricamento iniziale.
 
@@ -572,7 +585,8 @@ Puoi condividere e adattare l'opera, anche per scopi commerciali, a una sola con
 eventuali modifiche.
 
 La licenza copre tutto il progetto: codice sorgente, illustrazioni, registrazioni audio
-e testi didattici.
+e testi didattici. La voce è generata con Piper (MIT) e il modello italiano
+`it_IT-serena-high` di Committa (CC BY 4.0); vedi `audio/fonemi/ATTRIBUZIONI.md`.
 
 Progetto didattico senza scopo di lucro: l'uso in classe, in studio logopedico e in famiglia
 è libero e gratuito.

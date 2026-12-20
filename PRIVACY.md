@@ -1,7 +1,7 @@
 # Informativa sulla privacy · Sillabe in Gioco
 
-**Ultimo aggiornamento:** 1 dicembre 2026
-**Versione applicazione:** 2.13.2
+**Ultimo aggiornamento:** 20 dicembre 2026
+**Versione applicazione:** 2.14.0
 **Titolare:** Livio Luppino
 
 ## In sintesi
@@ -71,18 +71,15 @@ identificatori del dispositivo. Non esiste alcun campo che raccolga dati del bam
 ## Voce e audio
 
 La lettura ad alta voce usa **file audio preregistrati**, inclusi nel pacchetto
-dell'applicazione: 380 fra sillabe e suoni, 40 frasi, 677 parole, 109 frasi del
-viaggio e 30 battute dell'interfaccia (1.236 clip in tutto).
+dell'applicazione: 380 sillabe (con le varianti di sillaba), 40 frasi, 677 parole,
+313 frasi del viaggio e 44 battute dell'interfaccia (1.454 clip nel manifest audio,
+più 152 clip del viaggio e 30 fonemi).
 Sono file statici, letti da disco o dal service worker: nessun testo viene inviato a
 un motore di sintesi e nessun dato esce dal dispositivo.
 
-Se un file audio non è disponibile, l'app ripiega sulla **Web Speech API** del sistema
-operativo con voce italiana (`it-IT`). In quel caso il testo viene passato al motore di
-sintesi locale del dispositivo; se il sistema operativo è configurato con una voce cloud
-(per esempio su alcune distribuzioni ChromeOS o Android), la sintesi può avvenire tramite
-il servizio del fornitore del sistema operativo. Questa scelta dipende esclusivamente
-dalle impostazioni del dispositivo e non dall'applicazione. L'app non invia il testo a
-server propri.
+L'app **non usa la Web Speech API** (`speechSynthesis`) né altre voci di sistema. Se un
+file audio non è disponibile, mostra un avviso e resta in silenzio: nessun testo viene
+passato a un servizio di sintesi locale o cloud.
 
 I file audio sono generati in fase di sviluppo con una voce neurale italiana e non
 contengono dati dell'utente.

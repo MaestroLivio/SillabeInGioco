@@ -15,6 +15,24 @@ function startLevel(index) {
 
 function currentLevel() { return LEVELS[L.levelIndex]; }
 
+/* Contesto della casella (indice piatto) nella frase: parola e posizione
+   della sillaba, per scegliere il suono giusto (SA di CASA è /za/). */
+function contestoParolaLivello(level, piatto) {
+  if (!level) return {};
+  const k = parolaDellaCasella(level, piatto);
+  if (k < 0 || !level.words || !level.words[k]) return {};
+  return { parola: level.words[k].parola, posizione: piatto - level.words[k].start };
+}
+function parolaDiSillabaLivello(level, sillaba) {
+  if (!level || !level.words) return "";
+  const t = String(sillaba).toUpperCase();
+  for (const w of level.words) {
+    const syls = level.syllables.slice(w.start, w.end);
+    if (syls.some(s => String(s).toUpperCase() === t)) return w.parola;
+  }
+  return "";
+}
+
 function buildLevel() {
   const tvReset = document.querySelector(".tv");
   if (tvReset) tvReset.classList.remove("complete");
@@ -2072,7 +2090,8 @@ function initTypingControls() {
 function onTileClick(tile, t) {
   if (L.completed || levelWriteLocked()) return;
   fx("click");
-  speak(t.text, { group: "syl", rate: Math.max(0.6, settings.rate - 0.2) });
+  const parola = parolaDiSillabaLivello(currentLevel(), t.text);
+  speak(t.text, { group: "syl", parola, rate: Math.max(0.6, settings.rate - 0.2) });
   if (tile.classList.contains("selected")) {
     tile.classList.remove("selected");
     L.selectedTile = null;
@@ -2153,8 +2172,10 @@ function onDragMove(e) {
     // il trascinamento è iniziato davvero: qui parte l'unico suono della
     // tessera (il click non arriva, perché il dito si è mosso)
     fx("click");
-    speak(drag.data.text, { group: "syl",
-      parola: drag.area === "words" ? currentWord().word : "",
+    const parolaDrag = drag.area === "words" ? currentWord().word
+      : drag.area === "level" ? parolaDiSillabaLivello(currentLevel(), drag.data.text)
+      : drag.area === "syll" ? (currentSyll() && currentSyll().say) || "" : "";
+    speak(drag.data.text, { group: "syl", parola: parolaDrag,
       rate: Math.max(0.6, settings.rate - 0.2) });
   }
   if (drag.ghost) {
@@ -2238,7 +2259,8 @@ function placeSyllable(slotEl, slot, data) {
   const tile = $$(".tile").find(t => t.dataset.tile === String(L.tiles.indexOf(data)));
   if (tile) { flyTile(tile, slotEl); tile.remove(); }
   fx("place");
-  speak(slot.syllable, { group: "syl", rate: Math.max(0.6, settings.rate - 0.15) });
+  const ctxSlot = contestoParolaLivello(currentLevel(), slot.index);
+  speak(slot.syllable, { group: "syl", parola: ctxSlot.parola, posizione: ctxSlot.posizione, rate: Math.max(0.6, settings.rate - 0.15) });
   setMascot(`Bravo! «${slot.syllable}» è al posto giusto.`);
   updateProgressText();
   checkCompletion();

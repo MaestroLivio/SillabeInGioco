@@ -1,10 +1,10 @@
 /* Service worker — cache offline per l'app Sillabe in Gioco */
-const CACHE = "sillabe-v2.13.2";
+const CACHE = "sillabe-v2.14.0-2";
 /* 40 frasi + 20 parole + 7 gruppi del percorso sillabico */
 const ILLUSTRATIONS = Array.from({ length: 67 }, (_, i) => `./illustrations/${String(i + 1).padStart(2, "0")}.png`);
 // Solo l'indice audio si precarica: i singoli clip sono centinaia e vengono
 // messi in cache al primo ascolto (vedi la strategia cache-first dei media).
-// Eccezione: i 30 fonemi delle lettere. Sono ~84 kB in tutto e servono alle
+// Eccezione: i 30 fonemi delle lettere. Sono ~155 kB in tutto e servono alle
 // prime tessere di «Formazione di parole»: se non fossero in cache, la prima
 // lettera toccata resterebbe muta giocando senza rete.
 const FONEMI = [

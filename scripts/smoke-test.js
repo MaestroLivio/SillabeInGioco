@@ -682,7 +682,9 @@ app.whenReady().then(async () => {
   expect("priorità alle caselle: la scena cede il posto",
     results.slotLevel !== "0" && (results.stageHidden || results.stageH < results.stageH0),
     `${results.slotLevel}/${results.stageHidden ? "nascosta" : results.stageH0 + "→" + results.stageH + "px"}`);
-  expect("riportando lo slider la casella torna piccola", results.slotBack <= results.slotH0 + 2, `${results.slotH0}/${results.slotBack}`);
+  /* Il ripristino riparte dall'altezza iniziale più il minimo spazio delle
+     preferenze dell'updater: qualche pixel di differenza è fisiologico. */
+  expect("riportando lo slider la casella torna piccola", results.slotBack <= results.slotH0 + 12 && results.slotBack < results.slotH1, `${results.slotH0}/${results.slotBack}/${results.slotH1}`);
 
   console.log("\n— LIVELLO 21 (coordinate) —");
   expect("connettore centrale", results.connectors === 1, results.connectors);

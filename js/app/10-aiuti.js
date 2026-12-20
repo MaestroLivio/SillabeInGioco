@@ -18,7 +18,8 @@ function giveHint() {
       if (!slot.typed) showSlotCopy(slotEl, slot.syllable);
     }
     fx("hint");
-    speak(slot.syllable, { group: "syl", rate: Math.max(0.6, settings.rate - 0.25) });
+    const ctx = contestoParolaLivello(currentLevel(), slot.index);
+    speak(slot.syllable, { group: "syl", parola: ctx.parola, posizione: ctx.posizione, rate: Math.max(0.6, settings.rate - 0.25) });
     setMascot(`La prossima sillaba è «${slot.syllable}». Copiala nella casella.`);
     announce(`Suggerimento: copia la sillaba ${slot.syllable}.`);
     return;
@@ -34,7 +35,8 @@ function giveHint() {
     setTimeout(() => tileEl.classList.remove("blink"), 2000);
   }
   fx("hint");
-  speak(slot.syllable, { group: "syl", rate: Math.max(0.6, settings.rate - 0.25) });
+  const ctx = contestoParolaLivello(currentLevel(), slot.index);
+  speak(slot.syllable, { group: "syl", parola: ctx.parola, posizione: ctx.posizione, rate: Math.max(0.6, settings.rate - 0.25) });
   setMascot(`La prossima sillaba è «${slot.syllable}».`);
   announce(`Suggerimento: la prossima sillaba è ${slot.syllable}.`);
 }
@@ -53,7 +55,7 @@ function finishLevel() {
   if (missing) {
     toast(`Mancano ancora ${missing} sillabe: non mollare!`);
     setMascot(`Mancano ${missing} sillabe. Puoi continuare a scriverle nelle caselle.`);
-    speakSequence([{ text: "Mancano", group: "ui" }, { text: String(missing) }, { text: "sillabe", group: "ui" }]);
+    speakSequence([{ text: "Mancano", group: "ui" }, { text: "sillabe", group: "ui" }]);
     return;
   }
 }

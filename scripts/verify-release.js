@@ -38,6 +38,13 @@ const EXPECTED_AUDIO = (() => {
   try {
     const m = JSON.parse(fs.readFileSync(path.join(__dirname, "..", "audio", "manifest.json"), "utf8"));
     dalManifest = Object.values(m.groups || {}).reduce((a, g) => a + Object.keys(g).length, 0);
+    // Le varianti di sillaba (audio/syl/<sillaba>/<chiave>.mp3) sono file
+    // in più rispetto alle voci del manifest, elencate dentro ogni voce.
+    for (const g of Object.values(m.groups || {})) {
+      for (const info of Object.values(g)) {
+        if (info && info.varianti) dalManifest += Object.keys(info.varianti).length;
+      }
+    }
   } catch (e) { /* resta il valore di ripiego */ }
   let fonemi = 0;
   try {

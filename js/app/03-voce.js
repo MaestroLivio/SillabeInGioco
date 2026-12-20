@@ -3,23 +3,22 @@
 /* ------------------------------------------------------------------
    3. VOCE
 
-   Due sorgenti, in ordine di preferenza:
-   a) file preregistrati in audio/ (voce neurale italiana, identica su tutti
-      i dispositivi, nessuna dipendenza dal sistema);
-   b) sintesi di sistema (Web Speech API) come riserva, se un file manca.
+   Una sola voce per tutto il programma: i file preregistrati in audio/
+   (Piper «Serena», it_IT-serena-high). Non c'è una seconda sorgente:
+   se un file manca, l'app lo segnala e mostra la didascalia, ma non
+   legge mai con la voce del dispositivo (che cambia da sistema a sistema
+   e compita le sillabe isolate come sigle).
 
-   Il percorso a file esiste perché la sintesi di sistema, su molte
-   configurazioni, legge le sillabe isolate come sigle: «ac», «ap», «ta»,
-   «uc» vengono compitate lettera per lettera invece di essere lette come
-   sillabe. I file preregistrati evitano il problema alla radice.
+   Per le sillabe ambigue (SA, SO, SI, ZIO) il file giusto dipende dalla
+   parola: `speak(text, { group: "syl", parola, posizione })` chiede la
+   chiave a js/fonemi.js e sceglie la variante registrata nel manifest.
    ------------------------------------------------------------------ */
-const synth = window.speechSynthesis || null;
 
-/* Indice dei file audio: { "ac": "audio/syl/ac.mp3", ... }.
-   Costruito pigramente dal manifest, così l'app parte anche se il manifest
-   non è raggiungibile (in quel caso resta la sintesi di sistema). */
+/* Indice dei file audio: { syl: Map(chiave -> {file, varianti}), ... }.
+   Costruito pigramente dal manifest; l'app parte anche se il manifest non
+   è raggiungibile (in quel caso l'audio preregistrato non è disponibile). */
 const AUDIO_MANIFEST_URL = "audio/manifest.json";
-let audioIndex = null;          // { syl: {...}, parole: {...}, frasi: {...}, ui: {...} }
+let audioIndex = null;          // { syl: Map, parole: Map, frasi: Map, ui: Map }
 let audioManifestPromise = null;
 let currentClip = null;         // Audio in riproduzione
 
@@ -33,7 +32,11 @@ function loadAudioManifest() {
         for (const [group, entries] of Object.entries(data.groups)) {
           audioIndex[group] = new Map();
           for (const [key, info] of Object.entries(entries)) {
-            audioIndex[group].set(key, info.file);
+            audioIndex[group].set(key, {
+              file: info.file,
+              varianti: info.varianti || null,
+              dur: info.dur
+            });
           }
         }
       }
@@ -47,29 +50,36 @@ function loadAudioManifest() {
  * Percorso del file per `text`, oppure null se non esiste un file.
  * `group` può essere un nome solo o un array: si prova nell'ordine dato
  * (serve al quiz, che legge sia parole intere sia sillabe).
+ * `chiave` è la variante fonetica per le sillabe ambigue (za, zo, zi,
+ * dzjo, tsjo…): se il manifest la contiene, vince sul file base.
  */
-function audioFileFor(text, group) {
+function audioFileFor(text, group, chiave) {
   if (!audioIndex || !text) return null;
   for (const name of Array.isArray(group) ? group : [group]) {
     const g = audioIndex[name];
     if (!g) continue;
     const hit = g.get(text) || g.get(text.toLowerCase());
-    if (hit) return hit;
+    if (hit) {
+      const info = typeof hit === "string" ? { file: hit } : hit;
+      if (chiave && info.varianti && info.varianti[chiave] && info.varianti[chiave].file) {
+        return info.varianti[chiave].file;
+      }
+      return info.file;
+    }
   }
   return null;
 }
 
-/** Ferma la riproduzione in corso (file o sintesi). */
+/** Ferma la riproduzione in corso. */
 function stopAudio() {
   if (currentClip) {
     try { currentClip.pause(); } catch (e) { /* già fermo */ }
     currentClip = null;
   }
-  if (synth) synth.cancel();
 }
 
 /**
- * Riproduce il file preregistrato di `text`; se manca, usa la sintesi.
+ * Riproduce il file preregistrato di `text`.
  * Ritorna una Promise risolta a fine riproduzione, così la lettura
  * scandita può concatenare le sillabe.
  */
@@ -90,27 +100,14 @@ function playClip(file, opts = {}) {
     // il volume segue le impostazioni, il ritmo è già nel file
     a.volume = typeof settings.volume === "number" ? Math.max(0, Math.min(1, settings.volume)) : 1;
     const p = a.play();
-    if (p && p.catch) p.catch(() => end(false));
+    if (p && p.catch) p.catch(err => {
+      // Se il browser blocca l'avvio automatico (o la clip viene interrotta),
+      // il file esiste: non è un audio mancante. Solo un errore di lettura
+      // del file (media error / sorgente non supportata) lo segnala.
+      if (a.error || (err && err.name === "NotSupportedError")) end(false);
+      else end(true);
+    });
   });
-}
-
-let voices = [];
-let itVoice = null;
-
-function refreshVoices() {
-  if (!synth) return;
-  voices = synth.getVoices() || [];
-  const italian = voices.filter(v => /it(-|_)?/i.test(v.lang));
-  const saved = settings.voiceURI && voices.find(v => v.voiceURI === settings.voiceURI);
-  // preferisce le voci "neurali"/premium, che non compitano le sillabe
-  const neural = italian.find(v => /premium|enhanced|neural|siri/i.test(v.name));
-  itVoice = saved || neural
-    || italian.find(v => /Alice|Elsa|Federica|Silvia|Luca|Google/i.test(v.name))
-    || italian[0] || null;
-}
-if (synth) {
-  refreshVoices();
-  synth.onvoiceschanged = refreshVoices;
 }
 
 /* ------------------------------------------------------------------
@@ -163,22 +160,31 @@ function playLetterSound(letter, parola, posizione) {
   return FonemiAudio.playLetter(letter, { parola: parola || "", posizione: posizione });
 }
 
+/** Avviso non invadente quando un file audio non è disponibile. */
+function segnalaAudioMancante(text, opts = {}) {
+  const cosa = opts.fallbackText || text;
+  console.warn("[voce] file audio assente o illeggibile: " + cosa);
+  if (typeof toast === "function") toast("Audio non disponibile: " + cosa);
+  if (opts.onend) opts.onend();
+}
+
 /**
  * Legge `text`.
- *   opts.group        "syl" | "parole" | "frasi" | "ui" — dove cercare il file
- *   opts.fallbackText testo da passare alla sintesi se il file non esiste
- *                     (serve quando la chiave del file è un id, non il testo)
- *   opts.onend        chiamata a fine lettura (file o sintesi)
- * Il file preregistrato ha la precedenza; la sintesi resta come riserva.
+ *   opts.group        "syl" | "parole" | "frasi" | "frasiViaggio" | "ui"
+ *   opts.parola       parola in cui compare la sillaba (per le varianti)
+ *   opts.posizione    posizione della sillaba nella parola
+ *   opts.onend        chiamata a fine lettura
+ * Se il file non c'è, l'app lo dice e mostra la didascalia: non usa una
+ * voce diversa.
  */
 function speak(text, opts = {}) {
   if (!text) return;
 
   /* UNA LETTERA ISOLATA È UN FONEMA. La regola vale qui, in un punto solo:
      anche se un'attività passasse dal vecchio percorso, non può più
-     pronunciare il nome della lettera né finire nella sintesi di sistema.
-     `parola` e `posizione` (quando ci sono) scelgono il suono nel contesto;
-     senza contesto il motore usa le associazioni semplici e lo dichiara. */
+     pronunciare il nome della lettera. `parola` e `posizione` (quando ci
+     sono) scelgono il suono nel contesto; senza contesto il motore usa le
+     associazioni semplici e lo dichiara. */
   if (isSingleLetter(text) && (!opts.group || opts.group === "syl")) {
     playLetterSound(text, opts.parola, opts.posizione).then(() => {
       if (opts.onend) opts.onend();
@@ -186,50 +192,47 @@ function speak(text, opts = {}) {
     return;
   }
 
-  // il manifest può non essere ancora arrivato: si aspetta, altrimenti la
-  // prima frase verrebbe letta con la voce di sistema (quella che compita)
+  // il manifest può non essere ancora arrivato: si aspetta prima di cercare
   const ready = (audioManifestPromise && audioIndex === null) ? audioManifestPromise : Promise.resolve(audioIndex);
 
   ready.then(() => {
     if (opts.isCurrent && !opts.isCurrent()) return;
-    const file = audioFileFor(text, opts.group);
-    if (!file) { speakSynth(opts.fallbackText || text, opts); return; }
+    let chiave = null;
+    const gruppi = Array.isArray(opts.group) ? opts.group : [opts.group];
+    if (opts.parola && gruppi.includes("syl") && window.Fonemi && typeof window.Fonemi.pronunciaSillaba === "function") {
+      chiave = window.Fonemi.pronunciaSillaba(text, opts.parola, opts.posizione);
+    }
+    const file = audioFileFor(text, opts.group, chiave);
+    if (!file) { segnalaAudioMancante(text, opts); return; }
     if (!opts.queue) stopAudio();
     playClip(file).then(ok => {
       if (opts.isCurrent && !opts.isCurrent()) return;
-      if (!ok) { speakSynth(opts.fallbackText || text, opts); return; }
+      if (!ok) { segnalaAudioMancante(text, opts); return; }
       if (opts.onend) opts.onend();
     });
   });
 }
 
-/** Sintesi di sistema: riserva quando il file audio non c'è. */
-function speakSynth(text, opts = {}) {
-  if (!text || !synth) { if (opts.onend) opts.onend(); return; }
-  const rate = opts.rate !== undefined ? opts.rate : settings.rate;
-  const u = new SpeechSynthesisUtterance(text);
-  u.lang = "it-IT";
-  // il limite inferiore scende per i fonemi: una lettera va tenuta lenta
-  u.rate = Math.max(opts.allowSlow ? 0.3 : 0.5, Math.min(1.6, rate));
-  u.pitch = opts.pitch !== undefined ? opts.pitch : 1.05;
-  u.volume = typeof settings.volume === "number" ? Math.max(0, Math.min(1, settings.volume)) : 1;
-  if (itVoice) u.voice = itVoice;
-  if (opts.onend) u.onend = opts.onend;
-  if (opts.onstart) u.onstart = opts.onstart;
-  if (!opts.queue) synth.cancel();
-  synth.speak(u);
-  return u;
-}
-
-/** Legge le sillabe una alla volta, con pausa: utile per la lettura scandita. */
+/**
+ * Legge le sillabe una alla volta, con pausa: utile per la lettura scandita.
+ * Ogni voce può essere una stringa oppure { text, parola, posizione }, così
+ * la sillaba presa da una parola usa la variante giusta.
+ */
 function speakSyllables(list) {
   if (!list || !list.length) return;
   stopAudio();
   let i = 0;
   const next = () => {
     if (i >= list.length) return;
-    const s = list[i++];
-    speak(s, { group: "syl", rate: Math.max(0.6, settings.rate - 0.15), onend: () => setTimeout(next, 130) });
+    const voce = list[i++];
+    const s = typeof voce === "string" ? { text: voce } : voce;
+    speak(s.text, {
+      group: "syl",
+      parola: s.parola,
+      posizione: s.posizione,
+      rate: Math.max(0.6, settings.rate - 0.15),
+      onend: () => setTimeout(next, 130)
+    });
   };
   next();
 }
@@ -237,8 +240,8 @@ function speakSyllables(list) {
 /**
  * Legge più frammenti in sequenza. Serve per le frasi che contengono un
  * dato variabile (un numero, una sillaba): i frammenti fissi hanno un file
- * preregistrato, il resto passa dalla sintesi. `parts` è un array di
- * { text, group } letti nell'ordine dato.
+ * preregistrato. `parts` è un array di { text, group, parola, posizione }
+ * letti nell'ordine dato.
  */
 function speakSequence(parts, opts = {}) {
   const list = (parts || []).filter(p => p && p.text);
@@ -251,6 +254,8 @@ function speakSequence(parts, opts = {}) {
     const isLast = i >= list.length;
     speak(p.text, {
       group: p.group,
+      parola: p.parola,
+      posizione: p.posizione,
       rate: opts.rate,
       onend: () => setTimeout(next, isLast ? 0 : 90)
     });

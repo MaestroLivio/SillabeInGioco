@@ -4,6 +4,72 @@ Tutte le modifiche rilevanti di questo progetto sono documentate in questo file.
 Il formato segue [Keep a Changelog](https://keepachangelog.com/it/1.1.0/) e il progetto
 usa il [Versionamento Semantico](https://semver.org/lang/it/).
 
+## [2.14.0] — 2026-12-20
+
+### Cambiato
+- **Voce unica Piper «Serena».** Tutto l'audio (sillabe, parole, frasi, frasi del
+  viaggio, battute, clip e lezioni) è rigenerato con Piper e il modello italiano
+  `it_IT-serena-high` (CC BY 4.0): voce italiana neutra, al posto di VoiceStudio.
+- **Fonemi con una u brevissima e neutra.** I 30 suoni di `audio/fonemi/`
+  nascono dalla stessa voce: ogni consonante è letta con una u brevissima e
+  neutra che la segue e resta nel clip (per /m/, /ɲ/, /r/ e /ts/ la consonante
+  è doppia nell'IPA per renderla più netta; /w/ è chiesta come «ua» di QUA).
+  Le vocali /a/ e /u/ vengono dalle parole «ape» e «uva», con il loro attacco;
+  le altre sono vocali lunghe e rallentate. Le fricative (s, sc, ts, tʃ, f,
+  dʒ, z) hanno la banda alta ripulita dal ronzio periodico del modello. File
+  MP3 mono 96 kbps, 44,1 kHz.
+- **Audio più chiaro e stabile.** I file audio di sillabe, parole, frasi,
+  frasi del viaggio, battute e clip/lezioni sono MP3 mono 96 kbps. La voce usa
+  impostazioni di rumore più stabili (`noise_w_scale` 0.2, `noise_scale` 0.5):
+  niente più vocali mangiate in «chi», «uva» e «bimbo», che hanno anche una
+  lettura un po' più lenta. La parola «pesce» ha la banda alta ripulita dal
+  ronzio della /ʃ/; «zuppa» e «zucchero» sono lette con la z sorda /ts/
+  (forma IPA) e «gli» con la i piena (/ʎi/). La cache del service worker è
+  stata aggiornata per i nuovi file.
+- **Sillabe lette con i fonemi IPA** (espeak-ng), non con il testo grezzo; le frasi
+  del viaggio in maiuscolo sono lette in minuscolo.
+- **Nuovi strumenti**: `bash scripts/voce/setup.sh` installa la voce in
+  `cache/voce/`, `scripts/voce/piper_worker.py` sintetizza in blocco;
+  `npm run audio`, `npm run fonemi` e `npm run clips` usano la nuova voce.
+
+### Aggiunto
+- **Sillabe con il suono della parola.** Varianti registrate per le sillabe
+  ambigue (`audio/syl/<sillaba>/`): SA /sa/–/za/, SO /so/–/zo/, SI /si/–/zi/ e
+  ZIO /tsjo/–/dzjo/. `pronunciaSillaba` in `js/fonemi.js` sceglie il file da
+  parola e posizione: ZIO il parente suona /dzjo/, in NEGOZIO, SILENZIO e
+  SPAZIO suona /tsjo/. Tutti gli esercizi passano il contesto alla voce.
+- **Lessico fonetico completo.** Tutte le parole dell'app (469 parole
+  illustrate e 592 parole anche nelle frasi) hanno la voce nel lessico per
+  E/O aperte e chiuse e S/Z sorde e sonore: nessuna parola proposta resta
+  «ambigua». La Z di ZIO è sonora /dz/.
+- **313 frasi del viaggio in progressione (DID-01).** Da 109 a 313 frasi
+  (almeno 3 per ognuna delle 104 unità-sillaba), con audio nella voce unica e
+  ordine di complessità interno (`ordine` 1–5, parola più lunga, struttura,
+  sillabe e parole). Nessuna etichetta o annuncio di difficoltà nell'interfaccia.
+- **Lezioni senza nomi di lettera.** Le 130 lezioni presentano il suono («La m
+  con la a fa ma») e non più «emme con la a»; tutte rigenerate con Piper
+  «Serena».
+- **Test dedicato `npm run test:voce`.** Controlla voce unica nei manifest,
+  assenza di voce di sistema, varianti di sillaba, completezza del lessico e
+  ordine delle frasi; aggiornati anche `test:audio`, `test:fonemi`,
+  `test:pronuncia`, `test:viaggio` e `test:clips`.
+
+### Corretto
+- **Niente voce di sistema.** Rimosse `speechSynthesis` e la scelta della voce
+  di sistema: se un file audio manca, l'app avvisa e non legge con un'altra
+  voce. Le formule con numeri («Hai totalizzato…») usano clip dell'interfaccia.
+  Le consegne del viaggio che nominano la sillaba o il gruppo usano 14 nuove
+  clip generiche dell'interfaccia (44 battute in tutto); gli aiuti ripetono
+  l'audio dell'esercizio invece di leggere testi senza registrazione.
+- **Accessibilità e sicurezza.** Aggiunto il landmark `main`; i testi inseriti
+  dal docente (profili, parole e frasi personalizzate) sono escapati prima di
+  entrare nell'interfaccia.
+- **Smoke test dello slider.** Il ripristino dell'altezza ammette la piccola
+  differenza dovuta alle preferenze dell'updater; la CI usa `npm ci`.
+- **Documentazione e versione 2.14.0**: README, `PRIVACY.md`, `docs/VIAGGIO.md`,
+  `docs/REVISIONE_DIDATTICA.md`, `audio/fonemi/ATTRIBUZIONI.md`, piano Fase 2 e
+  cache del service worker aggiornati.
+
 ## [2.13.2] — 2026-12-02
 
 ### Corretto

@@ -11,8 +11,8 @@ token CSS e impostazioni dell'app.
 - **136 unità**: 104 sillabe, 20 segmenti fonologici, 3 grafemi, 9 moduli.
 - **469 parole illustrate** con sillabazione esplicita, categoria, difficoltà
   lessicale, prerequisiti e stato di revisione.
-- **109 frasi** con sillaba bersaglio e occorrenze calcolate sulla sillabazione
-  vera.
+- **313 frasi** con sillaba bersaglio e occorrenze calcolate sulla sillabazione
+  vera: almeno 3 per ogni unità-sillaba, ordinate per complessità interna.
 - **1.971 esercizi generati** (minimo 12 per unità; 12–17 in tutte
   dei casi), distribuiti su 40 modelli didattici.
 - **7 giochi**: mercato, bosco, trenino, pesca, ponte, detective, famiglie.
@@ -47,7 +47,7 @@ token CSS e impostazioni dell'app.
 | `js/viaggio-dati.js` | dizionario, curricolo, frasi, moduli, generatore, validazione. Nessuna UI. |
 | `js/viaggio.js` | schermate, sessione, risposte, memoria, ordine, frasi, giochi, pannello docente. |
 | `js/viaggio-clips.js` | testi, lezioni, scene e lettore delle clip «spiega»/«riepiloga»/«lezione» (browser e Node). |
-| `scripts/clips/build.js` | registra le voci delle clip con VoiceStudio, sempre in italiano. |
+| `scripts/clips/build.js` | registra le voci delle clip con Piper «Serena», sempre in italiano. |
 | `scripts/clips/verify.js` | verifica copertura dei modelli, scene, mp3 e durate delle clip. |
 | `audio/clips/*.mp3` | una clip per id, più `manifest.json` con le durate misurate. |
 | `css/viaggio.css` | stili del modulo, responsive e touch. |
@@ -119,6 +119,11 @@ modalità «Leggi a pezzi» pronuncia una sillaba alla volta e illumina la tesse
 corrispondente: la sincronizzazione è quella del clip, non una stima. La frase
 intera ha un file dedicato in `audio/frasiViaggio/`.
 
+Le frasi di ogni unità sono ordinate per complessità interna (parola più lunga,
+struttura della sillaba, numero di sillabe e parole) attraverso i campi `ordine`
+(1–5), `maxSillabe`, `totSillabe` e `nParole`: l'ordine non compare mai come
+etichetta o annuncio nell'interfaccia.
+
 Per la modalità «Inventa» il sistema non valuta testo libero con un confronto
 di stringhe: confronta la sequenza con `soluzioniValide`, approvate nel dato.
 Se non ci sono almeno due soluzioni, la modalità non viene proposta.
@@ -152,35 +157,39 @@ Tutto resta nel browser (localStorage). Non ci sono account né servizi online.
 - Le altre usano una scheda SVG generata (`illustrations/parole/<id>.svg`):
   sfondo per categoria, cornice, ombra e pittogramma emoji. Le schede non
   contengono testo, così non suggeriscono la risposta.
-- L'audio è preregistrato con la voce neurale italiana «Emma» (macOS `say`) e
-  indicizzato in `audio/manifest.json`. Le unità rare e i gruppi complessi
-  vanno ascoltati e, se necessario, sostituiti dal docente: il pannello accetta
-  un audio personalizzato per ogni parola.
+- L'audio è preregistrato con la voce unica Piper «Serena»
+  (`it_IT-serena-high`, CC BY 4.0), in MP3 mono 96 kbps, e indicizzato in
+  `audio/manifest.json`. Le sillabe ambigue hanno varianti scelte da parola e
+  posizione (`js/fonemi.js`, `pronunciaSillaba`): SA→za in CASA, SO→zo in NASO,
+  SI→zi in SUSINA, ZIO→tsjo in NEGOZIO/SILENZIO/SPAZIO e dzjo in ZIO. Le unità
+  rare e i gruppi complessi vanno ascoltati e, se necessario, sostituiti dal
+  docente: il pannello accetta un audio personalizzato per ogni parola.
 - **Le singole lettere non passano dalla voce.** Una lettera isolata è un fonema:
-  i 30 suoni vivono in `audio/fonemi/` (registrazioni CC0 e CC BY-SA, vedi
-  `audio/fonemi/ATTRIBUIZIONI.md`) e la scelta del suono nel contesto della parola
-  sta in `js/fonemi.js`. Nel viaggio le unità sono sillabe, segmenti e grafemi
-  (`syl`): lì si ascolta la registrazione dell'unità, non i suoi fonemi.
+  i 30 suoni vivono in `audio/fonemi/` (generati con la stessa voce Piper «Serena»,
+  l'allineamento dei fonemi e una u brevissima e neutra dopo ogni consonante, letti
+  adagio, vedi `audio/fonemi/ATTRIBUZIONI.md`) e la scelta del
+  suono nel contesto della parola sta in `js/fonemi.js`. Nel viaggio le unità sono
+  sillabe, segmenti e grafemi (`syl`): lì si ascolta la registrazione dell'unità,
+  non i suoi fonemi.
 - Le immagini e gli audio personali sono data URL locali, con limiti di
   dimensione (320 KB immagine, 900 KB audio) per non saturare lo spazio.
 - **Le lezioni** si generano dai dati (`costruisciLezioni` in
-  `js/viaggio-clips.js`): la scena usa la sillaba di `u.testo` in maiuscolo, la
-  voce in minuscolo, così il motore non compita `MA` come «emme a». Se l'mp3
-  della lezione non c'è, il lettore usa la voce italiana di sistema
-  (`speechSynthesis`, `language:"Italian"`) con durata stimata dal testo: la
-  lezione si apre comunque. `npm run clips -- --filtro=lezioni` registra solo
-  le lezioni mancanti (una clip ogni ~30 s: la coda è lunga).
-- **Le clip del viaggio** hanno una voce propria in `audio/clips/`, registrata
-  con VoiceStudio (`npm run clips`) con la lingua impostata su `Italian` —
-  mai su «Auto», altrimenti il motore userebbe la lingua del profilo. Il
-  `manifest.json` contiene la durata reale misurata con ffprobe: le scene si
-  aprono su quel tempo, non su un timer fisso. Le clip sono cache-first come
-  gli altri audio e funzionano offline.
+  `js/viaggio-clips.js`): la scena usa la sillaba di `u.testo` in maiuscolo e la
+  formula presenta il suono della lettera, mai il suo nome («La m con la a fa
+  ma»). Tutte le 130 lezioni sono registrate con Piper «Serena». Se l'mp3 di una
+  lezione manca, il lettore mostra le didascalie con l'avviso «Audio non
+  disponibile per questa clip»: non usa la voce di sistema. `npm run clips --
+  --filtro=lezioni` registra le lezioni mancanti; `--force` le rigenera tutte.
+- **Le clip del viaggio** hanno una voce propria in `audio/clips/`, generata
+  con Piper «Serena» (`npm run clips`). Il `manifest.json` contiene la durata
+  reale misurata con ffprobe: le scene si aprono su quel tempo, non su un timer
+  fisso. Le clip sono cache-first come gli altri audio e funzionano offline.
 
 ## 8. Test
 
 ```bash
-npm run test:viaggio       # contenuti, generatore, trappole, immagini, audio
+npm run test:viaggio       # contenuti, generatore, trappole, immagini, audio, ordine frasi
+npm run test:voce          # voce unica, varianti di sillaba, lessico, ordine frasi
 npm run test:clips         # clip: modelli coperti, scene, mp3, durate, lingua italiana
 npm run test:viaggio:ui    # interfaccia Electron: mappa, unità, esercizi, frasi, docente
 npm run validate           # controlli storici dell'app
@@ -200,9 +209,9 @@ Il test dei contenuti verifica, tra l'altro:
 
 ## 9. Limiti dichiarati
 
-- **Audio TTS**: è una voce neurale, non una registrazione di un insegnante.
-  Le unità rare (`GNE`, `GNI`, `SCIA`, `SCIO`, `SCIU`, `ACQUA`, `CQU`) e le
-  parole con accento vanno riascoltate e validate dal docente. Ogni clip è
+- **Audio TTS**: è una voce neurale (Piper «Serena»), non una registrazione di un
+  insegnante. Le unità rare (`GNE`, `GNI`, `SCIA`, `SCIO`, `SCIU`, `ACQUA`, `CQU`) e
+  le parole con accento vanno riascoltate e validate dal docente. Ogni clip è
   sostituibile.
 - **Immagini emoji**: per molte parole la scheda è un pittogramma emoji, non un
   disegno vettoriale originale. È coerente, offline e riconoscibile, ma non ha
@@ -211,8 +220,9 @@ Il test dei contenuti verifica, tra l'altro:
 - **Livello 7**: i moduli non sono scomposti in una unità per ogni combinazione
   teorica; sarebbero stati necessari contenuti artificiali. Le attività sono
   lessicali e verificano i gruppi dentro parole reali.
-- **Frasi**: ogni sillaba ha almeno una frase; non tutte hanno più varianti per
-  la modalità «Inventa». Dove manca, la modalità è disattivata e spiegata.
+- **Frasi**: ogni unità-sillaba ha almeno tre frasi in ordine di complessità
+  interna; non tutte hanno più varianti per la modalità «Inventa». Dove manca,
+  la modalità è disattivata e spiegata.
 - **Sillabe rare**: `ZU` è un grafema (zucca, zuppa, zucchero hanno ZUC/ZUP);
   `VU`, `QUI`, `GNU` hanno pochissime parole aperte. Le attività sostitutive
   sono dichiarate nell'unità.

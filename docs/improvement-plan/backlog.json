@@ -1,0 +1,311 @@
+{
+  "schemaVersion": 1,
+  "priorityScale": "P1 = prima tornata; P2 = successiva; P3 = esplorativa",
+  "ratingScale": "Impatto e complessità da 1 (basso) a 5 (alto), stime preliminari",
+  "items": [
+    {
+      "id": "A11Y-01",
+      "category": "Accessibilità",
+      "title": "Consentire zoom e verificare reflow",
+      "priority": "P1",
+      "impact": 5,
+      "complexity": 2,
+      "evidence": "index.html:5 limita maximum-scale e user-scalable.",
+      "proposal": "Rimuovere i limiti allo zoom dopo verifica di compatibilità; collaudare ingrandimento e reflow a 320 CSS px/400% nelle schermate principali.",
+      "acceptance": [
+        "Zoom browser attivo in web/PWA e contenuto/funzioni non vengono persi nei test concordati.",
+        "Documentati viewport, browser, schermate e problemi residui."
+      ],
+      "dependencies": [],
+      "requiresUserSelection": true
+    },
+    {
+      "id": "PRIV-01",
+      "category": "Privacy e documentazione",
+      "title": "Riallineare l'informativa alla versione corrente",
+      "priority": "P1",
+      "impact": 4,
+      "complexity": 2,
+      "evidence": "PRIVACY.md riporta versione 2.2.6 mentre package.json riporta 2.12.0; alcuni conteggi differiscono dalla documentazione corrente.",
+      "proposal": "Verificare ciascuna affermazione sul comportamento effettivo, datare la revisione e aggiornare solo le informazioni confermate.",
+      "acceptance": [
+        "Versione, piattaforme, rete, dati locali, audio, esportazione e cancellazione sono controllati contro il comportamento corrente.",
+        "Le affermazioni incerte sono rimosse o esplicitamente qualificate."
+      ],
+      "dependencies": [],
+      "requiresUserSelection": true
+    },
+    {
+      "id": "A11Y-02",
+      "category": "Accessibilità",
+      "title": "Completare focus e tastiera per dialoghi e schermate",
+      "priority": "P1",
+      "impact": 4,
+      "complexity": 3,
+      "evidence": "Dialogo impostazioni e funzione showScreen presenti; revisione statica non ha confermato focus trap, Escape, ripristino e focus su nuova schermata.",
+      "proposal": "Definire comportamento atteso e testare apertura/chiusura dialogo e transizioni con sola tastiera e tecnologie assistive.",
+      "acceptance": [
+        "Focus entra e resta nel dialogo modale, Escape chiude dove previsto e il focus torna al trigger.",
+        "Dopo cambio schermata il focus ha una destinazione annunciabile e non resta in contenuto nascosto."
+      ],
+      "dependencies": [
+        "A11Y-01"
+      ],
+      "requiresUserSelection": true
+    },
+    {
+      "id": "SEC-01",
+      "category": "Sicurezza",
+      "title": "Verificare rendering dei contenuti personalizzati",
+      "priority": "P1",
+      "impact": 5,
+      "complexity": 3,
+      "evidence": "js/viaggio.js contiene interpolazioni in innerHTML in aree di contenuti docente; sfruttabilità non verificata.",
+      "proposal": "Mappare origine, persistenza e import dei dati; testare input ostili e sostituire rendering HTML non necessario con API DOM sicure.",
+      "acceptance": [
+        "Test con markup/script e caratteri speciali non eseguono codice e mostrano testo previsto.",
+        "Percorsi di salvataggio/import/export coperti da test di regressione."
+      ],
+      "dependencies": [],
+      "requiresUserSelection": true
+    },
+    {
+      "id": "CI-01",
+      "category": "Qualità e CI",
+      "title": "Rendere deterministica l'installazione in CI",
+      "priority": "P2",
+      "impact": 3,
+      "complexity": 1,
+      "evidence": "workflow build usa npm ci || npm install.",
+      "proposal": "Rimuovere il fallback silenzioso e rendere esplicito il fallimento di installazione; verificare workflow correlati.",
+      "acceptance": [
+        "CI usa installazione lockfile deterministica e fallisce con diagnostica chiara se non riuscita.",
+        "Workflow interessati validati senza alterare la baseline di release."
+      ],
+      "dependencies": [],
+      "requiresUserSelection": true
+    },
+    {
+      "id": "OFF-01",
+      "category": "Offline e distribuzione",
+      "title": "Collaudare il ciclo offline PWA",
+      "priority": "P2",
+      "impact": 3,
+      "complexity": 3,
+      "evidence": "sw.js implementa cache; README dichiara che il primo avvio offline richiede visita online.",
+      "proposal": "Provare installazione, primo avvio, riapertura offline, audio mai riprodotti, aggiornamento cache e storage limitato su dispositivi rappresentativi.",
+      "acceptance": [
+        "Matrice dispositivo/browser/rete e risultati riproducibili documentati.",
+        "Le risorse mancanti o non disponibili offline hanno messaggi e fallback comprensibili."
+      ],
+      "dependencies": [],
+      "requiresUserSelection": true
+    },
+    {
+      "id": "A11Y-03",
+      "category": "Accessibilità",
+      "title": "Eseguire verifica assistiva e contrasto",
+      "priority": "P2",
+      "impact": 4,
+      "complexity": 4,
+      "evidence": "Sono presenti affordance accessibili; contrasto, annunci dinamici e screen reader non sono stati verificati in questa sessione.",
+      "proposal": "Verificare flusso completo con tastiera, almeno uno screen reader desktop e mobile disponibili, temi e stati; registrare limiti.",
+      "acceptance": [
+        "Esiti per schermata, combinazione browser/AT e tema documentati.",
+        "Nessuna dichiarazione WCAG di conformità basata solo su audit automatico."
+      ],
+      "dependencies": [
+        "A11Y-01",
+        "A11Y-02"
+      ],
+      "requiresUserSelection": true
+    },
+    {
+      "id": "PED-01",
+      "category": "Didattica e contenuti",
+      "title": "Validare campione di parole, consegne e progressione",
+      "priority": "P2",
+      "impact": 4,
+      "complexity": 4,
+      "evidence": "Il corpus e la progressione sono documentati; l'audit non ha effettuato revisione specialistica indipendente.",
+      "proposal": "Con docenti/specialisti campionare copertura fonologica, familiarità lessicale, sillabazione, immagini, pronuncia, difficoltà e feedback.",
+      "acceptance": [
+        "Rubrica, campione e revisori definiti prima della verifica.",
+        "Problemi e decisioni didattiche tracciati senza presentare la revisione come prova clinica."
+      ],
+      "dependencies": [],
+      "requiresUserSelection": true
+    },
+    {
+      "id": "UX-01",
+      "category": "UX e ricerca utenti",
+      "title": "Testare orientamento e comprensione dei flussi",
+      "priority": "P2",
+      "impact": 3,
+      "complexity": 4,
+      "evidence": "Prova browser limitata ha confermato home, percorso e livello, ma non uso con utenti.",
+      "proposal": "Condurre sessioni brevi con docenti e bambini con tutele e consenso adeguati; osservare avvio, scelta, errore, suggerimento, uscita e ripresa.",
+      "acceptance": [
+        "Compiti, osservazioni e problemi di comprensione documentati.",
+        "Nessun dato identificativo non necessario raccolto."
+      ],
+      "dependencies": [],
+      "requiresUserSelection": true
+    },
+    {
+      "id": "PERF-01",
+      "category": "Prestazioni",
+      "title": "Misurare avvio, peso e cache su dispositivi reali",
+      "priority": "P3",
+      "impact": 2,
+      "complexity": 3,
+      "evidence": "Asset locali numerosi/pesanti sono stati osservati in inventario, ma non misurati come esperienza utente.",
+      "proposal": "Misurare avvio freddo, uso iniziale, installazione, cache e spazio occupato su rete e dispositivi rappresentativi.",
+      "acceptance": [
+        "Metriche, condizioni e dispositivi registrati prima di ottimizzare.",
+        "Soglie di regressione proposte solo sulla base dei dati."
+      ],
+      "dependencies": [
+        "OFF-01"
+      ],
+      "requiresUserSelection": true
+    },
+    {
+      "id": "DOC-01",
+      "category": "Documentazione",
+      "title": "Rendere espliciti limiti e supporto per docenti",
+      "priority": "P3",
+      "impact": 2,
+      "complexity": 2,
+      "evidence": "README e guida Viaggio sono ricchi; privacy non allineata e benchmark suggeriscono opportunità di orientamento docente.",
+      "proposal": "Dopo validazione delle informazioni, chiarire obiettivi, prerequisiti, dati locali, offline, accessibilità nota e limiti d'uso.",
+      "acceptance": [
+        "Documentazione coerente con release e comportamento effettivi.",
+        "Le indicazioni distinguono supporto educativo da valutazione o diagnosi."
+      ],
+      "dependencies": [
+        "PRIV-01",
+        "PED-01"
+      ],
+      "requiresUserSelection": true
+    },
+    {
+      "id": "TACHY-01",
+      "category": "Nuova funzione — Tachitoscopio",
+      "title": "Definire e prototipare un tachitoscopio didattico",
+      "priority": "P3",
+      "impact": 3,
+      "complexity": 4,
+      "evidence": "Proposta esplorativa dell'utente; non è una funzione verificata o presente nel prodotto.",
+      "proposal": "Concordare obiettivi didattici, fascia d'età e parametri sicuri; poi valutare un prototipo configurabile con stimoli brevi e prompt visivi non lampeggianti.",
+      "acceptance": [
+        "Prompt e durata sono controllabili, senza lampeggi o obbligo di risposta rapida.",
+        "È possibile fermare, ripetere, rallentare o disattivare stimoli visivi/audio.",
+        "Le modalità adattive restano sotto controllo dell'insegnante.",
+        "La funzione è valutata con esperti/docenti e test accessibilità prima di un rilascio."
+      ],
+      "dependencies": [
+        "PED-01",
+        "A11Y-03"
+      ],
+      "featureOptions": [
+        "TACHY-PROMPT: fissazione, punto/bersaglio, parola-guida, esempio, countdown statico",
+        "TACHY-STIMULI: lettere, sillabe, gruppi ortografici, parole, non-parole, frasi brevi, immagini, associazioni",
+        "TACHY-TASKS: esposizione/riconoscimento, identificazione, scelta multipla, richiamo libero, ordinamento o confronto",
+        "TACHY-LAYOUT: posizione dello stimolo, una/molte tessere, griglia, allineamento e dimensione configurabili",
+        "TACHY-TIMING: esposizione, pausa, intervallo, numero prove, avvio manuale, modalità senza tempo",
+        "TACHY-MASK: maschera/occlusione opzionale prima o dopo lo stimolo, disattivabile e senza flash",
+        "TACHY-HIGHLIGHT: evidenziazione statica con più segnali, mai solo colore",
+        "TACHY-AUDIO: voce/audio facoltativi, riascoltabili, volume/velocità regolabili e modalità solo visiva",
+        "TACHY-CHOICE: selezione, tastiera e touch; drag non obbligatorio",
+        "TACHY-ADAPT: difficoltà regolabile per complessità e durata, con controllo docente",
+        "TACHY-SETS: sessioni preimpostate e set di stimoli personalizzati dal docente",
+        "TACHY-DISTRACTORS: numero e somiglianza dei distrattori configurabili, con risposta corretta sempre spiegabile",
+        "TACHY-LEVELS: livelli per struttura sillabica, lunghezza, familiarità lessicale e complessità ortografica",
+        "TACHY-PAUSE: pausa, ripetizione, uscita immediata, nessuna penalità per lentezza",
+        "TACHY-FEEDBACK: feedback discreto configurabile, spiegazione risposta, punteggio facoltativo",
+        "TACHY-PROGRESS: riepilogo locale per sessione/abilità, cancellabile ed esportabile su scelta",
+        "TACHY-ACCESS: testo ridimensionabile, contrasto, movimento ridotto, tastiera/screen reader, modalità non temporizzata",
+        "TACHY-OFFLINE: funzionamento offline e contenuti locali",
+        "TACHY-SAFETY: prevenzione lampeggi, limiti configurabili, avvertenza, disattivazione effetti",
+        "TACHY-PREVIEW: anteprima di stimolo e impostazioni prima di iniziare"
+      ],
+      "requiresUserSelection": true
+    },
+    {
+      "id": "A11Y-04",
+      "category": "Accessibilità",
+      "title": "Aggiungere un landmark principale alla schermata",
+      "priority": "P2",
+      "impact": 3,
+      "complexity": 1,
+      "evidence": "Lighthouse sulla home segnala landmark-one-main; score accessibilità 0,91.",
+      "proposal": "Rivedere la struttura landmark delle schermate e fornire un main coerente, senza regioni principali mancanti o duplicate.",
+      "acceptance": [
+        "Una sola regione main attiva e significativa nella schermata corrente.",
+        "Screen reader consente di raggiungere il contenuto principale tramite landmark.",
+        "Lighthouse non segnala landmark-one-main sulla home."
+      ],
+      "dependencies": [
+        "A11Y-03"
+      ],
+      "requiresUserSelection": true
+    },
+    {
+      "id": "A11Y-05",
+      "category": "Accessibilità",
+      "title": "Ripristinare il focus dopo la chiusura del dialogo",
+      "priority": "P1",
+      "impact": 4,
+      "complexity": 2,
+      "evidence": "Prova browser: Escape chiude impostazioni ma il focus resta sul pulsante Chiudi non visibile.",
+      "proposal": "Memorizzare il trigger all'apertura; al termine della chiusura ripristinare il focus e verificare tab order/focus containment.",
+      "acceptance": [
+        "Dopo chiusura con Escape, pulsante o click esterno (se previsto), il focus torna al trigger valido.",
+        "Mentre il dialogo è modale, la navigazione da tastiera non raggiunge contenuti sottostanti.",
+        "Comportamento verificato da tastiera e con screen reader."
+      ],
+      "dependencies": [
+        "A11Y-02"
+      ],
+      "requiresUserSelection": true
+    },
+    {
+      "id": "SMOKE-02",
+      "category": "Qualità e test",
+      "title": "Risolvare il fallimento riproducibile dello slider nello smoke test",
+      "priority": "P1",
+      "impact": 4,
+      "complexity": 2,
+      "evidence": "test:smoke fallisce ripetutamente: dimensione slot 46 px prima e 53 px dopo il ripristino; tolleranza corrente +2 px.",
+      "proposal": "Determinare il valore atteso rispetto a layout e viewport, correggere il comportamento se regressione o la misura se aspettativa obsoleta; mantenere il test non flaky.",
+      "acceptance": [
+        "Causa documentata con valori misurati prima/dopo e viewport.",
+        "Il controllo torna verde ripetutamente senza indebolire la verifica funzionale.",
+        "Messaggio IPC updater:prefs senza handler viene investigato e gestito o motivato separatamente."
+      ],
+      "dependencies": [],
+      "requiresUserSelection": true
+    },
+    {
+      "id": "SEC-02",
+      "category": "Sicurezza e dipendenze",
+      "title": "Triagiare advisory npm e preparare un piano di aggiornamento",
+      "priority": "P1",
+      "impact": 5,
+      "complexity": 4,
+      "evidence": "npm audit: 20 advisory (2 critical, 14 high, 4 moderate); installati Electron 32.3.3, electron-builder 25.1.8, sharp 0.33.5. npm suggerisce aggiornamenti major.",
+      "proposal": "Mappare advisory, pacchetti transitivi, uso nel packaging e versioni corrette; pianificare aggiornamenti separati con build/test per piattaforma. Non applicare npm audit fix indiscriminatamente.",
+      "acceptance": [
+        "Report advisory con package path, severità, exploitability/contesto e fix version verificato.",
+        "Runtime Electron incluso nelle app trattato separatamente dalle sole dipendenze production rilevate da npm.",
+        "Piano compatibilità e matrice test/release approvati prima di aggiornare versioni.",
+        "Nuovo npm audit e verifica artefatti riportati dopo una futura implementazione autorizzata."
+      ],
+      "dependencies": [
+        "CI-01"
+      ],
+      "requiresUserSelection": true
+    }
+  ]
+}

@@ -22,9 +22,16 @@
  * logica sta in js/fonemi.js (motore grafema→fonema + gestore audio). Questo
  * file riguarda solo sillabe, parole e frasi lette dalla voce.
  */
-const OVERRIDES = {
-  /* --- forme che la voce compita come sigla ---
-     (verificate con audit: durata > soglia E audio == lettere separate) */
+const OVERRIDES = {};
+
+/* Parole che la voce legge dalla grafia con la consonante sbagliata o in
+   modo poco chiaro: si chiede direttamente la forma IPA, così il suono è
+   quello del lessico. «zuppa» e «zucchero» hanno la Z sorda /ts/ (espeak-ng
+   dalla grafia dà /dz/); «gli» da solo si chiede /ʎi/ con la i piena. */
+const IPA_PAROLE = {
+  "zuppa": "tsˈuppa",
+  "zucchero": "tsˈukkero",
+  "gli": "ʎˈi"
 };
 
 /* sillabe accentate: servono a evitare che la voce chiuda la vocale */
@@ -35,4 +42,4 @@ const ACCENTS = {
   "pà": "pà"
 };
 
-module.exports = { OVERRIDES, ACCENTS };
+module.exports = { OVERRIDES, ACCENTS, IPA_PAROLE };

@@ -9,8 +9,8 @@
  *
  * Copre i quattordici controlli richiesti:
  *   1. presenza di tutti i 30 fonemi;
- *   2. assenza di file danneggiati (decodifica, picco, durata, vocale
- *      portatrice dentro il fonema);
+ *   2. assenza di file danneggiati (decodifica, picco, durata, breve u
+ *      neutra nelle consonanti);
  *   3. associazione lettera→fonema;
  *   4. C e G (dure, dolci, CH/GH, I muta);
  *   5. S e Z (sorda/sonora, fricativa/affricata);
@@ -33,6 +33,7 @@ const { execFileSync } = require("child_process");
 
 const ROOT = path.join(__dirname, "..", "..");
 const Fonemi = require(path.join(ROOT, "js", "fonemi.js"));
+const Viaggio = require(path.join(ROOT, "js", "viaggio-dati.js"));
 
 const errori = [];
 const misure = [];
@@ -98,11 +99,10 @@ function pcm(file) {
 }
 
 /** Durata, picco e quota di suono sonoro (periodico).
-    Una vocale è periodica, il rumore di una fricativa no: la quota di frame
-    periodici distingue una vocale da una /s/, ed è il modo onesto di
-    chiedersi «c'è una vocale portatrice dentro il fonema?» senza dipendere
-    da una banda di formanti, che per /i/ e /u/ sposta l'energia fuori banda
-    e darebbe risposte sbagliate. */
+    Con la breve u neutra anche le consonanti contengono una piccola
+    vocale, quindi la quota di suono sonoro resta solo un'informazione: il
+    test verifica la FORMA del clip (durata della classe, livello, niente
+    clipping). La presenza della u è controllata in costruzione. */
 function misura(file) {
   const s = pcm(file);
   if (!s.length) return null;
@@ -135,8 +135,8 @@ function misura(file) {
 
 /* vocali: devono essere quasi tutte sonore, altrimenti il clip è tagliato */
 const SOSTENUTE = ["a", "e", "e_aperta", "i", "o", "o_aperta", "u"];
-/* occlusive: uno scoppio, corto. Se durassero come una sillaba vorrebbe dire
-   che il clip è stato allungato o che contiene la vocale portatrice. */
+/* occlusive: scoppio + u brevissima. Restano più brevi delle continue;
+   il limite tiene lo scoppio e la u, non una lettura piena. */
 const OCCLUSIVE = ["p", "b", "t", "d", "k", "g"];
 
 function testAudio() {
@@ -154,18 +154,12 @@ function testAudio() {
       ok(m.durata >= 0.07 && m.durata <= 1.0, `${rel}: durata ${m.durata.toFixed(2)}s fuori scala`);
       ok(m.picco <= -0.5, `${rel}: picco ${m.picco.toFixed(1)} dB, il clip tocca il fondo scala`);
       ok(m.picco >= -12, `${rel}: picco ${m.picco.toFixed(1)} dB, troppo debole per essere udito`);
-      /* La quota di suono sonoro resta informativa: la barra di sonorità di
-         /b/ /d/ /g/ rende una soglia automatica inaffidabile, e bocciare /p/
-         perché risuona non direbbe nulla di vero. Il test verifica invece la
-         FORMA del clip (durata della classe, livello, niente clipping); la
-         rimozione della vocale portatrice è stata controllata a spettro in
-         fase di costruzione ed è documentata in ATTRIBUZIONI.md. */
       if (SOSTENUTE.includes(id)) {
-        ok(m.durata >= 0.12, `${rel}: vocale di ${m.durata.toFixed(2)}s, troppo breve per essere udibile`);
+        ok(m.durata >= 0.2, `${rel}: vocale di ${m.durata.toFixed(2)}s, troppo breve per essere udibile`);
       } else if (OCCLUSIVE.includes(id)) {
-        ok(m.durata <= 0.35, `${rel}: ${m.durata.toFixed(2)}s per un'occlusiva: allungata o con la vocale`);
+        ok(m.durata <= 0.60, `${rel}: ${m.durata.toFixed(2)}s per un'occlusiva con la breve u`);
       } else {
-        ok(m.durata <= 0.60, `${rel}: ${m.durata.toFixed(2)}s, più lungo di un fonema isolato`);
+        ok(m.durata <= 0.72, `${rel}: ${m.durata.toFixed(2)}s, più lungo di un fonema con appoggio`);
       }
     } catch (e) {
       if (/ENOENT/.test(e.message)) { senzaFfmpeg = true; continue; }
@@ -212,7 +206,9 @@ function testMappatura() {
   eq(Fonemi.fonemaPerLettera("s", "naso", 2).fonema, "z_sonora_fricativa", "S di NASO è sonora");
   eq(Fonemi.fonemaPerLettera("z", "zero", 0).fonema, "z_sonora_affricata", "Z di ZERO è sonora");
   eq(Fonemi.fonemaPerLettera("z", "zaino", 0).fonema, "z_sonora_affricata", "Z di ZAINO è sonora");
-  eq(Fonemi.fonemaPerLettera("z", "zio", 0).fonema, "z_sorda_affricata", "Z di ZIO è sorda");
+  eq(Fonemi.fonemaPerLettera("z", "zio", 0).fonema, "z_sonora_affricata", "Z di ZIO (il parente) è sonora /dz/");
+  eq(Fonemi.fonemaPerLettera("z", "negozio", 4).fonema, "z_sorda_affricata", "Z di NEGOZIO è sorda /ts/");
+  eq(Fonemi.fonemaPerLettera("z", "spazio", 3).fonema, "z_sorda_affricata", "Z di SPAZIO è sorda /ts/");
   eq(Fonemi.fonemaPerLettera("z", "pizza", 2).fonema, "z_sorda_affricata", "Z di PIZZA è sorda");
   /* la /z/ fricativa non va confusa con la /dz/ affricata */
   eq(Fonemi.fonemaPerLettera("z", "zona", 0).fonema, "z_sonora_affricata", "Z di ZONA è /dz/");
@@ -229,9 +225,9 @@ function testMappatura() {
   eq(Fonemi.fonemaPerLettera("o", "zero", 3).fonema, "o", "O di ZERO è chiusa");
   {
     /* parola fuori lessico: il ripiego deve DICHIARARSI ambiguo, non fingere */
-    const o = Fonemi.fonemaPerLettera("o", "tavolo", 3);
-    eq(o.fonema, "o", "O di TAVOLO (ripiego)");
-    ok(o.ambiguo === true, "O di TAVOLO: il ripiego non è marcato ambiguo");
+    const o = Fonemi.fonemaPerLettera("o", "tavolino", 3);
+    eq(o.fonema, "o", "O di TAVOLINO (ripiego)");
+    ok(o.ambiguo === true, "O di TAVOLINO: il ripiego non è marcato ambiguo");
     const s = Fonemi.fonemaPerLettera("s", "sorriso", 0);
     ok(s.ambiguo === true, "S di SORRISO (senza lessico): il ripiego non è marcato ambiguo");
     const e = Fonemi.fonemaPerLettera("e", "cammello", 4);
@@ -293,6 +289,41 @@ function testLessico() {
       }
     }
   }
+  /* 8b. tutte le parole dell'app hanno il loro fonema nel lessico:
+     nessuna E/O/S/Z deve restare «ambigua» (LET-08). */
+  const norm = x => x.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "");
+  const paroleApp = new Set();
+  Viaggio.PAROLE.forEach(w => paroleApp.add(w.testo));
+  Viaggio.FRASI.forEach(f => f.parole.forEach(p => paroleApp.add(p.testo)));
+  let ambigue = 0;
+  for (const w of [...paroleApp].filter(x => /^[A-ZÀ-Ù]+$/.test(x))) {
+    const low = w.toLowerCase();
+    const mappa = Fonemi.LESSICO[norm(w).replace(/[^a-z]/g, "")] || {};
+    for (let i = 0; i < low.length; i++) {
+      const c = low[i];
+      if ("eo".includes(c) && mappa[i] === undefined) { ambigue++; errori.push(`${w}: ${c.toUpperCase()} alla posizione ${i} senza voce nel lessico`); }
+      if ("sz".includes(c) && Fonemi.fonemaPerLettera(c, low, i).ambiguo) { ambigue++; errori.push(`${w}: ${c.toUpperCase()} alla posizione ${i} resta ambigua`); }
+    }
+  }
+  ok(ambigue === 0, `parole dell'app con E/O/S/Z ambigue: ${ambigue}`);
+
+  /* 8c. pronunciaSillaba sceglie la variante giusta dal contesto (VOC-02) */
+  eq(Fonemi.pronunciaSillaba("ZIO", "ZIO", 0), "dzjo", "ZIO da solo: /dzjo/");
+  eq(Fonemi.pronunciaSillaba("ZIO", "NEGOZIO", 2), "tsjo", "ZIO in NEGOZIO: /tsjo/");
+  eq(Fonemi.pronunciaSillaba("ZIO", "SILENZIO", 2), "tsjo", "ZIO in SILENZIO: /tsjo/");
+  eq(Fonemi.pronunciaSillaba("ZIO", "SPAZIO", 2), "tsjo", "ZIO in SPAZIO: /tsjo/");
+  eq(Fonemi.pronunciaSillaba("SA", "SALE", 0), "sa", "SA in SALE: /sa/");
+  eq(Fonemi.pronunciaSillaba("SA", "CASA", 2), "za", "SA in CASA: /za/");
+  eq(Fonemi.pronunciaSillaba("SA", "ROSA", 2), "za", "SA in ROSA: /za/");
+  eq(Fonemi.pronunciaSillaba("SO", "SOLE", 0), "so", "SO in SOLE: /so/");
+  eq(Fonemi.pronunciaSillaba("SO", "NASO", 2), "zo", "SO in NASO: /zo/");
+  eq(Fonemi.pronunciaSillaba("SO", "GRASSO", 2), "so", "SO in GRASSO (doppia S): /so/");
+  eq(Fonemi.pronunciaSillaba("SO", "FLUSSO", 2), "so", "SO in FLUSSO (doppia S): /so/");
+  eq(Fonemi.pronunciaSillaba("SI", "SIRENA", 0), "si", "SI in SIRENA: /si/");
+  eq(Fonemi.pronunciaSillaba("SI", "SUSINA", 2), "zi", "SI in SUSINA: /zi/");
+  eq(Fonemi.pronunciaSillaba("SI", "CRISI", 2), "zi", "SI in CRISI: /zi/");
+  eq(Fonemi.pronunciaSillaba("SA"), "ambiguo", "SA senza parola resta ambigua");
+  eq(Fonemi.pronunciaSillaba("MA", "MARE", 0), "ma", "MA in MARE: base /ma/");
 }
 
 /* ------------------------------------------------------------------
@@ -388,7 +419,8 @@ function testAudioEsistente() {
 
   /* 12. parole e frasi */
   eq(Object.keys(g.frasi || {}).length, 40, "numero di frasi storiche");
-  eq(Object.keys(g.frasiViaggio || {}).length, 109, "numero di frasi del viaggio");
+  eq(Object.keys(g.frasiViaggio || {}).length, Viaggio.FRASI.length, "numero di frasi del viaggio");
+  ok(Viaggio.FRASI.length >= 300, `frasi del viaggio insufficienti per DID-01: ${Viaggio.FRASI.length}`);
   ok(Object.keys(g.parole || {}).length >= 600, "numero di parole registrate");
   for (const gruppo of ["frasi", "frasiViaggio"]) {
     for (const [k, info] of Object.entries(g[gruppo] || {})) {

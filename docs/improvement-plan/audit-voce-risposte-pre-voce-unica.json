@@ -1,0 +1,308 @@
+{
+  "savedAt": "2026-12-19T08:05:03.775Z",
+  "results": {
+    "VOC-01": {
+      "esito": "S",
+      "note": ""
+    },
+    "VOC-02": {
+      "esito": "S",
+      "note": ""
+    },
+    "VOC-03": {
+      "esito": "S",
+      "note": ""
+    },
+    "VOC-04": {
+      "esito": "S",
+      "note": ""
+    },
+    "LET-02": {
+      "esito": "",
+      "note": ""
+    },
+    "LET-03": {
+      "esito": "",
+      "note": ""
+    },
+    "LET-04": {
+      "esito": "",
+      "note": ""
+    },
+    "LET-05": {
+      "esito": "",
+      "note": ""
+    },
+    "LET-06": {
+      "esito": "",
+      "note": ""
+    },
+    "LET-07": {
+      "esito": "",
+      "note": ""
+    },
+    "LET-08": {
+      "esito": "",
+      "note": ""
+    },
+    "SIL-02": {
+      "esito": "",
+      "note": ""
+    },
+    "SIL-03": {
+      "esito": "",
+      "note": ""
+    },
+    "SIL-04": {
+      "esito": "",
+      "note": ""
+    },
+    "SIL-05": {
+      "esito": "",
+      "note": ""
+    },
+    "SIL-06": {
+      "esito": "",
+      "note": ""
+    },
+    "SIL-07": {
+      "esito": "",
+      "note": ""
+    },
+    "FRA-01": {
+      "esito": "",
+      "note": ""
+    },
+    "FRA-02": {
+      "esito": "",
+      "note": ""
+    },
+    "FRA-03": {
+      "esito": "",
+      "note": ""
+    },
+    "FRA-04": {
+      "esito": "",
+      "note": ""
+    },
+    "FRA-05": {
+      "esito": "",
+      "note": ""
+    },
+    "FRA-06": {
+      "esito": "",
+      "note": ""
+    },
+    "FRA-07": {
+      "esito": "",
+      "note": ""
+    },
+    "QUA-01": {
+      "esito": "",
+      "note": ""
+    },
+    "QUA-02": {
+      "esito": "",
+      "note": ""
+    },
+    "QUA-03": {
+      "esito": "",
+      "note": ""
+    },
+    "QUA-04": {
+      "esito": "",
+      "note": ""
+    },
+    "QUA-05": {
+      "esito": "",
+      "note": ""
+    },
+    "QUA-06": {
+      "esito": "",
+      "note": ""
+    },
+    "TEC-01": {
+      "esito": "",
+      "note": ""
+    },
+    "TEC-02": {
+      "esito": "",
+      "note": ""
+    },
+    "TEC-03": {
+      "esito": "",
+      "note": ""
+    },
+    "TEC-04": {
+      "esito": "",
+      "note": ""
+    },
+    "LET-01-01": {
+      "esito": "",
+      "note": ""
+    },
+    "LET-01-02": {
+      "esito": "",
+      "note": ""
+    },
+    "LET-01-03": {
+      "esito": "",
+      "note": ""
+    },
+    "LET-01-04": {
+      "esito": "",
+      "note": ""
+    },
+    "LET-01-05": {
+      "esito": "",
+      "note": ""
+    },
+    "LET-01-06": {
+      "esito": "",
+      "note": ""
+    },
+    "LET-01-07": {
+      "esito": "",
+      "note": ""
+    },
+    "LET-01-08": {
+      "esito": "",
+      "note": ""
+    },
+    "LET-01-09": {
+      "esito": "",
+      "note": ""
+    },
+    "LET-01-10": {
+      "esito": "",
+      "note": ""
+    },
+    "LET-01-11": {
+      "esito": "",
+      "note": ""
+    },
+    "LET-01-12": {
+      "esito": "",
+      "note": ""
+    },
+    "LET-01-13": {
+      "esito": "",
+      "note": ""
+    },
+    "LET-01-14": {
+      "esito": "",
+      "note": ""
+    },
+    "LET-01-15": {
+      "esito": "",
+      "note": ""
+    },
+    "LET-01-16": {
+      "esito": "",
+      "note": ""
+    },
+    "LET-01-17": {
+      "esito": "",
+      "note": ""
+    },
+    "LET-01-18": {
+      "esito": "",
+      "note": ""
+    },
+    "LET-01-19": {
+      "esito": "",
+      "note": ""
+    },
+    "LET-01-20": {
+      "esito": "",
+      "note": ""
+    },
+    "LET-01-21": {
+      "esito": "",
+      "note": ""
+    },
+    "LET-01-22": {
+      "esito": "",
+      "note": ""
+    },
+    "LET-01-23": {
+      "esito": "",
+      "note": ""
+    },
+    "LET-01-24": {
+      "esito": "",
+      "note": ""
+    },
+    "LET-01-25": {
+      "esito": "",
+      "note": ""
+    },
+    "LET-01-26": {
+      "esito": "",
+      "note": ""
+    },
+    "LET-01-27": {
+      "esito": "",
+      "note": ""
+    },
+    "LET-01-28": {
+      "esito": "",
+      "note": ""
+    },
+    "LET-01-29": {
+      "esito": "",
+      "note": ""
+    },
+    "SIL-01a": {
+      "esito": "",
+      "note": ""
+    },
+    "SIL-01b": {
+      "esito": "",
+      "note": ""
+    },
+    "SIL-01c": {
+      "esito": "",
+      "note": ""
+    },
+    "SIL-01d": {
+      "esito": "",
+      "note": ""
+    },
+    "SIL-01e": {
+      "esito": "",
+      "note": ""
+    },
+    "SIL-01f": {
+      "esito": "",
+      "note": ""
+    },
+    "SIL-01g": {
+      "esito": "",
+      "note": ""
+    },
+    "SIL-01h": {
+      "esito": "",
+      "note": ""
+    },
+    "SIL-01i": {
+      "esito": "",
+      "note": ""
+    },
+    "SIL-01j": {
+      "esito": "",
+      "note": ""
+    },
+    "SIL-01k": {
+      "esito": "",
+      "note": ""
+    },
+    "SIL-01l": {
+      "esito": "",
+      "note": ""
+    }
+  },
+  "final": {
+    "noteFinali": ""
+  }
+}

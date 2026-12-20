@@ -11,6 +11,19 @@ function allSyllables() {
   LEVELS.forEach(l => l.syllables.forEach(s => set.add(s)));
   return Array.from(set);
 }
+/* Trova una parola (con la sillaba in posizione) per il contesto fonetico */
+function contestoSillaba(sillaba) {
+  const t = String(sillaba).toUpperCase();
+  for (const l of LEVELS) {
+    if (!l.words) continue;
+    for (const w of l.words) {
+      const syls = l.syllables.slice(w.start, w.end);
+      const i = syls.findIndex(s => String(s).toUpperCase() === t);
+      if (i >= 0) return { parola: w.parola, posizione: i };
+    }
+  }
+  return {};
+}
 function pick(arr, n, exclude) {
   const pool = arr.filter(x => !exclude || x !== exclude);
   return shuffleArr(pool).slice(0, n);
@@ -63,9 +76,11 @@ function buildQuiz() {
     const type = ["listen", "first", "count", "missing"][i % 4];
     if (type === "listen") {
       const answer = syls[Math.floor(Math.random() * syls.length)];
+      const ctx = contestoSillaba(answer);
       quiz.items.push({
         type, prompt: "Ascolta e scegli la sillaba giusta.",
-        speak: answer, answer, options: shuffleArr([answer].concat(pick(syls, 3, answer)))
+        speak: answer, answer, parola: ctx.parola, posizione: ctx.posizione,
+        options: shuffleArr([answer].concat(pick(syls, 3, answer)))
       });
     } else if (type === "first") {
       const seq = words[Math.floor(Math.random() * words.length)];
@@ -74,7 +89,8 @@ function buildQuiz() {
       quiz.items.push({
         // la parola non si scrive: scritta, la prima sillaba si legge
         type, prompt: "Con quale sillaba inizia la parola che ascolti?",
-        speak: word, answer, options: shuffleArr([answer].concat(pick(syls, 3, answer)))
+        speak: word, answer, parola: word, posizione: 0,
+        options: shuffleArr([answer].concat(pick(syls, 3, answer)))
       });
     } else if (type === "count") {
       const seq = words[Math.floor(Math.random() * words.length)];
@@ -93,7 +109,8 @@ function buildQuiz() {
       const word = seq.map((s, k) => k === pos ? "···" : s).join("");
       quiz.items.push({
         type, prompt: `Quale sillaba manca nella parola «${word}»?`,
-        speak: seq.join(""), answer, options: shuffleArr([answer].concat(pick(syls, 3, answer)))
+        speak: seq.join(""), answer, parola: seq.join(""), posizione: pos,
+        options: shuffleArr([answer].concat(pick(syls, 3, answer)))
       });
     }
   }
@@ -127,7 +144,7 @@ function renderQuestion() {
   radio.type = "button";
   radio.textContent = "🔊";
   radio.setAttribute("aria-label", "Ascolta di nuovo");
-  radio.onclick = () => speak(item.speak, { group: ["parole", "syl"], rate: Math.max(0.65, settings.rate - 0.1) });
+  radio.onclick = () => speak(item.speak, { group: ["parole", "syl"], parola: item.parola, posizione: item.posizione, rate: Math.max(0.65, settings.rate - 0.1) });
   audioWrap.appendChild(radio);
 
   const box = $("#quizOptions");
@@ -139,7 +156,7 @@ function renderQuestion() {
     box.appendChild(b);
   });
 
-  if (settings.autoRead) setTimeout(() => speak(item.speak, { group: ["parole", "syl"], rate: Math.max(0.65, settings.rate - 0.1) }), 320);
+  if (settings.autoRead) setTimeout(() => speak(item.speak, { group: ["parole", "syl"], parola: item.parola, posizione: item.posizione, rate: Math.max(0.65, settings.rate - 0.1) }), 320);
   announce(item.prompt);
 }
 
@@ -165,7 +182,8 @@ function answerQuiz(btn, opt, item) {
     if (item.type === "sound") {
       speakSequence([{ text: "Quasi! Era", group: "ui" }, { text: item.word, group: "parole" }], { rate: 1 });
     } else {
-      speakSequence([{ text: "Quasi! Era", group: "ui" }, { text: item.answer, group: "syl" }], { rate: 1 });
+      speakSequence([{ text: "Quasi! Era", group: "ui" },
+        { text: item.answer, group: "syl", parola: item.parola, posizione: item.posizione }], { rate: 1 });
     }
     announce(`Sbagliato. La risposta giusta era ${item.answer}.`);
   }
@@ -198,5 +216,5 @@ function finishQuiz() {
   $("#resultsNext").textContent = "🔁 Nuovo allenamento";
   showScreen("results");
   if (stars >= 2) { fx("win"); confetti(stars); }
-  if (settings.autoRead) setTimeout(() => speak(`Hai totalizzato ${quiz.score} risposte giuste su ${quiz.items.length}`), 300);
+  if (settings.autoRead) setTimeout(() => speak(stars >= 2 ? "Bravo!" : "Riprova", { group: "ui", rate: 1 }), 300);
 }

@@ -1,0 +1,674 @@
+<!doctype html>
+<html lang="it">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Checklist di audit — voce, sillabe e lettere</title>
+  <style>
+    :root { color-scheme: light; font: 16px/1.5 system-ui, sans-serif; color: #17243a; background: #f3f6fb; }
+    * { box-sizing: border-box; }
+    body { margin: 0; }
+    .skip { position: absolute; left: -999px; top: 0; background: #fff; padding: .5rem .75rem; z-index: 20; }
+    .skip:focus { left: .5rem; top: .5rem; }
+    main { max-width: 1040px; margin: 0 auto; padding: 1rem 1.25rem 3rem; }
+    h1 { line-height: 1.2; margin: .25rem 0 .5rem; font-size: 1.7rem; }
+    h2 { line-height: 1.25; margin: 0 0 .75rem; font-size: 1.3rem; }
+    h3 { margin: 1rem 0 .35rem; font-size: 1.05rem; }
+    p { margin: .4rem 0; }
+    .eyebrow { margin: 0; color: #42526b; font-size: .85rem; font-weight: 700; letter-spacing: .04em; text-transform: uppercase; }
+    .lead { color: #33445f; }
+    code { background: #eef2f8; border: 1px solid #d9e2ef; border-radius: 4px; padding: 0 .25rem; font-size: .92em; }
+    .savebar {
+      position: sticky; top: 0; z-index: 10;
+      display: flex; flex-wrap: wrap; gap: .35rem 1rem; align-items: center; justify-content: space-between;
+      margin: .75rem 0 1rem; padding: .5rem .8rem;
+      background: #e8f0fb; border: 1px solid #c5d6ee; border-radius: 10px;
+      font-size: .92rem;
+    }
+    #status { font-weight: 650; }
+    #progress { color: #33445f; font-variant-numeric: tabular-nums; }
+    .toolbar { display: flex; flex-wrap: wrap; gap: .4rem; margin: .6rem 0 1rem; }
+    button { font: inherit; cursor: pointer; }
+    .toolbar button {
+      min-height: 44px; padding: .55rem .9rem; border: 2px solid #2459a6; border-radius: 8px;
+      color: #173d73; background: #fff; font-weight: 650;
+    }
+    .toolbar button.danger { border-color: #8c2f2f; color: #7a2424; }
+    button:focus-visible, input:focus-visible, textarea:focus-visible, a:focus-visible, summary:focus-visible {
+      outline: 3px solid #e08b00; outline-offset: 2px;
+    }
+    section.card {
+      background: #fff; border: 1px solid #d5deeb; border-radius: 12px;
+      padding: 1rem 1.1rem; margin: 1rem 0;
+    }
+    label.field { display: grid; gap: .25rem; font-size: .92rem; color: #33445f; font-weight: 600; }
+    input[type="text"], textarea {
+      width: 100%; font: inherit; color: #17243a; background: #fff;
+      border: 1px solid #9db0ca; border-radius: 6px; padding: .45rem .55rem;
+    }
+    textarea { resize: vertical; min-height: 2.6rem; }
+    .item { border: 1px solid #dde5f0; border-radius: 10px; padding: .75rem .85rem; margin: .65rem 0; background: #fbfdff; }
+    .item.is-blocking { border-left: 5px solid #8c2f2f; }
+    .item-head { display: flex; flex-wrap: wrap; gap: .4rem; align-items: center; margin-bottom: .25rem; }
+    .item-id { font-weight: 750; letter-spacing: .01em; }
+    .badge {
+      display: inline-block; padding: .05rem .45rem; border-radius: 999px;
+      background: #8c2f2f; color: #fff; font-size: .74rem; font-weight: 750; letter-spacing: .03em;
+    }
+    .item-text { margin: .2rem 0 .55rem; }
+    .item-controls { display: grid; gap: .5rem; }
+    fieldset.esiti { border: 0; padding: 0; margin: 0; display: flex; flex-wrap: wrap; gap: .35rem .6rem; align-items: center; }
+    fieldset.esiti legend { float: left; padding: 0; margin-right: .2rem; font-size: .85rem; font-weight: 700; color: #42526b; }
+    .opt {
+      display: inline-flex; align-items: center; gap: .3rem; padding: .2rem .55rem;
+      border: 1px solid #b9c8dc; border-radius: 999px; background: #fff; font-weight: 650; cursor: pointer;
+    }
+    .opt input { width: 1.05rem; height: 1.05rem; margin: 0; accent-color: #2459a6; }
+    .opt:has(input:checked) { border-color: #2459a6; background: #e6effb; }
+    .note-label { display: grid; gap: .2rem; font-size: .85rem; color: #42526b; font-weight: 600; }
+    .ascolto { display: flex; flex-wrap: wrap; gap: .35rem .45rem; align-items: center; }
+    .play {
+      display: inline-flex; align-items: center; gap: .4rem; text-align: left;
+      min-height: 36px; padding: .3rem .6rem;
+      border: 1px solid #2459a6; border-radius: 8px; background: #fff; color: #173d73;
+      font-size: .86rem; font-weight: 650; line-height: 1.25;
+    }
+    .play .ico { font-size: .8rem; width: .9rem; text-align: center; flex: none; }
+    .play:hover { background: #eef4fd; }
+    .play.playing { background: #2459a6; color: #fff; border-color: #2459a6; }
+    .play.missing { border-color: #b4552f; color: #8c3a1c; background: #fff4ec; }
+    .play:disabled { opacity: .5; cursor: default; }
+    .mini-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .65rem; margin: .5rem 0 .9rem; }
+    @media (max-width: 760px) { .mini-grid { grid-template-columns: 1fr; } main { padding: .75rem; } }
+    .mini { border: 1px solid #dde5f0; border-radius: 10px; padding: .65rem .7rem; background: #fbfdff; display: grid; gap: .45rem; align-content: start; }
+    .mini-head { display: flex; flex-wrap: wrap; gap: .3rem .45rem; align-items: baseline; }
+    .mini-id { font-size: .78rem; font-weight: 750; color: #42526b; letter-spacing: .02em; }
+    .mini-letter { font-size: 1.1rem; font-weight: 750; }
+    .mini-word { font-weight: 650; }
+    .atteso { background: #eef3fa; border: 1px solid #d5deeb; border-radius: 6px; padding: .05rem .4rem; font-size: .86rem; font-weight: 650; }
+    .dove { font-size: .88rem; color: #33445f; }
+    .dove strong { color: #17243a; }
+    .blocking-lead { border-left: 5px solid #8c2f2f; padding: .5rem .7rem; background: #fdf6f6; border-radius: 6px; margin: .5rem 0; }
+    .extra-wrap { margin: .5rem 0 .25rem; }
+    details.sill-grid-wrap { border: 1px solid #d5deeb; border-radius: 8px; padding: .45rem .65rem; margin: .5rem 0; background: #fafcff; }
+    details.sill-grid-wrap summary { cursor: pointer; font-weight: 650; min-height: 32px; display: list-item; }
+    .sill-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(128px, 1fr)); gap: .35rem; margin-top: .55rem; }
+    .sill-grid .play { width: 100%; justify-content: flex-start; }
+    .frasi-list { list-style: none; margin: .35rem 0; padding: 0; display: grid; gap: .35rem; }
+    .frasi-list .play { width: 100%; }
+    .summary { display: grid; grid-template-columns: 1fr auto; gap: .2rem .75rem; max-width: 36rem; margin: .5rem 0 .9rem; }
+    .summary dt { font-weight: 600; }
+    .summary dd { margin: 0; font-weight: 750; font-variant-numeric: tabular-nums; text-align: right; }
+    .summary .critical { color: #8c2f2f; }
+    .small { font-size: .88rem; color: #42526b; }
+    .done { color: #1e5c33; }
+    @media print {
+      body { background: #fff; }
+      main { max-width: none; padding: 0; }
+      .skip, .toolbar, .savebar, .play { display: none !important; }
+      section.card { border-color: #999; }
+      .item, .mini { break-inside: avoid; }
+      input[type="text"], textarea { border-color: #999; }
+    }
+  </style>
+</head>
+<body>
+  <a class="skip" href="#contenuto">Vai al contenuto</a>
+  <main id="contenuto">
+    <header>
+      <p class="eyebrow">Sillabe in Gioco · Piano di miglioramento Fase 2</p>
+      <h1>Checklist di audit — voce, sillabe e lettere</h1>
+      <p class="lead"><strong>Regola.</strong> Un punto è superato solo se l'ascoltatore sente il
+        risultato atteso. I punti <strong>BLOCCANTE</strong> impediscono il rilascio. Esito:
+        <strong>S</strong> = superato, <strong>N</strong> = non superato, <strong>NA</strong> = non
+        applicabile. Per ogni N annotare che cosa si è sentito.</p>
+      <p class="lead">Ogni punto ha i suoi ascolti: premi <strong>▶</strong> per sentire il file,
+        confrontalo con il contesto indicato (parola, sillaba, suono atteso) e scegli l'esito.
+        Gli ascolti riproducono i file audio presenti oggi nell'app, rigenerati con una sola voce:
+        <strong>Piper · Serena (it_IT-serena-high)</strong> (italiana). I fonemi consonantici
+        hanno una u brevissima e neutra e sono letti adagio; i clip sono MP3 96 kbps.</p>
+      <p class="lead">Le risposte e le note si salvano <strong>da sole</strong> nel file
+        <code>audit-voce-risposte.json</code> del progetto (e come copia in questo browser).
+        Non serve scaricare nulla.</p>
+      <div class="savebar">
+        <span id="status" role="status" aria-live="polite">Salvataggio automatico attivo.</span>
+        <span id="progress"></span>
+      </div>
+      <div class="toolbar" aria-label="Azioni checklist">
+        <button type="button" id="stampa">Stampa o PDF</button>
+        <button type="button" id="reset" class="danger">Azzera tutto</button>
+      </div>
+    </header>
+
+    <div id="sections"></div>
+
+    <section class="card" aria-labelledby="verbale-title">
+      <h2 id="verbale-title">Riepilogo</h2>
+      <dl class="summary" aria-live="polite">
+        <dt>Punti superati (S)</dt><dd id="sum-S">0</dd>
+        <dt>Punti non superati (N)</dt><dd id="sum-N">0</dd>
+        <dt>Punti non applicabili (NA)</dt><dd id="sum-NA">0</dd>
+        <dt>Punti non ancora valutati</dt><dd id="sum-none">0</dd>
+        <dt class="critical">Punti bloccanti non superati (esito N)</dt><dd id="sum-bfail" class="critical">0</dd>
+        <dt>Punti bloccanti non ancora completati</dt><dd id="sum-btodo">0</dd>
+      </dl>
+      <label class="field">Note finali
+        <textarea id="noteFinali" rows="4"></textarea>
+      </label>
+    </section>
+
+    <p class="small">Versione cartacea: checklist-audit-voce.md · Piano: piano-fase-2.md.</p>
+  </main>
+
+  <script>
+  "use strict";
+  (function () {
+    /* ------------------------------------------------------------------
+       DATI DELLA CHECKLIST (stessi contenuti del file Markdown)
+       ------------------------------------------------------------------ */
+    const syl = k => "audio/syl/" + k + ".mp3";
+    const par = k => "audio/parole/" + k + ".mp3";
+    const fon = k => "audio/fonemi/" + k + ".mp3";
+    const frv = k => "audio/frasiViaggio/" + k + ".mp3";
+    const fra = k => "audio/frasi/" + k + ".mp3";
+    const ui = k => "audio/ui/" + k + ".mp3";
+    const clip = k => "audio/clips/" + k + ".mp3";
+    const A = (l, s) => ({ l, s });
+
+    const VOC = [
+      { id: "VOC-01", blocking: true, text: "Tutti i file audio vengono da una sola voce. Verifica tecnica: i due manifest (`audio/manifest.json` e `audio/clips/manifest.json`) mostrano la stessa voce, lo stesso profilo e `lingua: \"Italian\"` per ogni gruppo: fonemi, sillabe, parole, frasi, frasiViaggio, ui, clip, lezioni." },
+      { id: "VOC-02", blocking: true, text: "All'ascolto il timbro è lo stesso in una sillaba, una parola, una frase, una lezione, una battuta («Bravo!») e un riscontro. Ascolta i file qui sotto: se il timbro cambia, il punto non è superato.",
+        audio: [
+          A("Sillaba MA", syl("ma")),
+          A("Parola MAMMA", par("mamma")),
+          A("Frase «MARA AMA LA MAMMA»", frv("ma-1")),
+          A("Frase «Il gatto beve il latte»", fra("01")),
+          A("Battuta «Bravo!»", ui("bravo!")),
+          A("Lezione «La sillaba MA»", clip("lezione-ma")),
+          A("Spiegazione «La famiglia delle sillabe»", clip("spiega-famiglia"))
+        ] },
+      { id: "VOC-03", blocking: true, text: "Nessun contenuto didattico è letto dalla voce del dispositivo. Prova: completare un quiz e ascoltare il riepilogo («Hai totalizzato … risposte giuste su …»); aprire una lezione senza mp3 (o rinominarlo in una copia di prova) e verificare che compaia la didascalia e un avviso, non un'altra voce." },
+      { id: "VOC-04", blocking: false, text: "Su un secondo sistema (per esempio Safari, Chrome su Android) la voce è la stessa." }
+    ];
+
+    const LET_ROWS = [
+      { id: "LET-01-01", g: "A", w: "APE", att: "/a/", a: [A("Suono /a/", fon("a")), A("Parola APE", par("ape"))] },
+      { id: "LET-01-02", g: "E", w: "È, MELA", att: "/ɛ/ in È · /e/ in MELA", a: [A("Suono /ɛ/ (È verbo)", fon("e_aperta")), A("Parola È", par("e1")), A("Suono /e/ (E congiunzione, MELA)", fon("e")), A("Parola MELA", par("mela"))] },
+      { id: "LET-01-03", g: "I", w: "ISOLA", att: "/i/", a: [A("Suono /i/", fon("i")), A("Parola ISOLA", par("isola"))] },
+      { id: "LET-01-04", g: "O", w: "SOLE, ROSA", att: "/o/ chiusa in SOLE · /ɔ/ aperta in ROSA", a: [A("Suono /o/ (SOLE)", fon("o")), A("Parola SOLE", par("sole")), A("Suono /ɔ/ (ROSA)", fon("o_aperta")), A("Parola ROSA", par("rosa"))] },
+      { id: "LET-01-05", g: "U", w: "UVA", att: "/u/", a: [A("Suono /u/", fon("u")), A("Parola UVA", par("uva"))] },
+      { id: "LET-01-06", g: "B", w: "BIMBO", att: "/b/", a: [A("Suono /b/", fon("b")), A("Parola BIMBO", par("bimbo"))] },
+      { id: "LET-01-07", g: "C", w: "CASA", att: "/k/ (dura)", a: [A("Suono /k/ (C di CASA)", fon("k")), A("Parola CASA", par("casa"))] },
+      { id: "LET-01-08", g: "C", w: "CENA", att: "/tʃ/ (dolce)", a: [A("Suono /tʃ/ (C di CENA)", fon("c_dolce")), A("Parola CENA", par("cena"))] },
+      { id: "LET-01-09", g: "CH", w: "CHI", att: "/k/ (H muta)", a: [A("Suono /k/ (H muta)", fon("k")), A("Parola CHI", par("chi")), A("Sillaba CHI", syl("chi"))] },
+      { id: "LET-01-10", g: "D", w: "DADO", att: "/d/", a: [A("Suono /d/", fon("d")), A("Parola DADO", par("dado"))] },
+      { id: "LET-01-11", g: "F", w: "FATA", att: "/f/", a: [A("Suono /f/", fon("f")), A("Parola FATA", par("fata"))] },
+      { id: "LET-01-12", g: "G", w: "GATTO", att: "/g/ (dura)", a: [A("Suono /g/ (G di GATTO)", fon("g")), A("Parola GATTO", par("gatto"))] },
+      { id: "LET-01-13", g: "G", w: "GELATO", att: "/dʒ/ (dolce)", a: [A("Suono /dʒ/ (G di GELATO)", fon("g_dolce")), A("Parola GELATO", par("gelato"))] },
+      { id: "LET-01-14", g: "GH", w: "GHISA", att: "/g/ (H muta)", a: [A("Suono /g/ (H muta)", fon("g")), A("Parola GHISA", par("ghisa"))] },
+      { id: "LET-01-15", g: "L", w: "LUNA", att: "/l/", a: [A("Suono /l/", fon("l")), A("Parola LUNA", par("luna"))] },
+      { id: "LET-01-16", g: "M", w: "MAMMA", att: "/m/", a: [A("Suono /m/", fon("m")), A("Parola MAMMA", par("mamma"))] },
+      { id: "LET-01-17", g: "N", w: "NAVE", att: "/n/", a: [A("Suono /n/", fon("n")), A("Parola NAVE", par("nave"))] },
+      { id: "LET-01-18", g: "GN", w: "GNOMO", att: "/ɲ/", a: [A("Suono /ɲ/", fon("gn")), A("Parola GNOMO", par("gnomo"))] },
+      { id: "LET-01-19", g: "GLI", w: "GLI, FIGLIO", att: "/ʎ/", a: [A("Suono /ʎ/", fon("gli")), A("Parola GLI", par("gli")), A("Parola FIGLIO", par("figlio"))] },
+      { id: "LET-01-20", g: "P", w: "PANE", att: "/p/", a: [A("Suono /p/", fon("p")), A("Parola PANE", par("pane"))] },
+      { id: "LET-01-21", g: "Q", w: "QUA", att: "/kw/ (k + w)", a: [A("Suono /k/ (Q di QUA)", fon("k")), A("Suono /w/ (U di QUA)", fon("w")), A("Parola QUA", par("qua"))] },
+      { id: "LET-01-22", g: "R", w: "RANA", att: "/r/", a: [A("Suono /r/", fon("r")), A("Parola RANA", par("rana"))] },
+      { id: "LET-01-23", g: "S", w: "SOLE", att: "/s/ sorda", a: [A("Suono /s/ (S di SOLE)", fon("s")), A("Parola SOLE", par("sole"))] },
+      { id: "LET-01-24", g: "S", w: "CASA", att: "/z/ sonora", a: [A("Suono /z/ (S di CASA)", fon("z_sonora_fricativa")), A("Parola CASA", par("casa"))] },
+      { id: "LET-01-25", g: "SC", w: "SCUOLA, PESCE", att: "/sk/ in SCUOLA · /ʃ/ in PESCE", a: [A("Suono /s/ (SC di SCUOLA)", fon("s")), A("Suono /k/ (SC di SCUOLA)", fon("k")), A("Parola SCUOLA", par("scuola")), A("Suono /ʃ/ (SC di PESCE)", fon("sc_dolce")), A("Parola PESCE", par("pesce"))] },
+      { id: "LET-01-26", g: "T", w: "TOPO", att: "/t/", a: [A("Suono /t/", fon("t")), A("Parola TOPO", par("topo"))] },
+      { id: "LET-01-27", g: "V", w: "VELA", att: "/v/", a: [A("Suono /v/", fon("v")), A("Parola VELA", par("vela"))] },
+      { id: "LET-01-28", g: "Z", w: "ZAINO, ZERO", att: "/dz/ sonora", a: [A("Suono /dz/ (Z di ZAINO)", fon("z_sonora_affricata")), A("Parola ZAINO", par("zaino")), A("Parola ZERO", par("zero"))] },
+      { id: "LET-01-29", g: "Z", w: "ZUPPA, ZUCCHERO", att: "/ts/ sorda", a: [A("Suono /ts/ (Z di ZUPPA)", fon("z_sorda_affricata")), A("Parola ZUPPA", par("zuppa")), A("Parola ZUCCHERO", par("zucchero"))] }
+    ];
+
+    const LET = [
+      { id: "LET-02", blocking: true, text: "Nessun fonema è il nome della lettera: M non è «emme», S non è «esse», R non è «erre», P non è «pi», Z non è «zeta».",
+        audio: [A("Suono M in MAMMA", fon("m")), A("Suono S in SOLE", fon("s")), A("Suono R in RANA", fon("r")), A("Suono P in PANE", fon("p")), A("Suono Z in ZUPPA", fon("z_sorda_affricata"))] },
+      { id: "LET-03", blocking: false, text: "Le occlusive sono uno scoppio seguito da una u brevissima e neutra: P, T, C dura non hanno una vocale piena e non sono il nome della lettera («pi», «ti», «ci»).",
+        audio: [A("Suono P (PANE)", fon("p")), A("Suono T (TOPO)", fon("t")), A("Suono C dura (CASA)", fon("k"))] },
+      { id: "LET-04", blocking: false, text: "Lettere mute: H in CHI, GHE, SCHE non produce suono; la I di CIA, GIA, SCI non si sente come vocale separata.",
+        audio: [A("Sillaba CHI (H muta)", syl("chi")), A("Parola CHI", par("chi")), A("Sillaba CIA (I diacritica)", syl("cia")), A("Sillaba GHE (H muta)", syl("ghe"))] },
+      { id: "LET-05", blocking: false, text: "Doppie: in GATTO, PALLA la doppia è un suono solo e non due fonemi ripetuti.",
+        audio: [A("Parola GATTO", par("gatto")), A("Parola PALLA", par("palla"))] },
+      { id: "LET-06", blocking: true, text: "Le lezioni presentano il suono della lettera, non il nome: nessuna formula del tipo «La emme con la A fa ma»; si sente il suono /m/ seguito da «con la A fa ma». Controllare le lezioni delle famiglie e delle sillabe.",
+        audio: [A("Lezione «La famiglia della M»", clip("lezione-famiglia-m")), A("Lezione «La sillaba MA»", clip("lezione-ma"))] },
+      { id: "LET-07", blocking: false, text: "Il pulsante SUONI del laboratorio parole legge /s/ /o/ /l/ /e/ uno alla volta, con la pausa, senza nomi di lettera.",
+        audio: [A("Suono S", fon("s")), A("Suono O", fon("o")), A("Suono L", fon("l")), A("Suono E", fon("e"))] },
+      { id: "LET-08", blocking: false, text: "Il lessico non lascia «ambiguo» nessuna parola proposta dall'app. Verifica tecnica: `npm run test:fonemi` e un elenco delle parole senza voce nel lessico." }
+    ];
+
+    const SIL_ROWS = [
+      { id: "SIL-01a", s: "ZIO", w: "ZIO (il parente)", att: "/ˈdzjo/ · Z sonora, come in «zero»", diff: "ZIO di NEGOZIO (/ˈtsjo/)",
+        a: [A("Parola ZIO", par("zio")), A("Sillaba ZIO (come la legge l'app)", syl("zio")), A("Confronto: parola NEGOZIO", par("negozio"))] },
+      { id: "SIL-01b", s: "ZIO", w: "NEGOZIO", att: "/ˈtsjo/ · Z sorda, come in «azione»", diff: "ZIO (il parente) (/ˈdzjo/)",
+        a: [A("Parola NEGOZIO", par("negozio")), A("Sillaba ZIO (come la legge l'app)", syl("zio")), A("Confronto: parola ZIO", par("zio"))] },
+      { id: "SIL-01c", s: "ZIO", w: "SILENZIO", att: "/ˈtsjo/ · Z sorda, come in «azione»", diff: "ZIO (il parente) (/ˈdzjo/)",
+        a: [A("Parola SILENZIO", par("silenzio")), A("Sillaba ZIO (come la legge l'app)", syl("zio")), A("Confronto: parola ZIO", par("zio"))] },
+      { id: "SIL-01d", s: "ZIO", w: "SPAZIO", att: "/ˈtsjo/ · Z sorda, come in «azione»", diff: "ZIO (il parente) (/ˈdzjo/)",
+        a: [A("Parola SPAZIO", par("spazio")), A("Sillaba ZIO (come la legge l'app)", syl("zio")), A("Confronto: parola ZIO", par("zio"))] },
+      { id: "SIL-01e", s: "ZIO", w: "COLAZIONE (se aggiunta)", att: "/ˈtsjo/ · Z sorda, come in «azione»", diff: "ZIO (il parente) (/ˈdzjo/)",
+        a: [], nw: "Parola non ancora presente nell'app: verificare quando sarà aggiunta." },
+      { id: "SIL-01f", s: "SA", w: "SALE, SAPONE", att: "/sa/ · S sorda, come in «sole»", diff: "SA di CASA (/za/)",
+        a: [A("Parola SALE", par("sale")), A("Parola SAPONE", par("sapone")), A("Sillaba SA (come la legge l'app)", syl("sa")), A("Confronto: parola CASA", par("casa"))] },
+      { id: "SIL-01g", s: "SA", w: "CASA, ROSA", att: "/za/ · S sonora tra vocali", diff: "SA di SALE (/sa/)",
+        a: [A("Parola CASA", par("casa")), A("Parola ROSA", par("rosa")), A("Sillaba SA (come la legge l'app)", syl("sa")), A("Confronto: parola SALE", par("sale"))] },
+      { id: "SIL-01h", s: "SO", w: "SOLE, SORELLA", att: "/so/ · S sorda, O chiusa", diff: "SO di NASO, ISOLA (/zo/, /zɔ/)",
+        a: [A("Parola SOLE", par("sole")), A("Parola SORELLA", par("sorella")), A("Sillaba SO (come la legge l'app)", syl("so")), A("Confronto: parola ISOLA", par("isola"))] },
+      { id: "SIL-01i", s: "SO", w: "NASO, VISO", att: "/zo/ · S sonora, O chiusa", diff: "SO di SOLE (/so/)",
+        a: [A("Parola NASO", par("naso")), A("Parola VISO", par("viso")), A("Sillaba SO (come la legge l'app)", syl("so")), A("Confronto: parola SOLE", par("sole"))] },
+      { id: "SIL-01j", s: "SO", w: "ISOLA", att: "/zɔ/ · S sonora, O aperta", diff: "SO di SOLE (/so/)",
+        a: [A("Parola ISOLA", par("isola")), A("Sillaba SO (come la legge l'app)", syl("so")), A("Confronto: parola SOLE", par("sole"))] },
+      { id: "SIL-01k", s: "SI", w: "SIRENA", att: "/si/ · S sorda", diff: "SI di SUSINA (/zi/)",
+        a: [A("Parola SIRENA", par("sirena")), A("Sillaba SI (come la legge l'app)", syl("si")), A("Confronto: parola SUSINA", par("susina"))] },
+      { id: "SIL-01l", s: "SI", w: "SUSINA (SU-SI-NA)", att: "/zi/ · S sonora", diff: "SI di SIRENA (/si/)",
+        a: [A("Parola SUSINA", par("susina")), A("Sillaba SI (come la legge l'app)", syl("si")), A("Confronto: parola SIRENA", par("sirena"))] }
+    ];
+
+    const SIL = [
+      { id: "SIL-02", blocking: true, text: "Nella lezione di una sillaba ambigua il testo cita la parola di riferimento e il suono coincide con quello della parola (per esempio la lezione su ZIO usa /dz/; quella su -ZIO di NEGOZIO /ts/)." },
+      { id: "SIL-03", blocking: true, text: "Tutti gli esercizi che chiedono di ascoltare una sillaba di una parola (sillaba mancante, riordino, memory, prima o ultima sillaba, quiz) usano la variante di quella parola, non quella isolata. Provare con NEGOZIO, CASA, SALE, ISOLA, SUSINA: la sillaba ascoltata nell'esercizio deve avere lo stesso suono della parola.",
+        audio: [A("Parola NEGOZIO (ZIO = /ts/)", par("negozio")), A("Parola CASA (SA = /za/)", par("casa")), A("Parola SALE (SA = /sa/)", par("sale")), A("Parola ISOLA (SO = /zɔ/)", par("isola")), A("Parola SUSINA (SI = /zi/)", par("susina"))] },
+      { id: "SIL-04", blocking: false, text: "Le sillabe isolate non vengono compitate: CE, CI, GE, GI, CHE, GHI, GLI, GNA, GNO, QUA, QUE, SCE, SCI, CIA, CIO si sentono come sillabe, non come elenco di lettere.",
+        audio: [A("CE", syl("ce")), A("CI", syl("ci")), A("GE", syl("ge")), A("GI", syl("gi")), A("CHE", syl("che")), A("GHI", syl("ghi")), A("GLI", syl("gli")), A("GNA", syl("gna")), A("GNO", syl("gno")), A("QUA", syl("qua")), A("QUE", syl("que")), A("SCE", syl("sce")), A("SCI", syl("sci")), A("CIA", syl("cia")), A("CIO", syl("cio"))] },
+      { id: "SIL-05", blocking: false, text: "La vocale è quella giusta: E e O aperte o chiuse come nella parola di riferimento; nessuna sillaba che sembra un'altra (per esempio /o/ che diventa /u/). Confronta la sillaba unica con le parole in cui compare.",
+        audio: [A("Sillaba SO (file unico)", syl("so")), A("Parola SOLE", par("sole")), A("Parola ISOLA", par("isola")), A("Sillaba SA (file unico)", syl("sa")), A("Parola SALE", par("sale")), A("Parola CASA", par("casa"))] },
+      { id: "SIL-06", blocking: false, text: "Tutte le 99 unità-sillaba, ascoltate una per una dalla mappa o dalla lezione, sono chiare e comprensibili. Annotare le unità non superate.", extra: "sillabe" },
+      { id: "SIL-07", blocking: false, text: "Il file audio di una sillaba ambigua non esiste come unico file: nel manifest compaiono le varianti e il test fallisce se un'ambigua viene letta senza contesto." }
+    ];
+
+    const FRA = [
+      { id: "FRA-01", blocking: true, text: "Ogni frase nuova è italiano corretto e naturale: articoli, verbi, accordi e punteggiatura sono giusti; nessuna parola inventata; tutte le parole sono nel dizionario. Ascolta almeno 20 frasi, comprese le più lunghe.", extra: "frasi" },
+      { id: "FRA-02", blocking: true, text: "L'audio della frase intera usa la voce unica, ha prosodia naturale e pause al posto giusto; non spezza articolo e nome.",
+        audio: [A("«MARA AMA LA MAMMA»", frv("ma-1")), A("«LA FOCA GUARDA LA FOGLIA»", frv("fo-1")), A("«LA BALENA MANGIA LA BANANA»", frv("ba-1"))] },
+      { id: "FRA-03", blocking: false, text: "Ogni unità-sillaba ha almeno 3 frasi (circa 300 in tutto). Verifica tecnica: `npm run test:viaggio`; ascolto a campione di 3 unità per livello." },
+      { id: "FRA-04", blocking: false, text: "L'ordine delle frasi di una stessa unità va dal più semplice al più complesso: prima parole bisillabe piane, poi digrammi e dolci, poi trisillabe, sillabe chiuse, nessi e doppie, infine parole lunghe e frasi di 5–7 parole. Nessun salto all'indietro." },
+      { id: "FRA-05", blocking: true, text: "La progressione non è dichiarata: nell'interfaccia non ci sono etichette «facile/difficile», numeri di livello, stelle o messaggi che annunciano una frase più difficile. Il bambino vede solo la frase successiva." },
+      { id: "FRA-06", blocking: false, text: "In ogni frase la sillaba bersaglio è presente in una parola, il punto in cui è evidenziata corrisponde all'audio e, se c'è una parola mancante, la sua audio è quella giusta per il contesto." },
+      { id: "FRA-07", blocking: false, text: "Se la frase è accompagnata da un'immagine, l'immagine rappresenta la frase; se c'è un'illustrazione nella consegna, non anticipa la risposta." }
+    ];
+
+    const QUA = [
+      { id: "QUA-01", blocking: false, text: "Il volume è uniforme: sillaba, parola, frase, lezione e battuta non hanno salti di loudness evidenti.",
+        audio: [A("Sillaba MA", syl("ma")), A("Parola MAMMA", par("mamma")), A("Frase «MARA AMA LA MAMMA»", frv("ma-1")), A("Lezione «La sillaba MA»", clip("lezione-ma")), A("Battuta «Bravo!»", ui("bravo!"))] },
+      { id: "QUA-02", blocking: false, text: "Nessun taglio: l'inizio e la fine di parole e frasi non sono mozzati (provare «sì», «no», «zio», una frase che finisce con vocale).",
+        audio: [A("Parola ZIO", par("zio")), A("Parola NEGOZIO", par("negozio")), A("Frase «MARA AMA LA MAMMA»", frv("ma-1")), A("Battuta «Bravo!»", ui("bravo!"))] },
+      { id: "QUA-03", blocking: false, text: "Nessun silenzio anomalo in testa o in coda (oltre circa 0,4 s); nessun rumore, clic o distorsione.",
+        audio: [A("Sillaba MA", syl("ma")), A("Parola MAMMA", par("mamma")), A("Parola ZIO", par("zio"))] },
+      { id: "QUA-04", blocking: false, text: "Formato e durata sono coerenti: mp3, durata del manifest entro tolleranza (verifica: `npm run test:audio` e `npm run test:clips`)." },
+      { id: "QUA-05", blocking: false, text: "Articolazione chiara e scandita: consonanti distinte (P/T/K, B/D/G), vocali non neutralizzate, ritmo da maestra; a velocità normale si capisce senza riascoltare.",
+        audio: [A("P in PANE", fon("p")), A("T in TOPO", fon("t")), A("C in CASA", fon("k")), A("B in BIMBO", fon("b")), A("D in DADO", fon("d")), A("G in GATTO", fon("g")), A("Parola PANE", par("pane")), A("Parola CASA", par("casa"))] },
+      { id: "QUA-06", blocking: false, text: "Il controllo della velocità dell'app e la pausa fra le sillabe si comportano come previsto con i nuovi file (nessun salto o accavallamento)." }
+    ];
+
+    const TEC = [
+      { id: "TEC-01", blocking: true, text: "`npm run test:audio`, `test:fonemi`, `test:pronuncia`, `test:viaggio`, `test:clips` passano; il nuovo test sulla voce unica passa." },
+      { id: "TEC-02", blocking: false, text: "Dopo un primo caricamento, in modalità aereo funzionano: lezione, ascolto di una sillaba, parola, frase, battuta e ripasso." },
+      { id: "TEC-03", blocking: false, text: "La nuova cache del service worker è attiva; nessuna richiesta di file mancanti in console." },
+      { id: "TEC-04", blocking: false, text: "Documentazione allineata: README (§ Voce), `docs/VIAGGIO.md` (§ 7), `REVISIONE_DIDATTICA.md`, `audio/fonemi/ATTRIBUZIONI.md`, CHANGELOG 2.14.0. Nessun documento promette ancora più voci o la riserva di sistema." }
+    ];
+
+    const ALL_ITEMS = [...VOC, ...LET, ...SIL, ...FRA, ...QUA, ...TEC];
+    const CHECKABLE = ALL_ITEMS.map(i => i.id).concat(LET_ROWS.map(r => r.id)).concat(SIL_ROWS.map(r => r.id));
+    const BLOCK_SIMPLE = ALL_ITEMS.filter(i => i.blocking).map(i => i.id);
+    const BLOCK_GROUPS = [
+      { key: "LET-01", rows: LET_ROWS.map(r => r.id) },
+      { key: "SIL-01", rows: SIL_ROWS.map(r => r.id) }
+    ];
+    const STORE_KEY = "sillabe-audit-voce-v2";
+
+    /* ------------------------------------------------------------------
+       RENDERING
+       ------------------------------------------------------------------ */
+    const sections = document.getElementById("sections");
+    const esc = s => String(s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+    const rich = s => esc(s).replace(/`([^`]+)`/g, "<code>$1</code>");
+
+    function section(title, html) {
+      const sec = document.createElement("section");
+      sec.className = "card";
+      const h = document.createElement("h2");
+      h.textContent = title;
+      sec.append(h);
+      const body = document.createElement("div");
+      body.innerHTML = html;
+      sec.append(body);
+      sections.append(sec);
+      return body;
+    }
+
+    function audioHtml(list, groupLabel) {
+      if (!list || !list.length) return "";
+      return `<div class="ascolto" role="group" aria-label="${esc(groupLabel || "Ascolta")}">${list.map(a =>
+        `<button type="button" class="play" data-src="${esc(a.s)}" title="File: ${esc(a.s)}"><span class="ico" aria-hidden="true">▶</span><span class="lbl">${esc(a.l)}</span></button>`
+      ).join("")}</div>`;
+    }
+
+    function esitiHtml(id, withNA) {
+      const opts = [["S", "S", "superato"], ["N", "N", "non superato"]];
+      if (withNA) opts.push(["NA", "NA", "non applicabile"]);
+      return opts.map(([v, label, full]) =>
+        `<label class="opt" title="${full}"><input type="radio" name="esito-${esc(id)}" value="${v}"><span>${label}</span></label>`
+      ).join("");
+    }
+
+    function itemHtml(item) {
+      return `<article class="item${item.blocking ? " is-blocking" : ""}" id="item-${esc(item.id)}">
+        <div class="item-head">
+          <span class="item-id">${esc(item.id)}</span>
+          ${item.blocking ? '<span class="badge">BLOCCANTE</span>' : ""}
+        </div>
+        <p class="item-text">${rich(item.text)}</p>
+        <div class="item-controls">
+          ${audioHtml(item.audio, "Ascolti per " + item.id)}
+          ${item.extra ? `<div class="extra-wrap" data-extra="${esc(item.extra)}"></div>` : ""}
+          <fieldset class="esiti">
+            <legend>Esito</legend>
+            ${esitiHtml(item.id, true)}
+          </fieldset>
+          <label class="note-label">Note
+            <textarea rows="2" data-note="${esc(item.id)}" aria-label="Note per ${esc(item.id)}"></textarea>
+          </label>
+        </div>
+      </article>`;
+    }
+
+    function letCard(r) {
+      return `<article class="mini" id="item-${esc(r.id)}">
+        <div class="mini-head">
+          <span class="mini-id">${esc(r.id)}</span>
+          <span class="mini-letter">${esc(r.g)}</span>
+          <span class="mini-word">in ${esc(r.w)}</span>
+          <span class="atteso">${esc(r.att)}</span>
+        </div>
+        ${audioHtml(r.a, "Ascolti per " + r.id)}
+        <fieldset class="esiti">
+          <legend>Esito</legend>
+          ${esitiHtml(r.id, false)}
+        </fieldset>
+        <input type="text" data-note="${esc(r.id)}" aria-label="Note per ${esc(r.id)}" placeholder="Note">
+      </article>`;
+    }
+
+    function silCard(r) {
+      return `<article class="mini" id="item-${esc(r.id)}">
+        <div class="mini-head">
+          <span class="mini-id">${esc(r.id)}</span>
+          <span class="mini-letter">${esc(r.s)}</span>
+          <span class="mini-word">in ${esc(r.w)}</span>
+        </div>
+        <div class="dove"><strong>Atteso:</strong> ${esc(r.att)}</div>
+        <div class="dove"><strong>Deve differire da:</strong> ${esc(r.diff)}</div>
+        ${r.a && r.a.length ? audioHtml(r.a, "Ascolti per " + r.id) : `<p class="small">${esc(r.nw || "")}</p>`}
+        <fieldset class="esiti">
+          <legend>Esito</legend>
+          ${esitiHtml(r.id, false)}
+        </fieldset>
+        <input type="text" data-note="${esc(r.id)}" aria-label="Note per ${esc(r.id)}" placeholder="Note">
+      </article>`;
+    }
+
+    /* A. VOC */
+    section("A. Una voce sola (VOC)", VOC.map(itemHtml).join(""));
+
+    /* B. LET */
+    const letLead = `<div class="blocking-lead"><strong>LET-01</strong> <span class="badge">BLOCCANTE</span>
+      Toccare le tessere-lettera: si sente il suono, mai il nome della lettera. Per ogni riga ascolta il suono e la parola di contesto: devono corrispondere.</div>`;
+    section("B. Lettere: suono, non nome (LET)",
+      letLead + `<div class="mini-grid">${LET_ROWS.map(letCard).join("")}</div>` +
+      "<h3>Altri controlli</h3>" + LET.map(itemHtml).join(""));
+
+    /* C. SIL */
+    const silLead = `<p class="lead"><strong>Procedura.</strong> Per ogni caso: ascolta la parola (suono corretto nella parola), ascolta la sillaba come la legge l'app e, se c'è, la parola di confronto. La sillaba letta dall'app deve avere lo stesso suono che ha nella parola.</p>
+      <div class="blocking-lead"><strong>SIL-01</strong> <span class="badge">BLOCCANTE</span>
+      Casi critici: tutti devono superare il confronto.</div>`;
+    section("C. Sillabe coerenti con il contesto (SIL)",
+      silLead + `<div class="mini-grid">${SIL_ROWS.map(silCard).join("")}</div>` +
+      "<h3>Altri controlli</h3>" + SIL.map(itemHtml).join(""));
+
+    /* D, E, F */
+    section("D. Frasi e progressione (FRA)", FRA.map(itemHtml).join(""));
+    section("E. Qualità audio (QUA)", QUA.map(itemHtml).join(""));
+    section("F. Affidabilità, offline, documentazione (TEC)", TEC.map(itemHtml).join(""));
+
+    /* ------------------------------------------------------------------
+       ASCOLTO (un solo suono alla volta)
+       ------------------------------------------------------------------ */
+    let audioEl = null;
+    let playingBtn = null;
+    function setIcon(btn, ch) { const i = btn && btn.querySelector(".ico"); if (i) i.textContent = ch; }
+    function stopPlaying() {
+      if (audioEl) {
+        audioEl.onended = null;
+        try { audioEl.pause(); } catch (e) { /* niente */ }
+        audioEl = null;
+      }
+      if (playingBtn) {
+        setIcon(playingBtn, "▶");
+        playingBtn.classList.remove("playing");
+        playingBtn = null;
+      }
+    }
+    document.addEventListener("click", e => {
+      const btn = e.target.closest ? e.target.closest("button.play") : null;
+      if (!btn) return;
+      if (playingBtn === btn) { stopPlaying(); return; }
+      stopPlaying();
+      const src = encodeURI(btn.dataset.src || "");
+      if (!src) return;
+      const a = new Audio();
+      audioEl = a;
+      playingBtn = btn;
+      btn.classList.add("playing");
+      setIcon(btn, "■");
+      const reset = () => { if (audioEl === a) stopPlaying(); };
+      a.addEventListener("ended", reset);
+      a.addEventListener("error", () => {
+        reset();
+        const lbl = btn.querySelector(".lbl");
+        if (!lbl) return;
+        const old = lbl.textContent;
+        btn.classList.add("missing");
+        lbl.textContent = "Audio non trovato: " + btn.dataset.src;
+        window.setTimeout(() => { lbl.textContent = old; btn.classList.remove("missing"); }, 2200);
+      });
+      a.preload = "auto";
+      a.src = src;
+      const p = a.play();
+      if (p && p.catch) p.catch(() => reset());
+    });
+
+    /* ------------------------------------------------------------------
+       SALVATAGGIO AUTOMATICO (file del progetto + copia nel browser)
+       ------------------------------------------------------------------ */
+    const statusEl = document.getElementById("status");
+    const progressEl = document.getElementById("progress");
+    const sum = id => document.getElementById(id);
+
+    function collect() {
+      const data = { results: {}, final: {} };
+      for (const id of CHECKABLE) {
+        const radio = document.querySelector(`input[name="esito-${id}"]:checked`);
+        const note = document.querySelector(`[data-note="${id}"]`);
+        data.results[id] = { esito: radio ? radio.value : "", note: note ? note.value : "" };
+      }
+      data.final.noteFinali = document.getElementById("noteFinali").value;
+      return data;
+    }
+
+    function apply(data) {
+      if (!data || typeof data !== "object") return;
+      for (const id of CHECKABLE) {
+        const r = data.results && data.results[id];
+        if (!r) continue;
+        if (r.esito) {
+          const radio = document.querySelector(`input[name="esito-${id}"][value="${r.esito}"]`);
+          if (radio) radio.checked = true;
+        }
+        const note = document.querySelector(`[data-note="${id}"]`);
+        if (note && typeof r.note === "string") note.value = r.note;
+      }
+      if (data.final && typeof data.final.noteFinali === "string") {
+        document.getElementById("noteFinali").value = data.final.noteFinali;
+      }
+    }
+
+    function summary(data) {
+      let s = 0, n = 0, na = 0, none = 0;
+      for (const id of CHECKABLE) {
+        const e = data.results[id] ? data.results[id].esito : "";
+        if (e === "S") s++; else if (e === "N") n++; else if (e === "NA") na++; else none++;
+      }
+      let bfail = 0, btodo = 0;
+      for (const id of BLOCK_SIMPLE) {
+        const e = data.results[id] ? data.results[id].esito : "";
+        if (e === "N") bfail++; else if (e !== "S" && e !== "NA") btodo++;
+      }
+      for (const g of BLOCK_GROUPS) {
+        let anyN = false, anyOpen = false;
+        for (const rid of g.rows) {
+          const e = data.results[rid] ? data.results[rid].esito : "";
+          if (e === "N") anyN = true;
+          if (e !== "S" && e !== "NA") anyOpen = true;
+        }
+        if (anyN) bfail++; else if (anyOpen) btodo++;
+      }
+      return { s, n, na, none, bfail, btodo, total: CHECKABLE.length, done: CHECKABLE.length - none };
+    }
+
+    function paint(data) {
+      const t = summary(data);
+      sum("sum-S").textContent = t.s;
+      sum("sum-N").textContent = t.n;
+      sum("sum-NA").textContent = t.na;
+      sum("sum-none").textContent = t.none;
+      sum("sum-bfail").textContent = t.bfail;
+      sum("sum-btodo").textContent = t.btodo;
+      progressEl.textContent = `${t.done} di ${t.total} punti valutati`;
+    }
+
+    function setStatus(text, ok) {
+      statusEl.textContent = text;
+      statusEl.classList.toggle("done", ok === true);
+    }
+
+    let saving = Promise.resolve();
+    let saveTimer = null;
+    function save(immediate) {
+      window.clearTimeout(saveTimer);
+      const run = () => {
+        const data = collect();
+        try { localStorage.setItem(STORE_KEY, JSON.stringify(data)); } catch (e) { /* niente */ }
+        paint(data);
+        saving = saving.then(() => fetch("/api/state", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(data)
+        })).then(r => {
+          if (!r.ok) throw new Error("HTTP " + r.status);
+          return r.json();
+        }).then(j => {
+          const when = new Date(j.savedAt || Date.now());
+          setStatus(`Salvato alle ${when.toLocaleTimeString("it-IT")} in audit-voce-risposte.json.`, true);
+        }).catch(() => {
+          setStatus("Salvataggio nel file non riuscito: risposte conservate solo in questo browser.");
+        });
+      };
+      if (immediate) run(); else saveTimer = window.setTimeout(run, 300);
+    }
+
+    document.addEventListener("input", e => {
+      if (e.target.closest && e.target.closest("main")) save(false);
+    });
+    document.addEventListener("change", e => {
+      if (e.target.closest && e.target.closest("main")) save(false);
+    });
+
+    let resetting = false;
+    window.addEventListener("beforeunload", () => {
+      if (resetting) return;
+      try {
+        const blob = new Blob([JSON.stringify(collect())], { type: "application/json" });
+        navigator.sendBeacon("/api/state", blob);
+      } catch (e) { /* niente */ }
+    });
+
+    /* Dati dinamici: elenco sillabe e frasi */
+    async function loadDati() {
+      const extraS = document.querySelector('[data-extra="sillabe"]');
+      const extraF = document.querySelector('[data-extra="frasi"]');
+      let dati = null;
+      try {
+        const r = await fetch("/api/dati", { cache: "no-store" });
+        if (r.ok) dati = await r.json();
+      } catch (e) { dati = null; }
+      if (!dati || !Array.isArray(dati.sillabe) || !Array.isArray(dati.frasi)) {
+        if (extraS) extraS.innerHTML = '<p class="small">Elenco non disponibile: aprire la checklist dal server locale.</p>';
+        if (extraF) extraF.innerHTML = '<p class="small">Elenco non disponibile: aprire la checklist dal server locale.</p>';
+        return;
+      }
+      if (extraS) {
+        extraS.innerHTML = `<details class="sill-grid-wrap"><summary>Apri l'ascoltatore: ${dati.sillabe.length} sillabe del viaggio</summary>
+          <div class="sill-grid">${dati.sillabe.map(x => x.s
+            ? `<button type="button" class="play" data-src="${esc(x.s)}" title="${esc(x.f)} · ${esc(x.s)}"><span class="ico" aria-hidden="true">▶</span><span class="lbl">${esc(x.t)}</span></button>`
+            : `<span class="small">${esc(x.t)} (audio mancante)</span>`).join("")}</div></details>`;
+      }
+      if (extraF) {
+        const row = f => `<li>${f.s
+          ? `<button type="button" class="play" data-src="${esc(f.s)}" title="${esc(f.s)}"><span class="ico" aria-hidden="true">▶</span><span class="lbl">${esc(f.t)}</span></button>`
+          : `<span class="small">${esc(f.t)} (audio mancante)</span>`}</li>`;
+        const venti = dati.frasi.slice(0, 20);
+        extraF.innerHTML = `<h3>Campione di 20 frasi</h3>
+          <ul class="frasi-list">${venti.map(row).join("")}</ul>
+          <details class="sill-grid-wrap"><summary>Tutte le ${dati.frasi.length} frasi del viaggio</summary>
+            <ul class="frasi-list">${dati.frasi.map(row).join("")}</ul></details>`;
+      }
+    }
+
+    /* Avvio */
+    async function init() {
+      let state = null;
+      try {
+        const r = await fetch("/api/state", { cache: "no-store" });
+        if (r.ok) {
+          const j = await r.json();
+          if (j && j.results && Object.keys(j.results).length) state = j;
+        }
+      } catch (e) { /* server non raggiungibile */ }
+      if (!state) {
+        try {
+          const l = JSON.parse(localStorage.getItem(STORE_KEY) || "null");
+          if (l && l.results && Object.keys(l.results).length) state = l;
+        } catch (e) { /* niente */ }
+      }
+      if (state) {
+        apply(state);
+        const when = state.savedAt ? new Date(state.savedAt) : null;
+        if (when && !isNaN(when)) setStatus(`Risposte recuperate dal salvataggio delle ${when.toLocaleTimeString("it-IT")}.`, true);
+      }
+      paint(collect());
+      loadDati();
+    }
+
+    document.getElementById("stampa").addEventListener("click", () => { window.print(); });
+    document.getElementById("reset").addEventListener("click", async () => {
+      if (!window.confirm("Azzera tutte le risposte e le note?")) return;
+      resetting = true;
+      const empty = { results: {}, final: { noteFinali: "" } };
+      try {
+        await fetch("/api/state", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(empty)
+        });
+      } catch (e) { /* niente */ }
+      try { localStorage.removeItem(STORE_KEY); } catch (e) { /* niente */ }
+      location.reload();
+    });
+
+    init();
+  })();
+  </script>
+</body>
+</html>

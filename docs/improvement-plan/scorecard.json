@@ -1,0 +1,82 @@
+{
+  "schemaVersion": 1,
+  "title": "Scorecard preliminare — Sillabe in Gioco",
+  "baseline": {
+    "release": "v2.12.0",
+    "branch": "main",
+    "commit": "8d79e03",
+    "asOf": "2026-12-01"
+  },
+  "scale": {
+    "min": 1,
+    "max": 5,
+    "meaning": "1 = rischio/opportunità contenuti; 5 = punto forte ben supportato. Valutazione qualitativa preliminare, non misura di efficacia."
+  },
+  "dimensions": [
+    {
+      "id": "learning-content",
+      "label": "Percorsi e contenuti",
+      "score": 4,
+      "confidence": "media",
+      "evidence": "README.md e docs/VIAGGIO.md descrivono percorsi articolati, unità, esercizi, audio e strumenti docente.",
+      "caveat": "Quantità e struttura documentate non dimostrano validazione pedagogica o outcome."
+    },
+    {
+      "id": "interaction-ux",
+      "label": "Interazione e orientamento",
+      "score": 3,
+      "confidence": "medio-bassa",
+      "evidence": "Prova browser limitata: home a gruppi espandibili, accesso al percorso e livello, tessere/caselle come pulsanti.",
+      "caveat": "Mancano test di usabilità con bambini e docenti e copertura completa dei flussi."
+    },
+    {
+      "id": "accessibility",
+      "label": "Accessibilità",
+      "score": 2,
+      "confidence": "media",
+      "evidence": "Sono presenti controlli nativi, focus visibile, preferenze e alternative al drag; Lighthouse 0,91 segnala main landmark e blocco zoom. Prova browser: dopo Escape il focus resta sul controllo di chiusura nascosto.",
+      "caveat": "Non è una dichiarazione di non conformità o conformità WCAG; i test assistivi non sono stati completati."
+    },
+    {
+      "id": "privacy-security",
+      "label": "Privacy e sicurezza",
+      "score": 2,
+      "confidence": "media",
+      "evidence": "PRIVACY.md è a versione 2.2.6 contro package.json 2.12.0; configurazione Electron contiene mitigazioni; codice docente include interpolazioni in innerHTML da verificare.",
+      "caveat": "Non è stato dimostrato un exploit e non è stata svolta analisi dinamica o legale."
+    },
+    {
+      "id": "quality-engineering",
+      "label": "Test e riproducibilità",
+      "score": 3,
+      "confidence": "media",
+      "evidence": "Sono presenti numerosi script di test; typing, layout, visual (17 controlli) e livelli (40/40) passano; smoke riprodotto con un controllo fallito sul ripristino dello slider.",
+      "caveat": "La suite complessiva non passa ancora; test end-to-end assistivi limitati."
+    },
+    {
+      "id": "offline-performance",
+      "label": "Offline e prestazioni",
+      "score": 3,
+      "confidence": "medio-bassa",
+      "evidence": "Service worker con cache versionata e gestione di asset/audio; il primo uso PWA richiede rete secondo README.",
+      "caveat": "Nessuna misura di tempi, dimensioni percepite o comportamento su dispositivi reali in questo audit."
+    },
+    {
+      "id": "distribution",
+      "label": "Distribuzione",
+      "score": 4,
+      "confidence": "media",
+      "evidence": "Repository documenta PWA/web, Electron e Android/TWA; release v2.12.0 aveva verifiche artefatti riportate come completate nel contesto di lavoro.",
+      "caveat": "Non è stato ripetuto un collaudo installativo completo della release in questo audit."
+    },
+    {
+      "id": "documentation",
+      "label": "Documentazione e trasparenza",
+      "score": 2,
+      "confidence": "alta",
+      "evidence": "README e guida Viaggio sono estesi; privacy non allineata alla baseline; npm audit sul grafo installato: 20 advisory (2 critical, 14 high, 4 moderate).",
+      "caveat": "La coerenza di ogni altra affermazione documentale va verificata."
+    }
+  ],
+  "interpretation": "La scorecard serve a scegliere priorità di verifica e investimento; non aggregare i punteggi in un voto unico."
+}
