@@ -112,23 +112,8 @@ button:disabled{opacity:.45;cursor:not-allowed}
    Con la griglia le aree sono fisse e tutte le schede sono sempre presenti;
    l'adattamento alla finestra (sezione 9b) riduce la pagina se serve, senza
    scorrimento. */
-.home-grid{
-  display:grid;gap:16px;margin-top:16px;align-items:start;
-  grid-template-columns:repeat(3,minmax(0,1fr));
-   grid-template-areas:"hero viaggio learn" "hero viaggio tools" "tachy tachy tachy";
-}
+.home-grid{display:grid;grid-template-columns:minmax(0,1fr);gap:14px;margin-top:16px;align-items:start}
 .home-grid > .card{margin:0;min-width:0}
-.home-grid > .hero{grid-area:hero}
-.home-grid > #viaggioHomeCard{grid-area:viaggio}
-.home-grid > .menu-learn{grid-area:learn}
-.home-grid > .menu-tools{grid-area:tools}
-.home-grid > .tachy-home-card{grid-area:tachy}
-@media (max-width:980px){
-  .home-grid{
-    grid-template-columns:repeat(2,minmax(0,1fr));
-     grid-template-areas:"hero learn" "viaggio tools" "tachy tachy";
-  }
-}
 /* Menu della home: poche voci, e ogni voce apre il suo sottomenu.
    Gli elenchi lunghi (percorsi, tappe, parole) non stanno più sparsi nella
    home: erano tre schede che mostravano cose simili in punti diversi della
@@ -919,11 +904,7 @@ body.theme-night .osk-key{background:linear-gradient(180deg,#33475f,#2a3b50);bor
 #screen-home>.topbar,#screen-viaggio>.topbar{position:sticky;top:0;z-index:6}
 #screen-tachy>.topbar{position:sticky;top:0;z-index:6}
 @media (max-width:680px){
-  .home-grid{
-    grid-template-columns:1fr;
-     grid-template-areas:"hero" "learn" "tools" "viaggio" "tachy";
-    gap:12px;margin-top:12px;
-  }
+  .home-grid{gap:12px;margin-top:12px}
   .menu-btn{padding:14px 16px;min-height:56px}
   .menu-btn .mi{font-size:1.55rem}
   .menu-btn .mb{font-size:1rem}
@@ -1135,26 +1116,6 @@ body{
 }
 .home-grid > .hero{--card-a:var(--orange);--card-b:var(--sun)}
 .home-grid > #viaggioHomeCard{--card-a:var(--mint);--card-b:var(--blue-l)}
-.home-grid > .menu-learn{--card-a:var(--blue);--card-b:var(--grape)}
-.home-grid > .menu-tools{--card-a:var(--teal);--card-b:var(--orange)}
-
-/* Home 2.8: la scheda di benvenuto occupa tutta la prima fascia, così il
-   saluto e le istruzioni non si schiacciano in una colonna stretta; sotto
-   stanno il viaggio e i due menu, della stessa altezza. */
-@media (min-width:981px){
-  .home-grid{
-    grid-template-columns:repeat(3,minmax(0,1fr));
-    grid-template-areas:"hero hero hero" "viaggio learn tools" "tachy tachy tachy";
-    align-items:stretch
-  }
-}
-@media (min-width:681px) and (max-width:980px){
-  .home-grid{
-    grid-template-columns:repeat(2,minmax(0,1fr));
-    grid-template-areas:"hero hero" "viaggio learn" "tools tools" "tachy tachy";
-    align-items:stretch
-  }
-}
 
 .hero{
   position:relative;overflow:hidden;
@@ -1455,9 +1416,9 @@ body.reduce-motion .screen.active .card{animation:none!important}
 }
 
 /* --- Tachitoscopio: percorso autonomo ------------------------------------ */
-.home-grid > .tachy-home-card{
-  --card-a:#8a63c7;--card-b:#32a9a0;
-  display:flex;align-items:center;gap:18px;padding:20px 24px;
+.tachy-home-card{
+  display:flex;align-items:center;gap:18px;padding:14px 16px;margin-top:4px;
+  border-radius:16px;border:2px solid #d6c6ee;
   background:linear-gradient(115deg,#f7f1ff,#eafaf7);
 }
 .tachy-home-art{
@@ -1469,7 +1430,7 @@ body.reduce-motion .screen.active .card{animation:none!important}
 .tachy-home-copy h2{font-size:1.2rem;margin:0 0 4px}
 .tachy-home-copy p{color:var(--ink-soft);margin-bottom:10px}
 .tachy-home-copy .btn{min-height:44px}
-body.theme-night .home-grid > .tachy-home-card{background:linear-gradient(115deg,#302b40,#203c3b)}
+body.theme-night .tachy-home-card{background:linear-gradient(115deg,#302b40,#203c3b);border-color:#5b4a7a}
 #screen-tachy>.topbar{position:sticky;top:0;z-index:6}
 .tachy-main{max-width:920px;margin:12px auto 0;padding:0 4px}
 .tachy-setup,.tachy-session,.tachy-summary{padding:clamp(16px,3vw,30px)}
@@ -1542,7 +1503,7 @@ body.theme-night .tachy-field select,body.theme-night .tachy-recall-form input{b
   .tachy-start{min-height:44px}
 }
 @media (max-width:680px){
-  .home-grid > .tachy-home-card{padding:16px;align-items:flex-start;gap:12px}
+  .tachy-home-card{align-items:flex-start;gap:12px}
   .tachy-home-art{width:56px;height:56px;flex-basis:56px;border-radius:17px;font-size:1.8rem}
   /* Il Tachitoscopio non scorre: su schermo stretto i campi restano su due
      colonne e si compattano, così l'adattamento non deve rimpicciolire
@@ -1562,3 +1523,138 @@ body.theme-night .tachy-field select,body.theme-night .tachy-recall-form input{b
   .tachy-stimulus-wrap{min-height:120px}
   .tachy-choice{min-height:58px}
 }
+
+/* --- Fase 3: unità di apprendimento --------------------------------------- */
+.home-grid > .percorso-card{grid-column:1/-1;background:linear-gradient(160deg,#fffdf7,var(--paper));border-color:#f2d29a}
+body.theme-night .home-grid > .percorso-card{background:linear-gradient(160deg,#2c3a4d,#243244);border-color:#6f6236}
+.home-section-label{grid-column:1/-1;font-size:.78rem;font-weight:800;letter-spacing:1px;text-transform:uppercase;color:var(--ink-soft);padding:4px 2px 0}
+.percorso-head{display:flex;flex-wrap:wrap;align-items:center;gap:8px;justify-content:space-between;margin-bottom:6px}
+.percorso-fase{font-size:.82rem;color:var(--ink-soft);font-weight:700}
+.percorso-card h2{font-size:1.15rem;margin:0 0 4px}
+.percorso-card p{margin:0 0 10px;font-size:.9rem;color:var(--ink-soft)}
+.skills-strip{display:flex;flex-wrap:wrap;gap:6px;margin-top:12px}
+.u-skill-chip{display:inline-flex;align-items:center;gap:5px;flex:1 1 72px;min-width:64px;padding:4px 6px;border-radius:10px;background:var(--cream);border:2px solid var(--line);font-size:.72rem;font-weight:800}
+.u-skill-chip .mini-bar{flex:1;min-width:24px;height:7px}
+.u-skill-chip .mini-bar i{display:block;height:100%;border-radius:4px;background:var(--green)}
+body.theme-night .u-skill-chip{background:#22334a;border-color:#3a5876}
+
+.u-shell{max-width:1080px;margin:0 auto;padding:16px 16px calc(var(--bar-h,140px) + 18px)}
+.u-shell .card{margin-bottom:14px}
+.u-top-head h2{margin:6px 0 4px}
+.u-top-head p{margin:0;color:var(--ink-soft);font-size:.92rem}
+.u-progress{display:flex;align-items:center;gap:10px;margin:10px 0;font-size:.82rem;color:var(--ink-soft)}
+.u-progress .mini-bar{flex:1;height:9px;border-radius:5px;background:var(--line);overflow:hidden}
+.u-progress .mini-bar i{display:block;height:100%;background:var(--green)}
+.u-fase{margin:14px 0}
+.u-fase-head{display:flex;gap:10px;align-items:center;margin-bottom:8px}
+.u-fase-id{width:34px;height:34px;flex:0 0 34px;border-radius:50%;display:grid;place-items:center;background:var(--blue);color:#fff;font-weight:800}
+.u-fase-head h3{margin:0;font-size:1rem}
+.u-fase-head p{margin:0;font-size:.8rem;color:var(--ink-soft)}
+.u-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:10px}
+.u-unit{display:flex;flex-direction:column;align-items:flex-start;gap:3px;width:100%;padding:10px 12px;border-radius:16px;border:2px solid var(--line);background:var(--paper);box-shadow:0 3px 0 rgba(37,56,77,.08);text-align:left;font:inherit;color:var(--ink);cursor:pointer}
+.u-unit:hover{border-color:var(--blue-l);transform:translateY(-1px)}
+.u-unit-code{font-size:.72rem;font-weight:800;letter-spacing:.6px;color:var(--blue-d)}
+.u-unit-title{font-size:.88rem;font-weight:700;line-height:1.2}
+.u-unit-state{font-size:.72rem;color:var(--ink-soft)}
+.u-unit-bar{display:block;width:100%;height:6px;border-radius:4px;background:var(--line);overflow:hidden;margin-top:3px}
+.u-unit-bar i{display:block;height:100%;background:var(--green)}
+.u-unit.solid{border-color:var(--green);box-shadow:0 3px 0 rgba(63,174,90,.25)}
+.u-unit.current{border-color:var(--orange);background:#fffaf0}
+.u-unit.locked{opacity:.72}
+.u-unit.review{border-color:#b58ce0}
+body.theme-night .u-unit{background:#243244;border-color:#3a4c63;color:#eaf3ff}
+body.theme-night .u-unit.current{background:#3a3222;border-color:var(--orange)}
+
+.u-card-head{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:10px}
+.u-pill{display:inline-flex;align-items:center;gap:4px;padding:4px 10px;border-radius:999px;background:var(--cream);border:2px solid var(--line);font-size:.76rem;font-weight:800}
+.u-fields{display:grid;gap:8px;margin:0}
+.u-field{display:grid;grid-template-columns:120px 1fr;gap:10px;padding:6px 0;border-bottom:1px dashed var(--line)}
+.u-field dt{font-weight:800;font-size:.8rem;color:var(--ink-soft)}
+.u-field dd{margin:0;font-size:.88rem;line-height:1.4}
+@media (max-width:560px){.u-field{grid-template-columns:1fr;gap:2px}}
+.u-ablist{display:flex;flex-wrap:wrap;gap:6px}
+.u-ab{display:inline-flex;align-items:center;gap:4px;padding:3px 8px;border-radius:999px;background:var(--cream);border:2px solid var(--line);font-size:.76rem;font-weight:800}
+.u-ab em{font-style:normal;font-weight:600;font-size:.68rem;color:var(--ink-soft)}
+.u-ab-solido{border-color:var(--green)}
+.u-ab-in-allenamento{border-color:var(--orange)}
+.u-subtitle{margin:14px 0 6px;font-size:.9rem}
+.u-moments{list-style:none;padding:0;margin:0;display:grid;gap:6px}
+.u-moment-row{display:grid;grid-template-columns:28px 1fr auto auto;gap:8px;align-items:center;padding:6px 8px;border-radius:12px;background:var(--cream);border:2px solid var(--line)}
+.u-moment-row.done{border-color:var(--green)}
+.u-m-num{width:26px;height:26px;border-radius:50%;display:grid;place-items:center;background:var(--paper);border:2px solid var(--line);font-size:.76rem;font-weight:800}
+.u-m-name{font-size:.86rem;font-weight:700}
+.u-m-state{font-size:.72rem;color:var(--ink-soft)}
+body.theme-night .u-moment-row,body.theme-night .u-pill,body.theme-night .u-ab,body.theme-night .u-opt{background:#2c3a4d;border-color:#3a4c63}
+
+.u-session-head{display:flex;flex-direction:column;gap:8px;margin-bottom:10px}
+.u-steps{list-style:none;display:flex;flex-wrap:wrap;gap:5px;padding:0;margin:0}
+.u-steps li{display:inline-flex;align-items:center;gap:4px;padding:3px 8px;border-radius:999px;border:2px solid var(--line);font-size:.7rem;color:var(--ink-soft)}
+.u-steps li span{font-weight:800}
+.u-steps li.now{border-color:var(--orange);color:var(--ink);font-weight:700}
+.u-steps li.done{border-color:var(--green);color:var(--green-d)}
+.u-moment h2{font-size:1.05rem;margin-bottom:6px}
+.u-moment p{margin:0 0 10px;font-size:.9rem}
+.u-listen{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:10px}
+.u-sound{min-height:44px;padding:8px 14px;border-radius:14px;border:2px solid var(--line);background:var(--cream);font:inherit;font-weight:800;font-size:.95rem;cursor:pointer}
+.u-sound.word{font-size:.88rem}
+.u-options{display:grid;grid-template-columns:repeat(auto-fit,minmax(110px,1fr));gap:10px;margin:10px 0}
+.u-opt{min-height:52px;padding:8px 12px;border-radius:16px;border:2px solid var(--line);background:var(--paper);font:inherit;font-weight:800;font-size:1rem;cursor:pointer;box-shadow:0 3px 0 rgba(37,56,77,.08)}
+.u-opt:hover{border-color:var(--blue-l)}
+.u-opt:disabled{opacity:.72;cursor:default}
+.u-opt.correct{border-color:var(--green);background:#eaf9ee;color:var(--green-d)}
+.u-opt.wrong{border-color:var(--red);background:#fdecea;color:var(--red-d)}
+.u-wordbuild{display:flex;justify-content:center;gap:8px;margin:12px 0;flex-wrap:wrap;font-size:1.25rem;font-weight:800;letter-spacing:.04em}
+.u-bslot{min-width:56px;height:52px;padding:0 10px;border-radius:12px;border:3px dashed var(--line);display:grid;place-items:center;background:var(--paper)}
+.u-bslot.filled{border-style:solid;border-color:var(--orange);background:#fff8ea}
+.u-phrase{font-size:clamp(1.3rem,4vw,1.9rem);font-weight:800;letter-spacing:.06em;text-align:center;padding:14px;border-radius:16px;background:var(--cream);border:2px solid var(--line);margin:10px 0}
+.u-preset{padding:10px 12px;border-radius:12px;background:var(--cream);border:2px solid var(--line);font-size:.85rem;margin-bottom:8px}
+.u-safety{font-size:.8rem;color:var(--ink-soft)}
+.u-feedback{min-height:1.4em;font-weight:700;color:var(--ink-soft);margin:4px 0 8px}
+.u-nav{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.u-target-phrase{margin-top:10px;padding:10px 12px;border-radius:14px;background:var(--cream);border:2px solid var(--line)}
+.u-target-phrase p{font-size:1.15rem;font-weight:800;margin:6px 0}
+.u-qcount{font-size:.76rem;font-weight:800;color:var(--ink-soft);text-transform:uppercase;letter-spacing:.6px}
+.u-q{font-size:1rem;font-weight:700}
+.u-result{padding:10px 12px;border-radius:14px;background:var(--cream);border:2px solid var(--line);margin:10px 0}
+.u-abresult{list-style:none;padding:0;margin:6px 0;display:grid;gap:4px;font-size:.86rem}
+.u-abresult em{font-style:normal;font-weight:800}
+.u-legend{font-size:.78rem;color:var(--ink-soft);margin-top:10px}
+.u-card-actions{margin-top:10px}
+.u-skills-dash{display:grid;gap:10px;margin:10px 0}
+.u-skill-row{padding:8px 10px;border-radius:12px;background:var(--cream);border:2px solid var(--line)}
+.u-skill-head{display:flex;align-items:center;gap:6px;font-size:.84rem}
+.u-skill-head span{margin-left:auto;font-weight:800}
+.u-skill-orig{font-size:.72rem;color:var(--ink-soft);margin-top:4px}
+body.theme-night .u-phrase,body.theme-night .u-preset,body.theme-night .u-result,body.theme-night .u-skill-row,body.theme-night .u-target-phrase{background:#2c3a4d;border-color:#3a4c63}
+
+/* Home unica: «Il mio percorso» in cima, poi un solo menu con tre sezioni */
+.home-menu{padding:14px 16px}
+.home-menu .home-section-label{padding-top:6px}
+.home-menu .home-section-label:first-child{padding-top:0}
+.home-menu .menu-btn{background:var(--paper)}
+.home-viaggio{
+  padding:10px 12px;border-radius:14px;background:var(--cream);border:2px solid var(--line);
+}
+.home-viaggio h2{font-size:1rem;margin:0 0 2px}
+.home-viaggio p{margin:0 0 6px;font-size:.82rem}
+
+/* Giochi collegati all'unità */
+.u-games-row{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin:8px 0}
+.u-games-label{font-size:.76rem;font-weight:800;color:var(--ink-soft);text-transform:uppercase;letter-spacing:.5px}
+.u-games-list{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0}
+
+/* U18 storia e U19 scrittura */
+.u-story-scenes{display:grid;gap:8px;margin:8px 0 12px}
+.u-story-scene{display:flex;gap:10px;align-items:center;padding:8px;border-radius:12px;background:var(--cream);border:2px solid var(--line)}
+.u-story-scene img{width:96px;height:58px;object-fit:cover;border-radius:8px;flex:0 0 auto}
+.u-story-scene figcaption{font-size:.9rem;font-weight:700}
+.u-story-title{font-size:1.05rem;font-weight:800;margin:6px 0}
+.u-story-intro{font-size:.86rem;color:var(--ink-soft);margin:0 0 8px}
+.u-type-row{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:8px 0}
+.u-type-row input{flex:1;min-width:180px;min-height:46px;padding:8px 12px;border:2px solid var(--line);border-radius:12px;font:inherit;font-size:1rem}
+.u-tabs{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0 10px}
+.u-tab{padding:6px 12px;border-radius:999px;border:2px solid var(--line);background:var(--paper);font:inherit;font-size:.8rem;font-weight:800;cursor:pointer}
+.u-tab.active{border-color:var(--blue);background:#eef7ff}
+.u-dict-note{font-size:.8rem;color:var(--ink-soft)}
+body.theme-night .u-story-scene,body.theme-night .home-viaggio{background:#2c3a4d;border-color:#3a4c63}
+body.theme-night .home-menu .menu-btn{background:#2c3a4d}

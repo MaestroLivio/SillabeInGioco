@@ -233,6 +233,20 @@
     p.ultimoRipasso = now;
     p.acquisita = mastery(unitId).ok;
     saveStore();
+    /* Un gioco aperto da una unità di apprendimento dà evidenza all'abilità
+       del momento. Restare a giocare non sblocca nulla: serve la verifica. */
+    if (V.game && V.game.unit && window.UnitaDebug && typeof window.UnitaDebug.recordDaGioco === "function") {
+      window.UnitaDebug.recordDaGioco(V.game.unit, competenza, corretta, aiuto, V.game.momento);
+    }
+  }
+
+  function tornaAllUnita(gioco) {
+    if (gioco && gioco.unit && window.UnitaDebug && typeof window.UnitaDebug.apriMomento === "function") {
+      window.UnitaDebug.apriMomento(gioco.unit, gioco.momento);
+    } else {
+      V.screen = "giochi";
+      renderViaggio();
+    }
   }
 
   function markExercise(unitId, modello, corretta) {
@@ -1111,6 +1125,7 @@
       </div>`;
     $("#vBackUnit").onclick = () => {
       if (V.returnTo) { V.frasi.unitId = V.returnTo.unitId; V.returnTo = null; V.screen = "frasi"; renderViaggio(); return; }
+      if (V.game && V.game.unit) { const g = V.game; V.game = null; tornaAllUnita(g); return; }
       if (V.game) { V.game = null; V.screen = "giochi"; } else { V.screen = "unit"; }
       renderViaggio();
     };
@@ -1708,6 +1723,9 @@
   function finishSession() {
     V.screen = "summary";
     const s = V.session || { corrette: 0, tentativi: 0, aiuti: 0, started: Date.now() };
+    if (V.game && V.game.unit && window.UnitaDebug && typeof window.UnitaDebug.onGiocoFine === "function") {
+      window.UnitaDebug.onGiocoFine(V.game.unit, V.game.momento, s);
+    }
     const pctAcc = s.tentativi ? Math.round(s.corrette / s.tentativi * 100) : 0;
     if (pctAcc >= 80) { fx("win"); confetti(); }
     renderViaggio();
@@ -1746,7 +1764,7 @@
           <p class="muted" style="font-size:.78rem">La soglia di acquisizione è una regola di gioco, non una valutazione clinica. Puoi sempre riprovare.</p>
           <div class="v-actions" style="justify-content:center">
             <button class="btn primary" id="vSummaryRetry">🔁 Ripeti</button>
-            ${V.returnTo ? `<button class="btn ghost" id="vSummaryFrasi">💬 Torna alle frasi</button>` : V.game ? `<button class="btn ghost" id="vSummaryGames">🎲 Giochi</button>` : `<button class="btn ghost" id="vSummaryUnit">📚 Torna alle attività</button>`}
+            ${V.returnTo ? `<button class="btn ghost" id="vSummaryFrasi">💬 Torna alle frasi</button>` : V.game && V.game.unit ? `<button class="btn primary" id="vSummaryUnita">📚 Torna all'unità</button>` : V.game ? `<button class="btn ghost" id="vSummaryGames">🎲 Giochi</button>` : `<button class="btn ghost" id="vSummaryUnit">📚 Torna alle attività</button>`}
             ${next && !V.game ? `<button class="btn ghost" id="vSummaryNext">➡ ${next.testo}</button>` : ""}
             <button class="btn ghost" id="vSummaryClip">🎬 Riepilogo</button>
             <button class="btn ghost" id="vSummaryMap">🗺️ Mappa</button>
@@ -1758,6 +1776,7 @@
       startExercise(0);
     };
     if ($("#vSummaryGames")) $("#vSummaryGames").onclick = () => { V.game = null; V.screen = "giochi"; renderViaggio(); };
+    if ($("#vSummaryUnita")) $("#vSummaryUnita").onclick = () => { const g = V.game; V.game = null; tornaAllUnita(g); };
     if ($("#vSummaryFrasi")) $("#vSummaryFrasi").onclick = () => { const r = V.returnTo; V.returnTo = null; if (r) V.frasi.unitId = r.unitId; V.screen = "frasi"; renderViaggio(); };
     if ($("#vSummaryUnit")) $("#vSummaryUnit").onclick = () => { V.screen = "unit"; renderViaggio(); };
     if ($("#vSummaryNext")) $("#vSummaryNext").onclick = () => openUnit(next.id);
@@ -1791,10 +1810,19 @@
     });
   }
 
-  function startGame(gameId) {
+  /* startGame accetta un contesto: { unit: "U06", momento: "riconosco" }.
+     Con il contesto il gioco usa solo le unità del Viaggio di quella unità
+     di apprendimento e riporta il bambino alla sessione dell'unità. */
+  function startGame(gameId, opts) {
     const g = GIOCHI.find(x => x.id === gameId);
     if (!g) return;
-    const units = shuffleArr(visibleUnits().filter(u => u.tipo !== "modulo"));
+    const ctx = opts || {};
+    let units = visibleUnits().filter(u => u.tipo !== "modulo");
+    if (ctx.unit) {
+      const U = window.UnitaApprendimento;
+      if (U && U.MAPPA_FAMIGLIE) units = units.filter(u => U.MAPPA_FAMIGLIE[u.famiglia] === ctx.unit);
+    }
+    units = shuffleArr(units);
     const pool = [];
     const seen = new Set();
     for (const u of units) {
@@ -1809,11 +1837,16 @@
       if (pool.length >= 8) break;
     }
     if (!pool.length) { vToast("Nessun esercizio disponibile per questo gioco con i filtri attuali."); return; }
-    V.game = g;
+    V.game = Object.assign({}, g, { unit: ctx.unit || null, momento: ctx.momento || null });
     V.exercises = shuffleArr(pool).slice(0, 8);
     V.index = 0;
     V.session = { unitId: null, corrette: 0, tentativi: 0, aiuti: 0, started: Date.now(), done: new Set() };
     V.returnTo = null;
+    if (ctx.unit) {
+      showScreen("viaggio");
+      renderProfileSelect();
+      applyLowStim();
+    }
     V.screen = "play";
     startExercise(0);
   }
@@ -2005,8 +2038,8 @@
     setTitle("Pannello insegnante", "Contenuti, percorso, personalizzazioni e risultati.");
     const p = activeProfile();
     const tabs = [
-      ["unita", "Unità attive"], ["ordine", "Percorso e attività"], ["parole", "Parole e immagini"],
-      ["frasi", "Frasi"], ["risultati", "Risultati e report"]
+      ["apprendimento", "Unità"], ["unita", "Unità del Viaggio"], ["ordine", "Percorso e attività"],
+      ["parole", "Parole e immagini"], ["frasi", "Frasi"], ["risultati", "Risultati e report"]
     ];
     box.innerHTML = `<div class="card">
       <div class="v-view-head">
@@ -2026,7 +2059,8 @@
     $("#vDocRenameProfile").onclick = renameProfile;
     $$("[data-dtab]").forEach(b => b.onclick = () => { V.docente.tab = b.dataset.dtab; renderViaggio(); });
     const body = $("#vDocBody");
-    if (V.docente.tab === "unita") renderDocUnita(body);
+    if (V.docente.tab === "apprendimento") renderDocApprendimento(body);
+    else if (V.docente.tab === "unita") renderDocUnita(body);
     else if (V.docente.tab === "ordine") renderDocOrdine(body);
     else if (V.docente.tab === "parole") renderDocParole(body);
     else if (V.docente.tab === "frasi") renderDocFrasi(body);
@@ -2058,6 +2092,16 @@
     renderProfileSelect();
     renderDocente($("#viaggioView"));
     renderHomeCard();
+  }
+
+  /* La linguetta «Unità» mostra il percorso unico delle 20 unità di
+     apprendimento. Il pannello vive in js/app/18-unita.js. */
+  function renderDocApprendimento(body) {
+    if (window.UnitaDebug && typeof window.UnitaDebug.pannelloInsegnante === "function") {
+      window.UnitaDebug.pannelloInsegnante(body);
+      return;
+    }
+    body.innerHTML = `<div class="v-panel"><p class="muted">Il modulo «Unità di apprendimento» non è disponibile.</p></div>`;
   }
 
   function renderDocUnita(body) {
@@ -2532,6 +2576,7 @@
         if (V.screen === "play" && V.returnTo) {
           V.frasi.unitId = V.returnTo.unitId; V.returnTo = null; V.screen = "frasi"; renderViaggio(); return;
         }
+        if (V.screen === "play" && V.game && V.game.unit) { const g = V.game; V.game = null; tornaAllUnita(g); return; }
         if (V.screen === "play") { V.screen = V.game ? "giochi" : "unit"; renderViaggio(); return; }
         if (V.screen === "unit" || V.screen === "frasi" || V.screen === "giochi" || V.screen === "review" || V.screen === "docente" || V.screen === "summary") {
           V.screen = "map"; renderViaggio(); return;
@@ -2576,8 +2621,8 @@
   /* API di servizio per i test automatici e per il pannello docente.
      Non è un punto di ingresso didattico: il bambino usa i pulsanti. */
   window.ViaggioDebug = {
-    V, D, get store() { return store; },
-    openViaggio, openUnit, startExercise, nextExercise, renderViaggio,
+    V, D, GIOCHI, get store() { return store; },
+    openViaggio, openUnit, startGame, openDocente, startExercise, nextExercise, renderViaggio,
     mastery, progressOf, applyCustomizations, saveStore
   };
 })();

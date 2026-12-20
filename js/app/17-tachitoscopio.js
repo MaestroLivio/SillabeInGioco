@@ -64,36 +64,63 @@ const TACHY = {
 };
 
 function tachyIllustration(item, image = $("#tachyImage")) {
-  image.src = `illustrations/${String(item.img).padStart(2, "0")}.png`;
-  image.alt = TACHY_PICTURE_DESCRIPTIONS[item.anchor];
+  image.src = typeof item.img === "string" && item.img.indexOf("illustrations/") === 0
+    ? item.img
+    : `illustrations/${String(item.img).padStart(2, "0")}.png`;
+  let alt = TACHY_PICTURE_DESCRIPTIONS[item.anchor] || item.descrizione || `Figura di ${item.anchor}`;
+  if (alt.length <= 10) alt = `Illustrazione: ${alt}`;
+  image.alt = alt;
   image.hidden = false;
+}
+
+/* Le 20 parole illustrate del laboratorio restano in testa; vi si aggiungono
+   le parole del Viaggio con la loro sillabazione e il loro disegno. Il
+   repertorio delle lettere e delle sillabe cresce di conseguenza. */
+function tachyViaggioWords() {
+  const D = window.ViaggioDati;
+  if (!D) return [];
+  const U = window.UnitaApprendimento;
+  const unitaDi = w => {
+    if (!U) return null;
+    const du = D.unita(w.sillabaIniziale);
+    return du ? U.unitaDiFamiglia(du.famiglia) : null;
+  };
+  return D.PAROLE.filter(w => w.immagine && w.immagine.src).map(w => ({
+    target: w.testo.toLowerCase(), anchor: w.testo.toLowerCase(),
+    img: w.immagine.src, descrizione: w.alt || w.testo,
+    units: w.sillabe.map(s => s.toLowerCase()), type: "word",
+    wordSet: w.sillabe.length <= 2 ? "simple" : "complex",
+    unita: unitaDi(w)
+  }));
 }
 
 function tachyDataset(kind) {
   if (kind === "words") {
-    return WORDS.map(w => ({
+    const lab = WORDS.map(w => ({
       target: w.word.toLowerCase(), anchor: w.word.toLowerCase(), img: w.img,
       units: TACHY_SHORT_WORDS[w.word] || w.units, type: "word",
       wordSet: /^(gatto|pesce|fiore|palla|treno|libro|ombrello|campana)$/.test(w.word) ? "complex" : "simple"
     }));
+    const seen = new Set(lab.map(w => w.target));
+    return lab.concat(tachyViaggioWords().filter(w => !seen.has(w.target)));
   }
   if (kind === "syllables") {
     const seen = new Set();
-    return tachyDataset("words").flatMap(word => word.units.map(unit => ({
+    return tachyDataset("words").flatMap(word => (word.units || []).map(unit => ({
       target: unit, anchor: word.anchor, img: word.img, type: "syllable"
     }))).filter(item => {
-      if (seen.has(item.target)) return false;
+      if (!item.target || seen.has(item.target)) return false;
       seen.add(item.target);
       return true;
     });
   }
   const seen = new Set();
-  return WORDS.map(w => ({
-    target: Array.from(w.word.toLowerCase())[0],
-    anchor: w.word.toLowerCase(), img: w.img, units: [Array.from(w.word.toLowerCase())[0]],
+  return tachyDataset("words").map(w => ({
+    target: Array.from(w.target)[0],
+    anchor: w.anchor, img: w.img, units: [Array.from(w.target)[0]],
     type: "letter"
   })).filter(item => {
-    if (seen.has(item.target)) return false;
+    if (!item.target || seen.has(item.target)) return false;
     seen.add(item.target);
     return true;
   });
@@ -239,8 +266,10 @@ function tachyExpose() {
 }
 
 function tachyDistractors(item) {
-  const candidates = shuffleArr(tachyDataset(TACHY.config.kind).map(entry => entry.target)
-    .filter(target => target !== item.target));
+  const pool = TACHY.unitId && Array.isArray(TACHY.poolTargets) && TACHY.poolTargets.length >= 4
+    ? TACHY.poolTargets.slice()
+    : tachyDataset(TACHY.config.kind).map(entry => entry.target);
+  const candidates = shuffleArr(pool.filter(target => target !== item.target));
   candidates.sort((a, b) => Math.abs(a.length - item.target.length) - Math.abs(b.length - item.target.length));
   return shuffleArr([item.target, ...candidates.slice(0, 3)]);
 }
@@ -441,14 +470,26 @@ function tachyFinish() {
     saved.best = Math.max(saved.best, Math.round(firstTry / trials * 100));
     saveJSON(TACHY_PROGRESS_KEY, saved);
   }
+  if (TACHY.unitId && window.UnitaDebug && trials) {
+    window.UnitaDebug.onTachistoDone(TACHY.unitId, {
+      trials, firstTry, correct: TACHY.correct, retried: TACHY.retried,
+      assisted: TACHY.assisted, skipped: TACHY.skipped
+    });
+    $("#tachyAgainBtn").textContent = "Torna all'unità";
+  } else {
+    $("#tachyAgainBtn").textContent = "Fai un altro percorso";
+  }
   $("#tachySummaryTitle").focus();
 }
 
 function tachyResetToSetup() {
   tachyStopTrial();
+  TACHY.unitId = null;
+  TACHY.poolTargets = null;
   $("#tachySession").hidden = true;
   $("#tachySummary").hidden = true;
   $("#tachySetup").hidden = false;
+  $("#tachyAgainBtn").textContent = "Fai un altro percorso";
 }
 
 function tachyGoHome() {
@@ -456,6 +497,46 @@ function tachyGoHome() {
   showScreen("home");
   $("#tachyOpenBtn").focus();
 }
+
+/* Sessione di «Occhio veloce» legata a una unità: stesso motore, stesse
+   regole di sicurezza, ma con il preset e il dataset dell'unità. */
+function tachyAvviaDaUnita(unitId) {
+  const UA = window.UnitaApprendimento;
+  if (!UA) return false;
+  const preset = UA.tachistoPresetDaUnita(unitId);
+  if (!preset) return false;
+  tachyApplySettings(Object.assign({}, TACHY_DEFAULTS, preset));
+  TACHY.config = Object.assign({}, TACHY_DEFAULTS, preset, { audio: true });
+  TACHY.unitId = unitId;
+  const count = Number(TACHY.config.count) || 5;
+  let pool = (window.UnitaDebug && typeof window.UnitaDebug.itemsTachisto === "function")
+    ? window.UnitaDebug.itemsTachisto(unitId)
+    : tachyDataset(TACHY.config.kind);
+  if (!pool || !pool.length) pool = tachyDataset(TACHY.config.kind);
+  /* Se l'unità ha pochi stimoli, si completa con il repertorio generale:
+     il numero di prove scelto dall'unità resta quello. */
+  if (pool && pool.length < count && typeof tachyDataset === "function") {
+    const visti = new Set(pool.map(item => item.target));
+    pool = pool.concat(tachyDataset(TACHY.config.kind).filter(item => !visti.has(item.target)));
+  }
+  if (!pool || !pool.length) { TACHY.unitId = null; return false; }
+  TACHY.poolTargets = pool.map(item => item.target);
+  TACHY.items = shuffleArr(pool).slice(0, count);
+  TACHY.index = 0;
+  TACHY.correct = 0;
+  TACHY.assisted = 0;
+  TACHY.assistedFirstTry = 0;
+  TACHY.retried = 0;
+  TACHY.skipped = 0;
+  $("#tachyAgainBtn").textContent = "Fai un altro percorso";
+  $("#tachySetup").hidden = true;
+  $("#tachySummary").hidden = true;
+  $("#tachySession").hidden = false;
+  showScreen("tachy");
+  tachyRenderTrial();
+  return true;
+}
+window.tachyAvviaDaUnita = tachyAvviaDaUnita;
 
 function initTachitoscopio() {
   $("#tachyOpenBtn").addEventListener("click", () => {
@@ -494,6 +575,14 @@ function initTachitoscopio() {
   });
   $("#tachyExitBtn").addEventListener("click", tachyFinish);
   $("#tachyAgainBtn").addEventListener("click", () => {
+    if (TACHY.unitId && window.UnitaDebug) {
+      const uid = TACHY.unitId;
+      TACHY.unitId = null;
+      TACHY.poolTargets = null;
+      tachyStopTrial();
+      window.UnitaDebug.tornaDaTachisto(uid);
+      return;
+    }
     tachyResetToSetup();
     $("#tachyPreset").focus();
   });

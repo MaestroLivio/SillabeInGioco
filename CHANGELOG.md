@@ -4,6 +4,27 @@ Tutte le modifiche rilevanti di questo progetto sono documentate in questo file.
 Il formato segue [Keep a Changelog](https://keepachangelog.com/it/1.1.0/) e il progetto
 usa il [Versionamento Semantico](https://semver.org/lang/it/).
 
+## [2.15.0] — 20 dicembre 2026
+
+### Aggiunto
+- **Fase 3: Unità di apprendimento.** Curricolo unico con 6 fasi, 20 unità
+  (U01–U20), 9 abilità (ASCOLTO, MEMORIA, GRAFema, SILLABE, PAROLA, FRASI,
+  RICONOSCIMENTO, SCRITTURA, PADRONANZA) e 7 momenti (Ascolto, Riconoscimento,
+  Costruzione, Lettura, Occhio veloce, Scrittura, Verifica).
+- **Tachistoscopio integrato** in ogni unità: esposizione manuale, nessun
+  lampeggio, tempo illimitato per le risposte, nessun punteggio di velocità.
+- **Integrazione suoni e immagini.** Tutte le frasi di ogni unità costruite solo
+  con parole che hanno clip audio in `audio/manifest.json`. Target sentence
+  automatico; non si producono nuovi clip audio (CON-05).
+- **Dashboard insegnante.** Nuova tabella «Unità del Viaggio»: mappa, soglia,
+  sblocco gratuito, frasi target aggiuntive, esporta CSV/PDF.
+- **Home riorganizzata** con CSS grid: `percorso` in alto, poi `label`, poi
+  `hero/viaggio/learn/tools/tachy`; colonne coerenti fino a 980px.
+- **Migrazione dati.** Solo copia da vecchie stores; `migrato:true` evita
+  doppia migrazione; niente cancellazione.
+- **Mastery e storie.** Padronanza per abilità; stories dedicate U18-U19
+  senza nuovi dictation.
+
 ## [2.14.1] — 2026-12-20
 
 ### Corretto

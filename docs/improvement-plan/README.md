@@ -64,3 +64,14 @@ Dossier della baseline `v2.13.2` (19 dicembre 2026):
   `scripts/checklist-voce-server.js`). Gli ascolti usano i file rigenerati con
   la voce unica Piper · Serena (`it_IT-serena-high`); audio rigenerati il
   20 dicembre 2026 (fonemi con appoggio attenuato e in dissolvenza, clip 96 kbps).
+
+## Fase 3 — unità di apprendimento
+
+Dossier della baseline `v2.14.1` (20 dicembre 2026):
+
+- [Piano di miglioramento — Fase 3](piano-unita-apprendimento.md): un percorso
+  unico di 6 fasi e 20 unità di apprendimento. Riunisce i percorsi esistenti,
+  integra Tachistoscopio, Suoni difficili, giochi, laboratorio, storie e
+  scrittura dentro le unità, porta i suoni difficili nelle frasi e definisce
+  padronanza, ripasso, migrazione dei progressi e rilascio in tre tappe
+  (2.15.0, 2.16.0, 2.17.0).

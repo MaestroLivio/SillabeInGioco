@@ -55,17 +55,23 @@ window.__setLastStep = setLastStep;
 
 function continueLastStep() {
   const step = progress.lastStep || null;
+  if (step && step.percorso === "unita" && window.UnitaDebug) {
+    window.UnitaDebug.apriUnita(step.id, step.momento);
+    return;
+  }
   if (step && step.percorso === "viaggio" && window.ViaggioDebug) {
     window.ViaggioDebug.openUnit(step.id);
     return;
   }
   if (step && step.percorso === "parola" && Number.isFinite(step.id)) { startWord(step.id); return; }
   if (step && step.percorso === "primaParola") { startSyllPath(); return; }
+  if (!step && window.UnitaDebug) { window.UnitaDebug.apriPercorso(); return; }
   startLevel(Math.min(39, Math.max(0, (progress.lastLevel || 1) - 1)));
 }
 
 function continueLabel() {
   const step = progress.lastStep;
+  if (step && step.percorso === "unita") return "▶ Continua il percorso";
   if (step && step.percorso === "viaggio") return "▶ Continua il viaggio";
   if (step && step.percorso === "parola") return "▶ Continua la parola";
   if (step && step.percorso === "primaParola") return "▶ Continua la prima parola";
@@ -269,5 +275,6 @@ function renderHome() {
     fx("click");
     continueLastStep();
   };
+  if (window.UnitaDebug) window.UnitaDebug.aggiornaHome();
   $("#randomBtn").onclick = () => startLevel(Math.floor(Math.random() * LEVELS.length));
 }

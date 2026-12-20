@@ -1,7 +1,7 @@
 {
   "name": "sillabe-in-gioco",
   "productName": "Sillabe in Gioco",
-  "version": "2.14.1",
+  "version": "2.15.0",
   "description": "Laboratorio di letto-scrittura: impara a leggere e scrivere componendo frasi con le sillabe, con voce italiana registrata.",
   "author": {
     "name": "Livio Luppino",
@@ -43,7 +43,7 @@
     "test:visual": "electron scripts/visual-audit.js",
     "test:typing": "electron scripts/typing-audit.js",
     "test:levels": "electron scripts/levels-audit.js",
-    "test": "npm run validate && npm run test:viaggio && npm run test:clips && npm run test:viaggio:ui && npm run test:illustrations && npm run test:audio && npm run test:voce && npm run test:fonemi && npm run test:pronuncia && npm run test:updater && npm run test:updater:integration && npm run test:desktop && npm run test:smoke && npm run test:typing && npm run test:levels && npm run test:layout && npm run test:visual",
+    "test": "npm run validate && npm run test:viaggio && npm run test:unita && npm run test:clips && npm run test:viaggio:ui && npm run test:illustrations && npm run test:audio && npm run test:voce && npm run test:fonemi && npm run test:pronuncia && npm run test:updater && npm run test:updater:integration && npm run test:desktop && npm run test:smoke && npm run test:typing && npm run test:levels && npm run test:layout && npm run test:visual",
     "clean:volumes": "node scripts/clean-volumes.js",
     "make:dmg": "node scripts/make-dmg.js arm64",
     "screenshots": "electron scripts/screenshots.js",
@@ -60,6 +60,7 @@
     "dist": "npm run icons && npm run icons:native && npm run illustrations:parole && npm run validate && npm run build:mac && npm run build:win",
     "illustrations:parole": "node scripts/illustrations/word-cards.js",
     "test:viaggio": "node scripts/validate-viaggio.js",
+    "test:unita": "node scripts/validate-unita.js",
     "test:viaggio:ui": "electron scripts/viaggio-audit.js",
     "clips": "node scripts/clips/build.js",
     "test:clips": "node scripts/clips/verify.js",

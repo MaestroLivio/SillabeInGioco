@@ -54,19 +54,23 @@
       <div class="stat-grid mini" id="homeStats"></div>
     </div>
 
-    <div class="card" id="viaggioHomeCard"></div>
-    <article class="card tachy-home-card" id="tachyHomeCard">
-      <div class="tachy-home-art" aria-hidden="true">👁️‍🗨️</div>
-      <div class="tachy-home-copy">
-        <span class="badge">Nuovo percorso</span>
-        <h2>Tachitoscopio</h2>
-        <p>Guarda, riconosci e ricorda lettere, sillabe e parole con prompt visivi.</p>
-        <button class="btn primary" id="tachyOpenBtn">Apri il tachitoscopio <span aria-hidden="true">→</span></button>
+    <article class="card percorso-card" id="percorsoCard" aria-labelledby="percorsoUnita">
+      <div class="percorso-head">
+        <span class="badge">Il mio percorso</span>
+        <span class="percorso-fase" id="percorsoFase"></span>
       </div>
+      <h2 id="percorsoUnita">Unità di apprendimento</h2>
+      <p id="percorsoMomento">Carico il percorso…</p>
+      <div class="mini-bar"><i id="percorsoBar" style="width:0%"></i></div>
+      <div class="row">
+        <button class="btn primary" id="percorsoOpenBtn">▶ Apri il percorso</button>
+        <button class="btn ghost small" id="skillsBtn">📊 Le mie abilità</button>
+      </div>
+      <div class="skills-strip" id="skillsStrip" aria-label="Le nove abilità"></div>
     </article>
 
-    <div class="card menu-card menu-learn">
-      <h2>Imparare a leggere</h2>
+    <div class="card menu-card home-menu">
+      <div class="home-section-label">Imparare a leggere</div>
       <button class="menu-btn" id="menuFrasi" aria-expanded="false">
         <span class="mi" aria-hidden="true">📚</span>
         <span class="mb">Le frasi<span class="ms">40 livelli in 4 percorsi</span></span>
@@ -92,10 +96,11 @@
         </div>
         <div class="wordlist" id="wordList"></div>
       </div>
-    </div>
 
-    <div class="card menu-card menu-tools">
-      <h2>Giochi e strumenti</h2>
+      <div class="home-section-label">Andare avanti</div>
+      <div id="viaggioHomeCard" class="home-viaggio"></div>
+
+      <div class="home-section-label">Giochi e strumenti</div>
       <button class="menu-btn" id="menuGiochi" aria-expanded="false">
         <span class="mi" aria-hidden="true">👂</span>
         <span class="mb">Giochi<span class="ms">suoni difficili e allenamento</span></span>
@@ -120,8 +125,35 @@
           <button class="tool-btn" id="toolHelp"><span class="ti">❓</span><span class="tl">AIUTO</span></button>
         </div>
       </div>
+
+      <article class="tachy-home-card" id="tachyHomeCard">
+        <div class="tachy-home-art" aria-hidden="true">👁️‍🗨️</div>
+        <div class="tachy-home-copy">
+          <span class="badge">Allenamento libero</span>
+          <h2>Tachitoscopio</h2>
+          <p>Guarda, riconosci e ricorda lettere, sillabe e parole con prompt visivi.</p>
+          <button class="btn primary" id="tachyOpenBtn">Apri il tachitoscopio <span aria-hidden="true">→</span></button>
+        </div>
+      </article>
     </div>
   </div>
+</section>
+
+<section id="screen-unita" class="screen" aria-label="Unità di apprendimento">
+  <header class="topbar">
+    <div class="titlewrap">
+      <span class="badge" id="unitaBadge">Il mio percorso</span>
+      <div>
+        <h1 id="unitaTitle">Unità di apprendimento</h1>
+        <p id="unitaSubtitle">Sei fasi · venti unità · sette momenti</p>
+      </div>
+    </div>
+    <div class="topActions">
+      <button class="icon-btn" id="unitaHomeBtn" aria-label="Torna alla home">🏠</button>
+      <button class="btn-close" id="unitaCloseBtn" aria-label="Chiudi le unità di apprendimento">✕</button>
+    </div>
+  </header>
+  <div id="unitaView" class="u-shell"></div>
 </section>
 
 <section id="screen-tachy" class="screen" aria-label="Tachitoscopio: allenamento visivo e lessicale">
@@ -658,5 +690,7 @@
 <script src="js/viaggio-dati.js"></script>
 <script src="js/viaggio-clips.js"></script>
 <script src="js/viaggio.js"></script>
+<script src="js/unita-apprendimento.js"></script>
+<script src="js/app/18-unita.js"></script>
 </body>
 </html>
