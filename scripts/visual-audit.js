@@ -54,7 +54,7 @@ app.whenReady().then(async () => {
     };
   })()`);
   check("home: saluto non schiacciato", home.copyWidth >= 360, Math.round(home.copyWidth) + "px");
-  check("home: cinque schede principali visibili", home.cards === 5, String(home.cards));
+  check("home: tre schede principali visibili", home.cards === 3, String(home.cards));
   check("home: tachitoscopio in scheda autonoma", await js(`!!document.querySelector("#tachyOpenBtn")`));
   check("home: cielo decorativo presente", home.decor && home.decorChildren >= 4, String(home.decorChildren));
   check("home: mascotte disegnata (SVG)", home.bear);
