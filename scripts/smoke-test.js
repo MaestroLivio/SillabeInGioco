@@ -281,6 +281,10 @@ app.whenReady().then(async () => {
     out.filledSlots = document.querySelectorAll('.slot.filled').length;
     out.placedSlots = document.querySelectorAll('.slot.filled, .slot.prefilled').length;
 
+    /* Prima la voce legge tutte le sillabe inserite, poi compare la schermata
+       dei risultati: si aspetta la condizione vera, non un tempo fisso. */
+    out.resultsAfterReading = await waitFor(() => document.getElementById('screen-results').classList.contains('active'), 15000);
+
     // livello coordinato 21: «Scrivi» resta acceso passando all'esercizio dopo
     startLevel(20);
     await sleep(150);
@@ -321,12 +325,6 @@ app.whenReady().then(async () => {
     document.getElementById('resetBtn').click();
     await sleep(120);
     out.afterResetFilled = document.querySelectorAll('.slot.filled').length;
-
-    /* il completamento del livello 1 arma showResults a 1,5 s: si lascia
-       scattare adesso, altrimenti potrebbe portare la schermata sui risultati
-       proprio mentre si misura il quiz (in CI il test corre più veloce e la
-       corsa diventa visibile). */
-    await waitFor(() => document.getElementById('screen-results').classList.contains('active'), 2500);
 
     // esercizi
     buildQuiz();

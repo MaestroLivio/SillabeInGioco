@@ -127,6 +127,7 @@
     index: 0,
     current: null,
     answered: false,
+    readingDone: true,
     wrongCount: 0,
     helpUsed: false,
     selected: new Set(),
@@ -286,11 +287,12 @@
   }
 
   function speakToken(text, group, opts) {
-    if (!text) return;
+    const o = opts || {};
+    if (!text) { if (o.onend) o.onend(); return; }
     // L', UN', D' sono articoli elisi: il clip isolato non esiste. La frase
     // intera ha il suo audio.
-    if (/^[A-ZÀ-Ù]+'$/i.test(String(text).trim())) return;
-    speakV(text, Object.assign({ group: group || "parole" }, opts || {}));
+    if (/^[A-ZÀ-Ù]+'$/i.test(String(text).trim())) { if (o.onend) o.onend(); return; }
+    speakV(text, Object.assign({ group: group || "parole" }, o));
   }
 
   function audioOf(ex) {
@@ -868,6 +870,8 @@
     V.index = Math.max(0, Math.min(V.exercises.length - 1, index));
     V.current = V.exercises[V.index];
     V.answered = false;
+    V.readingDone = true;
+    V.order = null;
     V.wrongCount = 0;
     V.helpUsed = false;
     V.selected = new Set();
@@ -983,6 +987,16 @@
     return `<div class="v-empty">${ex.consegna}</div>`;
   }
 
+  /** Come si legge un'opzione: parola intera, sillaba o gruppo. Le opzioni
+      di posizione («All'inizio»…) non hanno un clip e restano mute. */
+  function optionRead(opt) {
+    if (!opt) return null;
+    if (opt.tipo === "parola") return { text: opt.testo, group: "parole" };
+    if (opt.tipo === "sillaba" || opt.tipo === "gruppo") return { text: opt.testo, group: "syl" };
+    if (opt.audio && opt.audio.testo) return { text: opt.audio.testo, group: opt.audio.gruppo || "parole" };
+    return null;
+  }
+
   function optionButton(opt, ex, idx) {
     const b = document.createElement("button");
     b.type = "button";
@@ -992,22 +1006,22 @@
       b.classList.add("image-option");
       b.innerHTML = `${imageHTML(opt.immagine, opt.alt || opt.testo, "", opt.testo)}`;
       b.setAttribute("aria-label", `Immagine: ${opt.alt || opt.testo}`);
-      b.addEventListener("pointerdown", () => speakV(opt.testo, { group: "parole" }));
     } else if (opt.tipo === "sillaba" || opt.tipo === "gruppo") {
       b.innerHTML = `<span>${opt.testo}</span>`;
       b.setAttribute("aria-label", `Sillaba ${opt.testo}`);
-      b.addEventListener("pointerdown", () => speakV(opt.testo, { group: "syl" }));
     } else {
       b.textContent = opt.testo;
       b.setAttribute("aria-label", opt.testo);
-      if (opt.tipo === "parola") b.addEventListener("pointerdown", () => speakV(opt.testo, { group: "parole" }));
     }
     if (ex.interazione === "multipla") {
       b.addEventListener("click", () => {
         if (V.answered) return;
         if (V.selected.has(opt.id)) { V.selected.delete(opt.id); b.classList.remove("selected"); }
         else { V.selected.add(opt.id); b.classList.add("selected"); }
-        if (opt.audio) speakV(opt.audio.testo, { group: opt.audio.gruppo || "parole" });
+        const say = (opt.audio && opt.audio.testo)
+          ? { text: opt.audio.testo, group: opt.audio.gruppo || "parole" }
+          : optionRead(opt);
+        if (say) speakV(say.text, { group: say.group, rate: Math.max(0.6, settings.rate - 0.15) });
       });
     } else {
       b.addEventListener("click", () => answerChoice(opt, b, ex));
@@ -1113,7 +1127,7 @@
     $("#vRepeat").onclick = () => { playPrompt(ex); setTimeout(() => playExerciseAudio(ex), 700); };
     $("#vSegmented").onclick = () => speakSegmented(ex);
     $("#vHintBtn").onclick = () => giveHint(ex);
-    $("#vSkipBtn").onclick = () => { V.answered = true; nextExercise(); };
+    $("#vSkipBtn").onclick = () => { V.answered = true; V.readingDone = true; nextExercise(); };
     $("#vNextBtn").onclick = () => nextExercise();
     const wrap = $("#vAnswerWrap");
     wrap.appendChild(renderAnswer(ex));
@@ -1147,9 +1161,14 @@
     return null;
   }
 
-  function playCorrectSound(ex) {
+  function playCorrectSound(ex, onDone) {
     const a = correctAudio(ex);
-    if (a) setTimeout(() => speakV(a.text, { group: a.group, fallbackText: a.fallback, rate: store.config.audioLento ? 0.7 : undefined }), 450);
+    if (!a) { if (onDone) onDone(); return; }
+    setTimeout(() => speakV(a.text, {
+      group: a.group, fallbackText: a.fallback,
+      rate: store.config.audioLento ? 0.7 : undefined,
+      onend: onDone
+    }), 450);
   }
 
   function revealCorrect(ex) {
@@ -1176,9 +1195,10 @@
     }
   }
 
-  function answerCorrect(ex) {
+  function answerCorrect(ex, preRead) {
     if (V.answered) return;
     V.answered = true;
+    V.readingDone = false;
     if (V.session) {
       V.session.corrette++;
       V.session.tentativi++;
@@ -1191,16 +1211,28 @@
       : "";
     updateFeedback(`<b>${ex.feedback.corretto}</b>${extra}`, "ok");
     fx("place");
-    speakV("Bravo!", { group: "ui" });
-    playCorrectSound(ex);
     $$("#vAnswerWrap button").forEach(b => { b.disabled = true; });
+    announce("Risposta corretta. " + ex.feedback.corretto);
     const next = $("#vNextBtn");
-    if (next) {
+    const showNext = () => {
+      V.readingDone = true;
+      if (!next || !next.isConnected) return;
       next.disabled = false;
       next.textContent = V.index >= V.exercises.length - 1 ? "Fine sessione →" : "Prossimo →";
       next.focus({ preventScroll: true });
+    };
+    /* Prima si sente la scelta fatta (se è una sillaba o una parola), poi
+       l'elogio e la lettura della risposta; il pulsante per andare avanti
+       compare solo a lettura finita. */
+    const startAudio = () => {
+      speakV("Bravo!", { group: "ui" });
+      playCorrectSound(ex, showNext);
+    };
+    if (preRead && preRead.text) {
+      speakV(preRead.text, { group: preRead.group, rate: Math.max(0.6, settings.rate - 0.15), onend: startAudio });
+    } else {
+      startAudio();
     }
-    announce("Risposta corretta. " + ex.feedback.corretto);
   }
 
   function answerWrong(ex, extra) {
@@ -1210,6 +1242,7 @@
     V.wrongCount++;
     if (V.wrongCount >= 2) {
       V.answered = true;
+      V.readingDone = true;
       revealCorrect(ex);
       updateFeedback(`<b>${ex.feedback.errato}</b> ${ex.aiuto || ""}`, "no");
       const next = $("#vNextBtn");
@@ -1221,24 +1254,36 @@
     } else {
       updateFeedback(`<b>Non è questa.</b> ${ex.aiuto || "Riascolta e riprova."}`, "no");
     }
-    const a = correctAudio(ex);
-    if (a && V.wrongCount >= 2) {
-      speakSequence([{ text: "Quasi! Era", group: "ui" }, { text: a.text, group: a.group }], { rate: 0.95 });
+    const speakOutcome = () => {
+      const a = correctAudio(ex);
+      if (a && V.wrongCount >= 2) {
+        speakSequence([{ text: "Quasi! Era", group: "ui" }, { text: a.text, group: a.group }], { rate: 0.95 });
+      } else {
+        speakV("Riprova", { group: "ui", rate: 0.95 });
+      }
+    };
+    const read = extra && extra.read;
+    if (read && read.text) {
+      speakV(read.text, {
+        group: read.group, parola: read.parola, posizione: read.posizione,
+        rate: Math.max(0.6, settings.rate - 0.15), onend: speakOutcome
+      });
     } else {
-      speakV("Riprova", { group: "ui", rate: 0.95 });
+      speakOutcome();
     }
     announce("Risposta errata. " + (V.wrongCount >= 2 ? ex.feedback.errato : "Riprova."));
   }
 
   function answerChoice(opt, btn, ex) {
     if (V.answered) return;
+    const say = optionRead(opt);
     if (opt.corretta) {
       btn.classList.add("correct");
-      answerCorrect(ex);
+      answerCorrect(ex, say);
     } else {
       btn.classList.add("wrong");
       btn.disabled = true;
-      answerWrong(ex);
+      answerWrong(ex, { read: say });
     }
   }
 
@@ -1342,6 +1387,25 @@
     });
   }
 
+  /** Lettura di una tessera dell'ordina: nel treno è una sillaba (con il
+      contesto della parola), nella frase è una parola intera. */
+  function orderTileRead(text, idx) {
+    const isFrase = !!(V.order && V.order.isFrase);
+    const wOrd = !isFrase && V.current && V.current.stimolo && V.current.stimolo.parolaId
+      ? D.parola(V.current.stimolo.parolaId) : null;
+    return wOrd
+      ? { text, group: "syl", parola: wOrd.testo, posizione: idx }
+      : { text, group: isFrase ? "parole" : "syl" };
+  }
+
+  function speakOrderRead(read, onend) {
+    if (!read || !read.text) { if (onend) onend(); return; }
+    const opts = {};
+    if (read.parola) { opts.parola = read.parola; opts.posizione = read.posizione; }
+    if (onend) opts.onend = onend;
+    speakToken(read.text, read.group, opts);
+  }
+
   function placeTile(tileId, slotIndex) {
     if (V.answered || !V.order) return;
     const tile = V.tiles.find(t => t.id === tileId);
@@ -1354,38 +1418,37 @@
       if (oldTile) oldTile.used = false;
     }
     const expected = V.order.expected[idx];
+    const read = orderTileRead(tile.testo, idx);
     if (tile.testo !== expected) {
       const slot = els(`.v-slot[data-slot="${idx}"]`);
       if (slot) { slot.classList.add("wrong"); setTimeout(() => slot.classList.remove("wrong"), 450); }
-      const wOrd = !V.order.isFrase && V.current && V.current.stimolo && V.current.stimolo.parolaId ? D.parola(V.current.stimolo.parolaId) : null;
-      speakToken(tile.testo, V.order.isFrase ? "parole" : "syl", wOrd ? { parola: wOrd.testo, posizione: idx } : null);
       updateFeedback("Questa tessera non va in questa casella. Riascolta e riprova.", "no");
-      answerWrong(V.current);
+      /* Prima si sente la tessera toccata (anche se sbagliata), poi il
+         «Riprova»: la voce non si taglia. */
+      answerWrong(V.current, { read });
       return;
     }
+    const exNow = V.current;
     V.slots[idx] = { testo: tile.testo, tileId: tile.id };
     tile.used = true;
-    const wOrdOk = !V.order.isFrase && V.current && V.current.stimolo && V.current.stimolo.parolaId ? D.parola(V.current.stimolo.parolaId) : null;
-    speakToken(tile.testo, V.order.isFrase ? "parole" : "syl", wOrdOk ? { parola: wOrdOk.testo, posizione: idx } : null);
     renderOrder();
     if (V.slots.every(Boolean)) {
       const seq = V.slots.map(s => s.testo);
       const ok = seq.length === V.order.expected.length && seq.every((x, i) => x === V.order.expected[i]);
       if (ok) {
-        answerCorrect(V.current);
-        if (!V.order.isFrase && V.current.stimolo && V.current.stimolo.parolaId) offerWordTyping(V.current);
-        setTimeout(() => {
-          if (V.order.isFrase) {
-            const f = D.frase(V.current.stimolo.fraseId);
-            if (f) speakV(f.id, { group: "frasiViaggio", fallbackText: f.testo });
-          } else if (V.current.stimolo && V.current.stimolo.parolaId) {
-            const w = D.parola(V.current.stimolo.parolaId);
-            if (w) speakV(w.testo, { group: "parole" });
-          }
-        }, 500);
+        /* La tessera appena inserita si sente per intera; poi si chiude
+           l'esercizio. L'avanti si abilita solo a lettura finita. */
+        speakOrderRead(read, () => {
+          if (V.answered || V.current !== exNow || !V.order) return;
+          answerCorrect(exNow);
+          if (!V.order.isFrase && exNow.stimolo && exNow.stimolo.parolaId) offerWordTyping(exNow);
+        });
       } else {
+        speakOrderRead(read);
         updateFeedback("Quasi: l'ordine non è ancora giusto.", "no");
       }
+    } else {
+      speakOrderRead(read);
     }
   }
 
@@ -1432,6 +1495,27 @@
 
   /* --- drag con pointer events: mouse, dito, penna --- */
   let vDrag = null;
+
+  /* Casella di destinazione con un margine di tolleranza: se il puntatore
+     è dentro una casella si usa quella, altrimenti la più vicina entro
+     un raggio generoso, così il rilascio non deve essere preciso. */
+  function vSlotNear(x, y, raggio) {
+    const under = document.elementFromPoint(x, y);
+    const exact = under && under.closest ? under.closest(".v-slot") : null;
+    if (exact) return exact;
+    const max = raggio || 52;
+    let best = null, bestD = max;
+    $$(".v-slot").forEach(s => {
+      const r = s.getBoundingClientRect();
+      if (!r.width) return;
+      const dx = Math.max(r.left - x, 0, x - r.right);
+      const dy = Math.max(r.top - y, 0, y - r.bottom);
+      const d = Math.hypot(dx, dy);
+      if (d < bestD) { bestD = d; best = s; }
+    });
+    return best;
+  }
+
   function startViaggioDrag(e, tileEl, tile) {
     if (V.answered) return;
     if (e.pointerType === "mouse" && e.button !== 0) return;
@@ -1450,8 +1534,7 @@
       if (Math.abs(ev.clientX - startX) + Math.abs(ev.clientY - startY) > 6) moved = true;
       ghost.style.left = ev.clientX + "px";
       ghost.style.top = ev.clientY + "px";
-      const slot = document.elementFromPoint(ev.clientX, ev.clientY);
-      const target = slot && slot.closest ? slot.closest(".v-slot") : null;
+      const target = vSlotNear(ev.clientX, ev.clientY);
       $$(".v-slot").forEach(s => s.classList.remove("drop-hover"));
       if (target) target.classList.add("drop-hover");
     };
@@ -1461,8 +1544,7 @@
       ghost.remove();
       $$(".v-slot").forEach(s => s.classList.remove("drop-hover"));
       if (!moved) return;
-      const under = document.elementFromPoint(ev.clientX, ev.clientY);
-      const target = under && under.closest ? under.closest(".v-slot") : null;
+      const target = vSlotNear(ev.clientX, ev.clientY);
       if (target) placeTile(tile.id, Number(target.dataset.slot));
     };
     document.addEventListener("pointermove", move);
@@ -1510,20 +1592,23 @@
     });
   }
 
+  function cardRead(card) {
+    if (!card) return null;
+    const coppie = (V.current && V.current.stimolo && V.current.stimolo.coppie) || [];
+    const coppia = card.kind === "img" ? null : coppie.find(c => c.pairId === card.pairId);
+    return {
+      text: card.kind === "img" ? card.parola : card.testo,
+      group: card.kind === "img" ? "parole" : "syl",
+      parola: coppia ? coppia.parola : undefined,
+      posizione: coppia ? 0 : undefined
+    };
+  }
+
   function flipMemory(id) {
     if (!V.memory || V.memory.busy || V.answered) return;
     if (V.memory.matched.has(id) || V.memory.open.includes(id)) return;
     V.memory.open.push(id);
     const card = V.memory.cards.find(c => c.id === id);
-    if (card) {
-      const coppie = (V.current && V.current.stimolo && V.current.stimolo.coppie) || [];
-      const coppia = card.kind === "img" ? null : coppie.find(c => c.pairId === card.pairId);
-      speakV(card.kind === "img" ? card.parola : card.testo, {
-        group: card.kind === "img" ? "parole" : "syl",
-        parola: coppia ? coppia.parola : undefined,
-        posizione: coppia ? 0 : undefined
-      });
-    }
     renderMemory();
     if (V.memory.open.length === 2) {
       V.memory.busy = true;
@@ -1534,16 +1619,24 @@
         V.memory.busy = false;
         renderMemory();
         if (V.memory.matched.size >= V.memory.cards.length) {
-          answerCorrect(V.current);
+          answerCorrect(V.current, cardRead(b));
+        } else {
+          const r = cardRead(b);
+          if (r && r.text) speakV(r.text, { group: r.group, parola: r.parola, posizione: r.posizione });
         }
       } else {
-        answerWrong(V.current);
+        /* La seconda tessera si sente prima del «Riprova»: il suono non
+           viene tagliato. */
+        answerWrong(V.current, { read: cardRead(b) });
         setTimeout(() => {
           V.memory.open = [];
           V.memory.busy = false;
           renderMemory();
         }, 900);
       }
+    } else {
+      const r = cardRead(card);
+      if (r && r.text) speakV(r.text, { group: r.group, parola: r.parola, posizione: r.posizione });
     }
   }
 
@@ -1603,7 +1696,7 @@
      FINE SESSIONE
      ------------------------------------------------------------------ */
   function nextExercise() {
-    if (!V.answered) return;
+    if (!V.answered || V.readingDone === false) return;
     if (V.index < V.exercises.length - 1) {
       V.index++;
       startExercise(V.index);
@@ -2446,7 +2539,7 @@
         stopAudio(); showScreen("home"); renderHomeCard(); return;
       }
       if (V.screen !== "play") return;
-      if (e.key === "ArrowRight" && V.answered) { e.preventDefault(); nextExercise(); }
+      if (e.key === "ArrowRight" && V.answered && V.readingDone !== false) { e.preventDefault(); nextExercise(); }
       if (e.key.toLowerCase() === "r") { e.preventDefault(); if (V.current) { playPrompt(V.current); setTimeout(() => playExerciseAudio(V.current), 600); } }
       if (e.key.toLowerCase() === "h") { e.preventDefault(); if (V.current) giveHint(V.current); }
     });

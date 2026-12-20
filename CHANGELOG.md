@@ -4,6 +4,25 @@ Tutte le modifiche rilevanti di questo progetto sono documentate in questo file.
 Il formato segue [Keep a Changelog](https://keepachangelog.com/it/1.1.0/) e il progetto
 usa il [Versionamento Semantico](https://semver.org/lang/it/).
 
+## [2.14.1] — 2026-12-20
+
+### Corretto
+- **Tessere sempre lette.** Una lettera distrattore fuori dalla parola (es. «c»
+  per comporre «mela») ora usa il suono isolato: ogni tessera toccata si sente,
+  anche se sbagliata. Nel Viaggio la lettura della scelta precede «Riprova».
+- **Frasi semplici raddoppiate.** Nel Viaggio le prime due frasi di ogni unità
+  propongono riordino, ricerca delle sillabe e completamento; l'invenzione
+  raddoppia dove disponibile.
+- **Pulsanti di recupero.** Nei risultati del livello ci sono «Rifai
+  trascinando» e «Rifai con la tastiera» al posto di «Rifai».
+- **Voce prima del menu successivo.** Le sillabe inserite si leggono per intero
+  prima della schermata dei risultati o del pannello di scrittura; nel Viaggio
+  «Prossimo» si abilita a lettura finita.
+
+### Modificato
+- **Trascinamento più tollerante.** Il rilascio accetta la casella libera più
+  vicina entro circa 48–52 px e la evidenzia durante il trascinamento.
+
 ## [2.14.0] — 2026-12-20
 
 ### Cambiato

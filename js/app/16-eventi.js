@@ -59,7 +59,24 @@ $("#resultsNext").onclick = () => {
   if (L.levelIndex < LEVELS.length - 1) startLevel(L.levelIndex + 1);
   else showScreen("home");
 };
-$("#resultsRetry").onclick = () => { buildLevel(); showScreen("level"); };
+/* Dalla schermata dei risultati si ricomincia in uno dei due modi:
+   con le tessere da trascinare oppure con la tastiera (modalità «Scrivi»). */
+$("#resultsRetryDrag").onclick = () => {
+  stopTyping(true);
+  WRITE.on = false;
+  syncWriteButton();
+  buildLevel();
+  showScreen("level");
+  if (settings.autoRead) setTimeout(() => speakSentence(currentLevel()), 420);
+};
+$("#resultsRetryType").onclick = () => {
+  stopTyping(true);
+  WRITE.on = false;
+  syncWriteButton();
+  buildLevel();
+  showScreen("level");
+  enterWriteMode();
+};
 $("#resultsHome").onclick = () => showScreen("home");
 $("#resultsCloseBtn").onclick = () => showScreen("home");
 

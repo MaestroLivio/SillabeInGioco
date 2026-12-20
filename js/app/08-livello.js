@@ -4,6 +4,7 @@
    8. LIVELLO — rendering
    ------------------------------------------------------------------ */
 function startLevel(index) {
+  stopAudio();
   L.levelIndex = Math.max(0, Math.min(LEVELS.length - 1, index));
   progress.lastLevel = L.levelIndex + 1;
   progress.lastStep = { percorso: "lab", id: L.levelIndex, quando: Date.now() };
@@ -547,6 +548,7 @@ function setMascot(text) {
    le parole intere nel gruppo «parole».
    ------------------------------------------------------------------ */
 function startWord(index) {
+  stopAudio();
   W.index = Math.max(0, Math.min(WORDS.length - 1, index));
   const w = WORDS[W.index];
   progress.lastStep = { percorso: "parola", id: W.index, quando: Date.now() };
@@ -559,9 +561,9 @@ function startWord(index) {
 function currentWord() { return WORDS[W.index]; }
 
 /** Legge la parola intera, se la lettura delle parole è attiva. */
-function speakWord(w) {
-  if (!w || !settings.readWords) return;
-  speak(w.word, { group: "parole", rate: Math.max(0.6, settings.rate - 0.1) });
+function speakWord(w, opts = {}) {
+  if (!w || !settings.readWords) { if (opts.onend) opts.onend(); return; }
+  speak(w.word, { group: "parole", rate: Math.max(0.6, settings.rate - 0.1), onend: opts.onend });
 }
 
 function buildWordLab() {
@@ -745,14 +747,19 @@ function checkWordCompletion() {
   saveJSON(STORE_KEY, progress);
   $("#wordsWordBig").textContent = w.word;
   $("#wordsMascotText").textContent = `Hai formato «${w.word}»! Complimenti.`;
-  setTimeout(() => speakWord(w), 420);
   /* finita la composizione, si PROPONE di scrivere: il passo in più è
-     facoltativo e lo decide il bambino (tastiera vera o a schermo). */
-  askTyping(
-    { target: w.word, area: "words", img: w.img, emoji: w.emo[0], label: "parola" },
-    () => W.completed && currentWord() === w &&
-      document.querySelector("#screen-words").classList.contains("active")
-  );
+     facoltativo e lo decide il bambino (tastiera vera o a schermo).
+     Prima si aspetta che la parola sia letta per intero, così il pannello
+     di scrittura non taglia la voce. */
+  const typingOpts = { target: w.word, area: "words", img: w.img, emoji: w.emo[0], label: "parola" };
+  const typingDone = () => W.completed && currentWord() === w &&
+    document.querySelector("#screen-words").classList.contains("active");
+  setTimeout(() => {
+    if (!typingDone()) return;
+    speakWord(w, { onend: () => {
+      if (typingDone()) askTyping(typingOpts, typingDone, 250);
+    } });
+  }, 420);
 }
 
 /**
@@ -841,6 +848,7 @@ function currentSyllStep() { return SYLL_STEPS[SY.step]; }
 
 /** Apre il percorso all'item indicato (indice piatto in SYLL_ITEMS). */
 function startSyll(flatIndex) {
+  stopAudio();
   const i = Math.max(0, Math.min(SYLL_ITEMS.length - 1, flatIndex | 0));
   const item = SYLL_ITEMS[i];
   SY.step = item.step;
@@ -866,13 +874,14 @@ function syllFlatIndex() {
 
 /** Fa sentire il bersaglio: la sillaba intera, la parola o l'opzione da
     riconoscere. `group` decide il registro giusto (sillabe o parole). */
-function speakSyllTarget() {
+function speakSyllTarget(opts = {}) {
   const item = currentSyll();
-  if (!item) return;
+  if (!item) { if (opts.onend) opts.onend(); return; }
   const group = item.group || (item.kind === "word" ? "parole" : "syl");
   speak(item.say, {
     group,
-    rate: Math.max(group === "parole" ? 0.6 : 0.55, settings.rate - (group === "parole" ? 0.1 : 0.2))
+    rate: Math.max(group === "parole" ? 0.6 : 0.55, settings.rate - (group === "parole" ? 0.1 : 0.2)),
+    onend: opts.onend
   });
 }
 
@@ -1223,20 +1232,24 @@ function checkSyllCompletion() {
   $("#syllMascotText").textContent = item.kind === "word"
     ? `Hai formato «${item.say}»! Complimenti.`
     : `Hai formato «${item.say}»! Adesso si legge.`;
-  setTimeout(() => speakSyllTarget(), 380);
-  /* dopo la composizione arriva la scrittura con la tastiera */
-  scheduleTyping(
-    {
-      target: item.say,
-      area: "syll",
-      img: item.img || SYLL_WORD_IMG[item.say] || 0,
-      emoji: item.emoji || SYLL_WORD_EMO[item.say] || "🔤",
-      label: item.kind === "word" || item.group === "parole" ? "parola" : "sillaba",
-      group: item.group || (item.kind === "word" ? "parole" : "syl")
-    },
-    () => SY.completed && currentSyll() === item &&
-      document.querySelector("#screen-syll").classList.contains("active")
-  );
+  /* dopo la composizione arriva la scrittura con la tastiera; si aspetta
+     che il risultato sia letto per intero prima di aprire il pannello */
+  const typingOpts = {
+    target: item.say,
+    area: "syll",
+    img: item.img || SYLL_WORD_IMG[item.say] || 0,
+    emoji: item.emoji || SYLL_WORD_EMO[item.say] || "🔤",
+    label: item.kind === "word" || item.group === "parole" ? "parola" : "sillaba",
+    group: item.group || (item.kind === "word" ? "parole" : "syl")
+  };
+  const typingDone = () => SY.completed && currentSyll() === item &&
+    document.querySelector("#screen-syll").classList.contains("active");
+  setTimeout(() => {
+    if (!typingDone()) return;
+    speakSyllTarget({ onend: () => {
+      if (typingDone()) scheduleTyping(typingOpts, typingDone, 250);
+    } });
+  }, 380);
   return true;
 }
 
@@ -1998,16 +2011,16 @@ function openTypingOrKeyboard() {
   typingPrepare(opts);
 }
 
-function scheduleTyping(opts, doneCheck) {
+function scheduleTyping(opts, doneCheck, delay = 1150) {
   setTimeout(() => {
     if (!doneCheck()) return;
     typingPrepare(opts);
-  }, 1150);
+  }, delay);
 }
 
 /** Propone la scrittura dopo la composizione: si può accettare o saltare.
     Due strade, la tastiera del dispositivo o quella sullo schermo. */
-function askTyping(opts, doneCheck) {
+function askTyping(opts, doneCheck, delay = 900) {
   setTimeout(() => {
     if (!doneCheck()) return;
     const host = opts.area === "syll" ? $("#screen-syll") : $("#screen-words");
@@ -2038,7 +2051,7 @@ function askTyping(opts, doneCheck) {
     });
     announce(`Vuoi scrivere ${opts.target} con la tastiera?`);
     scheduleFit();
-  }, 900);
+  }, delay);
 }
 
 function hideTypingAsk() {
@@ -2185,13 +2198,34 @@ function onDragMove(e) {
     drag.ghost.style.top = (e.clientY - drag.offsetY + g.height / 2) + "px";
   }
   $$(".slot.drop-hover").forEach(s => s.classList.remove("drop-hover"));
-  const target = slotAt(e.clientX, e.clientY);
+  const target = slotNear(e.clientX, e.clientY);
   if (target && !target.disabled) target.classList.add("drop-hover");
 }
 
 function slotAt(x, y) {
   const node = document.elementFromPoint(x, y);
   return node ? node.closest(".slot") : null;
+}
+
+/* Casella più vicina al puntatore, anche a qualche decina di pixel di
+   distanza: il rilascio non deve chiedere precisione da cecchino. Si
+   preferisce sempre la casella sotto il dito; se non c'è, si prende la
+   casella libera più vicina entro un margine generoso. */
+function slotNear(x, y, raggio) {
+  const direct = slotAt(x, y);
+  if (direct && !direct.disabled) return direct;
+  const max = raggio || 48;
+  let best = null, bestD = max;
+  document.querySelectorAll(".slot").forEach(s => {
+    if (s.disabled || s.classList.contains("filled") || s.offsetParent === null) return;
+    const r = s.getBoundingClientRect();
+    if (!r.width) return;
+    const dx = Math.max(r.left - x, 0, x - r.right);
+    const dy = Math.max(r.top - y, 0, y - r.bottom);
+    const d = Math.hypot(dx, dy);
+    if (d < bestD) { bestD = d; best = s; }
+  });
+  return best;
 }
 
 function onDragEnd(e) {
@@ -2207,7 +2241,7 @@ function onDragEnd(e) {
   $$(".slot.drop-hover").forEach(s => s.classList.remove("drop-hover"));
 
   if (!d.moved) return; // è stato un tap: gestisce il click
-  const slot = slotAt(e.clientX, e.clientY);
+  const slot = slotNear(e.clientX, e.clientY);
   if (slot && !slot.disabled) {
     if (d.area === "words") tryPlaceWord(d.tile, d.data, slot);
     else tryPlace(d.tile, d.data, slot);
@@ -2292,9 +2326,16 @@ function completeLevel() {
   }
   saveJSON(STORE_KEY, progress);
 
+  /* Prima si leggono tutte le sillabe inserite, poi compare la schermata
+     con il livello successivo: la voce non viene mai tagliata. */
+  const thisLevel = lvl;
   setTimeout(() => {
-    speakSyllables(lvl.syllables);
+    speakSyllables(thisLevel.syllables, {
+      onend: () => {
+        if (!L.completed || currentLevel() !== thisLevel) return;
+        if (!document.querySelector("#screen-level").classList.contains("active")) return;
+        showResults(stars, seconds);
+      }
+    });
   }, 260);
-
-  setTimeout(() => showResults(stars, seconds), 1500);
 }

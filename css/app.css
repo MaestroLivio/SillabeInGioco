@@ -318,6 +318,8 @@ body.theme-night .slot.prefilled{background:#31435c;border-color:#4a6484;color:#
 .slot.filled{background:#eaf9ee;border-color:var(--green);color:var(--green-d);animation:pop .25s ease}
 body.theme-night .slot.filled{background:#22402c;border-color:#4ec173;color:#a9efbd}
 .slot.target{box-shadow:0 0 0 4px rgba(245,154,42,.45);animation:pulseSoft 1s infinite}
+.slot.drop-hover{outline:4px solid var(--orange);outline-offset:3px;box-shadow:0 0 0 6px rgba(245,154,42,.25)}
+body.theme-night .slot.drop-hover{outline-color:#f0a94a;box-shadow:0 0 0 6px rgba(240,169,74,.28)}
 .slot.typing-current{outline:3px solid var(--blue);outline-offset:3px;background:#fff;color:var(--ink);box-shadow:0 0 0 5px rgba(55,125,210,.16)}
 body.theme-night .slot.typing-current{background:#fff;color:#1b2a3a}
 .slot.wrong{animation:shake .4s}

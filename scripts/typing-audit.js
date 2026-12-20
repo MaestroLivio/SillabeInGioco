@@ -63,7 +63,12 @@ app.whenReady().then(async () => {
       const data = W.tiles.find(t => t.correct && t.text.toLowerCase() === s.unit.toLowerCase());
       placeWordUnit(slotEl, s, data);
     });
-    await sleep(1600);
+    /* La scrittura arriva dopo che la parola è stata letta per intero. */
+    for (let t = 0; t < 150; t++) {
+      const a = document.querySelector('#tlAsk');
+      if (a && !a.hidden) break;
+      await sleep(40);
+    }
     /* La scrittura è una proposta: prima compare la domanda, poi si sceglie.
        Qui si prende la strada della tastiera sullo schermo. */
     const ask = document.querySelector('#tlAsk');
@@ -204,7 +209,11 @@ app.whenReady().then(async () => {
       const data = SY.tiles.find(t => t.correct && t.text.toLowerCase() === s.unit.toLowerCase());
       placeSyllUnit(slotEl, s, data);
     });
-    await sleep(1600);
+    /* Il pannello di scrittura compare dopo la lettura del risultato. */
+    for (let t = 0; t < 150; t++) {
+      if (!document.querySelector('#typelab').hidden) break;
+      await sleep(40);
+    }
     const target = TYPE.target;
     for (const ch of target.split('')) {
       document.querySelector('.osk-key[data-key="' + ch + '"]').click();

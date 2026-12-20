@@ -49,6 +49,14 @@ app.whenReady().then(async () => {
       out.checks.push({ name, ok: !!ok, detail: detail || "" });
       if (!ok) out.failures.push(name + (detail ? ": " + detail : ""));
     };
+    const waitFor = async (cond, ms = 6000) => {
+      const end = Date.now() + ms;
+      while (Date.now() < end) {
+        if (cond()) return true;
+        await sleep(40);
+      }
+      return !!cond();
+    };
 
     check("modulo dati caricato", !!D);
     check("API di servizio", !!DBG);
@@ -114,7 +122,9 @@ app.whenReady().then(async () => {
         const t = $$("#vTiles .v-tile").find(b => b.textContent === s);
         if (t) { t.click(); await sleep(20); }
       }
-      check("treno completo", $("#vFeedback").classList.contains("ok"), $("#vFeedback").textContent.slice(0, 50));
+      /* La tessera appena inserita si sente per intera prima del feedback. */
+      const trenoOk = await waitFor(() => $("#vFeedback").classList.contains("ok"));
+      check("treno completo", trenoOk, $("#vFeedback").textContent.slice(0, 50));
     }
 
     // Memory.

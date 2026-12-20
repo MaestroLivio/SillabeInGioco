@@ -1135,6 +1135,26 @@
    * `fonema` è null solo quando la lettera è muta (H, I di CIA): il
    * chiamante non deve ripiegare sul nome della lettera, deve tacere.
    */
+  /** Suono di una lettera da sola, senza una parola che faccia da contesto.
+      Vale per le tessere delle vocali e per i distrattori che non stanno
+      nella parola da comporre: ogni tessera deve farsi sentire. */
+  function fonemaIsolato(L) {
+    const semplice = fonemaDi(L);
+    if (semplice) return { fonema: semplice, file: fileFonema(semplice), muta: false, ambiguo: false };
+    /* E e O isolate non hanno un lessico che dica se sono aperte: si sceglie
+       la chiusa e la si dichiara ambigua, con la stessa regola dell'analisi
+       della parola. Le cinque vocali del viaggio passano di qui. */
+    const scelte = { e: "e", o: "o", c: "k", g: "g", s: "s",
+      z: "z_sorda_affricata", h: null };
+    if (L in scelte) {
+      return {
+        fonema: scelte[L], file: fileFonema(scelte[L]),
+        muta: scelte[L] === null, ambiguo: L !== "h"
+      };
+    }
+    return { fonema: null, file: null, muta: false, ambiguo: false };
+  }
+
   function fonemaPerLettera(lettera, parola, posizione) {
     const L = normalizza(lettera).slice(0, 1);
     const w = normalizza(parola);
@@ -1146,20 +1166,9 @@
        semplici; per C, G, S, Z si sceglie il suono non marcato e lo si
        dichiara ambiguo (non si finge che sia l'unico). */
     if (!w) {
-      const semplice = fonemaDi(L);
-      if (semplice) return Object.assign(base, { fonema: semplice, file: fileFonema(semplice) });
-      /* E e O isolate non hanno un lessico che dica se sono aperte: si sceglie
-         la chiusa e la si dichiara ambigua, con la stessa regola dell'analisi
-         della parola. Le cinque vocali del viaggio passano di qui. */
-      const scelte = { e: "e", o: "o", c: "k", g: "g", s: "s",
-        z: "z_sorda_affricata", h: null };
-      if (L in scelte) {
-        return Object.assign(base, {
-          fonema: scelte[L], file: fileFonema(scelte[L]),
-          muta: scelte[L] === null, ambiguo: L !== "h"
-        });
-      }
-      return base;
+      const iso = fonemaIsolato(L);
+      if (!iso.fonema && !iso.muta) return base;
+      return Object.assign(base, iso);
     }
 
     const gruppi = analizzaParola(w);
@@ -1207,6 +1216,13 @@
     }
     /* 3. la lettera c'è ma è sempre muta (H) */
     if (w.includes(L)) return Object.assign(base, { muta: true });
+    /* 4. la lettera non è nella parola: è un distrattore. Si legge da sola,
+       con la regola della lettera isolata: una tessera sbagliata non deve
+       restare muta, altrimenti diventa un suggerimento. */
+    const iso = fonemaIsolato(L);
+    if (iso.fonema) {
+      return Object.assign(base, { fonema: iso.fonema, file: iso.file, ambiguo: iso.ambiguo });
+    }
     return base;
   }
 

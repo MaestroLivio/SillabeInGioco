@@ -2237,12 +2237,17 @@
     const one = hitUnico(u, hits);
     if (one) aggiungi(out, exPosizione(u, one, opts));
 
+    /* Frasi semplici: le prime due in ordine di complessità. Ognuna propone
+       riordino, ricerca delle sillabe e completamento; l'invenzione, dove
+       esiste, raddoppia come le altre. */
     if (frasi.length) {
-      aggiungi(out, exFraseOrdina(u, frasi[0], opts));
-      aggiungi(out, exFraseNascondi(u, frasi[0], opts));
-      aggiungi(out, exFraseCompleta(u, frasi[0], opts));
-      const inventabile = frasi.find(f => f.soluzioniValide.length >= 2);
-      if (inventabile) aggiungi(out, exInventa(u, inventabile, opts));
+      frasi.slice(0, 2).forEach(f => {
+        aggiungi(out, exFraseOrdina(u, f, opts));
+        aggiungi(out, exFraseNascondi(u, f, opts));
+        aggiungi(out, exFraseCompleta(u, f, opts));
+      });
+      frasi.filter(f => f.soluzioniValide.length >= 2).slice(0, 2)
+        .forEach(f => aggiungi(out, exInventa(u, f, opts)));
     }
 
     /* completamento: varianti con parole e distrattori diversi, mai la

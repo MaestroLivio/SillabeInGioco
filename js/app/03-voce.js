@@ -218,12 +218,13 @@ function speak(text, opts = {}) {
  * Ogni voce può essere una stringa oppure { text, parola, posizione }, così
  * la sillaba presa da una parola usa la variante giusta.
  */
-function speakSyllables(list) {
-  if (!list || !list.length) return;
+function speakSyllables(list, opts = {}) {
+  const done = () => { if (typeof opts.onend === "function") opts.onend(); };
+  if (!list || !list.length) { done(); return; }
   stopAudio();
   let i = 0;
   const next = () => {
-    if (i >= list.length) return;
+    if (i >= list.length) { done(); return; }
     const voce = list[i++];
     const s = typeof voce === "string" ? { text: voce } : voce;
     speak(s.text, {
