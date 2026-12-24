@@ -50,6 +50,7 @@ function openSettings() {
          <button class="btn ghost small" id="checkUpdatesNow">⇩ Controlla adesso</button>
        </div>`
     : "";
+  const avSet = (window.AvventuraStore && AvventuraStore.profilo().impostazioniArcade) || { senzaTempo: true, musica: false, particelle: true };
   openSheet("Impostazioni", `
     <div class="field"><label for="setFont">Dimensione testo<span class="hint">Più grande per leggere meglio</span></label>
       <input id="setFont" type="range" min="0.9" max="1.5" step="0.05" value="${settings.fontScale}"></div>
@@ -81,6 +82,20 @@ function openSettings() {
       <label class="switch"><input id="setFocus" type="checkbox" ${settings.focusMode ? "checked" : ""}><span></span></label></div>
     <div class="field"><label for="setExercise">Esercizio scelto dal docente<span class="hint">Su cosa lavorare adesso</span></label>
       <select id="setExercise">${exOpts}</select></div>
+    <div class="av-settings-section">
+      <h3>Giochi e movimento</h3>
+      <div class="field"><label for="setAvNoTime">Giochi senza tempo<span class="hint">Nessun cronometro, nessuna fretta</span></label>
+        <label class="switch"><input id="setAvNoTime" type="checkbox" ${avSet.senzaTempo ? "checked" : ""}><span></span></label></div>
+      <div class="field"><label for="setAvMusic">Musica dei mondi<span class="hint">Musica leggera generata sul dispositivo</span></label>
+        <label class="switch"><input id="setAvMusic" type="checkbox" ${avSet.musica ? "checked" : ""}><span></span></label></div>
+      <div class="field"><label for="setAvParticles">Particelle e feste<span class="hint">Petali, lucciole, coriandoli</span></label>
+        <label class="switch"><input id="setAvParticles" type="checkbox" ${avSet.particelle !== false ? "checked" : ""}><span></span></label></div>
+      <div class="row" style="margin:6px 0 4px">
+        <button class="btn ghost small" id="avPresetCalm" type="button">🌙 Profilo calmo</button>
+        <button class="btn ghost small" id="avResetBtn" type="button">↺ Azzera solo l’Avventura</button>
+      </div>
+      <p class="av-focus-note">«Profilo calmo» accende Riduci animazioni, Modalità concentrazione, giochi senza tempo e spegne particelle e musica. Resta tutto modificabile.</p>
+    </div>
     ${updateField}
     <div class="row" style="justify-content:flex-end;margin-top:14px">
       <button class="btn small" id="settingsStart">▶ Avvia l'esercizio</button>
@@ -115,6 +130,37 @@ function openSettings() {
   bind("setAuto", "autoRead", i => i.checked);
   bind("setMotion", "reduceMotion", i => i.checked);
   bind("setExercise", "exercise", i => i.value);
+
+  /* Giochi e movimento dell'Avventura */
+  const bindAv = (id, key) => {
+    const input = $("#" + id);
+    if (!input || !window.AvventuraStore) return;
+    input.addEventListener("change", () => {
+      AvventuraStore.impostaArcade({ [key]: input.checked });
+      if (key === "particelle" && typeof AvventuraFeedback !== "undefined") { /* le particelle si leggono a ogni gioco */ }
+    });
+  };
+  bindAv("setAvNoTime", "senzaTempo");
+  bindAv("setAvMusic", "musica");
+  bindAv("setAvParticles", "particelle");
+  const presetCalm = $("#avPresetCalm");
+  if (presetCalm) presetCalm.onclick = () => {
+    settings.reduceMotion = true; settings.focusMode = true; settings.soundOn = settings.soundOn;
+    saveJSON(SETTINGS_KEY, settings); applySettings();
+    if (window.AvventuraStore) AvventuraStore.impostaArcade({ senzaTempo: true, particelle: false, musica: false });
+    if (window.AvventuraAudio) AvventuraAudio.stopMusic();
+    toast("Profilo calmo attivo: meno movimento, niente fretta.");
+    closeSheet();
+  };
+  const resetAv = $("#avResetBtn");
+  if (resetAv) resetAv.onclick = () => {
+    if (!window.AvventuraStore) return;
+    if (typeof confirm === "function" && !confirm("Azzerare solo semi, fiori, adesivi e diario dell’Avventura? I progressi didattici restano.")) return;
+    AvventuraStore.resetAvventura();
+    toast("Avventura azzerata. I progressi didattici sono intatti.");
+    if (window.Avventura) Avventura.aggiornaDiario();
+    closeSheet();
+  };
 
   $("#settingsStart").onclick = () => { closeSheet(); startChosenExercise(); };
   $("#settingsDone").onclick = closeSheet;
@@ -167,6 +213,10 @@ function openHelp() {
       <li><b>9. Il viaggio delle sillabe</b>: il percorso fonico-sillabico completo, con 8 livelli,
         136 unità, parole illustrate, frasi, giochi e un pannello insegnante (🎓). Si apre dalla
         card nella home, sotto il riquadro di benvenuto.</li>
+      <li><b>10. Lino e la Valle delle Sillabe</b>: dal Nido in home puoi aprire la mappa dei
+        sei mondi e i giochi arcade (corsa, pesca, giardino, robot, bolle, mercato, labirinto,
+        astronave, officina, fotogramma). Ogni gioco usa le sillabe, le parole e le frasi della
+        tua unità; si gioca con tap, mouse o tastiera, senza tempo e senza game over.</li>
     </ul>
     <p class="muted" style="font-size:.78rem">I cinque percorsi sono: <b>La prima parola</b> (suoni e sillabe),
       <b>La prima frase</b>, <b>Frasi semplici</b>, <b>Frasi che si uniscono</b>, <b>Frasi che si intrecciano</b>.

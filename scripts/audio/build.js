@@ -15,6 +15,31 @@
  * «che» /ke/, «gli» /ʎi/) e non la compita. La tabella delle correzioni è
  * SILLABA_IPA qui sotto.
  *
+ * CONTESTO PORTATORE: Piper, da solo, indebolisce molto la fine di una
+ * sillaba isolata (le consonanti finali quasi scompaiono e le vocali si
+ * spengono: «ab» sembra «a», «bat» sembra «ba», «do» sembra «d»). La stessa
+ * cosa succede alle parole isolate che finiscono con una consonante («sport»,
+ * «robot», «con»). Per questo ogni sillaba si chiede dentro un piccolo
+ * contesto: `ipa + "ta"` per le sillabe aperte («dˈo» → «dˈota») e
+ * `ipa + "ala"` per quelle chiuse («bˈat» → «bˈatala»). La /t/ dopo la vocale
+ * evita che la /l/ portatrice sporchi l'ultima vocale (e rende netta «ta»).
+ * Nel contesto la /u/ si chiede come /ʊ/: Piper rende /u/ isolata o dopo
+ * /v/, /m/ come una vocale avanzata simile a /i/, mentre /ʊ/ dà una vera /u/
+ * italiana. Il worker taglia l'audio con l'allineamento dei fonemi
+ * (`keep_tokens`): tiene solo i fonemi della sillaba. Il confine
+ * dell'allineamento cade qualche decina di ms dopo il vero inizio della vocale
+ * portatrice: per le sillabe chiuse si taglia `trim_end_ms` prima della fine,
+ * con una guardia diversa per ogni consonante finale (32 ms per /t/, 42 ms per
+ * /l/ e /r/, 48 ms per /b/, 22 ms per /s/ e /f/, ...), così resta lo scoppio
+ * della consonante ma non la vocale che segue. Dopo le occlusive finali
+ * (p/t/k/b/d/g) si aggiunge un appoggio neutro di 30 ms, molto attenuato e in
+ * dissolvenza: fa sentire lo scoppio senza diventare una seconda sillaba.
+ * «chi» e «chio» usano /c/ davanti a /i/ (evita [tʃ], cioè «ci»); «ghe/ghi/ghia/
+ * ghiac» usano /ɟ/ (g dura palatale, invece della [dʒ] che Piper produce con
+ * /ɡ/ davanti a vocale palatale). Lo stesso taglio con contesto si usa per le
+ * parole isolate che finiscono in consonante e per la frase che finisce con
+ * «robot».
+ *
  * PAROLE E FRASI: testo normale. Le frasi del viaggio sono tutte in
  * maiuscolo nel sorgente: si passano in minuscolo (con l'iniziale maiuscola)
  * perché la voce non le legga come sigle.
@@ -37,7 +62,9 @@
  *   bash scripts/voce/setup.sh                installa la voce (una volta)
  *   node scripts/audio/build.js                 rigenera tutto
  *   node scripts/audio/build.js --resume        completa i clip mancanti
- *   node scripts/audio/build.js --only=syl      rigenera solo un gruppo
+ *   node scripts/audio/build.js --only=syl      rigenera un gruppo (salta i clip già presenti)
+ *   node scripts/audio/build.js --only=syl --force       rigenera tutto il gruppo
+ *   node scripts/audio/build.js --only=parole --force=chi,gio,con  rigenera solo le chiavi indicate
  *   node scripts/audio/build.js --missing       alias di --resume
  *   node scripts/audio/build.js --reindex       ricostruisce il manifest dai file
  *   node scripts/audio/build.js --limit=3       solo i primi 3 clip (prova)
@@ -72,17 +99,21 @@ const TARGET_RMS_DB = -17.5;    // RMS attivo, vicino alle clip già registrate
 const MAX_PEAK_DB = -1.5;
 
 /* Velocità di lettura e pausa fra le frasi, gruppo per gruppo. */
-const LUNGHEZZA = { syl: 1.5, parole: 1.3, frasi: 1.25, frasiViaggio: 1.55, ui: 1.25 };
+/* Le sillabe usano 2.0 invece di 1.5: il taglio del contesto elimina la coda
+   portatrice, quindi la velocità più lenta riporta la durata della sillaba
+   a quella di prima (~0,4 s) e dà tempo a vocali e consonanti finali. */
+const LUNGHEZZA = { syl: 2.0, parole: 1.3, frasi: 1.25, frasiViaggio: 1.55, ui: 1.25 };
 const PAUSA_FRASE = { frasi: 0.3, frasiViaggio: 0.3, ui: 0.15 };
 /* Testi brevissimi che a velocità normale durano troppo poco. */
 const LUNGHEZZA_ECCEZIONI = {
   syl: {
-    "au": 1.85, "ha": 1.6, "mu": 2.0, "uc": 2.8, "um": 2.1,
-    "pu": 2.0, "un": 1.8, "ur": 2.1, "pep": 2.0, "par": 1.8
+    "au": 2.0, "ha": 2.0, "mu": 2.4, "uc": 2.8, "um": 2.1,
+    "pu": 2.0, "un": 2.2, "ur": 2.1, "pep": 2.0, "par": 2.2, "chi": 2.5,
+    "ta": 2.4, "tà": 2.4
   },
   parole: {
-    "ha": 1.75, "chi": 2.4, "uva": 1.5, "bimbo": 1.45,
-    "è": 2.8, "gnu": 2.6, "un": 1.8
+    "ha": 1.75, "chi": 2.5, "uva": 1.5, "bimbo": 1.45,
+    "è": 2.8, "gnu": 2.6, "un": 1.8, "gio": 1.5
   }
 };
 
@@ -100,7 +131,9 @@ const SILLABA_IPA = {
   "può": "pwˈɔ",
   "ri": "rˈi",
   "ha": "ˈaː",
-  "chi": "kˈiː",
+  "chi": "kˈi",
+  "ghia": "ɡjˈa",
+  "spa": "spˈa",
   "gu": "ɡˈuː",
   "mu": "mˈuː",
   "uc": "ˈuːk",
@@ -117,9 +150,53 @@ const VARIANTI_SILLABA = {
   zio: { tsjo: "tsjˈo", dzjo: "dzjˈo" }
 };
 
+/* Contesti portatori speciali: la chiave è la sillaba o la parola; `tieni`
+   è il numero di fonemi dell'allineamento da conservare, `salta` quanti
+   saltarne all'inizio (per esempio la /s/ di «stˈata»). `chiusa` dice se il
+   target finisce in consonante (per il taglio con guardia). */
+const SILLABA_CONTESTO = {
+  chi: { testo: "cˈila", tieni: 3, guardia: 15 },        // c + ˈ + i: /k/ pulita
+  chio: { testo: "cˈiota", tieni: 4 },                   // c + ˈ + i + o
+  ghe: { testo: "ɟˈeta", tieni: 3 },                     // ɟ = g dura palatale
+  ghi: { testo: "ɟˈiːta", tieni: 4 },
+  ghia: { testo: "ɟjˈata", tieni: 4 },
+  ghiac: { testo: "ɟjˈakala", tieni: 5, chiusa: true }
+};
+const PAROLA_CONTESTO = {
+  chi: { testo: "cˈila", tieni: 3, guardia: 15 },
+  gio: { testo: "dʒˈɔta", tieni: 4 }   // d + ʒ + ˈ + ɔ, poi /t/ (niente /l/)
+};
+/* Frasi che finiscono con una consonante: si aggiunge «ala» all'ultima parola
+   e si taglia prima della vocale portatrice, come per le sillabe chiuse. */
+const FRASE_CONTESTO = {
+  "frasiViaggio/ro-1": { ipa: "rˈɔza ˈama il robˈɔt" }
+};
+const FADE_IN_MS = 4;         // evita il clic all'attacco del taglio
+const FADE_VOCALE_MS = 14;    // dissolvenza sulla vocale finale delle sillabe aperte
+const FADE_CODA_MS = 8;       // dissolvenza sul taglio della consonante finale
+const GUARDIA_APERTA_MS = 8;  // il contesto «…ta» è già chiuso da /t/: si taglia poco
+/* Di quanto tagliare prima della fine del token IPA per togliere la vocale
+   portatrice che l'allineamento include nell'ultima consonante. */
+const GUARDIA_FINALE_MS = {
+  p: 35, b: 48, t: 32, d: 42, k: 32, "ɡ": 35, g: 35,
+  f: 22, s: 22, "ʃ": 22, ts: 22,
+  m: 35, n: 35, "ɲ": 35,
+  l: 42, "ʎ": 42, r: 42,
+  j: 38, w: 30
+};
+const GUARDIA_PREDEFINITA_MS = 32;
+/* Dopo le occlusive finali si lascia un appoggio brevissimo (30 ms, -10 dB
+   circa) della vocale portatrice: fa sentire lo scoppio di p/t/k/b/d/g senza
+   diventare una seconda sillaba. */
+const NEUTRAL_TAIL_MS = 30;
+const NEUTRAL_TAIL_GAIN = 0.30;
+const FINALE_STOP = new Set(["p", "b", "t", "d", "k", "ɡ", "g"]);
+
 const args = process.argv.slice(2);
 const only = (args.find(a => a.startsWith("--only=")) || "").split("=")[1] || "all";
 const RESUME = args.includes("--resume") || args.includes("--missing");
+const FORCE_ALL = args.includes("--force");
+const FORCE_KEYS = new Set(((args.find(a => a.startsWith("--force=")) || "").split("=")[1] || "").split(",").filter(Boolean));
 const checkOnly = args.includes("--check");
 const LIMIT = Number((args.find(a => a.startsWith("--limit=")) || "").split("=")[1] || 0);
 
@@ -168,6 +245,104 @@ function ipaSillaba(tok) {
   const ipa = pulisciIpa(out);
   if (!ipa) throw new Error(`IPA vuoto per la sillaba «${tok}»`);
   return ipa;
+}
+
+function ipaParola(w) {
+  if (IPA_PAROLE[w]) return IPA_PAROLE[w];
+  const ipa = pulisciIpa(sh("espeak-ng", ["-v", "it", "--ipa", "-q", w], { encoding: "utf8" }));
+  if (!ipa) throw new Error(`IPA vuoto per la parola «${w}»`);
+  return ipa;
+}
+
+/** Nel contesto portatore la /u/ si chiede come /ʊ/: Piper rende la /u/
+ *  isolata o dopo v/m come una vocale avanzata simile a /i/, mentre /ʊ/
+ *  produce una vera /u/ italiana (verificato con analisi dei formanti). */
+function sostituisciU(ipa) {
+  return ipa.replace(/u/g, "ʊ");
+}
+
+function baseIpa(ipa) {
+  return Array.from(ipa).filter(c => !"ˈˌː".includes(c));
+}
+
+function ultimoFonema(ipa) {
+  const base = baseIpa(ipa);
+  return base[base.length - 1] || "";
+}
+
+/** L'IPA finisce con una vocale (le semivocali j/w chiudono il dittongo). */
+function finisceInVocale(ipa) {
+  const ultimo = ultimoFonema(ipa);
+  return ultimo !== "" && "aeiouɛɔ".includes(ultimo);
+}
+
+function guardiaFinale(ipa) {
+  const ultimo = ultimoFonema(ipa);
+  return GUARDIA_FINALE_MS[ultimo] || GUARDIA_PREDEFINITA_MS;
+}
+
+/** Parametri del worker per il taglio contestuale (vedi intestazione). */
+function parametriContesto(testo, tieni, chiusa, guardiaMs = 0, coda = false, salta = 0) {
+  const job = {
+    mode: "ipa", text: testo, sentence_silence: 0,
+    keep_tokens: tieni, fade_in_ms: FADE_IN_MS
+  };
+  if (salta) job.skip_tokens = salta;
+  if (chiusa) {
+    job.trim_end_ms = guardiaMs || GUARDIA_PREDEFINITA_MS;
+    if (coda) {
+      job.support_ms = NEUTRAL_TAIL_MS;
+      job.support_gain = NEUTRAL_TAIL_GAIN;
+    } else {
+      job.fade_out_ms = FADE_CODA_MS;
+    }
+  } else {
+    job.trim_end_ms = guardiaMs || GUARDIA_APERTA_MS;
+    job.fade_out_ms = FADE_VOCALE_MS;
+  }
+  return job;
+}
+
+/** Sillaba IPA + contesto portatore, con il numero di fonemi da tenere. */
+function preparaSillaba(chiave, ipa) {
+  const speciale = SILLABA_CONTESTO[chiave];
+  if (speciale) {
+    const chiusa = speciale.chiusa !== undefined ? speciale.chiusa : !finisceInVocale(ipa);
+    const coda = chiusa && FINALE_STOP.has(ultimoFonema(ipa));
+    return {
+      ipa,
+      ...parametriContesto(
+        speciale.testo, speciale.tieni, chiusa,
+        speciale.guardia || (chiusa ? guardiaFinale(ipa) : 0),
+        coda, speciale.salta || 0
+      )
+    };
+  }
+  const chiusa = !finisceInVocale(ipa);
+  const testo = sostituisciU(ipa) + (chiusa ? "ala" : "ta");
+  return {
+    ipa,
+    ...parametriContesto(
+      testo, Array.from(ipa).length, chiusa,
+      chiusa ? guardiaFinale(ipa) : 0,
+      chiusa && FINALE_STOP.has(ultimoFonema(ipa))
+    )
+  };
+}
+
+/** Parola isolata: contesto solo se finisce con una consonante (o è speciale). */
+function preparaParola(chiave, ipaForzata) {
+  const speciale = PAROLA_CONTESTO[chiave];
+  if (speciale) return parametriContesto(speciale.testo, speciale.tieni, false, speciale.guardia || 0);
+  if (!ipaForzata && !/[bcdfghjklmnpqrstvwxyz]$/i.test(chiave)) return null;
+  const ipa = ipaForzata || ipaParola(chiave);
+  if (!finisceInVocale(ipa)) {
+    return parametriContesto(
+      sostituisciU(ipa) + "ala", Array.from(ipa).length, true,
+      guardiaFinale(ipa), FINALE_STOP.has(ultimoFonema(ipa))
+    );
+  }
+  return null;
 }
 
 /* ------------------------------------------------------------------ */
@@ -292,11 +467,11 @@ function verificaVoce(gruppi) {
   if (!fs.existsSync(MODEL)) {
     throw new Error("modello Piper assente (" + MODEL + "): esegui `bash scripts/voce/setup.sh`");
   }
-  if (gruppi.includes("syl")) {
+  if (gruppi.includes("syl") || gruppi.includes("parole")) {
     try {
       execFileSync("espeak-ng", ["--version"], { stdio: "ignore" });
     } catch (e) {
-      throw new Error("espeak-ng non trovato nel PATH: serve per l'IPA delle sillabe");
+      throw new Error("espeak-ng non trovato nel PATH: serve per l'IPA di sillabe e parole");
     }
   }
 }
@@ -444,7 +619,8 @@ function main() {
         const variantiOk = (v.varianti || []).every(va =>
           gia && gia.varianti && gia.varianti[va.chiave] &&
           fs.existsSync(path.join(ROOT, va.file)) && fs.statSync(path.join(ROOT, va.file)).size > 800);
-        if ((RESUME || only !== "all") && gia && gia.file && fs.existsSync(abs) && fs.statSync(abs).size > 800 && variantiOk) {
+        const forzato = FORCE_ALL || (FORCE_KEYS.size > 0 && FORCE_KEYS.has(v.key));
+        if (!forzato && (RESUME || only !== "all") && gia && gia.file && fs.existsSync(abs) && fs.statSync(abs).size > 800 && variantiOk) {
           saltati++;
           continue;
         }
@@ -469,17 +645,54 @@ function main() {
           id: String(i), mode: "text", text: v.testo,
           length_scale: eccezioni[v.key] || LUNGHEZZA[gruppo], sentence_silence: PAUSA_FRASE[gruppo] || 0
         };
-        if (gruppo === "syl") {
+        const fraseCtx = FRASE_CONTESTO[`${gruppo}/${v.key}`];
+        if (fraseCtx) {
+          Object.assign(job, parametriContesto(
+            fraseCtx.ipa + "ala", Array.from(fraseCtx.ipa).length, true,
+            guardiaFinale(fraseCtx.ipa), FINALE_STOP.has(ultimoFonema(fraseCtx.ipa))
+          ));
+          lav.ipaCanonica = fraseCtx.ipa;
+        } else if (gruppo === "syl") {
+          const ipa = lav.ipa || ipaSillaba(v.testo);
+          lav.ipaCanonica = ipa;
+          const s = preparaSillaba(v.key, ipa);
           job.mode = "ipa";
-          job.text = lav.ipa || ipaSillaba(v.testo);
+          job.text = s.text;
           job.sentence_silence = 0;
-        }
-        if (lav.ipa) {
+          job.keep_tokens = s.keep_tokens;
+          job.fade_in_ms = s.fade_in_ms;
+          if (s.skip_tokens) job.skip_tokens = s.skip_tokens;
+          if (s.trim_end_ms) job.trim_end_ms = s.trim_end_ms;
+          if (s.fade_out_ms) job.fade_out_ms = s.fade_out_ms;
+          if (s.support_ms) {
+            job.support_ms = s.support_ms;
+            job.support_gain = s.support_gain;
+          }
+        } else if (gruppo === "parole") {
+          const ctx = preparaParola(v.key, v.ipa || null);
+          if (ctx) {
+            Object.assign(job, ctx);
+            /* il taglio toglie la coda portatrice: si rallenta un po' per
+               tenere la durata della parola isolata di prima */
+            if (!PAROLA_CONTESTO[v.key]) job.length_scale = +(job.length_scale * 1.25).toFixed(2);
+            lav.ipaSintesi = ctx.text;
+          } else if (lav.ipa) {
+            job.mode = "ipa";
+            job.text = sostituisciU(lav.ipa);
+            job.sentence_silence = 0;
+          } else if (/u/i.test(v.testo)) {
+            /* la /u/ del testo Piper esce spesso avanzata (simile a /i/):
+               la si chiede in IPA come /ʊ/, che dà la vera /u/ italiana */
+            job.mode = "ipa";
+            job.text = sostituisciU(ipaParola(v.key));
+            job.sentence_silence = 0;
+          }
+          if (v.key === "pesce") job.pulisci_hf = true;
+        } else if (lav.ipa) {
           job.mode = "ipa";
           job.text = lav.ipa;
           job.sentence_silence = 0;
         }
-        if (gruppo === "parole" && v.key === "pesce") job.pulisci_hf = true;
         return job;
       });
       const wavDir = path.join(tmpBase, gruppo);
@@ -511,7 +724,7 @@ function main() {
             if (!ok) { base.varianti[lav.chiave].avviso = "qualità da verificare"; avvisi++; listaAvvisi.push(`${gruppo}/${v.key}/${lav.chiave}`); }
           } else {
             const entry = { file: v.file, dur, spoken: v.testo };
-            if (gruppo === "syl") entry.ipa = jobs[i].text;
+            if (gruppo === "syl") entry.ipa = lav.ipaCanonica || jobs[i].text;
             if (v.ipa) entry.ipa = v.ipa;
             if (v.varianti && v.varianti.length) entry.varianti = {};
             if (!ok) { entry.avviso = "qualità da verificare"; avvisi++; listaAvvisi.push(`${gruppo}/${v.key}`); }
@@ -520,7 +733,7 @@ function main() {
           scriviManifest(manifest);
           fatti++;
           if (i % 25 === 0 || !ok || LIMIT > 0) {
-            console.log(`[${gruppo} ${i + 1}/${lavori.length}] ${etichetta}${gruppo === "syl" ? " " + jobs[i].text : ""} · ${dur.toFixed(2)}s · ${ok ? "ok" : "⚠ qualità da verificare"}`);
+            console.log(`[${gruppo} ${i + 1}/${lavori.length}] ${etichetta}${gruppo === "syl" ? " " + (lav.ipaCanonica || jobs[i].text) : ""} · ${dur.toFixed(2)}s · ${ok ? "ok" : "⚠ qualità da verificare"}`);
           }
         } catch (e) {
           erroriTotali++;

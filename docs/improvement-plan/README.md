@@ -75,3 +75,50 @@ Dossier della baseline `v2.14.1` (20 dicembre 2026):
   scrittura dentro le unità, porta i suoni difficili nelle frasi e definisce
   padronanza, ripasso, migrazione dei progressi e rilascio in tre tappe
   (2.15.0, 2.16.0, 2.17.0).
+
+## Audit dei suoni (24 dicembre 2026)
+
+- [Audit dei suoni](audit-suoni.html): ascolto di tutti i 1.641 file audio
+  dell'app (sillabe e varianti fonetiche, parole, fonemi, frasi, frasi del
+  viaggio, battute e consegne, clip di lezioni e spiegazioni), con esito
+  OK/Problema, note e salvataggio automatico in `audit-suoni-risposte.json`.
+  Avvio: `npm run audit:suoni` e aprire `http://127.0.0.1:4328/`.
+  Le segnalazioni già note (sillabe un, fio, il, chi, mac, gio, cor, vo, lu, po)
+  sono precompilate come problemi con la nota di quanto si sente.
+
+### Correzione fonetica (24 dicembre 2026)
+
+Le segnalazioni raccolte in `audit-suoni-risposte.json` dipendono dalla sintesi
+Piper delle sillabe IPA isolate: la voce indebolisce la coda (consonanti finali
+quasi assenti, vocali che si spengono), davanti a /i/ trasforma /k/ in [tʃ]
+(«chi» letto «ci») e /ɡ/ in [dʒ] («ghi» letto «gi»), e rende /u/ come una
+vocale avanzata simile a /i/ dopo /v/, /m/ o all’inizio. La correzione in
+`scripts/audio/build.js` e `scripts/voce/piper_worker.py` sintetizza ogni
+sillaba in un contesto portatore (`ipa + "ta"` per le aperte, `ipa + "ala"`
+per le chiuse), usa /ʊ/ per la /u/ e /ɟ/ per la g dura palatale, e taglia con
+l’allineamento dei fonemi: dopo le occlusive finali resta un appoggio neutro
+brevissimo (30 ms, attenuato e in dissolvenza) che fa sentire lo scoppio di
+t/p/k/b/d/g senza diventare una seconda sillaba. La stessa regola copre le
+parole isolate con consonante finale (`sport`, `robot`, `con`, …) e la frase
+del viaggio «Rosa ama il robot».
+
+Anche le 149 parole con /u/ (o già corrette con consonante finale) sono state
+rigenerate in IPA con /ʊ/.
+
+## Avventura · Lino e la Valle delle Sillabe (24 dicembre 2026)
+
+Il piano [Gamification e giochi arcade](piano-gamification.md) è stato attuato
+nella versione **2.16.0**: Nido nella home, mappa dei 6 mondi, sentiero dei 7
+momenti, 10 giochi arcade contestuali (`js/avventura/giochi/`), sprite SVG di
+Lino e dei 5 compagni, ambienti parallasse, SFX Web Audio, diario, semi, fiori
+e adesivi nello store separato `sillabe.avventura.v1`. Sono attivi anche la
+missione del giorno, la Capsula del ripasso (con i contenuti fragili), i compagni
+che si sbloccano e il Diario di Lino nel pannello insegnante. I progressi
+didattici e gli store esistenti non cambiano formato. Verifica:
+`npm run test:avventura`.
+
+Per la verifica automatica c’è `scripts/audio/diagnostica.py`
+(`npm run diagnostica:audio`): analizza i formanti delle vocali, lo scoppio
+iniziale e la coda consonantica dei file finali e segnala i clip sospetti.
+Rigenerati tutti i 385 file di `audio/syl/`, le parole interessate e `ro-1`;
+il feedback originale dell’audit resta invariato.

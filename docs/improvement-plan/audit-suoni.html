@@ -1,0 +1,862 @@
+<!doctype html>
+<html lang="it">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Audit dei suoni — Sillabe in Gioco</title>
+  <style>
+    :root { color-scheme: light; font: 16px/1.5 system-ui, -apple-system, "Segoe UI", sans-serif; color: #17243a; background: #f3f6fb; }
+    * { box-sizing: border-box; }
+    body { margin: 0; }
+    [hidden] { display: none !important; }
+    .skip { position: absolute; left: -999px; top: 0; background: #fff; padding: .5rem .75rem; z-index: 20; }
+    .skip:focus { left: .5rem; top: .5rem; }
+    main { max-width: 1180px; margin: 0 auto; padding: 1rem 1.25rem 3rem; }
+    h1 { line-height: 1.2; margin: .25rem 0 .5rem; font-size: 1.8rem; }
+    h2 { line-height: 1.25; margin: 0 0 .75rem; font-size: 1.3rem; }
+    p { margin: .4rem 0; }
+    .eyebrow { margin: 0; color: #42526b; font-size: .85rem; font-weight: 700; letter-spacing: .04em; text-transform: uppercase; }
+    .lead { color: #33445f; }
+    .small { font-size: .88rem; color: #42526b; }
+    code { background: #eef2f8; border: 1px solid #d9e2ef; border-radius: 4px; padding: 0 .25rem; font-size: .92em; }
+    .sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; border: 0; }
+    button { font: inherit; cursor: pointer; }
+    button:focus-visible, input:focus-visible, textarea:focus-visible, select:focus-visible, a:focus-visible {
+      outline: 3px solid #e08b00; outline-offset: 2px;
+    }
+    .savebar {
+      position: sticky; top: 0; z-index: 10;
+      display: grid; grid-template-columns: 1fr auto; gap: .35rem .9rem; align-items: center;
+      margin: .75rem 0 .8rem; padding: .55rem .8rem;
+      background: #e8f0fb; border: 1px solid #c5d6ee; border-radius: 10px;
+      font-size: .92rem;
+    }
+    #status { font-weight: 650; }
+    #status.done { color: #1e5c33; }
+    #status.error, #status.warn { color: #8c2f2f; }
+    #status.saving { color: #42526b; }
+    #progress { color: #33445f; font-variant-numeric: tabular-nums; white-space: nowrap; }
+    .progress { grid-column: 1 / -1; height: 8px; background: #c9d8ec; border-radius: 999px; overflow: hidden; }
+    #progressbar { display: block; height: 100%; width: 0; background: #2459a6; transition: width .2s ease; }
+    @media (prefers-reduced-motion: reduce) { #progressbar { transition: none; } }
+    .totals { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: .5rem; margin: .6rem 0 0; }
+    @media (max-width: 680px) { .totals { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+    button.stat {
+      display: flex; flex-direction: column; align-items: flex-start; gap: .1rem;
+      min-height: 64px; padding: .5rem .7rem; text-align: left;
+      background: #fff; color: #17243a; border: 1px solid #c5d1e2; border-radius: 10px;
+    }
+    button.stat:hover { background: #f5f9ff; }
+    button.stat[aria-pressed="true"] { border-color: #2459a6; box-shadow: inset 0 0 0 1px #2459a6; background: #eef4fd; }
+    .stat-n { font-size: 1.35rem; font-weight: 750; line-height: 1.15; font-variant-numeric: tabular-nums; }
+    .stat-l { font-size: .8rem; color: #33445f; font-weight: 600; }
+    .stat-ko .stat-n { color: #8c2f2f; }
+    .stat-ok .stat-n { color: #1e5c33; }
+    section.card { background: #fff; border: 1px solid #d5deeb; border-radius: 12px; padding: 1rem 1.1rem; margin: 1rem 0; }
+    .toolbar { display: flex; flex-wrap: wrap; gap: .45rem; margin: 0 0 .85rem; }
+    .toolbar button {
+      min-height: 44px; padding: .5rem .85rem; border: 2px solid #2459a6; border-radius: 8px;
+      color: #173d73; background: #fff; font-weight: 650;
+    }
+    .toolbar button.primary { background: #2459a6; color: #fff; }
+    .toolbar button.danger { border-color: #8c2f2f; color: #7a2424; }
+    .filters { display: flex; flex-wrap: wrap; gap: .6rem 1rem; align-items: end; margin-bottom: .75rem; }
+    label.field { display: grid; gap: .2rem; font-size: .86rem; color: #33445f; font-weight: 650; }
+    label.field.grow { flex: 1 1 16rem; }
+    input[type="search"], select, textarea, input[type="text"] {
+      font: inherit; color: #17243a; background: #fff;
+      border: 1px solid #9db0ca; border-radius: 6px; padding: .42rem .55rem;
+    }
+    input[type="search"], select { min-height: 44px; width: 100%; }
+    .group-pills { display: flex; flex-wrap: wrap; gap: .4rem; margin: .25rem 0 .35rem; }
+    .pill {
+      display: inline-flex; align-items: center; gap: .4rem; min-height: 40px; padding: .3rem .65rem;
+      border: 1px solid #b9c8dc; border-radius: 999px; background: #fff; color: #17243a; font-weight: 650; font-size: .9rem;
+    }
+    .pill:hover { background: #f1f6fd; }
+    .pill[aria-pressed="true"] { background: #2459a6; border-color: #2459a6; color: #fff; }
+    .pill-count { font-size: .78rem; font-weight: 700; opacity: .82; font-variant-numeric: tabular-nums; }
+    .group { margin: 1.1rem 0 0; }
+    .group[hidden] { display: none; }
+    .group-title { display: flex; flex-wrap: wrap; align-items: baseline; gap: .35rem .75rem; margin: .25rem 0 .55rem; font-size: 1.25rem; }
+    .group-meta { font-size: .82rem; font-weight: 600; color: #42526b; font-variant-numeric: tabular-nums; }
+    .items { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .55rem; }
+    @media (max-width: 860px) { .items { grid-template-columns: 1fr; } main { padding: .75rem; } }
+    .item {
+      display: grid; gap: .45rem; align-content: start;
+      border: 1px solid #dde5f0; border-left: 4px solid #c5d1e2; border-radius: 10px;
+      padding: .55rem .65rem; background: #fbfdff;
+    }
+    .item.is-ok { border-left-color: #2b7a4b; }
+    .item.is-ko { border-left-color: #8c2f2f; background: #fffafa; }
+    .item-row { display: flex; align-items: flex-start; gap: .55rem; }
+    .play {
+      flex: none; display: inline-flex; align-items: center; justify-content: center;
+      width: 44px; height: 44px; border: 1px solid #2459a6; border-radius: 50%;
+      background: #fff; color: #173d73; font-size: .95rem;
+    }
+    .play:hover { background: #eaf2fd; }
+    .play.playing { background: #2459a6; color: #fff; border-color: #2459a6; }
+    .play.missing { border-color: #b4552f; color: #8c3a1c; background: #fff4ec; }
+    .play:disabled { opacity: .5; cursor: not-allowed; }
+    .item-title { min-width: 0; flex: 1 1 auto; display: flex; flex-wrap: wrap; align-items: baseline; gap: .25rem .45rem; }
+    .sound-text { font-size: 1.08rem; font-weight: 750; overflow-wrap: anywhere; }
+    .group-syl .sound-text { text-transform: uppercase; letter-spacing: .02em; }
+    .ipa { color: #42526b; font-size: .9rem; }
+    .missing-badge { display: inline-block; padding: .02rem .35rem; border-radius: 999px; background: #8c2f2f; color: #fff; font-size: .7rem; font-weight: 700; }
+    .item-meta { color: #56657a; font-size: .76rem; margin-top: .1rem; overflow-wrap: anywhere; }
+    .item-meta code { font-size: .92em; }
+    .item-controls { display: grid; grid-template-columns: auto 1fr; gap: .45rem .55rem; align-items: start; }
+    @media (max-width: 560px) { .item-controls { grid-template-columns: 1fr; } }
+    fieldset.esiti { border: 0; padding: 0; margin: 0; display: flex; flex-wrap: wrap; gap: .3rem; align-items: center; }
+    .opt {
+      display: inline-flex; align-items: center; gap: .25rem; min-height: 36px; padding: .15rem .5rem;
+      border: 1px solid #b9c8dc; border-radius: 999px; background: #fff; font-weight: 650; font-size: .86rem; cursor: pointer;
+    }
+    .opt input { width: 1.05rem; height: 1.05rem; margin: 0; accent-color: #2459a6; }
+    .opt.ok:has(input:checked) { border-color: #2b7a4b; background: #e7f5ec; color: #17452a; }
+    .opt.ko:has(input:checked) { border-color: #8c2f2f; background: #fdeeee; color: #6f2121; }
+    .opt.ok:has(input:focus-visible), .opt.ko:has(input:focus-visible) { outline: 3px solid #e08b00; outline-offset: 2px; }
+    button.clear-esito {
+      min-height: 36px; padding: .15rem .45rem; border: 1px solid #b9c8dc; border-radius: 8px;
+      background: #fff; color: #33445f; font-size: .82rem; font-weight: 700;
+    }
+    button.clear-esito:hover { background: #f1f6fd; }
+    textarea.note {
+      width: 100%; min-height: 36px; max-height: 200px; resize: vertical; font-size: .9rem; line-height: 1.35;
+      padding: .35rem .5rem;
+    }
+    #player-status { min-height: 1.3rem; margin: .25rem 0 0; }
+    #player-status.error { color: #8c2f2f; font-weight: 650; }
+    .footer { margin-top: 1.2rem; }
+    @media print {
+      body { background: #fff; }
+      main { max-width: none; padding: 0; }
+      .skip, .toolbar, .savebar, .filters, .group-pills, .totals, button.play, fieldset.esiti, button.clear-esito, #player-status { display: none !important; }
+      section.card.controls { display: none !important; }
+      .items { display: block; }
+      .item { break-inside: avoid; margin: .4rem 0; border: 1px solid #999; background: #fff; }
+      .item.is-ko { background: #fff; }
+    }
+  </style>
+</head>
+<body>
+  <a class="skip" href="#lista">Vai all'elenco dei suoni</a>
+  <main id="contenuto">
+    <header>
+      <p class="eyebrow">Sillabe in Gioco · Audit dei suoni</p>
+      <h1>Audit dei suoni</h1>
+      <p class="lead">Ascolta ogni file audio dell'app e segna <strong>OK</strong> oppure <strong>Problema</strong>;
+        per i problemi annota che cosa si sente. Se un file manca o non si sente, premi <strong>Problema</strong> e scrivilo nella nota.</p>
+      <p class="lead">Le risposte e le note si salvano <strong>da sole</strong> nel file
+        <code>docs/improvement-plan/audit-suoni-risposte.json</code> del progetto e come copia in questo browser.
+        Non serve scaricare nulla.</p>
+      <p class="small" id="voce-info"></p>
+      <div class="savebar">
+        <span id="status" role="status" aria-live="polite">Caricamento dell'elenco…</span>
+        <span id="progress"></span>
+        <div class="progress" role="progressbar" aria-label="Avanzamento dell'audit" aria-valuemin="0" aria-valuemax="0" aria-valuenow="0" id="progress-wrap"><span id="progressbar"></span></div>
+      </div>
+      <div class="totals" role="group" aria-label="Riepilogo per esito">
+        <button type="button" class="stat" data-stat="todo" aria-pressed="false"><span class="stat-n" id="stat-todo">0</span><span class="stat-l">Da valutare</span></button>
+        <button type="button" class="stat stat-ok" data-stat="ok" aria-pressed="false"><span class="stat-n" id="stat-ok">0</span><span class="stat-l">OK</span></button>
+        <button type="button" class="stat stat-ko" data-stat="ko" aria-pressed="false"><span class="stat-n" id="stat-ko">0</span><span class="stat-l">Problemi</span></button>
+        <button type="button" class="stat" data-stat="noted" aria-pressed="false"><span class="stat-n" id="stat-noted">0</span><span class="stat-l">Con nota</span></button>
+      </div>
+    </header>
+
+    <section class="card controls" aria-label="Filtri e azioni">
+      <div class="toolbar">
+        <button type="button" id="next-unrated" class="primary">Prossimo da valutare</button>
+        <button type="button" id="export">Esporta JSON</button>
+        <button type="button" id="stampa">Stampa o PDF</button>
+        <button type="button" id="reset" class="danger">Azzera tutto</button>
+      </div>
+      <div class="filters">
+        <label class="field grow">Cerca nell'elenco
+          <input type="search" id="search" placeholder="sillaba, parola, IPA, file…" autocomplete="off">
+        </label>
+        <label class="field">Esito
+          <select id="filtro-esito">
+            <option value="all">Tutti</option>
+            <option value="todo">Da valutare</option>
+            <option value="ok">OK</option>
+            <option value="ko">Problemi</option>
+            <option value="noted">Con nota</option>
+          </select>
+        </label>
+      </div>
+      <nav class="group-pills" id="gruppi" aria-label="Filtra per gruppo"></nav>
+      <p class="small" id="filter-info" role="status" aria-live="polite"></p>
+      <p class="small" id="player-status" role="status" aria-live="polite"></p>
+    </section>
+
+    <section id="lista" aria-label="Elenco dei suoni">
+      <p class="card small" id="loading">Caricamento dei suoni…</p>
+      <p class="card" id="empty" hidden>Nessun suono corrisponde ai filtri.</p>
+      <div id="elenco"></div>
+    </section>
+
+    <p class="small footer">Risposte salvate in <code>docs/improvement-plan/audit-suoni-risposte.json</code>.
+      Per riaprire questa pagina: <code>npm run audit:suoni</code> e poi <code>http://127.0.0.1:4328/</code>.</p>
+  </main>
+
+  <script>
+  "use strict";
+  (function () {
+    const LS_KEY = "sillabe-audit-suoni-v1";
+    const norm = s => String(s || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
+
+    const els = {
+      status: document.getElementById("status"),
+      progress: document.getElementById("progress"),
+      progressWrap: document.getElementById("progress-wrap"),
+      progressBar: document.getElementById("progressbar"),
+      voceInfo: document.getElementById("voce-info"),
+      gruppi: document.getElementById("gruppi"),
+      search: document.getElementById("search"),
+      filtroEsito: document.getElementById("filtro-esito"),
+      filterInfo: document.getElementById("filter-info"),
+      playerStatus: document.getElementById("player-status"),
+      elenco: document.getElementById("elenco"),
+      empty: document.getElementById("empty"),
+      loading: document.getElementById("loading"),
+      statTodo: document.getElementById("stat-todo"),
+      statOk: document.getElementById("stat-ok"),
+      statKo: document.getElementById("stat-ko"),
+      statNoted: document.getElementById("stat-noted")
+    };
+
+    const items = [];
+    const byId = new Map();
+    const groupSections = new Map();
+    const groupMetaEls = new Map();
+    const groupPillEls = new Map();
+    let groupsData = [];
+    let visibleItems = [];
+    let groupFilter = "all";
+    let esitoFilter = "all";
+    let queryTokens = [];
+    let nextCursor = -1;
+    let canUseServer = false;
+    let resetting = false;
+    let totalItems = 0;
+
+    function setStatus(text, kind) {
+      els.status.textContent = text;
+      els.status.className = kind || "";
+    }
+    function setPlayerStatus(text, isError) {
+      els.playerStatus.textContent = text || "";
+      els.playerStatus.classList.toggle("error", !!isError);
+    }
+
+    function formatDur(d) {
+      if (typeof d !== "number" || !isFinite(d)) return "";
+      return d.toFixed(2).replace(".", ",") + " s";
+    }
+
+    /* ------------------------------------------------------------------
+       COSTRUZIONE DELL'ELENCO
+       ------------------------------------------------------------------ */
+    function makeItem(it, group, idx) {
+      const el = document.createElement("article");
+      el.className = "item group-" + group.id;
+      el.dataset.id = it.id;
+      el.dataset.group = group.id;
+      el.dataset.idx = String(idx);
+
+      const row = document.createElement("div");
+      row.className = "item-row";
+
+      const play = document.createElement("button");
+      play.type = "button";
+      play.className = "play";
+      play.dataset.src = it.s || "";
+      play.dataset.label = it.t;
+      play.setAttribute("aria-label", "Ascolta " + it.t);
+      play.innerHTML = '<span class="ico" aria-hidden="true">▶</span>';
+      if (it.missing || !it.s) {
+        play.disabled = true;
+        play.classList.add("missing");
+        play.title = it.s ? "File mancante: " + it.s : "File audio non indicato";
+      }
+
+      const titleWrap = document.createElement("div");
+      titleWrap.className = "item-title";
+      const title = document.createElement("span");
+      title.className = "sound-text";
+      title.textContent = it.t;
+      titleWrap.append(title);
+      if (it.ipa) {
+        const ipa = document.createElement("span");
+        ipa.className = "ipa";
+        ipa.textContent = "/" + it.ipa + "/";
+        titleWrap.append(ipa);
+      }
+      if (it.missing) {
+        const badge = document.createElement("span");
+        badge.className = "missing-badge";
+        badge.textContent = "FILE MANCANTE";
+        titleWrap.append(badge);
+      }
+      const meta = document.createElement("div");
+      meta.className = "item-meta";
+      const metaParts = [];
+      if (it.s) metaParts.push(it.s);
+      const dur = formatDur(it.d);
+      if (dur) metaParts.push(dur);
+      meta.textContent = metaParts.join(" · ");
+
+      const head = document.createElement("div");
+      head.style.minWidth = "0";
+      head.style.flex = "1 1 auto";
+      head.append(titleWrap, meta);
+      row.append(play, head);
+
+      const controls = document.createElement("div");
+      controls.className = "item-controls";
+
+      const fs = document.createElement("fieldset");
+      fs.className = "esiti";
+      const legend = document.createElement("legend");
+      legend.className = "sr-only";
+      legend.textContent = "Esito per " + it.t;
+
+      const rOk = document.createElement("input");
+      rOk.type = "radio";
+      rOk.name = "esito-" + idx;
+      rOk.value = "ok";
+      const lOk = document.createElement("label");
+      lOk.className = "opt ok";
+      const sOk = document.createElement("span");
+      sOk.textContent = "OK";
+      lOk.append(rOk, sOk);
+
+      const rKo = document.createElement("input");
+      rKo.type = "radio";
+      rKo.name = "esito-" + idx;
+      rKo.value = "ko";
+      const lKo = document.createElement("label");
+      lKo.className = "opt ko";
+      const sKo = document.createElement("span");
+      sKo.textContent = "Problema";
+      lKo.append(rKo, sKo);
+
+      const clearBtn = document.createElement("button");
+      clearBtn.type = "button";
+      clearBtn.className = "clear-esito";
+      clearBtn.hidden = true;
+      clearBtn.title = "Riporta a «Da valutare»";
+      clearBtn.setAttribute("aria-label", "Riporta «" + it.t + "» a Da valutare");
+      clearBtn.textContent = "↺ azzera esito";
+
+      fs.append(legend, lOk, lKo, clearBtn);
+
+      const note = document.createElement("textarea");
+      note.className = "note";
+      note.rows = 1;
+      note.dataset.note = it.id;
+      note.placeholder = "Nota: che cosa si sente?";
+      note.setAttribute("aria-label", "Nota per " + it.t);
+
+      controls.append(fs, note);
+      el.append(row, controls);
+
+      it._idx = idx;
+      it._el = el;
+      it._play = play;
+      it._rOk = rOk;
+      it._rKo = rKo;
+      it._clear = clearBtn;
+      it._note = note;
+      it._hashay = norm([it.t, it.k, it.spoken, it.ipa, it.s, it.id, group.label].join(" "));
+      return el;
+    }
+
+    function autoGrow(el) {
+      el.style.height = "auto";
+      el.style.height = Math.min(el.scrollHeight, 200) + "px";
+    }
+
+    function updateItemVisual(it) {
+      it._el.classList.toggle("is-ok", it.esito === "ok");
+      it._el.classList.toggle("is-ko", it.esito === "ko");
+      it._clear.hidden = !it.esito;
+      it._play.setAttribute("aria-label",
+        (it.esito === "ok" ? "OK. " : it.esito === "ko" ? "Problema. " : "") + "Ascolta " + it.t);
+    }
+
+    function syncDom(it) {
+      it._rOk.checked = it.esito === "ok";
+      it._rKo.checked = it.esito === "ko";
+      it._note.value = it.note || "";
+      updateItemVisual(it);
+      autoGrow(it._note);
+    }
+
+    function renderAll(dati) {
+      groupsData = dati.groups || [];
+      els.voceInfo.textContent = dati.voice
+        ? "Voce unica: " + [dati.voice.voice, dati.voice.model, dati.voice.engine, dati.voice.language].filter(Boolean).join(" · ")
+        : "";
+      els.gruppi.innerHTML = "";
+      const allBtn = document.createElement("button");
+      allBtn.type = "button";
+      allBtn.className = "pill";
+      allBtn.dataset.group = "all";
+      allBtn.setAttribute("aria-pressed", "true");
+      allBtn.innerHTML = 'Tutti <span class="pill-count"></span>';
+      els.gruppi.append(allBtn);
+      groupPillEls.set("all", allBtn);
+
+      const frag = document.createDocumentFragment();
+      let idx = 0;
+
+      for (const group of groupsData) {
+        const pill = document.createElement("button");
+        pill.type = "button";
+        pill.className = "pill";
+        pill.dataset.group = group.id;
+        pill.setAttribute("aria-pressed", "false");
+        const pname = document.createElement("span");
+        pname.textContent = group.label;
+        const pcount = document.createElement("span");
+        pcount.className = "pill-count";
+        pcount.textContent = String(group.count || group.items.length);
+        pill.append(pname, pcount);
+        els.gruppi.append(pill);
+        groupPillEls.set(group.id, pill);
+
+        const sec = document.createElement("section");
+        sec.className = "group";
+        sec.dataset.group = group.id;
+        sec.setAttribute("aria-labelledby", "g-" + group.id + "-title");
+        const h = document.createElement("h2");
+        h.className = "group-title";
+        h.id = "g-" + group.id + "-title";
+        const htext = document.createElement("span");
+        htext.textContent = group.label;
+        const meta = document.createElement("span");
+        meta.className = "group-meta";
+        h.append(htext, meta);
+        groupMetaEls.set(group.id, meta);
+        const list = document.createElement("div");
+        list.className = "items";
+
+        for (const raw of group.items || []) {
+          const it = Object.assign({}, raw, {
+            groupId: group.id,
+            groupLabel: group.label,
+            esito: "",
+            note: ""
+          });
+          it._idx = idx;
+          list.append(makeItem(it, group, idx));
+          items.push(it);
+          byId.set(it.id, it);
+          idx++;
+        }
+        sec.append(h, list);
+        frag.append(sec);
+        groupSections.set(group.id, sec);
+      }
+      totalItems = items.length;
+      els.elenco.append(frag);
+      els.loading.hidden = true;
+      els.progressWrap.setAttribute("aria-valuemax", String(totalItems));
+
+      allBtn.querySelector(".pill-count").textContent = String(totalItems);
+    }
+
+    /* ------------------------------------------------------------------
+       STATO E SALVATAGGIO AUTOMATICO
+       ------------------------------------------------------------------ */
+    function collect() {
+      const results = {};
+      for (const it of items) {
+        const note = (it.note || "").trim() ? it.note : "";
+        if (it.esito || note) results[it.id] = { esito: it.esito, note };
+      }
+      return { version: 1, results };
+    }
+
+    function applyResults(results) {
+      const res = results && typeof results === "object" ? results : {};
+      for (const it of items) {
+        const r = res[it.id];
+        it.esito = r && (r.esito === "ok" || r.esito === "ko") ? r.esito : "";
+        it.note = r && typeof r.note === "string" ? r.note : "";
+        syncDom(it);
+      }
+    }
+
+    function totals() {
+      let ok = 0, ko = 0, todo = 0, noted = 0;
+      const byGroup = {};
+      for (const g of groupsData) byGroup[g.id] = { ok: 0, ko: 0, todo: 0, total: 0 };
+      for (const it of items) {
+        const g = byGroup[it.groupId];
+        if (g) g.total++;
+        let n = 0;
+        if ((it.note || "").trim()) { noted++; n++; }
+        if (it.esito === "ok") { ok++; if (g) g.ok++; }
+        else if (it.esito === "ko") { ko++; if (g) g.ko++; }
+        else { todo++; if (g) g.todo++; }
+      }
+      return { ok, ko, todo, noted, total: totalItems, rated: ok + ko, byGroup };
+    }
+
+    function paintTotals() {
+      const t = totals();
+      els.statTodo.textContent = t.todo;
+      els.statOk.textContent = t.ok;
+      els.statKo.textContent = t.ko;
+      els.statNoted.textContent = t.noted;
+      const pct = t.total ? Math.round((t.rated / t.total) * 100) : 0;
+      els.progressBar.style.width = pct + "%";
+      els.progress.textContent = `${t.rated} di ${t.total} valutati (${pct}%)`;
+      els.progressWrap.setAttribute("aria-valuenow", String(t.rated));
+      for (const g of groupsData) {
+        const s = t.byGroup[g.id];
+        const meta = groupMetaEls.get(g.id);
+        if (!meta || !s) continue;
+        meta.textContent = `${s.ok + s.ko}/${s.total} valutati` +
+          (s.ko ? ` · ${s.ko} ${s.ko === 1 ? "problema" : "problemi"}` : "");
+      }
+    }
+
+    let saving = Promise.resolve();
+    let saveTimer = null;
+
+    function localSave(payload) {
+      try {
+        localStorage.setItem(LS_KEY, JSON.stringify({ savedAt: new Date().toISOString(), results: payload.results }));
+      } catch (e) { /* niente */ }
+    }
+
+    function scheduleSave(immediate) {
+      window.clearTimeout(saveTimer);
+      const run = () => {
+        const payload = collect();
+        localSave(payload);
+        if (!canUseServer) {
+          setStatus("Server non raggiungibile: risposte salvate solo in questo browser.", "warn");
+          return;
+        }
+        setStatus("Salvataggio in corso…", "saving");
+        saving = saving.then(() => fetch("/api/state", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(payload)
+        })).then(r => {
+          if (!r.ok) throw new Error("HTTP " + r.status);
+          return r.json();
+        }).then(j => {
+          const when = new Date(j.savedAt || Date.now());
+          setStatus(`Salvato alle ${when.toLocaleTimeString("it-IT")} in audit-suoni-risposte.json.`, "done");
+        }).catch(() => {
+          setStatus("Salvataggio nel file non riuscito: risposte conservate solo in questo browser.", "error");
+        });
+      };
+      if (immediate) run();
+      else {
+        setStatus("Modifica in sospeso: salvataggio automatico…", "saving");
+        saveTimer = window.setTimeout(run, 350);
+      }
+    }
+
+    /* ------------------------------------------------------------------
+       FILTRI
+       ------------------------------------------------------------------ */
+    function applyFilters() {
+      const q = norm(els.search.value).trim();
+      queryTokens = q ? q.split(/\s+/).filter(Boolean) : [];
+      const visible = [];
+      const perGroup = {};
+      for (const it of items) {
+        let show = true;
+        if (groupFilter !== "all" && it.groupId !== groupFilter) show = false;
+        else if (esitoFilter === "todo" && it.esito) show = false;
+        else if (esitoFilter === "ok" && it.esito !== "ok") show = false;
+        else if (esitoFilter === "ko" && it.esito !== "ko") show = false;
+        else if (esitoFilter === "noted" && !(it.note || "").trim()) show = false;
+        if (show && queryTokens.length) {
+          for (const tok of queryTokens) {
+            if (!it._hashay.includes(tok)) { show = false; break; }
+          }
+        }
+        it._el.hidden = !show;
+        if (show) {
+          visible.push(it);
+          perGroup[it.groupId] = (perGroup[it.groupId] || 0) + 1;
+        }
+      }
+      for (const [gid, sec] of groupSections) {
+        sec.hidden = !(perGroup[gid] > 0);
+      }
+      visibleItems = visible;
+      els.empty.hidden = visible.length > 0;
+      els.filterInfo.textContent = visible.length === totalItems
+        ? `${totalItems} suoni in elenco`
+        : `${visible.length} di ${totalItems} suoni mostrati`;
+      const activeStat = ["todo", "ok", "ko", "noted"].includes(esitoFilter) ? esitoFilter : "";
+      for (const b of document.querySelectorAll("button.stat")) {
+        b.setAttribute("aria-pressed", b.dataset.stat === activeStat ? "true" : "false");
+      }
+    }
+
+    function setGroupFilter(gid) {
+      groupFilter = gid;
+      for (const [id, btn] of groupPillEls) btn.setAttribute("aria-pressed", id === gid ? "true" : "false");
+      nextCursor = -1;
+      applyFilters();
+    }
+
+    function setEsitoFilter(val) {
+      esitoFilter = val;
+      els.filtroEsito.value = val;
+      nextCursor = -1;
+      applyFilters();
+    }
+
+    /* ------------------------------------------------------------------
+       RIPRODUZIONE (un solo suono alla volta)
+       ------------------------------------------------------------------ */
+    let audioEl = null;
+    let playingBtn = null;
+
+    function stopPlayback() {
+      if (audioEl) {
+        audioEl.onended = null;
+        try { audioEl.pause(); } catch (e) { /* niente */ }
+        audioEl = null;
+      }
+      if (playingBtn) {
+        playingBtn.classList.remove("playing");
+        const ico = playingBtn.querySelector(".ico");
+        if (ico) ico.textContent = "▶";
+        playingBtn = null;
+      }
+    }
+
+    function playBtn(btn) {
+      const src = btn.dataset.src;
+      if (!src) return;
+      if (playingBtn === btn) { stopPlayback(); setPlayerStatus(""); return; }
+      stopPlayback();
+      const a = new Audio();
+      audioEl = a;
+      playingBtn = btn;
+      btn.classList.add("playing");
+      const ico = btn.querySelector(".ico");
+      if (ico) ico.textContent = "■";
+      setPlayerStatus("In ascolto: " + btn.dataset.label);
+      const fail = () => {
+        if (audioEl === a) stopPlayback();
+        btn.classList.add("missing");
+        setPlayerStatus("File non leggibile: " + src, true);
+      };
+      const reset = () => {
+        if (audioEl !== a) return;
+        stopPlayback();
+        setPlayerStatus("");
+      };
+      a.addEventListener("ended", reset);
+      a.addEventListener("error", fail);
+      a.preload = "auto";
+      a.src = encodeURI(src);
+      const p = a.play();
+      if (p && p.catch) p.catch(err => {
+        if (a.error || (err && err.name === "NotSupportedError")) fail();
+      });
+    }
+
+    function goNextUnrated() {
+      let next = visibleItems.find(it => !it.esito && it._idx > nextCursor);
+      if (!next) next = visibleItems.find(it => !it.esito);
+      if (!next) {
+        setPlayerStatus("Nessun suono da valutare con i filtri attuali.", true);
+        return;
+      }
+      nextCursor = next._idx;
+      next._el.scrollIntoView({ behavior: "smooth", block: "center" });
+      if (next._play && !next._play.disabled) {
+        next._play.focus({ preventScroll: true });
+        playBtn(next._play);
+      }
+    }
+
+    /* ------------------------------------------------------------------
+       EVENTI
+       ------------------------------------------------------------------ */
+    els.elenco.addEventListener("click", e => {
+      const play = e.target.closest("button.play");
+      if (play) { playBtn(play); return; }
+      const clear = e.target.closest("button.clear-esito");
+      if (clear) {
+        const art = clear.closest(".item");
+        const it = art && byId.get(art.dataset.id);
+        if (!it) return;
+        it.esito = "";
+        it._rOk.checked = false;
+        it._rKo.checked = false;
+        updateItemVisual(it);
+        paintTotals();
+        applyFilters();
+        scheduleSave(false);
+      }
+    });
+
+    els.elenco.addEventListener("change", e => {
+      const radio = e.target.closest('fieldset.esiti input[type="radio"]');
+      if (!radio) return;
+      const art = radio.closest(".item");
+      const it = art && byId.get(art.dataset.id);
+      if (!it) return;
+      it.esito = radio.value === "ok" || radio.value === "ko" ? radio.value : "";
+      updateItemVisual(it);
+      paintTotals();
+      applyFilters();
+      scheduleSave(false);
+    });
+
+    els.elenco.addEventListener("input", e => {
+      const ta = e.target.closest("textarea.note");
+      if (!ta) return;
+      const art = ta.closest(".item");
+      const it = art && byId.get(art.dataset.id);
+      if (!it) return;
+      it.note = ta.value;
+      autoGrow(ta);
+      paintTotals();
+      scheduleSave(false);
+    });
+
+    els.gruppi.addEventListener("click", e => {
+      const pill = e.target.closest("button.pill");
+      if (!pill) return;
+      setGroupFilter(pill.dataset.group);
+      if (!pill.hidden) {
+        const r = pill.getBoundingClientRect();
+        if (r.top < 80 || r.bottom > window.innerHeight - 20) {
+          // lascia visibile il filtro appena scelto
+        }
+      }
+    });
+
+    document.querySelectorAll("button.stat").forEach(btn => {
+      btn.addEventListener("click", () => {
+        const val = btn.dataset.stat;
+        setEsitoFilter(esitoFilter === val ? "all" : val);
+      });
+    });
+
+    els.search.addEventListener("input", () => {
+      nextCursor = -1;
+      applyFilters();
+    });
+    els.filtroEsito.addEventListener("change", () => setEsitoFilter(els.filtroEsito.value));
+
+    document.getElementById("next-unrated").addEventListener("click", goNextUnrated);
+    document.getElementById("stampa").addEventListener("click", () => window.print());
+
+    document.getElementById("export").addEventListener("click", () => {
+      const data = { version: 1, exportedAt: new Date().toISOString(), results: collect().results };
+      const blob = new Blob([JSON.stringify(data, null, 2) + "\n"], { type: "application/json" });
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(blob);
+      a.download = "audit-suoni-risposte.json";
+      document.body.append(a);
+      a.click();
+      window.setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 1000);
+    });
+
+    document.getElementById("reset").addEventListener("click", () => {
+      if (!window.confirm("Azzerare tutte le risposte e le note? Verranno rimosse anche le segnalazioni iniziali.")) return;
+      for (const it of items) {
+        it.esito = "";
+        it.note = "";
+        it._rOk.checked = false;
+        it._rKo.checked = false;
+        it._note.value = "";
+        updateItemVisual(it);
+        autoGrow(it._note);
+      }
+      paintTotals();
+      applyFilters();
+      setPlayerStatus("");
+      scheduleSave(true);
+    });
+
+    window.addEventListener("beforeunload", () => {
+      if (resetting || !canUseServer) return;
+      try {
+        const blob = new Blob([JSON.stringify(collect())], { type: "application/json" });
+        navigator.sendBeacon("/api/state", blob);
+      } catch (e) { /* niente */ }
+    });
+
+    /* ------------------------------------------------------------------
+       AVVIO
+       ------------------------------------------------------------------ */
+    async function init() {
+      let dati;
+      try {
+        const r = await fetch("/api/dati", { cache: "no-store" });
+        if (!r.ok) throw new Error("HTTP " + r.status);
+        dati = await r.json();
+        canUseServer = true;
+      } catch (e) {
+        els.loading.textContent = "Elenco non disponibile. Avvia il server locale con `npm run audit:suoni` e apri http://127.0.0.1:4328/.";
+        setStatus("Server locale non raggiungibile.", "error");
+        return;
+      }
+
+      renderAll(dati);
+
+      let loaded = null;
+      let source = "nessuno";
+      if (canUseServer) {
+        try {
+          const r = await fetch("/api/state", { cache: "no-store" });
+          if (r.ok) {
+            const j = await r.json();
+            if (j && j.results && typeof j.results === "object") { loaded = j; source = "server"; }
+          }
+        } catch (e) { /* niente */ }
+      }
+      if (!loaded) {
+        try {
+          const l = JSON.parse(localStorage.getItem(LS_KEY) || "null");
+          if (l && l.results && typeof l.results === "object") { loaded = l; source = "local"; }
+        } catch (e) { /* niente */ }
+      }
+      if (!loaded) {
+        loaded = { results: dati.segnalazioni || {} };
+        source = "segnalazioni";
+      }
+
+      applyResults(loaded.results || {});
+      paintTotals();
+      applyFilters();
+
+      if (source === "server") {
+        const when = loaded.savedAt ? new Date(loaded.savedAt) : null;
+        if (when && !isNaN(when)) {
+          setStatus(`Risposte recuperate dal salvataggio delle ${when.toLocaleTimeString("it-IT")}. Salvataggio automatico attivo.`, "done");
+        } else {
+          setStatus("Salvataggio automatico attivo.", "done");
+        }
+      } else if (source === "local") {
+        setStatus("Risposte recuperate da questo browser. Salvataggio automatico attivo.", "done");
+      } else {
+        setStatus("Segnalazioni iniziali caricate. Salvataggio automatico attivo.", "done");
+      }
+    }
+
+    init();
+  })();
+  </script>
+</body>
+</html>

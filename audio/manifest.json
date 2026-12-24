@@ -6,7 +6,7 @@
  "language": "Italian",
  "license": "CC BY 4.0 (committa/it_IT-serena-high)",
  "length_scale": {
-  "syl": 1.5,
+  "syl": 2,
   "parole": 1.3,
   "frasi": 1.25,
   "frasiViaggio": 1.55,
@@ -16,2313 +16,2313 @@
   "syl": {
    "ab": {
     "file": "audio/syl/ab.mp3",
-    "dur": 0.33,
+    "dur": 0.296,
     "spoken": "ab",
     "ipa": "ˈab"
    },
    "ac": {
     "file": "audio/syl/ac.mp3",
-    "dur": 0.31,
+    "dur": 0.416,
     "spoken": "ac",
     "ipa": "ˈak"
    },
    "al": {
     "file": "audio/syl/al.mp3",
-    "dur": 0.41,
+    "dur": 0.318,
     "spoken": "al",
     "ipa": "ˈal"
    },
    "am": {
     "file": "audio/syl/am.mp3",
-    "dur": 0.32,
+    "dur": 0.313,
     "spoken": "am",
     "ipa": "ˈam"
    },
    "an": {
     "file": "audio/syl/an.mp3",
-    "dur": 0.39,
+    "dur": 0.302,
     "spoken": "an",
     "ipa": "ˈan"
    },
    "ap": {
     "file": "audio/syl/ap.mp3",
-    "dur": 0.31,
+    "dur": 0.39,
     "spoken": "ap",
     "ipa": "ˈap"
    },
    "ar": {
     "file": "audio/syl/ar.mp3",
-    "dur": 0.33,
+    "dur": 0.248,
     "spoken": "ar",
     "ipa": "ˈar"
    },
    "ba": {
     "file": "audio/syl/ba.mp3",
-    "dur": 0.36,
+    "dur": 0.294,
     "spoken": "ba",
     "ipa": "bˈa"
    },
    "bam": {
     "file": "audio/syl/bam.mp3",
-    "dur": 0.46,
+    "dur": 0.348,
     "spoken": "bam",
     "ipa": "bˈam"
    },
    "ban": {
     "file": "audio/syl/ban.mp3",
-    "dur": 0.46,
+    "dur": 0.337,
     "spoken": "ban",
     "ipa": "bˈan"
    },
    "bat": {
     "file": "audio/syl/bat.mp3",
-    "dur": 0.36,
+    "dur": 0.37,
     "spoken": "bat",
     "ipa": "bˈat"
    },
    "be": {
     "file": "audio/syl/be.mp3",
-    "dur": 0.42,
+    "dur": 0.282,
     "spoken": "be",
     "ipa": "bˈe"
    },
    "bel": {
     "file": "audio/syl/bel.mp3",
-    "dur": 0.46,
+    "dur": 0.318,
     "spoken": "bel",
     "ipa": "bˈɛl"
    },
    "ben": {
     "file": "audio/syl/ben.mp3",
-    "dur": 0.5,
+    "dur": 0.36,
     "spoken": "ben",
     "ipa": "bˈɛn"
    },
    "bep": {
     "file": "audio/syl/bep.mp3",
-    "dur": 0.42,
+    "dur": 0.401,
     "spoken": "bep",
     "ipa": "bˈɛp"
    },
    "bet": {
     "file": "audio/syl/bet.mp3",
-    "dur": 0.42,
+    "dur": 0.39,
     "spoken": "bet",
     "ipa": "bˈɛt"
    },
    "bi": {
     "file": "audio/syl/bi.mp3",
-    "dur": 0.4,
+    "dur": 0.224,
     "spoken": "bi",
     "ipa": "bˈi"
    },
    "bia": {
     "file": "audio/syl/bia.mp3",
-    "dur": 0.48,
+    "dur": 0.41,
     "spoken": "bia",
     "ipa": "bˈia"
    },
    "bien": {
     "file": "audio/syl/bien.mp3",
-    "dur": 0.53,
+    "dur": 0.383,
     "spoken": "bien",
     "ipa": "bjˈɛn"
    },
    "bim": {
     "file": "audio/syl/bim.mp3",
-    "dur": 0.48,
+    "dur": 0.348,
     "spoken": "bim",
     "ipa": "bˈim"
    },
    "ble": {
     "file": "audio/syl/ble.mp3",
-    "dur": 0.46,
+    "dur": 0.342,
     "spoken": "ble",
     "ipa": "blˈe"
    },
    "bloc": {
     "file": "audio/syl/bloc.mp3",
-    "dur": 0.61,
+    "dur": 0.486,
     "spoken": "bloc",
     "ipa": "blˈok"
    },
    "blu": {
     "file": "audio/syl/blu.mp3",
-    "dur": 0.5,
+    "dur": 0.352,
     "spoken": "blu",
     "ipa": "blˈu"
    },
    "bo": {
     "file": "audio/syl/bo.mp3",
-    "dur": 0.35,
+    "dur": 0.282,
     "spoken": "bo",
     "ipa": "bˈo"
    },
    "bot": {
     "file": "audio/syl/bot.mp3",
-    "dur": 0.4,
+    "dur": 0.462,
     "spoken": "bot",
     "ipa": "bˈot"
    },
    "bra": {
     "file": "audio/syl/bra.mp3",
-    "dur": 0.4,
+    "dur": 0.352,
     "spoken": "bra",
     "ipa": "brˈa"
    },
    "brac": {
     "file": "audio/syl/brac.mp3",
-    "dur": 0.39,
+    "dur": 0.474,
     "spoken": "brac",
     "ipa": "brˈak"
    },
    "bre": {
     "file": "audio/syl/bre.mp3",
-    "dur": 0.46,
+    "dur": 0.352,
     "spoken": "bre",
     "ipa": "brˈe"
    },
    "brel": {
     "file": "audio/syl/brel.mp3",
-    "dur": 0.5,
+    "dur": 0.399,
     "spoken": "brel",
     "ipa": "brˈɛl"
    },
    "bri": {
     "file": "audio/syl/bri.mp3",
-    "dur": 0.44,
+    "dur": 0.352,
     "spoken": "bri",
     "ipa": "brˈi"
    },
    "bril": {
     "file": "audio/syl/bril.mp3",
-    "dur": 0.5,
+    "dur": 0.399,
     "spoken": "bril",
     "ipa": "brˈil"
    },
    "bro": {
     "file": "audio/syl/bro.mp3",
-    "dur": 0.42,
+    "dur": 0.375,
     "spoken": "bro",
     "ipa": "brˈo"
    },
    "bru": {
     "file": "audio/syl/bru.mp3",
-    "dur": 0.42,
+    "dur": 0.375,
     "spoken": "bru",
     "ipa": "brˈu"
    },
    "bu": {
     "file": "audio/syl/bu.mp3",
-    "dur": 0.3,
+    "dur": 0.305,
     "spoken": "bu",
     "ipa": "bˈu"
    },
    "bù": {
     "file": "audio/syl/bu1.mp3",
-    "dur": 0.342,
+    "dur": 0.294,
     "spoken": "bù",
     "ipa": "bˈu"
    },
    "buo": {
     "file": "audio/syl/buo.mp3",
-    "dur": 0.33,
+    "dur": 0.317,
     "spoken": "buo",
     "ipa": "bˈuo"
    },
    "ca": {
     "file": "audio/syl/ca.mp3",
-    "dur": 0.33,
+    "dur": 0.294,
     "spoken": "ca",
     "ipa": "kˈa"
    },
    "caf": {
     "file": "audio/syl/caf.mp3",
-    "dur": 0.43,
+    "dur": 0.431,
     "spoken": "caf",
     "ipa": "kˈaf"
    },
    "cake": {
     "file": "audio/syl/cake.mp3",
-    "dur": 0.51,
+    "dur": 0.538,
     "spoken": "cake",
     "ipa": "kˈake"
    },
    "cam": {
     "file": "audio/syl/cam.mp3",
-    "dur": 0.43,
+    "dur": 0.371,
     "spoken": "cam",
     "ipa": "kˈam"
    },
    "can": {
     "file": "audio/syl/can.mp3",
-    "dur": 0.45,
+    "dur": 0.337,
     "spoken": "can",
     "ipa": "kˈan"
    },
    "cap": {
     "file": "audio/syl/cap.mp3",
-    "dur": 0.47,
+    "dur": 0.425,
     "spoken": "cap",
     "ipa": "kˈap"
    },
    "ce": {
     "file": "audio/syl/ce.mp3",
-    "dur": 0.39,
+    "dur": 0.282,
     "spoken": "ce",
     "ipa": "tʃˈe"
    },
    "cel": {
     "file": "audio/syl/cel.mp3",
-    "dur": 0.43,
+    "dur": 0.388,
     "spoken": "cel",
     "ipa": "tʃˈɛl"
    },
    "cen": {
     "file": "audio/syl/cen.mp3",
-    "dur": 0.43,
+    "dur": 0.371,
     "spoken": "cen",
     "ipa": "tʃˈen"
    },
    "che": {
     "file": "audio/syl/che.mp3",
-    "dur": 0.342,
+    "dur": 0.282,
     "spoken": "che",
     "ipa": "kˈe"
    },
    "ché": {
     "file": "audio/syl/che2.mp3",
-    "dur": 0.35,
+    "dur": 0.259,
     "spoken": "ché",
     "ipa": "kˈe"
    },
    "chi": {
     "file": "audio/syl/chi.mp3",
-    "dur": 0.37,
+    "dur": 0.252,
     "spoken": "chi",
-    "ipa": "kˈiː"
+    "ipa": "kˈi"
    },
    "chia": {
     "file": "audio/syl/chia.mp3",
-    "dur": 0.45,
+    "dur": 0.398,
     "spoken": "chia",
     "ipa": "kˈia"
    },
    "chio": {
     "file": "audio/syl/chio.mp3",
-    "dur": 0.41,
+    "dur": 0.352,
     "spoken": "chio",
     "ipa": "kˈio"
    },
    "chiu": {
     "file": "audio/syl/chiu.mp3",
-    "dur": 0.44,
+    "dur": 0.305,
     "spoken": "chiu",
     "ipa": "kjˈu"
    },
    "ci": {
     "file": "audio/syl/ci.mp3",
-    "dur": 0.37,
+    "dur": 0.282,
     "spoken": "ci",
     "ipa": "tʃˈi"
    },
    "cia": {
     "file": "audio/syl/cia.mp3",
-    "dur": 0.43,
+    "dur": 0.387,
     "spoken": "cia",
     "ipa": "tʃˈia"
    },
    "cie": {
     "file": "audio/syl/cie.mp3",
-    "dur": 0.37,
+    "dur": 0.282,
     "spoken": "cie",
     "ipa": "tʃˈe"
    },
    "cin": {
     "file": "audio/syl/cin.mp3",
-    "dur": 0.45,
+    "dur": 0.36,
     "spoken": "cin",
     "ipa": "tʃˈin"
    },
    "cio": {
     "file": "audio/syl/cio.mp3",
-    "dur": 0.39,
+    "dur": 0.364,
     "spoken": "cio",
     "ipa": "tʃˈɔ"
    },
    "cioc": {
     "file": "audio/syl/cioc.mp3",
-    "dur": 0.37,
+    "dur": 0.416,
     "spoken": "cioc",
     "ipa": "tʃˈɔk"
    },
    "cit": {
     "file": "audio/syl/cit.mp3",
-    "dur": 0.33,
+    "dur": 0.404,
     "spoken": "cit",
     "ipa": "tʃˈit"
    },
    "ciu": {
     "file": "audio/syl/ciu.mp3",
-    "dur": 0.35,
+    "dur": 0.282,
     "spoken": "ciu",
     "ipa": "tʃˈu"
    },
    "clas": {
     "file": "audio/syl/clas.mp3",
-    "dur": 0.57,
+    "dur": 0.535,
     "spoken": "clas",
     "ipa": "klˈas"
    },
    "cle": {
     "file": "audio/syl/cle.mp3",
-    "dur": 0.43,
+    "dur": 0.364,
     "spoken": "cle",
     "ipa": "klˈe"
    },
    "clet": {
     "file": "audio/syl/clet.mp3",
-    "dur": 0.41,
+    "dur": 0.474,
     "spoken": "clet",
     "ipa": "klˈɛt"
    },
    "cli": {
     "file": "audio/syl/cli.mp3",
-    "dur": 0.38,
+    "dur": 0.375,
     "spoken": "cli",
     "ipa": "klˈi"
    },
    "clown": {
     "file": "audio/syl/clown.mp3",
-    "dur": 0.61,
+    "dur": 0.545,
     "spoken": "clown",
     "ipa": "klˈaːwn"
    },
    "co": {
     "file": "audio/syl/co.mp3",
-    "dur": 0.32,
+    "dur": 0.317,
     "spoken": "co",
     "ipa": "kˈo"
    },
    "col": {
     "file": "audio/syl/col.mp3",
-    "dur": 0.39,
+    "dur": 0.318,
     "spoken": "col",
     "ipa": "kˈɔl"
    },
    "com": {
     "file": "audio/syl/com.mp3",
-    "dur": 0.39,
+    "dur": 0.36,
     "spoken": "com",
     "ipa": "kˈom"
    },
    "con": {
     "file": "audio/syl/con_.mp3",
-    "dur": 0.45,
+    "dur": 0.313,
     "spoken": "con",
     "ipa": "kˈon"
    },
    "cor": {
     "file": "audio/syl/cor.mp3",
-    "dur": 0.33,
+    "dur": 0.318,
     "spoken": "cor",
     "ipa": "kˈɔr"
    },
    "cra": {
     "file": "audio/syl/cra.mp3",
-    "dur": 0.37,
+    "dur": 0.352,
     "spoken": "cra",
     "ipa": "krˈa"
    },
    "cre": {
     "file": "audio/syl/cre.mp3",
-    "dur": 0.35,
+    "dur": 0.317,
     "spoken": "cre",
     "ipa": "krˈe"
    },
    "cri": {
     "file": "audio/syl/cri.mp3",
-    "dur": 0.38,
+    "dur": 0.282,
     "spoken": "cri",
     "ipa": "krˈi"
    },
    "cro": {
     "file": "audio/syl/cro.mp3",
-    "dur": 0.39,
+    "dur": 0.387,
     "spoken": "cro",
     "ipa": "krˈo"
    },
    "cru": {
     "file": "audio/syl/cru.mp3",
-    "dur": 0.37,
+    "dur": 0.329,
     "spoken": "cru",
     "ipa": "krˈu"
    },
    "cu": {
     "file": "audio/syl/cu.mp3",
-    "dur": 0.31,
+    "dur": 0.237,
     "spoken": "cu",
     "ipa": "kˈu"
    },
    "cul": {
     "file": "audio/syl/cul.mp3",
-    "dur": 0.43,
+    "dur": 0.318,
     "spoken": "cul",
     "ipa": "kˈul"
    },
    "cuo": {
     "file": "audio/syl/cuo.mp3",
-    "dur": 0.29,
+    "dur": 0.282,
     "spoken": "cuo",
     "ipa": "kˈuo"
    },
    "da": {
     "file": "audio/syl/da.mp3",
-    "dur": 0.342,
+    "dur": 0.294,
     "spoken": "da",
     "ipa": "dˈa"
    },
    "dal": {
     "file": "audio/syl/dal.mp3",
-    "dur": 0.44,
+    "dur": 0.364,
     "spoken": "dal",
     "ipa": "dˈal"
    },
    "de": {
     "file": "audio/syl/de.mp3",
-    "dur": 0.4,
+    "dur": 0.259,
     "spoken": "de",
     "ipa": "dˈe"
    },
    "del": {
     "file": "audio/syl/del.mp3",
-    "dur": 0.44,
+    "dur": 0.353,
     "spoken": "del",
     "ipa": "dˈel"
    },
    "den": {
     "file": "audio/syl/den.mp3",
-    "dur": 0.48,
+    "dur": 0.337,
     "spoken": "den",
     "ipa": "dˈɛn"
    },
    "der": {
     "file": "audio/syl/der.mp3",
-    "dur": 0.4,
+    "dur": 0.353,
     "spoken": "der",
     "ipa": "dˈɛr"
    },
    "di": {
     "file": "audio/syl/di.mp3",
-    "dur": 0.36,
+    "dur": 0.259,
     "spoken": "di",
     "ipa": "dˈi"
    },
    "dì": {
     "file": "audio/syl/di1.mp3",
-    "dur": 0.4,
+    "dur": 0.237,
     "spoken": "dì",
     "ipa": "dˈi"
    },
    "dia": {
     "file": "audio/syl/dia.mp3",
-    "dur": 0.48,
+    "dur": 0.387,
     "spoken": "dia",
     "ipa": "dˈia"
    },
    "dio": {
     "file": "audio/syl/dio.mp3",
-    "dur": 0.4,
+    "dur": 0.364,
     "spoken": "dio",
     "ipa": "dˈio"
    },
    "do": {
     "file": "audio/syl/do.mp3",
-    "dur": 0.32,
+    "dur": 0.342,
     "spoken": "do",
     "ipa": "dˈo"
    },
    "dor": {
     "file": "audio/syl/dor.mp3",
-    "dur": 0.42,
+    "dur": 0.376,
     "spoken": "dor",
     "ipa": "dˈɔr"
    },
    "dram": {
     "file": "audio/syl/dram.mp3",
-    "dur": 0.52,
+    "dur": 0.395,
     "spoken": "dram",
     "ipa": "drˈam"
    },
    "drit": {
     "file": "audio/syl/drit.mp3",
-    "dur": 0.44,
+    "dur": 0.439,
     "spoken": "drit",
     "ipa": "drˈit"
    },
    "dro": {
     "file": "audio/syl/dro.mp3",
-    "dur": 0.41,
+    "dur": 0.375,
     "spoken": "dro",
     "ipa": "drˈo"
    },
    "du": {
     "file": "audio/syl/du.mp3",
-    "dur": 0.31,
+    "dur": 0.305,
     "spoken": "du",
     "ipa": "dˈu"
    },
    "è": {
     "file": "audio/syl/e1.mp3",
-    "dur": 0.25,
+    "dur": 0.29,
     "spoken": "è",
     "ipa": "ˈɛː"
    },
    "el": {
     "file": "audio/syl/el.mp3",
-    "dur": 0.342,
+    "dur": 0.283,
     "spoken": "el",
     "ipa": "ˈel"
    },
    "em": {
     "file": "audio/syl/em.mp3",
-    "dur": 0.26,
+    "dur": 0.302,
     "spoken": "em",
     "ipa": "ˈɛm"
    },
    "en": {
     "file": "audio/syl/en.mp3",
-    "dur": 0.41,
+    "dur": 0.302,
     "spoken": "en",
     "ipa": "ˈɛn"
    },
    "er": {
     "file": "audio/syl/er.mp3",
-    "dur": 0.31,
+    "dur": 0.26,
     "spoken": "er",
     "ipa": "ˈɛr"
    },
    "fa": {
     "file": "audio/syl/fa.mp3",
-    "dur": 0.44,
+    "dur": 0.317,
     "spoken": "fa",
     "ipa": "fˈa"
    },
    "fà": {
     "file": "audio/syl/fa1.mp3",
-    "dur": 0.42,
+    "dur": 0.352,
     "spoken": "fà",
     "ipa": "fˈa"
    },
    "fal": {
     "file": "audio/syl/fal.mp3",
-    "dur": 0.5,
+    "dur": 0.376,
     "spoken": "fal",
     "ipa": "fˈal"
    },
    "fan": {
     "file": "audio/syl/fan.mp3",
-    "dur": 0.52,
+    "dur": 0.395,
     "spoken": "fan",
     "ipa": "fˈan"
    },
    "far": {
     "file": "audio/syl/far.mp3",
-    "dur": 0.46,
+    "dur": 0.353,
     "spoken": "far",
     "ipa": "fˈar"
    },
    "fe": {
     "file": "audio/syl/fe.mp3",
-    "dur": 0.44,
+    "dur": 0.317,
     "spoken": "fe",
     "ipa": "fˈe"
    },
    "fè": {
     "file": "audio/syl/fe1.mp3",
-    "dur": 0.42,
+    "dur": 0.364,
     "spoken": "fè",
     "ipa": "fˈɛ"
    },
    "fes": {
     "file": "audio/syl/fes.mp3",
-    "dur": 0.681,
+    "dur": 0.454,
     "spoken": "fes",
     "ipa": "fˈɛs"
    },
    "fi": {
     "file": "audio/syl/fi.mp3",
-    "dur": 0.4,
+    "dur": 0.305,
     "spoken": "fi",
     "ipa": "fˈi"
    },
    "fia": {
     "file": "audio/syl/fia.mp3",
-    "dur": 0.46,
+    "dur": 0.364,
     "spoken": "fia",
     "ipa": "fˈia"
    },
    "fio": {
     "file": "audio/syl/fio.mp3",
-    "dur": 0.46,
+    "dur": 0.364,
     "spoken": "fio",
     "ipa": "fˈio"
    },
    "flau": {
     "file": "audio/syl/flau.mp3",
-    "dur": 0.5,
+    "dur": 0.491,
     "spoken": "flau",
     "ipa": "flˈau"
    },
    "flo": {
     "file": "audio/syl/flo.mp3",
-    "dur": 0.5,
+    "dur": 0.433,
     "spoken": "flo",
     "ipa": "flˈo"
    },
    "flus": {
     "file": "audio/syl/flus.mp3",
-    "dur": 0.64,
+    "dur": 0.5,
     "spoken": "flus",
     "ipa": "flˈus"
    },
    "fo": {
     "file": "audio/syl/fo.mp3",
-    "dur": 0.4,
+    "dur": 0.352,
     "spoken": "fo",
     "ipa": "fˈo"
    },
    "for": {
     "file": "audio/syl/for.mp3",
-    "dur": 0.5,
+    "dur": 0.306,
     "spoken": "for",
     "ipa": "fˈor"
    },
    "fra": {
     "file": "audio/syl/fra.mp3",
-    "dur": 0.46,
+    "dur": 0.387,
     "spoken": "fra",
     "ipa": "frˈa"
    },
    "fre": {
     "file": "audio/syl/fre.mp3",
-    "dur": 0.46,
+    "dur": 0.41,
     "spoken": "fre",
     "ipa": "frˈe"
    },
    "frec": {
     "file": "audio/syl/frec.mp3",
-    "dur": 0.44,
+    "dur": 0.474,
     "spoken": "frec",
     "ipa": "frˈɛk"
    },
    "fred": {
     "file": "audio/syl/fred.mp3",
-    "dur": 0.48,
+    "dur": 0.487,
     "spoken": "fred",
     "ipa": "frˈɛd"
    },
    "fri": {
     "file": "audio/syl/fri.mp3",
-    "dur": 0.46,
+    "dur": 0.387,
     "spoken": "fri",
     "ipa": "frˈi"
    },
    "fron": {
     "file": "audio/syl/fron.mp3",
-    "dur": 0.58,
+    "dur": 0.476,
     "spoken": "fron",
     "ipa": "frˈon"
    },
    "frut": {
     "file": "audio/syl/frut.mp3",
-    "dur": 0.46,
+    "dur": 0.52,
     "spoken": "frut",
     "ipa": "frˈut"
    },
    "fu": {
     "file": "audio/syl/fu.mp3",
-    "dur": 0.4,
+    "dur": 0.317,
     "spoken": "fu",
     "ipa": "fˈu"
    },
    "ful": {
     "file": "audio/syl/ful.mp3",
-    "dur": 0.58,
+    "dur": 0.376,
     "spoken": "ful",
     "ipa": "fˈul"
    },
    "ga": {
     "file": "audio/syl/ga.mp3",
-    "dur": 0.38,
+    "dur": 0.342,
     "spoken": "ga",
     "ipa": "ɡˈa"
    },
    "gab": {
     "file": "audio/syl/gab.mp3",
-    "dur": 0.52,
+    "dur": 0.377,
     "spoken": "gab",
     "ipa": "ɡˈab"
    },
    "gas": {
     "file": "audio/syl/gas.mp3",
-    "dur": 0.59,
+    "dur": 0.489,
     "spoken": "gas",
     "ipa": "ɡˈas"
    },
    "gat": {
     "file": "audio/syl/gat.mp3",
-    "dur": 0.42,
+    "dur": 0.428,
     "spoken": "gat",
     "ipa": "ɡˈat"
    },
    "ge": {
     "file": "audio/syl/ge.mp3",
-    "dur": 0.46,
+    "dur": 0.352,
     "spoken": "ge",
     "ipa": "dʒˈe"
    },
    "gen": {
     "file": "audio/syl/gen.mp3",
-    "dur": 0.53,
+    "dur": 0.383,
     "spoken": "gen",
     "ipa": "dʒˈɛn"
    },
    "ghe": {
     "file": "audio/syl/ghe.mp3",
-    "dur": 0.38,
+    "dur": 0.178,
     "spoken": "ghe",
     "ipa": "ɡˈe"
    },
    "ghi": {
     "file": "audio/syl/ghi.mp3",
-    "dur": 0.38,
+    "dur": 0.387,
     "spoken": "ghi",
     "ipa": "ɡˈi"
    },
    "ghia": {
     "file": "audio/syl/ghia.mp3",
-    "dur": 0.44,
+    "dur": 0.352,
     "spoken": "ghia",
-    "ipa": "ɡˈia"
+    "ipa": "ɡjˈa"
    },
    "ghiac": {
     "file": "audio/syl/ghiac.mp3",
-    "dur": 0.46,
+    "dur": 0.509,
     "spoken": "ghiac",
     "ipa": "ɡjˈak"
    },
    "gi": {
     "file": "audio/syl/gi.mp3",
-    "dur": 0.43,
+    "dur": 0.317,
     "spoken": "gi",
     "ipa": "dʒˈi"
    },
    "gia": {
     "file": "audio/syl/gia.mp3",
-    "dur": 0.5,
+    "dur": 0.387,
     "spoken": "gia",
     "ipa": "dʒˈia"
    },
    "già": {
     "file": "audio/syl/gia1.mp3",
-    "dur": 0.4,
+    "dur": 0.387,
     "spoken": "già",
     "ipa": "dʒˈa"
    },
    "giar": {
     "file": "audio/syl/giar.mp3",
-    "dur": 0.47,
+    "dur": 0.364,
     "spoken": "giar",
     "ipa": "dʒˈar"
    },
    "gio": {
     "file": "audio/syl/gio.mp3",
-    "dur": 0.44,
+    "dur": 0.364,
     "spoken": "gio",
     "ipa": "dʒˈɔ"
    },
    "gior": {
     "file": "audio/syl/gior.mp3",
-    "dur": 0.48,
+    "dur": 0.33,
     "spoken": "gior",
     "ipa": "dʒˈɔr"
    },
    "giu": {
     "file": "audio/syl/giu.mp3",
-    "dur": 0.44,
+    "dur": 0.305,
     "spoken": "giu",
     "ipa": "dʒˈu"
    },
    "gla": {
     "file": "audio/syl/gla.mp3",
-    "dur": 0.46,
+    "dur": 0.398,
     "spoken": "gla",
     "ipa": "ɡlˈa"
    },
    "gli": {
     "file": "audio/syl/gli.mp3",
-    "dur": 0.41,
+    "dur": 0.259,
     "spoken": "gli",
     "ipa": "ʎˈi"
    },
    "glia": {
     "file": "audio/syl/glia.mp3",
-    "dur": 0.42,
+    "dur": 0.433,
     "spoken": "glia",
     "ipa": "ʎˈa"
    },
    "glie": {
     "file": "audio/syl/glie.mp3",
-    "dur": 0.44,
+    "dur": 0.387,
     "spoken": "glie",
     "ipa": "ʎˈe"
    },
    "glio": {
     "file": "audio/syl/glio.mp3",
-    "dur": 0.43,
+    "dur": 0.375,
     "spoken": "glio",
     "ipa": "ʎˈo"
    },
    "glo": {
     "file": "audio/syl/glo.mp3",
-    "dur": 0.48,
+    "dur": 0.41,
     "spoken": "glo",
     "ipa": "ɡlˈo"
    },
    "gloo": {
     "file": "audio/syl/gloo.mp3",
-    "dur": 0.48,
+    "dur": 0.41,
     "spoken": "gloo",
     "ipa": "ɡlˈo"
    },
    "glu": {
     "file": "audio/syl/glu.mp3",
-    "dur": 0.38,
+    "dur": 0.364,
     "spoken": "glu",
     "ipa": "ɡlˈu"
    },
    "gna": {
     "file": "audio/syl/gna.mp3",
-    "dur": 0.4,
+    "dur": 0.398,
     "spoken": "gna",
     "ipa": "ɲˈa"
    },
    "gne": {
     "file": "audio/syl/gne.mp3",
-    "dur": 0.44,
+    "dur": 0.364,
     "spoken": "gne",
     "ipa": "ɲˈe"
    },
    "gni": {
     "file": "audio/syl/gni.mp3",
-    "dur": 0.29,
+    "dur": 0.294,
     "spoken": "gni",
     "ipa": "ɲˈi"
    },
    "gno": {
     "file": "audio/syl/gno.mp3",
-    "dur": 0.37,
+    "dur": 0.41,
     "spoken": "gno",
     "ipa": "ɲˈo"
    },
    "gnu": {
     "file": "audio/syl/gnu.mp3",
-    "dur": 0.27,
+    "dur": 0.387,
     "spoken": "gnu",
     "ipa": "ɲˈuː"
    },
    "go": {
     "file": "audio/syl/go.mp3",
-    "dur": 0.342,
+    "dur": 0.294,
     "spoken": "go",
     "ipa": "ɡˈo"
    },
    "gom": {
     "file": "audio/syl/gom.mp3",
-    "dur": 0.46,
+    "dur": 0.395,
     "spoken": "gom",
     "ipa": "ɡˈom"
    },
    "gra": {
     "file": "audio/syl/gra.mp3",
-    "dur": 0.41,
+    "dur": 0.398,
     "spoken": "gra",
     "ipa": "ɡrˈa"
    },
    "gras": {
     "file": "audio/syl/gras.mp3",
-    "dur": 0.6,
+    "dur": 0.489,
     "spoken": "gras",
     "ipa": "ɡrˈas"
    },
    "gre": {
     "file": "audio/syl/gre.mp3",
-    "dur": 0.42,
+    "dur": 0.352,
     "spoken": "gre",
     "ipa": "ɡrˈe"
    },
    "gri": {
     "file": "audio/syl/gri.mp3",
-    "dur": 0.43,
+    "dur": 0.342,
     "spoken": "gri",
     "ipa": "ɡrˈi"
    },
    "grot": {
     "file": "audio/syl/grot.mp3",
-    "dur": 0.44,
+    "dur": 0.462,
     "spoken": "grot",
     "ipa": "ɡrˈot"
    },
    "gru": {
     "file": "audio/syl/gru.mp3",
-    "dur": 0.4,
+    "dur": 0.352,
     "spoken": "gru",
     "ipa": "ɡrˈu"
    },
    "gu": {
     "file": "audio/syl/gu.mp3",
-    "dur": 0.37,
+    "dur": 0.282,
     "spoken": "gu",
     "ipa": "ɡˈuː"
    },
    "gua": {
     "file": "audio/syl/gua.mp3",
-    "dur": 0.42,
+    "dur": 0.342,
     "spoken": "gua",
     "ipa": "ɡwˈa"
    },
    "guar": {
     "file": "audio/syl/guar.mp3",
-    "dur": 0.49,
+    "dur": 0.376,
     "spoken": "guar",
     "ipa": "ɡwˈar"
    },
    "gue": {
     "file": "audio/syl/gue.mp3",
-    "dur": 0.45,
+    "dur": 0.329,
     "spoken": "gue",
     "ipa": "ɡwˈe"
    },
    "gui": {
     "file": "audio/syl/gui.mp3",
-    "dur": 0.44,
+    "dur": 0.317,
     "spoken": "gui",
     "ipa": "ɡwˈi"
    },
    "hai": {
     "file": "audio/syl/hai.mp3",
-    "dur": 0.31,
+    "dur": 0.345,
     "spoken": "hai",
     "ipa": "ˈaj"
    },
    "ia": {
     "file": "audio/syl/ia.mp3",
-    "dur": 0.39,
+    "dur": 0.329,
     "spoken": "ia",
     "ipa": "ˈia"
    },
    "iat": {
     "file": "audio/syl/iat.mp3",
-    "dur": 0.46,
+    "dur": 0.544,
     "spoken": "iat",
     "ipa": "jˈat"
    },
    "ie": {
     "file": "audio/syl/ie.mp3",
-    "dur": 0.38,
+    "dur": 0.375,
     "spoken": "ie",
     "ipa": "jˈe"
    },
    "iel": {
     "file": "audio/syl/iel.mp3",
-    "dur": 0.46,
+    "dur": 0.411,
     "spoken": "iel",
     "ipa": "jˈɛl"
    },
    "il": {
     "file": "audio/syl/il.mp3",
-    "dur": 0.29,
+    "dur": 0.295,
     "spoken": "il",
     "ipa": "ˈiːl"
    },
    "im": {
     "file": "audio/syl/im.mp3",
-    "dur": 0.38,
+    "dur": 0.302,
     "spoken": "im",
     "ipa": "ˈim"
    },
    "in": {
     "file": "audio/syl/in.mp3",
-    "dur": 0.33,
+    "dur": 0.313,
     "spoken": "in",
     "ipa": "ˈiːn"
    },
    "io": {
     "file": "audio/syl/io.mp3",
-    "dur": 0.35,
+    "dur": 0.305,
     "spoken": "io",
     "ipa": "ˈio"
    },
    "ir": {
     "file": "audio/syl/ir.mp3",
-    "dur": 0.35,
+    "dur": 0.26,
     "spoken": "ir",
     "ipa": "ˈir"
    },
    "iuo": {
     "file": "audio/syl/iuo.mp3",
-    "dur": 0.41,
+    "dur": 0.446,
     "spoken": "iuo",
     "ipa": "jˈuo"
    },
    "l'om": {
     "file": "audio/syl/l-om.mp3",
-    "dur": 0.54,
+    "dur": 0.429,
     "spoken": "l'om",
     "ipa": "lˈɔm"
    },
    "l'os": {
     "file": "audio/syl/l-os.mp3",
-    "dur": 0.38,
+    "dur": 0.512,
     "spoken": "l'os",
     "ipa": "lˈɔːs"
    },
    "la": {
     "file": "audio/syl/la.mp3",
-    "dur": 0.38,
+    "dur": 0.329,
     "spoken": "la",
     "ipa": "lˈa"
    },
    "lan": {
     "file": "audio/syl/lan.mp3",
-    "dur": 0.52,
+    "dur": 0.371,
     "spoken": "lan",
     "ipa": "lˈan"
    },
    "lat": {
     "file": "audio/syl/lat.mp3",
-    "dur": 0.42,
+    "dur": 0.416,
     "spoken": "lat",
     "ipa": "lˈat"
    },
    "le": {
     "file": "audio/syl/le.mp3",
-    "dur": 0.42,
+    "dur": 0.305,
     "spoken": "le",
     "ipa": "lˈe"
    },
    "leg": {
     "file": "audio/syl/leg.mp3",
-    "dur": 0.4,
+    "dur": 0.378,
     "spoken": "leg",
     "ipa": "lˈɛɡ"
    },
    "len": {
     "file": "audio/syl/len.mp3",
-    "dur": 0.51,
+    "dur": 0.418,
     "spoken": "len",
     "ipa": "lˈɛn"
    },
    "let": {
     "file": "audio/syl/let.mp3",
-    "dur": 0.4,
+    "dur": 0.439,
     "spoken": "let",
     "ipa": "lˈɛt"
    },
    "li": {
     "file": "audio/syl/li.mp3",
-    "dur": 0.39,
+    "dur": 0.271,
     "spoken": "li",
     "ipa": "lˈi"
    },
    "lia": {
     "file": "audio/syl/lia.mp3",
-    "dur": 0.5,
+    "dur": 0.387,
     "spoken": "lia",
     "ipa": "lˈia"
    },
    "lie": {
     "file": "audio/syl/lie.mp3",
-    "dur": 0.47,
+    "dur": 0.317,
     "spoken": "lie",
     "ipa": "lˈie"
    },
    "lio": {
     "file": "audio/syl/lio.mp3",
-    "dur": 0.45,
+    "dur": 0.398,
     "spoken": "lio",
     "ipa": "lˈio"
    },
    "lip": {
     "file": "audio/syl/lip.mp3",
-    "dur": 0.48,
+    "dur": 0.413,
     "spoken": "lip",
     "ipa": "lˈip"
    },
    "lo": {
     "file": "audio/syl/lo.mp3",
-    "dur": 0.35,
+    "dur": 0.352,
     "spoken": "lo",
     "ipa": "lˈo"
    },
    "lu": {
     "file": "audio/syl/lu.mp3",
-    "dur": 0.25,
+    "dur": 0.282,
     "spoken": "lu",
     "ipa": "lˈu"
    },
    "lun": {
     "file": "audio/syl/lun.mp3",
-    "dur": 0.44,
+    "dur": 0.371,
     "spoken": "lun",
     "ipa": "lˈun"
    },
    "ma": {
     "file": "audio/syl/ma.mp3",
-    "dur": 0.37,
+    "dur": 0.317,
     "spoken": "ma",
     "ipa": "mˈa"
    },
    "mac": {
     "file": "audio/syl/mac.mp3",
-    "dur": 0.32,
+    "dur": 0.486,
     "spoken": "mac",
     "ipa": "mˈak"
    },
    "mam": {
     "file": "audio/syl/mam.mp3",
-    "dur": 0.37,
+    "dur": 0.383,
     "spoken": "mam",
     "ipa": "mˈam"
    },
    "man": {
     "file": "audio/syl/man.mp3",
-    "dur": 0.48,
+    "dur": 0.36,
     "spoken": "man",
     "ipa": "mˈan"
    },
    "me": {
     "file": "audio/syl/me.mp3",
-    "dur": 0.36,
+    "dur": 0.317,
     "spoken": "me",
     "ipa": "mˈe"
    },
    "mel": {
     "file": "audio/syl/mel.mp3",
-    "dur": 0.49,
+    "dur": 0.422,
     "spoken": "mel",
     "ipa": "mˈɛl"
    },
    "men": {
     "file": "audio/syl/men.mp3",
-    "dur": 0.43,
+    "dur": 0.36,
     "spoken": "men",
     "ipa": "mˈen"
    },
    "met": {
     "file": "audio/syl/met.mp3",
-    "dur": 0.39,
+    "dur": 0.451,
     "spoken": "met",
     "ipa": "mˈɛt"
    },
    "mi": {
     "file": "audio/syl/mi.mp3",
-    "dur": 0.39,
+    "dur": 0.317,
     "spoken": "mi",
     "ipa": "mˈi"
    },
    "mì": {
     "file": "audio/syl/mi1.mp3",
-    "dur": 0.38,
+    "dur": 0.282,
     "spoken": "mì",
     "ipa": "mˈi"
    },
    "mio": {
     "file": "audio/syl/mio.mp3",
-    "dur": 0.43,
+    "dur": 0.375,
     "spoken": "mio",
     "ipa": "mˈio"
    },
    "mir": {
     "file": "audio/syl/mir.mp3",
-    "dur": 0.43,
+    "dur": 0.318,
     "spoken": "mir",
     "ipa": "mˈir"
    },
    "mo": {
     "file": "audio/syl/mo.mp3",
-    "dur": 0.32,
+    "dur": 0.282,
     "spoken": "mo",
     "ipa": "mˈo"
    },
    "mon": {
     "file": "audio/syl/mon.mp3",
-    "dur": 0.51,
+    "dur": 0.371,
     "spoken": "mon",
     "ipa": "mˈɔn"
    },
    "mor": {
     "file": "audio/syl/mor.mp3",
-    "dur": 0.43,
+    "dur": 0.33,
     "spoken": "mor",
     "ipa": "mˈɔr"
    },
    "muc": {
     "file": "audio/syl/muc.mp3",
-    "dur": 0.27,
+    "dur": 0.428,
     "spoken": "muc",
     "ipa": "mˈuk"
    },
    "na": {
     "file": "audio/syl/na.mp3",
-    "dur": 0.4,
+    "dur": 0.317,
     "spoken": "na",
     "ipa": "nˈa"
    },
    "ne": {
     "file": "audio/syl/ne.mp3",
-    "dur": 0.42,
+    "dur": 0.317,
     "spoken": "ne",
     "ipa": "nˈe"
    },
    "nel": {
     "file": "audio/syl/nel.mp3",
-    "dur": 0.44,
+    "dur": 0.399,
     "spoken": "nel",
     "ipa": "nˈɛl"
    },
    "net": {
     "file": "audio/syl/net.mp3",
-    "dur": 0.44,
+    "dur": 0.462,
     "spoken": "net",
     "ipa": "nˈɛt"
    },
    "ni": {
     "file": "audio/syl/ni.mp3",
-    "dur": 0.4,
+    "dur": 0.329,
     "spoken": "ni",
     "ipa": "nˈi"
    },
    "nio": {
     "file": "audio/syl/nio.mp3",
-    "dur": 0.43,
+    "dur": 0.352,
     "spoken": "nio",
     "ipa": "nˈio"
    },
    "no": {
     "file": "audio/syl/no.mp3",
-    "dur": 0.41,
+    "dur": 0.364,
     "spoken": "no",
     "ipa": "nˈɔ"
    },
    "noc": {
     "file": "audio/syl/noc.mp3",
-    "dur": 0.4,
+    "dur": 0.486,
     "spoken": "noc",
     "ipa": "nˈok"
    },
    "non": {
     "file": "audio/syl/non.mp3",
-    "dur": 0.57,
+    "dur": 0.441,
     "spoken": "non",
     "ipa": "nˈon"
    },
    "nu": {
     "file": "audio/syl/nu.mp3",
-    "dur": 0.33,
+    "dur": 0.294,
     "spoken": "nu",
     "ipa": "nˈu"
    },
    "nuo": {
     "file": "audio/syl/nuo.mp3",
-    "dur": 0.43,
+    "dur": 0.352,
     "spoken": "nuo",
     "ipa": "nˈuo"
    },
    "ol": {
     "file": "audio/syl/ol.mp3",
-    "dur": 0.42,
+    "dur": 0.271,
     "spoken": "ol",
     "ipa": "ˈɔl"
    },
    "om": {
     "file": "audio/syl/om.mp3",
-    "dur": 0.35,
+    "dur": 0.302,
     "spoken": "om",
     "ipa": "ˈɔm"
    },
    "on": {
     "file": "audio/syl/on.mp3",
-    "dur": 0.47,
+    "dur": 0.29,
     "spoken": "on",
     "ipa": "ˈon"
    },
    "or": {
     "file": "audio/syl/or.mp3",
-    "dur": 0.35,
+    "dur": 0.26,
     "spoken": "or",
     "ipa": "ˈɔr"
    },
    "pa": {
     "file": "audio/syl/pa.mp3",
-    "dur": 0.31,
+    "dur": 0.213,
     "spoken": "pa",
     "ipa": "pˈa"
    },
    "pà": {
     "file": "audio/syl/pa1.mp3",
-    "dur": 0.28,
+    "dur": 0.213,
     "spoken": "pà",
     "ipa": "pˈa"
    },
    "pal": {
     "file": "audio/syl/pal.mp3",
-    "dur": 0.37,
+    "dur": 0.237,
     "spoken": "pal",
     "ipa": "pˈal"
    },
    "par": {
     "file": "audio/syl/par.mp3",
-    "dur": 0.37,
+    "dur": 0.202,
     "spoken": "par",
     "ipa": "pˈar"
    },
    "paz": {
     "file": "audio/syl/paz.mp3",
-    "dur": 0.45,
+    "dur": 0.373,
     "spoken": "paz",
     "ipa": "pˈats"
    },
    "pe": {
     "file": "audio/syl/pe.mp3",
-    "dur": 0.29,
+    "dur": 0.178,
     "spoken": "pe",
     "ipa": "pˈe"
    },
    "pel": {
     "file": "audio/syl/pel.mp3",
-    "dur": 0.342,
+    "dur": 0.19,
     "spoken": "pel",
     "ipa": "pˈel"
    },
    "pen": {
     "file": "audio/syl/pen.mp3",
-    "dur": 0.4,
+    "dur": 0.197,
     "spoken": "pen",
     "ipa": "pˈɛn"
    },
    "pep": {
     "file": "audio/syl/pep.mp3",
-    "dur": 0.32,
+    "dur": 0.332,
     "spoken": "pep",
     "ipa": "pˈɛp"
    },
    "per": {
     "file": "audio/syl/per.mp3",
-    "dur": 0.25,
+    "dur": 0.202,
     "spoken": "per",
     "ipa": "pˈer"
    },
    "pi": {
     "file": "audio/syl/pi.mp3",
-    "dur": 0.29,
+    "dur": 0.213,
     "spoken": "pi",
     "ipa": "pˈi"
    },
    "pia": {
     "file": "audio/syl/pia.mp3",
-    "dur": 0.37,
+    "dur": 0.329,
     "spoken": "pia",
     "ipa": "pˈia"
    },
    "piat": {
     "file": "audio/syl/piat.mp3",
-    "dur": 0.37,
+    "dur": 0.428,
     "spoken": "piat",
     "ipa": "pjˈat"
    },
    "pie": {
     "file": "audio/syl/pie.mp3",
-    "dur": 0.342,
+    "dur": 0.247,
     "spoken": "pie",
     "ipa": "pˈie"
    },
    "pio": {
     "file": "audio/syl/pio.mp3",
-    "dur": 0.342,
+    "dur": 0.294,
     "spoken": "pio",
     "ipa": "pˈio"
    },
    "piog": {
     "file": "audio/syl/piog.mp3",
-    "dur": 0.39,
+    "dur": 0.413,
     "spoken": "piog",
     "ipa": "pjˈɔɡ"
    },
    "pis": {
     "file": "audio/syl/pis.mp3",
-    "dur": 0.45,
+    "dur": 0.316,
     "spoken": "pis",
     "ipa": "pˈis"
    },
    "più": {
     "file": "audio/syl/piu1.mp3",
-    "dur": 0.33,
+    "dur": 0.282,
     "spoken": "più",
     "ipa": "pjˈu"
    },
    "pla": {
     "file": "audio/syl/pla.mp3",
-    "dur": 0.38,
+    "dur": 0.387,
     "spoken": "pla",
     "ipa": "plˈa"
    },
    "plum": {
     "file": "audio/syl/plum.mp3",
-    "dur": 0.46,
+    "dur": 0.383,
     "spoken": "plum",
     "ipa": "plˈum"
    },
    "po": {
     "file": "audio/syl/po.mp3",
-    "dur": 0.29,
+    "dur": 0.247,
     "spoken": "po",
     "ipa": "pˈo"
    },
    "poi": {
     "file": "audio/syl/poi.mp3",
-    "dur": 0.33,
+    "dur": 0.294,
     "spoken": "poi",
     "ipa": "pˈɔi"
    },
    "pon": {
     "file": "audio/syl/pon.mp3",
-    "dur": 0.37,
+    "dur": 0.255,
     "spoken": "pon",
     "ipa": "pˈon"
    },
    "por": {
     "file": "audio/syl/por.mp3",
-    "dur": 0.31,
+    "dur": 0.225,
     "spoken": "por",
     "ipa": "pˈɔr"
    },
    "pot": {
     "file": "audio/syl/pot.mp3",
-    "dur": 0.31,
+    "dur": 0.323,
     "spoken": "pot",
     "ipa": "pˈot"
    },
    "pra": {
     "file": "audio/syl/pra.mp3",
-    "dur": 0.33,
+    "dur": 0.329,
     "spoken": "pra",
     "ipa": "prˈa"
    },
    "pre": {
     "file": "audio/syl/pre.mp3",
-    "dur": 0.37,
+    "dur": 0.294,
     "spoken": "pre",
     "ipa": "prˈe"
    },
    "pren": {
     "file": "audio/syl/pren.mp3",
-    "dur": 0.43,
+    "dur": 0.36,
     "spoken": "pren",
     "ipa": "prˈɛn"
    },
    "pri": {
     "file": "audio/syl/pri.mp3",
-    "dur": 0.37,
+    "dur": 0.294,
     "spoken": "pri",
     "ipa": "prˈi"
    },
    "pro": {
     "file": "audio/syl/pro.mp3",
-    "dur": 0.35,
+    "dur": 0.342,
     "spoken": "pro",
     "ipa": "prˈo"
    },
    "pron": {
     "file": "audio/syl/pron.mp3",
-    "dur": 0.45,
+    "dur": 0.383,
     "spoken": "pron",
     "ipa": "prˈon"
    },
    "pru": {
     "file": "audio/syl/pru.mp3",
-    "dur": 0.37,
+    "dur": 0.305,
     "spoken": "pru",
     "ipa": "prˈu"
    },
    "pu": {
     "file": "audio/syl/pu.mp3",
-    "dur": 0.28,
+    "dur": 0.237,
     "spoken": "pu",
     "ipa": "pˈu"
    },
    "può": {
     "file": "audio/syl/puo1.mp3",
-    "dur": 0.37,
+    "dur": 0.305,
     "spoken": "può",
     "ipa": "pwˈɔ"
    },
    "qua": {
     "file": "audio/syl/qua.mp3",
-    "dur": 0.37,
+    "dur": 0.329,
     "spoken": "qua",
     "ipa": "kwˈa"
    },
    "quan": {
     "file": "audio/syl/quan.mp3",
-    "dur": 0.39,
+    "dur": 0.29,
     "spoken": "quan",
     "ipa": "kwˈan"
    },
    "que": {
     "file": "audio/syl/que.mp3",
-    "dur": 0.37,
+    "dur": 0.271,
     "spoken": "que",
     "ipa": "kwˈe"
    },
    "qui": {
     "file": "audio/syl/qui.mp3",
-    "dur": 0.35,
+    "dur": 0.282,
     "spoken": "qui",
     "ipa": "kwˈi"
    },
    "quo": {
     "file": "audio/syl/quo.mp3",
-    "dur": 0.41,
+    "dur": 0.305,
     "spoken": "quo",
     "ipa": "kwˈo"
    },
    "ra": {
     "file": "audio/syl/ra.mp3",
-    "dur": 0.32,
+    "dur": 0.294,
     "spoken": "ra",
     "ipa": "rˈa"
    },
    "rac": {
     "file": "audio/syl/rac.mp3",
-    "dur": 0.342,
+    "dur": 0.428,
     "spoken": "rac",
     "ipa": "rˈak"
    },
    "raf": {
     "file": "audio/syl/raf.mp3",
-    "dur": 0.44,
+    "dur": 0.408,
     "spoken": "raf",
     "ipa": "rˈaf"
    },
    "ran": {
     "file": "audio/syl/ran.mp3",
-    "dur": 0.44,
+    "dur": 0.36,
     "spoken": "ran",
     "ipa": "rˈan"
    },
    "re": {
     "file": "audio/syl/re.mp3",
-    "dur": 0.3,
+    "dur": 0.271,
     "spoken": "re",
     "ipa": "rˈɛ"
    },
    "rec": {
     "file": "audio/syl/rec.mp3",
-    "dur": 0.36,
+    "dur": 0.37,
     "spoken": "rec",
     "ipa": "rˈɛk"
    },
    "rel": {
     "file": "audio/syl/rel.mp3",
-    "dur": 0.47,
+    "dur": 0.33,
     "spoken": "rel",
     "ipa": "rˈɛl"
    },
    "ren": {
     "file": "audio/syl/ren.mp3",
-    "dur": 0.5,
+    "dur": 0.348,
     "spoken": "ren",
     "ipa": "rˈen"
    },
    "res": {
     "file": "audio/syl/res.mp3",
-    "dur": 0.58,
+    "dur": 0.384,
     "spoken": "res",
     "ipa": "rˈes"
    },
    "ri": {
     "file": "audio/syl/ri.mp3",
-    "dur": 0.38,
+    "dur": 0.282,
     "spoken": "ri",
     "ipa": "rˈi"
    },
    "ria": {
     "file": "audio/syl/ria.mp3",
-    "dur": 0.47,
+    "dur": 0.398,
     "spoken": "ria",
     "ipa": "rˈia"
    },
    "riem": {
     "file": "audio/syl/riem.mp3",
-    "dur": 0.56,
+    "dur": 0.476,
     "spoken": "riem",
     "ipa": "riˈɛm"
    },
    "rif": {
     "file": "audio/syl/rif.mp3",
-    "dur": 0.46,
+    "dur": 0.35,
     "spoken": "rif",
     "ipa": "rˈif"
    },
    "ril": {
     "file": "audio/syl/ril.mp3",
-    "dur": 0.44,
+    "dur": 0.33,
     "spoken": "ril",
     "ipa": "rˈil"
    },
    "rin": {
     "file": "audio/syl/rin.mp3",
-    "dur": 0.48,
+    "dur": 0.255,
     "spoken": "rin",
     "ipa": "rˈin"
    },
    "rio": {
     "file": "audio/syl/rio.mp3",
-    "dur": 0.42,
+    "dur": 0.375,
     "spoken": "rio",
     "ipa": "rˈio"
    },
    "ro": {
     "file": "audio/syl/ro.mp3",
-    "dur": 0.342,
+    "dur": 0.329,
     "spoken": "ro",
     "ipa": "rˈɔ"
    },
    "rò": {
     "file": "audio/syl/ro1.mp3",
-    "dur": 0.342,
+    "dur": 0.317,
     "spoken": "rò",
     "ipa": "rˈɔ"
    },
    "rop": {
     "file": "audio/syl/rop.mp3",
-    "dur": 0.53,
+    "dur": 0.39,
     "spoken": "rop",
     "ipa": "rˈop"
    },
    "ros": {
     "file": "audio/syl/ros.mp3",
-    "dur": 0.53,
+    "dur": 0.477,
     "spoken": "ros",
     "ipa": "rˈɔs"
    },
    "ru": {
     "file": "audio/syl/ru.mp3",
-    "dur": 0.25,
+    "dur": 0.259,
     "spoken": "ru",
     "ipa": "rˈu"
    },
    "sal": {
     "file": "audio/syl/sal.mp3",
-    "dur": 0.58,
+    "dur": 0.399,
     "spoken": "sal",
     "ipa": "sˈal"
    },
    "sca": {
     "file": "audio/syl/sca.mp3",
-    "dur": 0.56,
+    "dur": 0.491,
     "spoken": "sca",
     "ipa": "skˈa"
    },
    "scal": {
     "file": "audio/syl/scal.mp3",
-    "dur": 0.62,
+    "dur": 0.551,
     "spoken": "scal",
     "ipa": "skˈal"
    },
    "sce": {
     "file": "audio/syl/sce.mp3",
-    "dur": 0.5,
+    "dur": 0.375,
     "spoken": "sce",
     "ipa": "ʃˈe"
    },
    "schio": {
     "file": "audio/syl/schio.mp3",
-    "dur": 0.62,
+    "dur": 0.526,
     "spoken": "schio",
     "ipa": "skˈio"
    },
    "sci": {
     "file": "audio/syl/sci.mp3",
-    "dur": 0.46,
+    "dur": 0.352,
     "spoken": "sci",
     "ipa": "ʃˈi"
    },
    "scia": {
     "file": "audio/syl/scia.mp3",
-    "dur": 0.49,
+    "dur": 0.446,
     "spoken": "scia",
     "ipa": "ʃˈia"
    },
    "scie": {
     "file": "audio/syl/scie.mp3",
-    "dur": 0.51,
+    "dur": 0.364,
     "spoken": "scie",
     "ipa": "ʃˈie"
    },
    "scien": {
     "file": "audio/syl/scien.mp3",
-    "dur": 0.62,
+    "dur": 0.441,
     "spoken": "scien",
     "ipa": "ʃˈɛn"
    },
    "scio": {
     "file": "audio/syl/scio.mp3",
-    "dur": 0.5,
+    "dur": 0.41,
     "spoken": "scio",
     "ipa": "ʃˈɔ"
    },
    "sciu": {
     "file": "audio/syl/sciu.mp3",
-    "dur": 0.48,
+    "dur": 0.364,
     "spoken": "sciu",
     "ipa": "ʃˈu"
    },
    "sco": {
     "file": "audio/syl/sco.mp3",
-    "dur": 0.56,
+    "dur": 0.514,
     "spoken": "sco",
     "ipa": "skˈo"
    },
    "scot": {
     "file": "audio/syl/scot.mp3",
-    "dur": 0.56,
+    "dur": 0.555,
     "spoken": "scot",
     "ipa": "skˈɔt"
    },
    "scri": {
     "file": "audio/syl/scri.mp3",
-    "dur": 0.6,
+    "dur": 0.48,
     "spoken": "scri",
     "ipa": "skrˈi"
    },
    "scu": {
     "file": "audio/syl/scu.mp3",
-    "dur": 0.56,
+    "dur": 0.446,
     "spoken": "scu",
     "ipa": "skˈu"
    },
    "scuo": {
     "file": "audio/syl/scuo.mp3",
-    "dur": 0.66,
+    "dur": 0.551,
     "spoken": "scuo",
     "ipa": "skˈuo"
    },
    "se": {
     "file": "audio/syl/se.mp3",
-    "dur": 0.48,
+    "dur": 0.387,
     "spoken": "se",
     "ipa": "sˈe"
    },
    "sen": {
     "file": "audio/syl/sen.mp3",
-    "dur": 0.6,
+    "dur": 0.441,
     "spoken": "sen",
     "ipa": "sˈen"
    },
    "ser": {
     "file": "audio/syl/ser.mp3",
-    "dur": 0.48,
+    "dur": 0.388,
     "spoken": "ser",
     "ipa": "sˈɛr"
    },
    "sfo": {
     "file": "audio/syl/sfo.mp3",
-    "dur": 0.58,
+    "dur": 0.468,
     "spoken": "sfo",
     "ipa": "sfˈo"
    },
    "sia": {
     "file": "audio/syl/sia.mp3",
-    "dur": 0.56,
+    "dur": 0.468,
     "spoken": "sia",
     "ipa": "sˈia"
    },
    "sio": {
     "file": "audio/syl/sio.mp3",
-    "dur": 0.5,
+    "dur": 0.491,
     "spoken": "sio",
     "ipa": "sˈio"
    },
    "smo": {
     "file": "audio/syl/smo.mp3",
-    "dur": 0.62,
+    "dur": 0.503,
     "spoken": "smo",
     "ipa": "zmˈo"
    },
    "sof": {
     "file": "audio/syl/sof.mp3",
-    "dur": 0.56,
+    "dur": 0.512,
     "spoken": "sof",
     "ipa": "sˈof"
    },
    "sor": {
     "file": "audio/syl/sor.mp3",
-    "dur": 0.56,
+    "dur": 0.434,
     "spoken": "sor",
     "ipa": "sˈɔr"
    },
    "spa": {
     "file": "audio/syl/spa.mp3",
-    "dur": 0.75,
+    "dur": 0.456,
     "spoken": "spa",
-    "ipa": "ˌɛssepˌiˈaː"
+    "ipa": "spˈa"
    },
    "spe": {
     "file": "audio/syl/spe.mp3",
-    "dur": 0.54,
+    "dur": 0.422,
     "spoken": "spe",
     "ipa": "spˈe"
    },
    "spi": {
     "file": "audio/syl/spi.mp3",
-    "dur": 0.54,
+    "dur": 0.422,
     "spoken": "spi",
     "ipa": "spˈi"
    },
    "spil": {
     "file": "audio/syl/spil.mp3",
-    "dur": 0.6,
+    "dur": 0.469,
     "spoken": "spil",
     "ipa": "spˈil"
    },
    "splen": {
     "file": "audio/syl/splen.mp3",
-    "dur": 0.681,
+    "dur": 0.58,
     "spoken": "splen",
     "ipa": "splˈɛn"
    },
    "spo": {
     "file": "audio/syl/spo.mp3",
-    "dur": 0.56,
+    "dur": 0.468,
     "spoken": "spo",
     "ipa": "spˈo"
    },
    "sport": {
     "file": "audio/syl/sport.mp3",
-    "dur": 0.6,
+    "dur": 0.648,
     "spoken": "sport",
     "ipa": "spˈɔrt"
    },
    "spu": {
     "file": "audio/syl/spu.mp3",
-    "dur": 0.56,
+    "dur": 0.456,
     "spoken": "spu",
     "ipa": "spˈu"
    },
    "sta": {
     "file": "audio/syl/sta.mp3",
-    "dur": 0.48,
+    "dur": 0.446,
     "spoken": "sta",
     "ipa": "stˈa"
    },
    "stam": {
     "file": "audio/syl/stam.mp3",
-    "dur": 0.58,
+    "dur": 0.476,
     "spoken": "stam",
     "ipa": "stˈam"
    },
    "stel": {
     "file": "audio/syl/stel.mp3",
-    "dur": 0.58,
+    "dur": 0.446,
     "spoken": "stel",
     "ipa": "stˈɛl"
    },
    "sti": {
     "file": "audio/syl/sti.mp3",
-    "dur": 0.52,
+    "dur": 0.398,
     "spoken": "sti",
     "ipa": "stˈi"
    },
    "sto": {
     "file": "audio/syl/sto.mp3",
-    "dur": 0.54,
+    "dur": 0.468,
     "spoken": "sto",
     "ipa": "stˈɔ"
    },
    "stof": {
     "file": "audio/syl/stof.mp3",
-    "dur": 0.56,
+    "dur": 0.547,
     "spoken": "stof",
     "ipa": "stˈof"
    },
    "stra": {
     "file": "audio/syl/stra.mp3",
-    "dur": 0.5,
+    "dur": 0.551,
     "spoken": "stra",
     "ipa": "strˈa"
    },
    "stro": {
     "file": "audio/syl/stro.mp3",
-    "dur": 0.58,
+    "dur": 0.573,
     "spoken": "stro",
     "ipa": "strˈo"
    },
    "stu": {
     "file": "audio/syl/stu.mp3",
-    "dur": 0.44,
+    "dur": 0.398,
     "spoken": "stu",
     "ipa": "stˈu"
    },
    "su": {
     "file": "audio/syl/su.mp3",
-    "dur": 0.38,
+    "dur": 0.317,
     "spoken": "su",
     "ipa": "sˈu"
    },
    "sul": {
     "file": "audio/syl/sul.mp3",
-    "dur": 0.62,
+    "dur": 0.457,
     "spoken": "sul",
     "ipa": "sˈul"
    },
    "suo": {
     "file": "audio/syl/suo.mp3",
-    "dur": 0.45,
+    "dur": 0.422,
     "spoken": "suo",
     "ipa": "sˈuo"
    },
    "ta": {
     "file": "audio/syl/ta.mp3",
-    "dur": 0.27,
+    "dur": 0.329,
     "spoken": "ta",
     "ipa": "tˈa"
    },
    "tà": {
     "file": "audio/syl/ta1.mp3",
-    "dur": 0.31,
+    "dur": 0.317,
     "spoken": "tà",
     "ipa": "tˈa"
    },
    "tar": {
     "file": "audio/syl/tar.mp3",
-    "dur": 0.31,
+    "dur": 0.248,
     "spoken": "tar",
     "ipa": "tˈar"
    },
    "te": {
     "file": "audio/syl/te.mp3",
-    "dur": 0.32,
+    "dur": 0.213,
     "spoken": "te",
     "ipa": "tˈe"
    },
    "tel": {
     "file": "audio/syl/tel.mp3",
-    "dur": 0.37,
+    "dur": 0.283,
     "spoken": "tel",
     "ipa": "tˈɛl"
    },
    "ti": {
     "file": "audio/syl/ti.mp3",
-    "dur": 0.38,
+    "dur": 0.224,
     "spoken": "ti",
     "ipa": "tˈi"
    },
    "til": {
     "file": "audio/syl/til.mp3",
-    "dur": 0.43,
+    "dur": 0.248,
     "spoken": "til",
     "ipa": "tˈil"
    },
    "to": {
     "file": "audio/syl/to.mp3",
-    "dur": 0.31,
+    "dur": 0.259,
     "spoken": "to",
     "ipa": "tˈo"
    },
    "tor": {
     "file": "audio/syl/tor.mp3",
-    "dur": 0.3,
+    "dur": 0.237,
     "spoken": "tor",
     "ipa": "tˈɔr"
    },
    "tra": {
     "file": "audio/syl/tra.mp3",
-    "dur": 0.36,
+    "dur": 0.317,
     "spoken": "tra",
     "ipa": "trˈa"
    },
    "tre": {
     "file": "audio/syl/tre.mp3",
-    "dur": 0.39,
+    "dur": 0.317,
     "spoken": "tre",
     "ipa": "trˈe"
    },
    "trec": {
     "file": "audio/syl/trec.mp3",
-    "dur": 0.36,
+    "dur": 0.428,
     "spoken": "trec",
     "ipa": "trˈɛk"
    },
    "trel": {
     "file": "audio/syl/trel.mp3",
-    "dur": 0.43,
+    "dur": 0.353,
     "spoken": "trel",
     "ipa": "trˈɛl"
    },
    "tri": {
     "file": "audio/syl/tri.mp3",
-    "dur": 0.38,
+    "dur": 0.294,
     "spoken": "tri",
     "ipa": "trˈi"
    },
    "tria": {
     "file": "audio/syl/tria.mp3",
-    "dur": 0.47,
+    "dur": 0.446,
     "spoken": "tria",
     "ipa": "trˈia"
    },
    "tro": {
     "file": "audio/syl/tro.mp3",
-    "dur": 0.42,
+    "dur": 0.352,
     "spoken": "tro",
     "ipa": "trˈo"
    },
    "truc": {
     "file": "audio/syl/truc.mp3",
-    "dur": 0.36,
+    "dur": 0.404,
     "spoken": "truc",
     "ipa": "trˈuk"
    },
    "tu": {
     "file": "audio/syl/tu.mp3",
-    "dur": 0.31,
+    "dur": 0.213,
     "spoken": "tu",
     "ipa": "tˈu"
    },
    "ul": {
     "file": "audio/syl/ul.mp3",
-    "dur": 0.36,
+    "dur": 0.306,
     "spoken": "ul",
     "ipa": "ˈul"
    },
    "um": {
     "file": "audio/syl/um.mp3",
-    "dur": 0.27,
+    "dur": 0.255,
     "spoken": "um",
     "ipa": "ˈum"
    },
    "un": {
     "file": "audio/syl/un.mp3",
-    "dur": 0.29,
+    "dur": 0.313,
     "spoken": "un",
     "ipa": "ˈun"
    },
    "uo": {
     "file": "audio/syl/uo.mp3",
-    "dur": 0.26,
+    "dur": 0.305,
     "spoken": "uo",
     "ipa": "wˈo"
    },
    "ur": {
     "file": "audio/syl/ur.mp3",
-    "dur": 0.33,
+    "dur": 0.283,
     "spoken": "ur",
     "ipa": "ˈur"
    },
    "va": {
     "file": "audio/syl/va.mp3",
-    "dur": 0.36,
+    "dur": 0.282,
     "spoken": "va",
     "ipa": "vˈa"
    },
    "van": {
     "file": "audio/syl/van.mp3",
-    "dur": 0.48,
+    "dur": 0.313,
     "spoken": "van",
     "ipa": "vˈan"
    },
    "vat": {
     "file": "audio/syl/vat.mp3",
-    "dur": 0.38,
+    "dur": 0.35,
     "spoken": "vat",
     "ipa": "vˈat"
    },
    "ve": {
     "file": "audio/syl/ve.mp3",
-    "dur": 0.36,
+    "dur": 0.224,
     "spoken": "ve",
     "ipa": "vˈe"
    },
    "ven": {
     "file": "audio/syl/ven.mp3",
-    "dur": 0.48,
+    "dur": 0.337,
     "spoken": "ven",
     "ipa": "vˈen"
    },
    "ver": {
     "file": "audio/syl/ver.mp3",
-    "dur": 0.4,
+    "dur": 0.248,
     "spoken": "ver",
     "ipa": "vˈer"
    },
    "vi": {
     "file": "audio/syl/vi.mp3",
-    "dur": 0.38,
+    "dur": 0.259,
     "spoken": "vi",
     "ipa": "vˈi"
    },
    "viag": {
     "file": "audio/syl/viag.mp3",
-    "dur": 0.45,
+    "dur": 0.47,
     "spoken": "viag",
     "ipa": "vjˈaɡ"
    },
    "vo": {
     "file": "audio/syl/vo.mp3",
-    "dur": 0.28,
+    "dur": 0.294,
     "spoken": "vo",
     "ipa": "vˈo"
    },
    "vu": {
     "file": "audio/syl/vu.mp3",
-    "dur": 0.33,
+    "dur": 0.259,
     "spoken": "vu",
     "ipa": "vˈu"
    },
    "za": {
     "file": "audio/syl/za.mp3",
-    "dur": 0.44,
+    "dur": 0.422,
     "spoken": "za",
     "ipa": "dzˈa"
    },
    "zai": {
     "file": "audio/syl/zai.mp3",
-    "dur": 0.54,
+    "dur": 0.496,
     "spoken": "zai",
     "ipa": "dzˈaj"
    },
    "ze": {
     "file": "audio/syl/ze.mp3",
-    "dur": 0.46,
+    "dur": 0.329,
     "spoken": "ze",
     "ipa": "dzˈe"
    },
    "zi": {
     "file": "audio/syl/zi.mp3",
-    "dur": 0.44,
+    "dur": 0.342,
     "spoken": "zi",
     "ipa": "dzˈi"
    },
    "zia": {
     "file": "audio/syl/zia.mp3",
-    "dur": 0.52,
+    "dur": 0.422,
     "spoken": "zia",
     "ipa": "dzˈia"
    },
    "zo": {
     "file": "audio/syl/zo.mp3",
-    "dur": 0.47,
+    "dur": 0.398,
     "spoken": "zo",
     "ipa": "dzˈo"
    },
    "zu": {
     "file": "audio/syl/zu.mp3",
-    "dur": 0.46,
+    "dur": 0.352,
     "spoken": "zu",
     "ipa": "dzˈu"
    },
    "zuc": {
     "file": "audio/syl/zuc.mp3",
-    "dur": 0.54,
+    "dur": 0.474,
     "spoken": "zuc",
     "ipa": "dzˈuk"
    },
    "zup": {
     "file": "audio/syl/zup.mp3",
-    "dur": 0.58,
+    "dur": 0.448,
     "spoken": "zup",
     "ipa": "dzˈup"
    },
    "au": {
     "file": "audio/syl/au.mp3",
-    "dur": 0.31,
+    "dur": 0.342,
     "spoken": "au",
     "ipa": "ˈau"
    },
    "ha": {
     "file": "audio/syl/ha.mp3",
-    "dur": 0.33,
+    "dur": 0.305,
     "spoken": "ha",
     "ipa": "ˈaː"
    },
    "mu": {
     "file": "audio/syl/mu.mp3",
-    "dur": 0.25,
+    "dur": 0.352,
     "spoken": "mu",
     "ipa": "mˈuː"
    },
    "uc": {
     "file": "audio/syl/uc.mp3",
-    "dur": 0.39,
+    "dur": 0.509,
     "spoken": "uc",
     "ipa": "ˈuːk"
    },
    "sa": {
     "file": "audio/syl/sa.mp3",
-    "dur": 0.38,
+    "dur": 0.398,
     "spoken": "sa",
     "ipa": "sˈa",
     "varianti": {
      "za": {
       "file": "audio/syl/sa/za.mp3",
-      "dur": 0.4,
+      "dur": 0.352,
       "ipa": "zˈa"
      }
     }
    },
    "si": {
     "file": "audio/syl/si.mp3",
-    "dur": 0.44,
+    "dur": 0.342,
     "spoken": "si",
     "ipa": "sˈi",
     "varianti": {
      "zi": {
       "file": "audio/syl/si/zi.mp3",
-      "dur": 0.38,
+      "dur": 0.305,
       "ipa": "zˈi"
      }
     }
    },
    "so": {
     "file": "audio/syl/so.mp3",
-    "dur": 0.44,
+    "dur": 0.422,
     "spoken": "so",
     "ipa": "sˈɔ",
     "varianti": {
      "zo": {
       "file": "audio/syl/so/zo.mp3",
-      "dur": 0.42,
+      "dur": 0.375,
       "ipa": "zˈo"
      }
     }
    },
    "zio": {
     "file": "audio/syl/zio.mp3",
-    "dur": 0.42,
+    "dur": 0.446,
     "spoken": "zio",
     "ipa": "tsjˈo",
     "varianti": {
      "tsjo": {
       "file": "audio/syl/zio/tsjo.mp3",
-      "dur": 0.44,
+      "dur": 0.48,
       "ipa": "tsjˈo"
      },
      "dzjo": {
       "file": "audio/syl/zio/dzjo.mp3",
-      "dur": 0.45,
+      "dur": 0.446,
       "ipa": "dzjˈo"
      }
     }
@@ -2351,22 +2351,22 @@
    },
    "acciuga": {
     "file": "audio/parole/acciuga.mp3",
-    "dur": 0.63,
+    "dur": 0.67,
     "spoken": "acciuga"
    },
    "acqua": {
     "file": "audio/parole/acqua.mp3",
-    "dur": 0.551,
+    "dur": 0.53,
     "spoken": "acqua"
    },
    "acquario": {
     "file": "audio/parole/acquario.mp3",
-    "dur": 0.71,
+    "dur": 0.73,
     "spoken": "acquario"
    },
    "acquerello": {
     "file": "audio/parole/acquerello.mp3",
-    "dur": 0.812,
+    "dur": 0.83,
     "spoken": "acquerello"
    },
    "aereo": {
@@ -2386,12 +2386,12 @@
    },
    "aiuola": {
     "file": "audio/parole/aiuola.mp3",
-    "dur": 0.71,
+    "dur": 0.73,
     "spoken": "aiuola"
    },
    "al": {
     "file": "audio/parole/al.mp3",
-    "dur": 0.35,
+    "dur": 0.248,
     "spoken": "al"
    },
    "ala": {
@@ -2421,7 +2421,7 @@
    },
    "alunni": {
     "file": "audio/parole/alunni.mp3",
-    "dur": 0.61,
+    "dur": 0.57,
     "spoken": "alunni"
    },
    "alza": {
@@ -2446,7 +2446,7 @@
    },
    "ambulatorio": {
     "file": "audio/parole/ambulatorio.mp3",
-    "dur": 0.89,
+    "dur": 0.95,
     "spoken": "ambulatorio"
    },
    "amico": {
@@ -2571,7 +2571,7 @@
    },
    "bel": {
     "file": "audio/parole/bel.mp3",
-    "dur": 0.39,
+    "dur": 0.306,
     "spoken": "bel"
    },
    "bene": {
@@ -2646,7 +2646,7 @@
    },
    "blusa": {
     "file": "audio/parole/blusa.mp3",
-    "dur": 0.57,
+    "dur": 0.58,
     "spoken": "blusa"
    },
    "boa": {
@@ -2711,22 +2711,22 @@
    },
    "budino": {
     "file": "audio/parole/budino.mp3",
-    "dur": 0.63,
+    "dur": 0.65,
     "spoken": "budino"
    },
    "bue": {
     "file": "audio/parole/bue.mp3",
-    "dur": 0.37,
+    "dur": 0.41,
     "spoken": "bue"
    },
    "bufalo": {
     "file": "audio/parole/bufalo.mp3",
-    "dur": 0.75,
+    "dur": 0.73,
     "spoken": "bufalo"
    },
    "buono": {
     "file": "audio/parole/buono.mp3",
-    "dur": 0.54,
+    "dur": 0.58,
     "spoken": "buono"
    },
    "caffè": {
@@ -2821,7 +2821,7 @@
    },
    "cherubino": {
     "file": "audio/parole/cherubino.mp3",
-    "dur": 0.67,
+    "dur": 0.69,
     "spoken": "cherubino"
    },
    "chiave": {
@@ -2886,12 +2886,12 @@
    },
    "ciuco": {
     "file": "audio/parole/ciuco.mp3",
-    "dur": 0.53,
+    "dur": 0.51,
     "spoken": "ciuco"
    },
    "ciuffo": {
     "file": "audio/parole/ciuffo.mp3",
-    "dur": 0.551,
+    "dur": 0.53,
     "spoken": "ciuffo"
    },
    "classe": {
@@ -2906,7 +2906,7 @@
    },
    "clown": {
     "file": "audio/parole/clown.mp3",
-    "dur": 0.551,
+    "dur": 0.476,
     "spoken": "clown"
    },
    "coco": {
@@ -2936,7 +2936,7 @@
    },
    "con": {
     "file": "audio/parole/con_.mp3",
-    "dur": 0.39,
+    "dur": 0.232,
     "spoken": "con"
    },
    "coniglio": {
@@ -3001,22 +3001,22 @@
    },
    "crudo": {
     "file": "audio/parole/crudo.mp3",
-    "dur": 0.53,
+    "dur": 0.551,
     "spoken": "crudo"
    },
    "cuba": {
     "file": "audio/parole/cuba.mp3",
-    "dur": 0.41,
+    "dur": 0.47,
     "spoken": "cuba"
    },
    "cubo": {
     "file": "audio/parole/cubo.mp3",
-    "dur": 0.41,
+    "dur": 0.47,
     "spoken": "cubo"
    },
    "cucina": {
     "file": "audio/parole/cucina.mp3",
-    "dur": 0.65,
+    "dur": 0.63,
     "spoken": "cucina"
    },
    "culla": {
@@ -3026,7 +3026,7 @@
    },
    "cuore": {
     "file": "audio/parole/cuore.mp3",
-    "dur": 0.49,
+    "dur": 0.47,
     "spoken": "cuore"
    },
    "dada": {
@@ -3041,7 +3041,7 @@
    },
    "dal": {
     "file": "audio/parole/dal.mp3",
-    "dur": 0.4,
+    "dur": 0.271,
     "spoken": "dal"
    },
    "dama": {
@@ -3056,7 +3056,7 @@
    },
    "del": {
     "file": "audio/parole/del.mp3",
-    "dur": 0.45,
+    "dur": 0.295,
     "spoken": "del"
    },
    "denaro": {
@@ -3151,12 +3151,12 @@
    },
    "duca": {
     "file": "audio/parole/duca.mp3",
-    "dur": 0.53,
+    "dur": 0.551,
     "spoken": "duca"
    },
    "due": {
     "file": "audio/parole/due.mp3",
-    "dur": 0.44,
+    "dur": 0.41,
     "spoken": "due"
    },
    "e": {
@@ -3216,7 +3216,7 @@
    },
    "entusiasmo": {
     "file": "audio/parole/entusiasmo.mp3",
-    "dur": 0.89,
+    "dur": 0.93,
     "spoken": "entusiasmo"
    },
    "erba": {
@@ -3351,7 +3351,7 @@
    },
    "flusso": {
     "file": "audio/parole/flusso.mp3",
-    "dur": 0.66,
+    "dur": 0.681,
     "spoken": "flusso"
    },
    "foca": {
@@ -3416,17 +3416,17 @@
    },
    "frutta": {
     "file": "audio/parole/frutta.mp3",
-    "dur": 0.64,
+    "dur": 0.66,
     "spoken": "frutta"
    },
    "fuga": {
     "file": "audio/parole/fuga.mp3",
-    "dur": 0.5,
+    "dur": 0.56,
     "spoken": "fuga"
    },
    "fulmine": {
     "file": "audio/parole/fulmine.mp3",
-    "dur": 0.72,
+    "dur": 0.681,
     "spoken": "fulmine"
    },
    "fumetto": {
@@ -3436,7 +3436,7 @@
    },
    "fumo": {
     "file": "audio/parole/fumo.mp3",
-    "dur": 0.58,
+    "dur": 0.56,
     "spoken": "fumo"
    },
    "fusto": {
@@ -3466,7 +3466,7 @@
    },
    "gas": {
     "file": "audio/parole/gas.mp3",
-    "dur": 0.551,
+    "dur": 0.384,
     "spoken": "gas"
    },
    "gatto": {
@@ -3551,7 +3551,7 @@
    },
    "giaguaro": {
     "file": "audio/parole/giaguaro.mp3",
-    "dur": 0.71,
+    "dur": 0.73,
     "spoken": "giaguaro"
    },
    "giardino": {
@@ -3571,7 +3571,7 @@
    },
    "gio": {
     "file": "audio/parole/gio.mp3",
-    "dur": 0.4,
+    "dur": 0.305,
     "spoken": "gio"
    },
    "gioca": {
@@ -3621,17 +3621,17 @@
    },
    "giudice": {
     "file": "audio/parole/giudice.mp3",
-    "dur": 0.64,
+    "dur": 0.61,
     "spoken": "giudice"
    },
    "giugno": {
     "file": "audio/parole/giugno.mp3",
-    "dur": 0.56,
+    "dur": 0.54,
     "spoken": "giugno"
    },
    "giulia": {
     "file": "audio/parole/giulia.mp3",
-    "dur": 0.52,
+    "dur": 0.51,
     "spoken": "giulia"
    },
    "gladiolo": {
@@ -3646,7 +3646,7 @@
    },
    "glucosio": {
     "file": "audio/parole/glucosio.mp3",
-    "dur": 0.76,
+    "dur": 0.85,
     "spoken": "glucosio"
    },
    "gnomo": {
@@ -3706,27 +3706,27 @@
    },
    "guarda": {
     "file": "audio/parole/guarda.mp3",
-    "dur": 0.63,
+    "dur": 0.64,
     "spoken": "guarda"
    },
    "gufo": {
     "file": "audio/parole/gufo.mp3",
-    "dur": 0.551,
+    "dur": 0.59,
     "spoken": "gufo"
    },
    "gugo": {
     "file": "audio/parole/gugo.mp3",
-    "dur": 0.47,
+    "dur": 0.53,
     "spoken": "gugo"
    },
    "guida": {
     "file": "audio/parole/guida.mp3",
-    "dur": 0.551,
+    "dur": 0.6,
     "spoken": "guida"
    },
    "guscio": {
     "file": "audio/parole/guscio.mp3",
-    "dur": 0.6,
+    "dur": 0.62,
     "spoken": "guscio"
    },
    "ha": {
@@ -3761,7 +3761,7 @@
    },
    "il": {
     "file": "audio/parole/il.mp3",
-    "dur": 0.25,
+    "dur": 0.237,
     "spoken": "il"
    },
    "imbuto": {
@@ -3776,7 +3776,7 @@
    },
    "in": {
     "file": "audio/parole/in.mp3",
-    "dur": 0.29,
+    "dur": 0.22,
     "spoken": "in"
    },
    "inchiostro": {
@@ -3831,7 +3831,7 @@
    },
    "lapis": {
     "file": "audio/parole/lapis.mp3",
-    "dur": 0.681,
+    "dur": 0.489,
     "spoken": "lapis"
    },
    "lara": {
@@ -3946,37 +3946,37 @@
    },
    "luca": {
     "file": "audio/parole/luca.mp3",
-    "dur": 0.54,
+    "dur": 0.56,
     "spoken": "luca"
    },
    "luce": {
     "file": "audio/parole/luce.mp3",
-    "dur": 0.56,
+    "dur": 0.52,
     "spoken": "luce"
    },
    "lumaca": {
     "file": "audio/parole/lumaca.mp3",
-    "dur": 0.7,
+    "dur": 0.69,
     "spoken": "lumaca"
    },
    "lume": {
     "file": "audio/parole/lume.mp3",
-    "dur": 0.56,
+    "dur": 0.53,
     "spoken": "lume"
    },
    "luna": {
     "file": "audio/parole/luna.mp3",
-    "dur": 0.5,
+    "dur": 0.52,
     "spoken": "luna"
    },
    "lunedì": {
     "file": "audio/parole/lunedi1.mp3",
-    "dur": 0.63,
+    "dur": 0.61,
     "spoken": "lunedì"
    },
    "lupo": {
     "file": "audio/parole/lupo.mp3",
-    "dur": 0.5,
+    "dur": 0.54,
     "spoken": "lupo"
    },
    "ma": {
@@ -4151,27 +4151,27 @@
    },
    "mucca": {
     "file": "audio/parole/mucca.mp3",
-    "dur": 0.59,
+    "dur": 0.57,
     "spoken": "mucca"
    },
    "mulo": {
     "file": "audio/parole/mulo.mp3",
-    "dur": 0.45,
+    "dur": 0.49,
     "spoken": "mulo"
    },
    "muratore": {
     "file": "audio/parole/muratore.mp3",
-    "dur": 0.75,
+    "dur": 0.74,
     "spoken": "muratore"
    },
    "muro": {
     "file": "audio/parole/muro.mp3",
-    "dur": 0.37,
+    "dur": 0.45,
     "spoken": "muro"
    },
    "museo": {
     "file": "audio/parole/museo.mp3",
-    "dur": 0.58,
+    "dur": 0.56,
     "spoken": "museo"
    },
    "nana": {
@@ -4201,7 +4201,7 @@
    },
    "nel": {
     "file": "audio/parole/nel.mp3",
-    "dur": 0.43,
+    "dur": 0.318,
     "spoken": "nel"
    },
    "nero": {
@@ -4256,7 +4256,7 @@
    },
    "non": {
     "file": "audio/parole/non.mp3",
-    "dur": 0.36,
+    "dur": 0.337,
     "spoken": "non"
    },
    "nonna": {
@@ -4271,17 +4271,17 @@
    },
    "nube": {
     "file": "audio/parole/nube.mp3",
-    "dur": 0.51,
+    "dur": 0.56,
     "spoken": "nube"
    },
    "nucleo": {
     "file": "audio/parole/nucleo.mp3",
-    "dur": 0.65,
+    "dur": 0.67,
     "spoken": "nucleo"
    },
    "numero": {
     "file": "audio/parole/numero.mp3",
-    "dur": 0.63,
+    "dur": 0.66,
     "spoken": "numero"
    },
    "nuota": {
@@ -4291,12 +4291,12 @@
    },
    "nutria": {
     "file": "audio/parole/nutria.mp3",
-    "dur": 0.66,
+    "dur": 0.67,
     "spoken": "nutria"
    },
    "nuvola": {
     "file": "audio/parole/nuvola.mp3",
-    "dur": 0.71,
+    "dur": 0.69,
     "spoken": "nuvola"
    },
    "olio": {
@@ -4406,7 +4406,7 @@
    },
    "peluche": {
     "file": "audio/parole/peluche.mp3",
-    "dur": 0.592,
+    "dur": 0.569,
     "spoken": "peluche"
    },
    "pennarello": {
@@ -4511,7 +4511,7 @@
    },
    "plumcake": {
     "file": "audio/parole/plumcake.mp3",
-    "dur": 0.77,
+    "dur": 0.79,
     "spoken": "plumcake"
    },
    "poca": {
@@ -4616,12 +4616,12 @@
    },
    "pugno": {
     "file": "audio/parole/pugno.mp3",
-    "dur": 0.49,
+    "dur": 0.45,
     "spoken": "pugno"
    },
    "puma": {
     "file": "audio/parole/puma.mp3",
-    "dur": 0.47,
+    "dur": 0.43,
     "spoken": "puma"
    },
    "può": {
@@ -4636,22 +4636,22 @@
    },
    "pupazzo": {
     "file": "audio/parole/pupazzo.mp3",
-    "dur": 0.67,
+    "dur": 0.65,
     "spoken": "pupazzo"
    },
    "qua": {
     "file": "audio/parole/qua.mp3",
-    "dur": 0.33,
+    "dur": 0.31,
     "spoken": "qua"
    },
    "quaderno": {
     "file": "audio/parole/quaderno.mp3",
-    "dur": 0.67,
+    "dur": 0.69,
     "spoken": "quaderno"
    },
    "quadro": {
     "file": "audio/parole/quadro.mp3",
-    "dur": 0.59,
+    "dur": 0.53,
     "spoken": "quadro"
    },
    "quando": {
@@ -4661,12 +4661,12 @@
    },
    "quesito": {
     "file": "audio/parole/quesito.mp3",
-    "dur": 0.59,
+    "dur": 0.61,
     "spoken": "quesito"
    },
    "questo": {
     "file": "audio/parole/questo.mp3",
-    "dur": 0.51,
+    "dur": 0.53,
     "spoken": "questo"
    },
    "qui": {
@@ -4681,7 +4681,7 @@
    },
    "quotidiano": {
     "file": "audio/parole/quotidiano.mp3",
-    "dur": 0.812,
+    "dur": 0.79,
     "spoken": "quotidiano"
    },
    "raccoglie": {
@@ -4796,7 +4796,7 @@
    },
    "robot": {
     "file": "audio/parole/robot.mp3",
-    "dur": 0.51,
+    "dur": 0.52,
     "spoken": "robot"
    },
    "rosa": {
@@ -4826,7 +4826,7 @@
    },
    "ruben": {
     "file": "audio/parole/ruben.mp3",
-    "dur": 0.53,
+    "dur": 0.406,
     "spoken": "ruben"
    },
    "rubinetto": {
@@ -4836,17 +4836,17 @@
    },
    "ruga": {
     "file": "audio/parole/ruga.mp3",
-    "dur": 0.36,
+    "dur": 0.46,
     "spoken": "ruga"
    },
    "rumore": {
     "file": "audio/parole/rumore.mp3",
-    "dur": 0.65,
+    "dur": 0.62,
     "spoken": "rumore"
    },
    "ruspa": {
     "file": "audio/parole/ruspa.mp3",
-    "dur": 0.62,
+    "dur": 0.61,
     "spoken": "ruspa"
    },
    "salame": {
@@ -4981,7 +4981,7 @@
    },
    "scudo": {
     "file": "audio/parole/scudo.mp3",
-    "dur": 0.64,
+    "dur": 0.62,
     "spoken": "scudo"
    },
    "scuola": {
@@ -5011,7 +5011,7 @@
    },
    "segue": {
     "file": "audio/parole/segue.mp3",
-    "dur": 0.62,
+    "dur": 0.64,
     "spoken": "segue"
    },
    "sente": {
@@ -5146,7 +5146,7 @@
    },
    "sport": {
     "file": "audio/parole/sport.mp3",
-    "dur": 0.54,
+    "dur": 0.532,
     "spoken": "sport"
    },
    "sposo": {
@@ -5156,17 +5156,17 @@
    },
    "spremuta": {
     "file": "audio/parole/spremuta.mp3",
-    "dur": 0.82,
+    "dur": 0.76,
     "spoken": "spremuta"
    },
    "spugna": {
     "file": "audio/parole/spugna.mp3",
-    "dur": 0.72,
+    "dur": 0.7,
     "spoken": "spugna"
    },
    "squalo": {
     "file": "audio/parole/squalo.mp3",
-    "dur": 0.66,
+    "dur": 0.7,
     "spoken": "squalo"
    },
    "stagione": {
@@ -5221,27 +5221,27 @@
    },
    "studente": {
     "file": "audio/parole/studente.mp3",
-    "dur": 0.74,
+    "dur": 0.78,
     "spoken": "studente"
    },
    "stufa": {
     "file": "audio/parole/stufa.mp3",
-    "dur": 0.66,
+    "dur": 0.62,
     "spoken": "stufa"
    },
    "sughero": {
     "file": "audio/parole/sughero.mp3",
-    "dur": 0.74,
+    "dur": 0.7,
     "spoken": "sughero"
    },
    "sugo": {
     "file": "audio/parole/sugo.mp3",
-    "dur": 0.58,
+    "dur": 0.6,
     "spoken": "sugo"
    },
    "sul": {
     "file": "audio/parole/sul.mp3",
-    "dur": 0.54,
+    "dur": 0.33,
     "spoken": "sul"
    },
    "sulla": {
@@ -5251,17 +5251,17 @@
    },
    "sullo": {
     "file": "audio/parole/sullo.mp3",
-    "dur": 0.64,
+    "dur": 0.66,
     "spoken": "sullo"
    },
    "suona": {
     "file": "audio/parole/suona.mp3",
-    "dur": 0.64,
+    "dur": 0.6,
     "spoken": "suona"
    },
    "susi": {
     "file": "audio/parole/susi.mp3",
-    "dur": 0.56,
+    "dur": 0.6,
     "spoken": "susi"
    },
    "susina": {
@@ -5416,12 +5416,12 @@
    },
    "trucco": {
     "file": "audio/parole/trucco.mp3",
-    "dur": 0.58,
+    "dur": 0.54,
     "spoken": "trucco"
    },
    "tubo": {
     "file": "audio/parole/tubo.mp3",
-    "dur": 0.39,
+    "dur": 0.41,
     "spoken": "tubo"
    },
    "tulipano": {
@@ -5441,7 +5441,7 @@
    },
    "ulna": {
     "file": "audio/parole/ulna.mp3",
-    "dur": 0.53,
+    "dur": 0.49,
     "spoken": "ulna"
    },
    "ultimo": {
@@ -5451,32 +5451,32 @@
    },
    "una": {
     "file": "audio/parole/una.mp3",
-    "dur": 0.39,
+    "dur": 0.43,
     "spoken": "una"
    },
    "uncino": {
     "file": "audio/parole/uncino.mp3",
-    "dur": 0.681,
+    "dur": 0.66,
     "spoken": "uncino"
    },
    "unghia": {
     "file": "audio/parole/unghia.mp3",
-    "dur": 0.53,
+    "dur": 0.57,
     "spoken": "unghia"
    },
    "unicorno": {
     "file": "audio/parole/unicorno.mp3",
-    "dur": 0.83,
+    "dur": 0.85,
     "spoken": "unicorno"
    },
    "universo": {
     "file": "audio/parole/universo.mp3",
-    "dur": 0.77,
+    "dur": 0.79,
     "spoken": "universo"
    },
    "uno": {
     "file": "audio/parole/uno.mp3",
-    "dur": 0.43,
+    "dur": 0.47,
     "spoken": "uno"
    },
    "uovo": {
@@ -5486,17 +5486,17 @@
    },
    "urlo": {
     "file": "audio/parole/urlo.mp3",
-    "dur": 0.51,
+    "dur": 0.551,
     "spoken": "urlo"
    },
    "urna": {
     "file": "audio/parole/urna.mp3",
-    "dur": 0.53,
+    "dur": 0.49,
     "spoken": "urna"
    },
    "usa": {
     "file": "audio/parole/usa.mp3",
-    "dur": 0.43,
+    "dur": 0.41,
     "spoken": "usa"
    },
    "uscire": {
@@ -5671,12 +5671,12 @@
    },
    "zucca": {
     "file": "audio/parole/zucca.mp3",
-    "dur": 0.62,
+    "dur": 0.63,
     "spoken": "zucca"
    },
    "chi": {
     "file": "audio/parole/chi.mp3",
-    "dur": 0.46,
+    "dur": 0.275,
     "spoken": "chi"
    },
    "è": {
@@ -5686,12 +5686,12 @@
    },
    "gnu": {
     "file": "audio/parole/gnu.mp3",
-    "dur": 0.36,
+    "dur": 0.48,
     "spoken": "gnu"
    },
    "un": {
     "file": "audio/parole/un.mp3",
-    "dur": 0.29,
+    "dur": 0.348,
     "spoken": "un"
    },
    "pesce": {
@@ -5707,7 +5707,7 @@
    },
    "zuppa": {
     "file": "audio/parole/zuppa.mp3",
-    "dur": 0.59,
+    "dur": 0.57,
     "spoken": "zuppa",
     "ipa": "tsˈuppa"
    },
@@ -6108,7 +6108,7 @@
    },
    "ro-1": {
     "file": "audio/frasiViaggio/ro-1.mp3",
-    "dur": 1.18,
+    "dur": 1.11,
     "spoken": "Rosa ama il robot"
    },
    "ru-1": {

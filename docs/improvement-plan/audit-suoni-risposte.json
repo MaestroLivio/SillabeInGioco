@@ -1,0 +1,198 @@
+{
+  "version": 1,
+  "savedAt": "2026-12-24T17:15:29.110Z",
+  "results": {
+    "syl/ab": {
+      "esito": "ok",
+      "note": "il suono b non è udibile"
+    },
+    "syl/ac": {
+      "esito": "ok",
+      "note": "il suono c non è udibile"
+    },
+    "syl/am": {
+      "esito": "ok",
+      "note": "il suono m non è udibile"
+    },
+    "syl/ap": {
+      "esito": "ok",
+      "note": "il suono p non è udibile"
+    },
+    "syl/bat": {
+      "esito": "ko",
+      "note": "il suono t non è udibile, inserisci un suono neutro dopo t per far sentire t"
+    },
+    "syl/bep": {
+      "esito": "ko",
+      "note": "il suono p non è udibile"
+    },
+    "syl/bet": {
+      "esito": "ko",
+      "note": "il suono t non è udibile"
+    },
+    "syl/bot": {
+      "esito": "ok",
+      "note": "il suono t non è udibile"
+    },
+    "syl/brac": {
+      "esito": "ok",
+      "note": "il suono c non è udibile"
+    },
+    "syl/bu": {
+      "esito": "ok",
+      "note": "il suono u non è pronunciato correttamente in italiano. Sembra quasi che ci sia una dieresi"
+    },
+    "syl/bù": {
+      "esito": "ok",
+      "note": "il suono u non è pronunciato correttamente in italiano. Sembra quasi che ci sia una dieresi"
+    },
+    "syl/buo": {
+      "esito": "ok",
+      "note": "il suono u non è pronunciato correttamente in italiano. Sembra quasi che ci sia una dieresi. Il suono o non è udibile"
+    },
+    "syl/chi": {
+      "esito": "ok",
+      "note": "Segnalazione: viene letto «ci»."
+    },
+    "syl/chio": {
+      "esito": "ko",
+      "note": "si dovrebbe leggere kio, invece si sente ci... e il suono o non si sente"
+    },
+    "syl/cioc": {
+      "esito": "ok",
+      "note": "il suono c finale non si sente"
+    },
+    "syl/cit": {
+      "esito": "ok",
+      "note": "il suono t non si sente"
+    },
+    "syl/clet": {
+      "esito": "ko",
+      "note": "il suono t non si sente, inserisci un suono neutro dopo t per far sentire t"
+    },
+    "syl/co": {
+      "esito": "ok",
+      "note": "non è pronunciato correttamente, dovrebbe essere ko"
+    },
+    "syl/com": {
+      "esito": "ok",
+      "note": "il suono m non si sente"
+    },
+    "syl/cor": {
+      "esito": "ok",
+      "note": "Segnalazione: la «r» non si sente."
+    },
+    "syl/cre": {
+      "esito": "ok",
+      "note": "il suono r non si sente"
+    },
+    "syl/cri": {
+      "esito": "ok",
+      "note": "si dovrebbe sentire kri"
+    },
+    "syl/cu": {
+      "esito": "ok",
+      "note": ""
+    },
+    "syl/cuo": {
+      "esito": "ok",
+      "note": "il suono u non si sente"
+    },
+    "syl/dal": {
+      "esito": "",
+      "note": "il suono l non si sente"
+    },
+    "syl/der": {
+      "esito": "ok",
+      "note": "il suono r non si sente"
+    },
+    "syl/dio": {
+      "esito": "ok",
+      "note": "il suono o non si sente"
+    },
+    "syl/do": {
+      "esito": "ok",
+      "note": "il suono o non si sente"
+    },
+    "syl/dor": {
+      "esito": "ok",
+      "note": "il suono r non si sente"
+    },
+    "syl/fio": {
+      "esito": "ok",
+      "note": "Segnalazione: si sente «re»."
+    },
+    "syl/gat": {
+      "esito": "ko",
+      "note": ""
+    },
+    "syl/ghi": {
+      "esito": "ko",
+      "note": "si sente \"di\""
+    },
+    "syl/ghia": {
+      "esito": "",
+      "note": "si sente \"dia\""
+    },
+    "syl/ghiac": {
+      "esito": "ko",
+      "note": "si sente giak, ma dovrebbe essere \"ghiak\", g dura"
+    },
+    "syl/gio": {
+      "esito": "ko",
+      "note": "Segnalazione: sembra «gia»."
+    },
+    "syl/il": {
+      "esito": "ok",
+      "note": "Segnalazione: si sente solo la «i»."
+    },
+    "syl/lu": {
+      "esito": "ok",
+      "note": "Segnalazione: letto male."
+    },
+    "syl/mac": {
+      "esito": "ok",
+      "note": "Segnalazione: viene letto «ma»."
+    },
+    "syl/piog": {
+      "esito": "ko",
+      "note": ""
+    },
+    "syl/po": {
+      "esito": "ok",
+      "note": "Segnalazione: letto male."
+    },
+    "syl/ta": {
+      "esito": "ko",
+      "note": "si sente ka"
+    },
+    "syl/tà": {
+      "esito": "ko",
+      "note": "si sente ka"
+    },
+    "syl/ul": {
+      "esito": "ko",
+      "note": "si sente \"uil invece che ul"
+    },
+    "syl/un": {
+      "esito": "ko",
+      "note": "si sente in invece che un"
+    },
+    "syl/vo": {
+      "esito": "ok",
+      "note": "Segnalazione: letto male."
+    },
+    "syl/vu": {
+      "esito": "ko",
+      "note": "si sente vi invece che vu"
+    },
+    "syl/mu": {
+      "esito": "ko",
+      "note": "si sente mic invece che mu"
+    },
+    "syl/uc": {
+      "esito": "ko",
+      "note": "si sente ik invece che uk"
+    }
+  }
+}

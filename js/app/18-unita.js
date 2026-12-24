@@ -569,11 +569,14 @@ function renderMappa(box) {
       <span>${solide}/${UA.UNITA_APP.length} unità solide</span></div>
     <div class="row">
       <button class="btn primary" id="uContinueBtn" type="button">▶ ${m.solida ? "Rivedi" : "Continua"}: ${nomeMomento(mom)}</button>
+      <button class="btn ghost small" id="uMapWorldBtn" type="button">🗺 Mappa dei mondi</button>
       <button class="btn ghost small" id="uMapSkillsBtn" type="button">📊 Le mie abilità</button>
       <button class="btn ghost small" id="uTeacherBtn" type="button">🎓 Per l'insegnante</button>
     </div>`;
   box.appendChild(top);
   $("#uContinueBtn").onclick = () => { fx("click"); apriMomento(uid, mom); };
+  const mapBtn = $("#uMapWorldBtn");
+  if (mapBtn) mapBtn.onclick = () => { fx("click"); if (window.Avventura) Avventura.openMap(); };
   $("#uMapSkillsBtn").onclick = mostraAbilita;
   $("#uTeacherBtn").onclick = mostraDocenteUnita;
 
@@ -672,7 +675,9 @@ function renderScheda(box, u) {
     </dl>
     <h3 class="u-subtitle">Momenti dell'unità</h3>
     <ol class="u-moments">${momentiHtml}</ol>
-    ${giochiDiUnita(u.id).length ? `<h3 class="u-subtitle">Giochi dell'unità</h3><div class="u-games-list" id="uCardGames"></div>` : ""}
+    <h3 class="u-subtitle">Giochi dell'unità</h3>
+    <div class="av-games-arcade" id="uArcadeGames"></div>
+    ${giochiDiUnita(u.id).length ? `<h3 class="u-subtitle">Giochi del Viaggio</h3><div class="u-games-list" id="uCardGames"></div>` : ""}
     <div class="row u-card-actions">
       <button class="btn primary" id="uCardStart" type="button">▶ ${m.solida ? "Rivedi" : "Continua"}: ${nomeMomento(mom)}</button>
       ${window.ViaggioDebug && u.contenuti.famiglie.length ? `<button class="btn ghost small" id="uCardViaggio" type="button">🧭 Apri nel Viaggio</button>` : ""}
@@ -685,9 +690,13 @@ function renderScheda(box, u) {
   card.querySelectorAll("[data-momento]").forEach(b => {
     b.onclick = () => { fx("click"); apriMomento(u.id, b.dataset.momento); };
   });
+  const momGioco = u.momenti.includes("riconosco") ? "riconosco" : u.momenti.includes("costruisco") ? "costruisco" : u.momenti[0];
+  const arcadeBox = $("#uArcadeGames");
+  if (arcadeBox && window.Avventura && typeof Avventura.fillGames === "function") {
+    Avventura.fillGames(arcadeBox, u.id, momGioco);
+  }
   const gamesBox = $("#uCardGames");
   if (gamesBox) {
-    const momGioco = u.momenti.includes("riconosco") ? "riconosco" : u.momenti.includes("costruisco") ? "costruisco" : u.momenti[0];
     giochiDiUnita(u.id).forEach(g => {
       const b = el("button", "btn ghost small", `${g.emoji} ${g.nome}`);
       b.type = "button";
@@ -740,6 +749,12 @@ function renderSessione(box, u) {
   const b = builders[momento];
   if (b) b(body, u, momento);
   else body.textContent = "Questo momento non è ancora disponibile.";
+  if (window.Avventura && typeof Avventura.fillGames === "function") {
+    const wrapGames = el("div", "u-arcade-moment");
+    wrapGames.innerHTML = `<h3 class="u-subtitle">Giochi arcade per questo momento</h3><div class="av-games-arcade" id="avUnitGames"></div>`;
+    body.appendChild(wrapGames);
+    Avventura.fillGames($("#avUnitGames"), u.id, momento);
+  }
   scheduleFit();
 }
 function aggiungiAvanti(body, u, mom) {
@@ -1637,7 +1652,23 @@ function docenteUnitaHtml(inPanel) {
         return `<span class="u-pill" title="${u.titolo}">${u.id} · ${m.solida ? "solida" : m.tot ? m.pct + "%" : "da fare"}</span>`;
       }).join("")}</div>`
     : "";
-  return `${mappa}<p class="muted">Le stesse regole valgono per tutte le unità. Le soglie sono regole di gioco, non diagnosi.</p>
+  let diarioAv = "";
+  try {
+    const av = window.AvventuraStore && AvventuraStore.profilo();
+    if (av) {
+      const giochi = (window.AvventuraArcade && AvventuraArcade.GIOCHI) || {};
+      const ultimi = (av.diario || []).slice(-6).reverse().map(x => `<li><span>${x.tipo === "gioco" ? "🎮 " + ((giochi[x.id] && giochi[x.id].nome) || x.id) : "⭐ " + String(x.tipo || "")}${x.unita ? " · " + x.unita : ""}</span><span>${x.corretti != null ? x.corretti + "/" + x.round + (x.aiuti ? " · " + x.aiuti + " aiuti" : "") : ""}</span></li>`).join("");
+      const capsula = (av.capsula && !av.capsula.fatta && av.capsula.contenuti && av.capsula.contenuti.length)
+        ? `<p class="av-focus-note"><b>Ripasso suggerito:</b> ${av.capsula.contenuti.join(" · ")} — apri la Capsula del ripasso dal Nido.</p>` : "";
+      diarioAv = `<div class="av-diary-card" style="margin-bottom:10px">
+        <h3>Diario di Lino · Avventura</h3>
+        <div class="av-map-tools" style="margin-bottom:6px"><span class="av-chip">🌱 ${av.semi || 0} semi</span><span class="av-chip">🌼 ${Object.keys(av.fiori || {}).length} fiori</span><span class="av-chip">🏅 ${(av.adesivi || []).length} adesivi</span></div>
+        ${ultimi ? `<ul class="av-diary-list">${ultimi}</ul>` : `<p class="muted" style="font-size:.8rem">Nessun gioco dell’Avventura ancora. I giochi sono palestre sui contenuti dell’unità, senza voti né classifiche.</p>`}
+        ${capsula}
+      </div>`;
+    }
+  } catch (e) { /* diario facoltativo */ }
+  return `${diarioAv}${mappa}<p class="muted">Le stesse regole valgono per tutte le unità. Le soglie sono regole di gioco, non diagnosi.</p>
     <label class="field">Soglia di padronanza
       <select id="uDocSoglia">
         ${[0.5, 0.6, 0.7, 0.8, 0.9, 1].map(v => `<option value="${v}" ${Math.abs(v - (ins.soglia || 0.8)) < 0.01 ? "selected" : ""}>${Math.round(v * 100)}%</option>`).join("")}

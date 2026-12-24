@@ -4,6 +4,61 @@ Tutte le modifiche rilevanti di questo progetto sono documentate in questo file.
 Il formato segue [Keep a Changelog](https://keepachangelog.com/it/1.1.0/) e il progetto
 usa il [Versionamento Semantico](https://semver.org/lang/it/).
 
+## [2.16.0] — 24 dicembre 2026
+
+### Aggiunto
+- **Avventura · Lino e la Valle delle Sillabe.** Sei mondi (Radura dei Suoni, Prato
+  delle Sillabe, Bosco dei Suoni che Cambiano, Officina delle Forme, Villaggio
+  delle Frasi, Castello della Padronanza) sovrapposti alle 6 fasi del curricolo,
+  con ambienti parallasse, sprite SVG di Lino (8 pose) e 5 compagni, particelle e
+  transizioni locali, senza immagini o font remoti.
+- **Nido nella home.** Un riquadro accogliente con Lino, il mondo e l’unità in
+  corso, «Continua», la mappa dei mondi, i giochi di oggi, missione del giorno,
+  semi e fiori; i percorsi storici restano sotto «Tutti i percorsi e gli strumenti».
+- **Mappa dei mondi** (`#screen-avventura`): 6 mondi, 20 unità con stato e
+  prossimo momento, giochi del mondo e Diario di Lino (fiori, adesivi, ultimi giochi).
+- **10 giochi arcade contestuali** in `js/avventura/giochi/`: Corsa delle sillabe,
+  Pesca delle sillabe, Giardino dei suoni, Robot componi-parola, Bolle e
+  mongolfiere, Il mercato delle parole, Il labirinto di Lino, Astronave delle
+  frasi, Officina dei suoni difficili, Fotogramma arcade. Ogni gioco usa solo
+  sillabe, parole, frasi e suoni dell’unità corrente (o di ripasso), con audio
+  Piper esistente, risposta gentile con un nuovo tentativo, nessun game over e
+  nessun tempo obbligatorio. Agganciati alla scheda unità e ai 7 momenti.
+- **Gamification etica**: semi, fiori-sillaba (3 stadi), adesivi, diario locale,
+  missione del giorno che si completa giocando, **Capsula del ripasso** con i
+  contenuti fragili, compagni di viaggio che si sbloccano, diario di Lino anche
+  nel pannello insegnante; store `sillabe.avventura.v1` separato dai progressi
+  didattici, con azzeramento solo dell’Avventura.
+- **Suoni e impostazioni**: 12 nuovi SFX Web Audio (`av-*`), musica generativa
+  opzionale, sezione «Giochi e movimento» (senza tempo, musica, particelle,
+  «Profilo calmo»), cursori e transizioni del mondo.
+- **Test**: `npm run test:avventura` verifica 10 giochi, 6 mondi, copertura delle
+  20 unità e asset in `index.html`/`sw.js`.
+
+### Modificato
+- Service worker: cache `sillabe-v2.16.0-2` con CSS e script dell’Avventura.
+- Scheda unità, sessione dei momenti e schermata Giochi del Viaggio mostrano i
+  giochi arcade del momento; restano i 7 giochi storici.
+- Documentazione: `docs/improvement-plan/piano-gamification.md` e
+  `docs/improvement-plan/prompt-piano-gamification.md`.
+
+## [Non rilasciato]
+
+### Corretto
+- **Sillabe e parole con consonante finale udibili.** Piper, da solo,
+  indeboliva fino a far sparire la fine delle sillabe isolate e delle parole
+  che finiscono in consonante. Ora sillabe (tutte, comprese le varianti), le
+  parole isolate con consonante finale e la frase «Rosa ama il robot» si
+  sintetizzano dentro un breve contesto portatore e si tagliano con
+  l'allineamento dei fonemi: la consonante finale resta netta, la vocale
+  piena, e dopo p/t/k/b/d/g un appoggio neutro brevissimo fa sentire lo
+  scoppio senza creare una seconda sillaba. Corretti anche /u/ (resa con /ʊ/),
+  la g dura davanti a vocale palatale (resa con /ɟ/) e i contesti di «ta»,
+  «chio», «gio»; aggiunta la diagnostica acustica
+  `npm run diagnostica:audio`. Le parole che contengono /u/ sono state
+  rigenerate in IPA con /ʊ/. Aggiornata la cache del service worker
+  (`sillabe-v2.15.0-3`).
+
 ## [2.15.0] — 20 dicembre 2026
 
 ### Aggiunto

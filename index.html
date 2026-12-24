@@ -13,6 +13,7 @@
      alla pagina. Le sezioni sono le stesse di prima, nell'ordine di sempre. -->
 <link rel="stylesheet" href="css/app.css">
 <link rel="stylesheet" href="css/viaggio.css">
+<link rel="stylesheet" href="css/avventura.css">
 </head>
 <body>
 <div class="skydecor" aria-hidden="true">
@@ -38,6 +39,11 @@
       <button class="btn-close" id="homeCloseBtn" aria-label="Chiudi applicazione">✕</button>
     </div>
   </header>
+
+  <!-- Nido dell'Avventura: Lino e la Valle delle Sillabe (js/avventura/) -->
+  <div id="av-nido" class="av-nido" aria-label="Il Nido di Lino"></div>
+
+  <div class="av-legacy-head" style="margin:6px 2px 0;font-size:.78rem;font-weight:800;letter-spacing:1px;text-transform:uppercase;color:var(--ink-soft)">Tutti i percorsi e gli strumenti</div>
 
   <div class="home-grid">
     <div class="card hero">
@@ -137,6 +143,23 @@
       </article>
     </div>
   </div>
+</section>
+
+<section id="screen-avventura" class="screen" aria-label="Mappa dei mondi: Lino e la Valle delle Sillabe">
+  <header class="topbar">
+    <div class="titlewrap">
+      <span class="badge" id="avMapBadge">Mappa dei mondi</span>
+      <div>
+        <h1 id="avMapTitle">La Valle delle Sillabe</h1>
+        <p id="avMapSubtitle">Sei mondi, un solo cammino</p>
+      </div>
+    </div>
+    <div class="topActions">
+      <button class="icon-btn" id="avMapHomeBtn" aria-label="Torna al Nido">🏠</button>
+      <button class="btn-close" id="avMapCloseBtn" aria-label="Chiudi la mappa">✕</button>
+    </div>
+  </header>
+  <div id="avMap"></div>
 </section>
 
 <section id="screen-unita" class="screen" aria-label="Unità di apprendimento">
@@ -692,5 +715,25 @@
 <script src="js/viaggio.js"></script>
 <script src="js/unita-apprendimento.js"></script>
 <script src="js/app/18-unita.js"></script>
+<!-- Avventura: Lino e la Valle delle Sillabe (mondi, sprite, giochi arcade) -->
+<script src="js/avventura/store.js"></script>
+<script src="js/avventura/mondi.js"></script>
+<script src="js/avventura/sprite.js"></script>
+<script src="js/avventura/audio.js"></script>
+<script src="js/avventura/feedback.js"></script>
+<script src="js/avventura/ambient.js"></script>
+<script src="js/avventura/arcade-core.js"></script>
+<script src="js/avventura/giochi/corsa.js"></script>
+<script src="js/avventura/giochi/pesca.js"></script>
+<script src="js/avventura/giochi/giardino.js"></script>
+<script src="js/avventura/giochi/robot.js"></script>
+<script src="js/avventura/giochi/bolle.js"></script>
+<script src="js/avventura/giochi/mercato.js"></script>
+<script src="js/avventura/giochi/labirinto.js"></script>
+<script src="js/avventura/giochi/astronave.js"></script>
+<script src="js/avventura/giochi/officina.js"></script>
+<script src="js/avventura/giochi/fotogramma.js"></script>
+<script src="js/avventura/ui.js"></script>
+<script src="js/avventura/avventura.js"></script>
 </body>
 </html>

@@ -1799,6 +1799,17 @@
       <div class="v-actions"><button class="btn ghost small" id="vBackMap">← Mappa</button></div></div>
       <div class="v-games" id="vGames"></div></div>`;
     $("#vBackMap").onclick = () => { V.screen = "map"; renderViaggio(); };
+    if (window.AvventuraArcade) {
+      const arc = document.createElement("div");
+      arc.className = "card";
+      arc.style.marginBottom = "10px";
+      arc.innerHTML = `<div class="v-view-head"><div><h2>🎮 Giochi arcade</h2><div class="v-sub">Corse, pesca, bolle, robot e astronavi con i contenuti dell’unità in corso.</div></div>
+        <div class="v-actions"><button class="btn primary small" id="vArcadeHub" type="button">Apri i giochi arcade</button></div></div>`;
+      const anchor = box.querySelector(".card");
+      if (anchor && anchor.parentNode) anchor.parentNode.insertBefore(arc, anchor.nextSibling);
+      const hubBtn = arc.querySelector("#vArcadeHub");
+      if (hubBtn) hubBtn.onclick = () => { if (typeof fx === "function") fx("click"); window.AvventuraArcade.apriHub({ unit: window.AvventuraArcade.unitCorrente() }); };
+    }
     const list = $("#vGames");
     GIOCHI.forEach(g => {
       const b = document.createElement("button");

@@ -38,6 +38,18 @@ esercizi, schede stampabili e trofei.
 ## Funzionalità
 
 ### Gioco
+- **Lino e la Valle delle Sillabe (Avventura).** La home si apre sul Nido di Lino:
+  mondo corrente, unità in corso, «Continua», mappa dei 6 mondi, giochi di oggi,
+  missione del giorno, semi e fiori. La mappa mostra le 20 unità con il prossimo
+  momento e il Diario di Lino.
+- **10 giochi arcade contestuali** (`js/avventura/giochi/`): Corsa delle sillabe,
+  Pesca delle sillabe, Giardino dei suoni, Robot componi-parola, Bolle e
+  mongolfiere, Il mercato delle parole, Il labirinto di Lino, Astronave delle
+  frasi, Officina dei suoni difficili, Fotogramma arcade. Ogni gioco usa solo i
+  contenuti dell’unità corrente, con voce Piper, risposta gentile, nessun tempo
+  obbligatorio e nessun game over; si apre dalla scheda unità e dal sentiero dei
+  7 momenti. Sprite SVG, ambienti parallasse, SFX Web Audio, diario e semi sono
+  locali e funzionano offline.
 - **Trascinamento delle sillabe** con snap‑in magnetico nella casella corretta.
 - Tre modalità d'ingresso alla tessera: **drag & drop** (mouse, dito, penna), **tap su tessera + tap sulla casella**, **tastiera** (Invio/Spazio).
 - **Un'illustrazione originale per ognuna delle 40 frasi e per ognuna delle 20 parole**: scene vettoriali da libro illustrato (personaggi, animali, arredi, paesaggi) in 1280×720, senza alcun testo dentro il disegno.
@@ -412,6 +424,7 @@ non `file://`.
 | `npm run test:clips` | Verifica le clip: copertura dei modelli, scene con didascalia, mp3 presenti, durata dichiarata, lingua italiana, cache offline |
 | `npm run test:viaggio:ui` | Audit Electron del viaggio: mappa, unità, esercizi, memoria, treno, frasi, pannello docente |
 | `npm run test:audio` | Verifica i clip: copertura di sillabe/frasi/parole, durate, file orfani |
+| `npm run test:avventura` | Verifica i 10 giochi arcade, i 6 mondi, la copertura delle 20 unità e gli asset in `index.html`/`sw.js` |
 | `npm run test:pronuncia` | Controlla che le sillabe critiche non siano compitate lettera per lettera |
 | `npm run test:release -- v2.10.0` | Scarica gli artefatti pubblicati e verifica che contengano le 67 illustrazioni e i clip audio dichiarati dal manifest |
 | `npm run test:smoke` | Smoke test headless Electron: schermate, laboratorio parole, suoni, impostazioni e accesso al viaggio |
