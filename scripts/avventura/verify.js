@@ -81,7 +81,9 @@ ok(sw.includes("css/avventura.css"), "sw.js: manca css/avventura.css");
   ok(sw.includes(`js/avventura/${n}.js`), `sw.js: manca js/avventura/${n}.js`)
 );
 ATTESI.forEach(id => ok(sw.includes(`js/avventura/giochi/${FILE_GIOCHI[id]}`), `sw.js: manca il gioco ${id}`));
-ok(/sillabe-v2\.16\.0-/.test(sw), "sw.js: la cache non è stata aggiornata a v2.16.0");
+ok(/sillabe-v2\.17\.0-/.test(sw), "sw.js: la cache non è stata aggiornata a v2.17.0");
+ok(html.includes('id="screen-percorsi"'), "index.html: manca la schermata Percorsi (#screen-percorsi)");
+ok(html.includes("js/app/19-percorsi.js"), "index.html: manca js/app/19-percorsi.js");
 
 if (errors.length) {
   console.error(`✘ Avventura: ${errors.length} problemi`);

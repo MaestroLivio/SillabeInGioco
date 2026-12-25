@@ -86,23 +86,39 @@ app.whenReady().then(async () => {
       }, 15000, 100);
     };
 
+    const openTachy = async () => {
+      PercorsiDebug.apri('allenamento');
+      await sleep(70);
+      document.getElementById('tachyOpenBtn').click();
+      await sleep(90);
+    };
+
     out.levels = typeof LEVELS !== 'undefined' ? LEVELS.length : -1;
     out.uniqueSentences = new Set(LEVELS.map(l => l.sentence)).size;
     out.levelsWithZeroSyllables = LEVELS.filter(l => !l.syllables.length).length;
 
-    // HOME
+    // HOME / NIDO + PERCORSI
     out.homeActive = document.getElementById('screen-home').classList.contains('active');
+    out.nido = !!document.querySelector('#av-nido #avContinueBtn');
+    out.nidoPercorsi = !!document.querySelector('#av-nido #avPercorsiBtn');
+    out.nidoChips = document.querySelectorAll('#av-nido .av-chip').length;
+    out.legacyHome = !!document.querySelector('#screen-home .home-grid');
+    PercorsiDebug.apri('frasi');
+    await sleep(120);
+    out.percorsiActive = document.getElementById('screen-percorsi').classList.contains('active');
+    out.tabCount = document.querySelectorAll('#percorsiView [role="tab"]').length;
     out.groupCards = document.querySelectorAll('#groupList .group-card').length;
-    out.homeStats = document.querySelectorAll('#homeStats .stat').length;
-    /* menu della home: quattro voci, ognuna con il suo sottomenu */
-    out.menuBtns = document.querySelectorAll('#screen-home .menu-btn').length;
-    document.getElementById('menuFrasi').click();
-    await sleep(90);
-    out.menuOpen = document.getElementById('subFrasi').classList.contains('open');
     out.groupVisible = document.getElementById('groupList').offsetParent !== null;
-    document.getElementById('menuFrasi').click();
+    PercorsiDebug.apri('parole');
     await sleep(80);
-    out.menuClosed = !document.getElementById('subFrasi').classList.contains('open');
+    out.tabSwitch = !document.getElementById('p-panel-parole').hidden && document.getElementById('p-panel-frasi').hidden;
+    out.wordListChips = document.querySelectorAll('#wordList .wordchip').length;
+    out.syllCard = !!document.querySelector('#syllPathCard .group-card');
+    PercorsiDebug.apri('viaggio');
+    await sleep(60);
+    out.viaggioHomeCard = !!document.querySelector('#viaggioHomeCard #vHomeEntra');
+    PercorsiDebug.apri('allenamento');
+    await sleep(70);
 
     // Tachitoscopio: percorso autonomo, non collegato alla tastiera «Scrivi».
     out.tachyHomeCard = !!document.getElementById('tachyOpenBtn');
@@ -150,7 +166,7 @@ app.whenReady().then(async () => {
     await sleep(80);
 
     // L'attività immagine-parola e il richiamo libero sono autonomi dalla scrittura del livello.
-    document.getElementById('tachyOpenBtn').click();
+    await openTachy();
     document.getElementById('tachyActivity').value = 'picture';
     document.getElementById('tachyStartBtn').click();
     await sleep(80);
@@ -164,7 +180,7 @@ app.whenReady().then(async () => {
     document.getElementById('tachyHomeBtn').click();
     await sleep(60);
 
-    document.getElementById('tachyOpenBtn').click();
+    await openTachy();
     document.getElementById('tachyActivity').value = 'recall';
     document.getElementById('tachyTiming').value = '300';
     document.getElementById('tachyStartBtn').click();
@@ -181,7 +197,7 @@ app.whenReady().then(async () => {
     document.getElementById('tachyHomeBtn').click();
     await sleep(60);
 
-    document.getElementById('tachyOpenBtn').click();
+    await openTachy();
     document.getElementById('tachyActivity').value = 'build';
     document.getElementById('tachyTiming').value = 'manual';
     document.getElementById('tachyStartBtn').click();
@@ -517,7 +533,7 @@ app.whenReady().then(async () => {
        tastiera e caselle di scrittura uno per uno. */
     settings.allCaps = true; applySettings();
     out.capsBody = getComputedStyle(document.body).textTransform === 'uppercase';
-    out.capsMenu = getComputedStyle(document.querySelector('.menu-btn .mb')).textTransform === 'uppercase';
+    out.capsMenu = getComputedStyle(document.querySelector('.p-tab')).textTransform === 'uppercase';
     out.capsTool = getComputedStyle(document.querySelector('.tool .tl')).textTransform === 'uppercase';
     out.capsTile = getComputedStyle(document.querySelector('#syllTilePool .tile')).textTransform === 'uppercase';
     out.capsOsk = getComputedStyle(document.querySelector('#oskBody .osk-key')).textTransform === 'uppercase';
@@ -623,16 +639,20 @@ app.whenReady().then(async () => {
 
   console.log("\n— HOME —");
   expect("home visibile", results.homeActive);
-  expect("4 card percorso", results.groupCards === 4, results.groupCards);
-  expect("card «La prima parola» fuori dai quattro percorsi", results.syllCard);
-  expect("4 statistiche", results.homeStats === 4, results.homeStats);
+  expect("Nido con «Continua»", results.nido);
+  expect("Nido con un solo ingresso «Percorsi»", results.nidoPercorsi);
+  expect("chip del Nido presenti", results.nidoChips >= 4, results.nidoChips);
+  expect("niente vecchia griglia nella home", !results.legacyHome);
+  expect("Percorsi si apre dalla home", results.percorsiActive);
+  expect("6 tab in Percorsi", results.tabCount === 6, results.tabCount);
+  expect("4 card percorso nella tab Frasi", results.groupCards === 4, results.groupCards);
+  expect("la tab Frasi è visibile", results.groupVisible);
+  expect("il cambio tab funziona", results.tabSwitch);
+  expect("card «La prima parola» nella tab Parole", results.syllCard);
   expect("20 parole nel laboratorio", results.wordListChips === 20, results.wordListChips);
-  expect("5 menu con sottomenu", results.menuBtns === 5, results.menuBtns);
-  expect("il sottomenu si apre", results.menuOpen && results.groupVisible, `${results.menuOpen}/${results.groupVisible}`);
-  expect("il sottomenu si richiude", results.menuClosed);
-  expect("il tachitoscopio ha una scheda autonoma nella home", results.tachyHomeCard);
+  expect("il tachitoscopio è nella tab Allenamento", results.tachyHomeCard);
   expect("il tachitoscopio ha una schermata indipendente", results.tachyOwnScreen);
-  expect("il tachitoscopio si apre dalla home", results.tachyOpenedFromHome);
+  expect("il tachitoscopio si apre da Percorsi", results.tachyOpenedFromHome);
   expect("il tachitoscopio non richiede di scorrere la pagina", results.tachyNoPageScroll);
   expect("si può avviare una sessione autonoma", results.tachySessionStarted);
   expect("l'esposizione manuale resta sotto controllo dell'utente", results.tachyManualExposure);
@@ -640,7 +660,7 @@ app.whenReady().then(async () => {
   expect("le configurazioni si salvano localmente", results.tachyPresetSaved);
   expect("rivedi ripete la prova senza mostrare le scelte", results.tachyRepeat);
   expect("il riepilogo distingue aiuto e prove saltate", results.tachySummary);
-  expect("ritorno alla home ripristina il focus", results.tachyFocusRestored);
+  expect("ritorno a Percorsi ripristina il focus", results.tachyFocusRestored);
   expect("chiusura impostazioni ripristina il focus", results.settingsFocusRestored);
   expect("la modalità di riconoscimento registra la risposta", results.tachyAnswered);
   expect("il tachitoscopio non è incorporato nella tastiera", results.tachyNotInKeyboard);

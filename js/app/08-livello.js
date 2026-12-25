@@ -345,7 +345,7 @@ function chooseSlotLevel(app, active, widthMax) {
     vengono adattate come gli esercizi, così il bambino non deve trascinare. */
 function schermataCheScorre() {
   const active = document.querySelector(".screen.active");
-  return !!active && ["screen-home", "screen-viaggio"].includes(active.id);
+  return !!active && ["screen-home", "screen-percorsi", "screen-viaggio"].includes(active.id);
 }
 
 /** Riduce l'app quanto basta perché la schermata attiva entri nella finestra. */

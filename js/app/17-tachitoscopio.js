@@ -494,8 +494,15 @@ function tachyResetToSetup() {
 
 function tachyGoHome() {
   tachyResetToSetup();
-  showScreen("home");
-  $("#tachyOpenBtn").focus();
+  const daPercorsi = !!window.__tachyFromPercorsi && window.PercorsiDebug;
+  window.__tachyFromPercorsi = false;
+  if (daPercorsi) {
+    PercorsiDebug.riapriDopoTachy();
+  } else {
+    showScreen("home");
+    const b = $("#tachyOpenBtn");
+    if (b) b.focus();
+  }
 }
 
 /* Sessione di «Occhio veloce» legata a una unità: stesso motore, stesse
@@ -539,7 +546,8 @@ function tachyAvviaDaUnita(unitId) {
 window.tachyAvviaDaUnita = tachyAvviaDaUnita;
 
 function initTachitoscopio() {
-  $("#tachyOpenBtn").addEventListener("click", () => {
+  const openBtn = $("#tachyOpenBtn");
+  if (openBtn) openBtn.addEventListener("click", () => {
     tachyResetToSetup();
     showScreen("tachy");
     $("#tachyPreset").focus();

@@ -14,6 +14,7 @@
 <link rel="stylesheet" href="css/app.css">
 <link rel="stylesheet" href="css/viaggio.css">
 <link rel="stylesheet" href="css/avventura.css">
+<link rel="stylesheet" href="css/percorsi.css">
 </head>
 <body>
 <div class="skydecor" aria-hidden="true">
@@ -42,107 +43,24 @@
 
   <!-- Nido dell'Avventura: Lino e la Valle delle Sillabe (js/avventura/) -->
   <div id="av-nido" class="av-nido" aria-label="Il Nido di Lino"></div>
+</section>
 
-  <div class="av-legacy-head" style="margin:6px 2px 0;font-size:.78rem;font-weight:800;letter-spacing:1px;text-transform:uppercase;color:var(--ink-soft)">Tutti i percorsi e gli strumenti</div>
-
-  <div class="home-grid">
-    <div class="card hero">
-      <div class="mascot" aria-hidden="true">🐻</div>
-      <div style="flex:1;min-width:0">
-        <h2 id="heroTitle">Ciao! Iniziamo a leggere?</h2>
-        <p id="heroSub">Scegli un percorso e trascina le sillabe al posto giusto. La voce ti aiuta a leggere ogni sillaba.</p>
-        <div class="row">
-          <button class="btn primary" id="continueBtn">▶ Continua</button>
-          <button class="btn ghost small" id="randomBtn">🎲 Livello a caso</button>
-        </div>
+<section id="screen-percorsi" class="screen" aria-label="Percorsi">
+  <header class="topbar">
+    <div class="titlewrap">
+      <span class="badge" id="percorsiBadge">Percorsi</span>
+      <div>
+        <h1 id="percorsiTitle">Percorsi</h1>
+        <p id="percorsiSubtitle">Tutti i percorsi in un unico posto</p>
       </div>
-      <div class="progress-ring" id="progressRing" role="img" aria-label="Progresso complessivo"><span id="progressPct">0%</span></div>
-      <div class="stat-grid mini" id="homeStats"></div>
     </div>
-
-    <article class="card percorso-card" id="percorsoCard" aria-labelledby="percorsoUnita">
-      <div class="percorso-head">
-        <span class="badge">Il mio percorso</span>
-        <span class="percorso-fase" id="percorsoFase"></span>
-      </div>
-      <h2 id="percorsoUnita">Unità di apprendimento</h2>
-      <p id="percorsoMomento">Carico il percorso…</p>
-      <div class="mini-bar"><i id="percorsoBar" style="width:0%"></i></div>
-      <div class="row">
-        <button class="btn primary" id="percorsoOpenBtn">▶ Apri il percorso</button>
-        <button class="btn ghost small" id="skillsBtn">📊 Le mie abilità</button>
-      </div>
-      <div class="skills-strip" id="skillsStrip" aria-label="Le nove abilità"></div>
-    </article>
-
-    <div class="card menu-card home-menu">
-      <div class="home-section-label">Imparare a leggere</div>
-      <button class="menu-btn" id="menuFrasi" aria-expanded="false">
-        <span class="mi" aria-hidden="true">📚</span>
-        <span class="mb">Le frasi<span class="ms">40 livelli in 4 percorsi</span></span>
-        <span class="chev" aria-hidden="true">▾</span>
-      </button>
-      <div class="submenu" id="subFrasi"><div class="groups" id="groupList"></div></div>
-
-      <button class="menu-btn" id="menuSillabe" aria-expanded="false">
-        <span class="mi" aria-hidden="true">🔤</span>
-        <span class="mb">La prima parola<span class="ms">12 tappe, dai suoni alle parole</span></span>
-        <span class="chev" aria-hidden="true">▾</span>
-      </button>
-      <div class="submenu" id="subSillabe"><div id="syllPathCard"></div></div>
-
-      <button class="menu-btn" id="menuParole" aria-expanded="false">
-        <span class="mi" aria-hidden="true">🧩</span>
-        <span class="mb">Formazione di parole<span class="ms">20 parole da comporre</span></span>
-        <span class="chev" aria-hidden="true">▾</span>
-      </button>
-      <div class="submenu" id="subParole">
-        <div class="row" style="margin-bottom:8px">
-          <button class="btn ghost small" id="toolWords">▶ Continua dal laboratorio</button>
-        </div>
-        <div class="wordlist" id="wordList"></div>
-      </div>
-
-      <div class="home-section-label">Andare avanti</div>
-      <div id="viaggioHomeCard" class="home-viaggio"></div>
-
-      <div class="home-section-label">Giochi e strumenti</div>
-      <button class="menu-btn" id="menuGiochi" aria-expanded="false">
-        <span class="mi" aria-hidden="true">👂</span>
-        <span class="mb">Giochi<span class="ms">suoni difficili e allenamento</span></span>
-        <span class="chev" aria-hidden="true">▾</span>
-      </button>
-      <div class="submenu" id="subGiochi">
-        <div class="tool-grid">
-          <button class="tool-btn" id="toolSounds"><span class="ti">👂</span><span class="tl">SUONI DIFFICILI</span></button>
-          <button class="tool-btn" id="toolExercises"><span class="ti">🧰</span><span class="tl">ESERCIZI</span></button>
-        </div>
-      </div>
-
-      <button class="menu-btn" id="menuStrumenti" aria-expanded="false">
-        <span class="mi" aria-hidden="true">🧷</span>
-        <span class="mb">Strumenti<span class="ms">stampa, trofei, aiuto</span></span>
-        <span class="chev" aria-hidden="true">▾</span>
-      </button>
-      <div class="submenu" id="subStrumenti">
-        <div class="tool-grid">
-          <button class="tool-btn" id="toolPrint"><span class="ti">🖨️</span><span class="tl">STAMPA</span></button>
-          <button class="tool-btn" id="toolTrophies"><span class="ti">🏆</span><span class="tl">TROFEI</span></button>
-          <button class="tool-btn" id="toolHelp"><span class="ti">❓</span><span class="tl">AIUTO</span></button>
-        </div>
-      </div>
-
-      <article class="tachy-home-card" id="tachyHomeCard">
-        <div class="tachy-home-art" aria-hidden="true">👁️‍🗨️</div>
-        <div class="tachy-home-copy">
-          <span class="badge">Allenamento libero</span>
-          <h2>Tachitoscopio</h2>
-          <p>Guarda, riconosci e ricorda lettere, sillabe e parole con prompt visivi.</p>
-          <button class="btn primary" id="tachyOpenBtn">Apri il tachitoscopio <span aria-hidden="true">→</span></button>
-        </div>
-      </article>
+    <div class="topActions">
+      <button class="icon-btn" id="percorsiToolsBtn" aria-label="Strumenti: stampa, aiuto, diario, impostazioni">🧰</button>
+      <button class="icon-btn" id="percorsiHomeBtn" aria-label="Torna al Nido">🏠</button>
+      <button class="btn-close" id="percorsiCloseBtn" aria-label="Chiudi i percorsi">✕</button>
     </div>
-  </div>
+  </header>
+  <div id="percorsiView" class="p-shell"></div>
 </section>
 
 <section id="screen-avventura" class="screen" aria-label="Mappa dei mondi: Lino e la Valle delle Sillabe">
@@ -578,6 +496,7 @@
     <div class="stat-grid" id="trophyStats"></div>
     <h2 style="margin-top:10px">Traguardi</h2>
     <div class="trophy-grid" id="trophyGrid"></div>
+    <div id="diaryAvventura" style="margin-top:16px"></div>
     <div class="row" style="margin-top:16px">
       <button class="btn ghost small" id="resetProgressBtn">🗑️ Azzera i progressi</button>
     </div>
@@ -715,6 +634,7 @@
 <script src="js/viaggio.js"></script>
 <script src="js/unita-apprendimento.js"></script>
 <script src="js/app/18-unita.js"></script>
+<script src="js/app/19-percorsi.js"></script>
 <!-- Avventura: Lino e la Valle delle Sillabe (mondi, sprite, giochi arcade) -->
 <script src="js/avventura/store.js"></script>
 <script src="js/avventura/mondi.js"></script>

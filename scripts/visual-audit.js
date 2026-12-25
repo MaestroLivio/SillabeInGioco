@@ -35,27 +35,30 @@ app.whenReady().then(async () => {
 
   const js = code => win.webContents.executeJavaScript(code);
 
-  /* --- HOME ------------------------------------------------------------ */
+  /* --- HOME / NIDO + PERCORSI ----------------------------------------- */
   const home = await js(`(() => {
     settings.theme = "day"; settings.focusMode = false; applySettings();
     showScreen("home");
-    const copy = document.querySelector("#heroSub");
-    const cards = document.querySelectorAll(".home-grid > .card");
+    const copy = document.querySelector("#avNidoSub");
     const decor = document.querySelector(".skydecor");
-    const bear = document.querySelector(".hero .mascot svg");
+    const bear = document.querySelector("#av-nido .av-lino svg");
     return {
       copyWidth: copy ? copy.getBoundingClientRect().width : 0,
-      cards: cards.length,
+      nido: !!document.querySelector("#av-nido #avContinueBtn"),
+      percorsi: !!document.querySelector("#avPercorsiBtn"),
+      diary: !!document.querySelector("#avDiaryBtn"),
+      legacy: !!document.querySelector(".home-grid"),
       decor: !!decor && getComputedStyle(decor).display !== "none",
       decorChildren: decor ? decor.children.length : 0,
       bear: !!bear,
       overflowX: document.documentElement.scrollWidth - innerWidth,
-      fonts: getComputedStyle(document.querySelector("#heroTitle")).fontFamily
+      fonts: getComputedStyle(document.querySelector("#avNidoTitle")).fontFamily
     };
   })()`);
-  check("home: saluto non schiacciato", home.copyWidth >= 360, Math.round(home.copyWidth) + "px");
-  check("home: tre schede principali visibili", home.cards === 3, String(home.cards));
-  check("home: tachitoscopio in scheda autonoma", await js(`!!document.querySelector("#tachyOpenBtn")`));
+  check("home: saluto non schiacciato", home.copyWidth >= 280, Math.round(home.copyWidth) + "px");
+  check("home: Nido con Lino, Continua, Percorsi e Diario", home.nido && home.percorsi && home.diary);
+  check("home: niente vecchia griglia e fisarmonica", !home.legacy);
+  check("home: tachitoscopio nella tab Allenamento", await js(`(() => { PercorsiDebug.apri("allenamento"); return !!document.querySelector("#p-panel-allenamento #tachyOpenBtn") && document.querySelector("#screen-percorsi").classList.contains("active"); })()`));
   check("home: cielo decorativo presente", home.decor && home.decorChildren >= 4, String(home.decorChildren));
   check("home: mascotte disegnata (SVG)", home.bear);
   check("home: nessuno scorrimento orizzontale", home.overflowX <= 0, home.overflowX + "px");

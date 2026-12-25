@@ -2631,9 +2631,15 @@
 
   /* API di servizio per i test automatici e per il pannello docente.
      Non è un punto di ingresso didattico: il bambino usa i pulsanti. */
+  function openLivello(levelId) {
+    openViaggio("map");
+    const b = document.querySelector(`#vMap [data-level="${levelId}"]`);
+    if (b) b.click();
+  }
+
   window.ViaggioDebug = {
     V, D, GIOCHI, get store() { return store; },
-    openViaggio, openUnit, startGame, openDocente, startExercise, nextExercise, renderViaggio,
+    openViaggio, openLivello, openUnit, startGame, openDocente, startExercise, nextExercise, renderViaggio,
     mastery, progressOf, applyCustomizations, saveStore
   };
 })();

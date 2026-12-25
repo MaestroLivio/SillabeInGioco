@@ -4,6 +4,36 @@ Tutte le modifiche rilevanti di questo progetto sono documentate in questo file.
 Il formato segue [Keep a Changelog](https://keepachangelog.com/it/1.1.0/) e il progetto
 usa il [Versionamento Semantico](https://semver.org/lang/it/).
 
+## [2.17.0] — 25 dicembre 2026
+
+### Aggiunto
+- **Percorsi: un solo menu a 6 tab.** Nuova schermata `#screen-percorsi` con
+  **Frasi · Parole · Unità · Viaggio · Giochi · Allenamento**. Tutti i percorsi
+  e i giochi si aprono da qui; le tab sono accessibili (`role="tablist"`,
+  frecce, Home/Fine, `aria-selected`, pannello con focus) e ricordano l’ultima
+  scelta (`sillabe.menu.v1`).
+- **Home/Nido semplificata.** La home contiene il Nido di Lino con «Continua»,
+  «Percorsi» e «Diario»; rimossi la vecchia griglia `.home-grid` e la
+  fisarmonica `.home-menu` con le sue 5 voci e 3 etichette di sezione.
+- **Diario di Lino** in `#screen-trophies`: trofei + fiori, semi, adesivi,
+  compagni e ultimi giochi.
+- **Leggibilità dei menu**: scala `--menu-fs-*` (`--menu-fs-tab` ≥ 16 px,
+  `--menu-fs-item` ≥ 17 px su desktop / 18 px touch, `--menu-fs-desc` ≥ 14 px,
+  `--menu-fs-meta` ≥ 13 px, pavimento 12 px), target ≥ 52/56 px, adeguamento
+  di tab, card, topbar, badge, tabelle, Diario e pannelli.
+- **Test**: `npm run test:menu` verifica struttura, tab, token e cache.
+
+### Modificato
+- Le tab interne di Frasi e Pannello insegnante usano il nuovo stile leggibile.
+- La tab Unità filtra per fase; la tab Viaggio offre mappa, frasi delle sillabe,
+  ripasso e gli 8 livelli; la tab Giochi riunisce 10 giochi arcade, 7 giochi del
+  Viaggio e i quiz; la tab Allenamento riunisce Tachitoscopio, esercizi, suoni
+  difficili, ripasso e strumenti.
+- Service worker: cache `sillabe-v2.17.0-1` con `css/percorsi.css` e
+  `js/app/19-percorsi.js`.
+- Test aggiornati: smoke, visual audit, layout audit; documentazione e
+  `docs/improvement-plan/piano-menu-leggibilita.md`.
+
 ## [2.16.0] — 24 dicembre 2026
 
 ### Aggiunto

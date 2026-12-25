@@ -38,10 +38,15 @@ esercizi, schede stampabili e trofei.
 ## Funzionalità
 
 ### Gioco
+- **Percorsi: un solo menu a 6 tab.** Dalla home si apre `Percorsi` con le tab
+  **Frasi · Parole · Unità · Viaggio · Giochi · Allenamento**, tutte accessibili
+  da tastiera, con testi grandi (≥ 16 px nei controlli, ≥ 14 px nelle
+  descrizioni). La home è il solo Nido di Lino con «Continua», «Percorsi» e
+  «Diario»; niente fisarmoniche.
 - **Lino e la Valle delle Sillabe (Avventura).** La home si apre sul Nido di Lino:
-  mondo corrente, unità in corso, «Continua», mappa dei 6 mondi, giochi di oggi,
-  missione del giorno, semi e fiori. La mappa mostra le 20 unità con il prossimo
-  momento e il Diario di Lino.
+  mondo corrente, unità in corso, «Continua», «Percorsi», «Diario», missione del
+  giorno, semi e fiori. Il Diario di Lino mostra le 20 unità, i progressi per
+  abilità, fiori, adesivi, compagni e ultimi giochi.
 - **10 giochi arcade contestuali** (`js/avventura/giochi/`): Corsa delle sillabe,
   Pesca delle sillabe, Giardino dei suoni, Robot componi-parola, Bolle e
   mongolfiere, Il mercato delle parole, Il labirinto di Lino, Astronave delle
@@ -425,6 +430,7 @@ non `file://`.
 | `npm run test:viaggio:ui` | Audit Electron del viaggio: mappa, unità, esercizi, memoria, treno, frasi, pannello docente |
 | `npm run test:audio` | Verifica i clip: copertura di sillabe/frasi/parole, durate, file orfani |
 | `npm run test:avventura` | Verifica i 10 giochi arcade, i 6 mondi, la copertura delle 20 unità e gli asset in `index.html`/`sw.js` |
+| `npm run test:menu` | Verifica il menu unico «Percorsi»: 6 tab, niente fisarmonica in home, token `--menu-*`, cache e struttura |
 | `npm run test:pronuncia` | Controlla che le sillabe critiche non siano compitate lettera per lettera |
 | `npm run test:release -- v2.10.0` | Scarica gli artefatti pubblicati e verifica che contengano le 67 illustrazioni e i clip audio dichiarati dal manifest |
 | `npm run test:smoke` | Smoke test headless Electron: schermate, laboratorio parole, suoni, impostazioni e accesso al viaggio |

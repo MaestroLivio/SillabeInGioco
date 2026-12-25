@@ -107,6 +107,16 @@ rigenerate in IPA con /ʊ/.
 
 ## Avventura · Lino e la Valle delle Sillabe (24 dicembre 2026)
 
+## Percorsi: menu unico, tab e leggibilità (25 dicembre 2026)
+
+Il piano [Menu leggibili, tab unici e percorsi riuniti](piano-menu-leggibilita.md)
+è stato attuato nella versione **2.17.0**: la home è il solo Nido di Lino con
+«Continua», «Percorsi» e «Diario»; `#screen-percorsi` riunisce tutti i percorsi
+in sei tab accessibili (Frasi, Parole, Unità, Viaggio, Giochi, Allenamento); la
+scala `--menu-*` porta i controlli dei menu ad almeno 16 px e le descrizioni ad
+almeno 14 px; esercizi e giochi restano senza scorrimento. Verifica:
+`npm run test:menu`.
+
 Il piano [Gamification e giochi arcade](piano-gamification.md) è stato attuato
 nella versione **2.16.0**: Nido nella home, mappa dei 6 mondi, sentiero dei 7
 momenti, 10 giochi arcade contestuali (`js/avventura/giochi/`), sprite SVG di

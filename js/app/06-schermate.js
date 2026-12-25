@@ -3,7 +3,7 @@
 /* ------------------------------------------------------------------
    6. NAVIGAZIONE SCHERMATE
    ------------------------------------------------------------------ */
-const SCREENS = ["home", "words", "syll", "level", "exercises", "results", "trophies", "viaggio", "stories", "tachy", "unita"];
+const SCREENS = ["home", "percorsi", "words", "syll", "level", "exercises", "results", "trophies", "viaggio", "stories", "tachy", "unita", "avventura"];
 function showScreen(name) {
   const prevScreen = L.screen;
   // cambiando schermata l'esercizio di scrittura non è più quello in corso
@@ -32,6 +32,7 @@ function showScreen(name) {
   // della schermata precedente e l'ultima tessera finisce sotto la barra
   syncBottomBarHeight();
   if (name === "unita" && typeof renderUnita === "function") renderUnita();
+  if (name === "percorsi" && window.PercorsiDebug) window.PercorsiDebug.render();
   if (name === "home" || name === "viaggio" || name === "tachy" || name === "unita") {
     closeMenus(null);
     if (name === "home") renderHome();

@@ -213,10 +213,12 @@ function openHelp() {
       <li><b>9. Il viaggio delle sillabe</b>: il percorso fonico-sillabico completo, con 8 livelli,
         136 unità, parole illustrate, frasi, giochi e un pannello insegnante (🎓). Si apre dalla
         card nella home, sotto il riquadro di benvenuto.</li>
-      <li><b>10. Lino e la Valle delle Sillabe</b>: dal Nido in home puoi aprire la mappa dei
-        sei mondi e i giochi arcade (corsa, pesca, giardino, robot, bolle, mercato, labirinto,
-        astronave, officina, fotogramma). Ogni gioco usa le sillabe, le parole e le frasi della
-        tua unità; si gioca con tap, mouse o tastiera, senza tempo e senza game over.</li>
+      <li><b>10. Percorsi</b>: dalla home, il pulsante «Percorsi» apre un solo menu con sei tab:
+        <i>Frasi</i>, <i>Parole</i>, <i>Unità</i>, <i>Viaggio</i>, <i>Giochi</i>, <i>Allenamento</i>.
+        Lì trovi tutti i percorsi e i giochi arcade (corsa, pesca, giardino, robot, bolle,
+        mercato, labirinto, astronave, officina, fotogramma) con i contenuti della tua unità;
+        si gioca con tap, mouse o tastiera, senza tempo e senza game over. Il Diario di Lino
+        raccoglie trofei, semi, fiori, adesivi e ultimi giochi.</li>
     </ul>
     <p class="muted" style="font-size:.78rem">I cinque percorsi sono: <b>La prima parola</b> (suoni e sillabe),
       <b>La prima frase</b>, <b>Frasi semplici</b>, <b>Frasi che si uniscono</b>, <b>Frasi che si intrecciano</b>.

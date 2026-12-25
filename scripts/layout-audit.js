@@ -166,7 +166,7 @@ app.whenReady().then(async () => {
          pannelli (impostazioni, aiuto, tappe), dove rimpicciolire i caratteri
          per far entrare tutto li rendeva illeggibili. */
       const scrollers = [];
-      const scorreVoluto = active && (active.id === 'screen-home' || active.id === 'screen-viaggio');
+      const scorreVoluto = active && (active.id === 'screen-home' || active.id === 'screen-viaggio' || active.id === 'screen-percorsi');
       const scrollVoluto = scorreVoluto ? active : null;
       document.querySelectorAll('.app *, #overlay *').forEach(el => {
         if (!el.offsetParent) return;
@@ -224,10 +224,10 @@ app.whenReady().then(async () => {
   const checkHomeCards = async label => {
     const schede = await win.webContents.executeJavaScript(`(() => {
       const attese = [
-        ["benvenuto", ".home-grid > .hero"],
-        ["Il tuo percorso", "#viaggioHomeCard"],
-        ["Imparare a leggere", "#menuFrasi"],
-        ["Giochi e strumenti", "#menuGiochi"]
+        ["Nido di Lino", "#av-nido"],
+        ["Continua", "#avContinueBtn"],
+        ["Percorsi", "#avPercorsiBtn"],
+        ["Diario", "#avDiaryBtn"]
       ];
       /* Sul telefono la home scorre di proposito: in quel caso conta che la
          scheda sia dentro l'area scorrevole, non dentro la finestra. */
@@ -275,7 +275,7 @@ app.whenReady().then(async () => {
      entrare nella finestra come gli esercizi, anche a finestra bassa e su
      telefono. Prima erano elenchi che scorrevano, e il bambino doveva
      trascinare per raggiungere i pulsanti. */
-  await audit("TACHITOSCOPIO impostazioni desktop", `document.getElementById('tachyOpenBtn').click();`);
+  await audit("TACHITOSCOPIO impostazioni desktop", `PercorsiDebug.apri('allenamento'); document.getElementById('tachyOpenBtn').click();`);
   await audit("TACHITOSCOPIO sessione desktop", `document.getElementById('tachyStartBtn').click();`);
   await audit("TACHITOSCOPIO risposta desktop", `document.getElementById('tachyContinueBtn').click(); document.getElementById('tachyContinueBtn').click();`);
   await audit("TACHITOSCOPIO riepilogo desktop", `tachyFinish();`);
@@ -291,7 +291,7 @@ app.whenReady().then(async () => {
   /* La finestra si dichiara: quella del runner è più bassa e i risultati non
      sarebbero confrontabili con quelli misurati in locale. */
   await fit(1180, 860);
-  const map = await audit("VIAGGIO mappa", `showScreen('home'); const b = document.querySelector('#viaggioHomeCard button'); if (b) b.click(); else showScreen('viaggio');`);
+  const map = await audit("VIAGGIO mappa", `PercorsiDebug.apri('viaggio'); const b = document.querySelector('#viaggioHomeCard #vHomeEntra'); if (b) b.click(); else showScreen('viaggio');`);
   if (map.nodes < 10) problems.push("viaggio: la mappa non si è aperta");
   await audit("VIAGGIO esercizio", `const c = document.querySelector('.v-chip'); if (c) c.click();`);
 
@@ -305,7 +305,7 @@ app.whenReady().then(async () => {
   await win.webContents.executeJavaScript(`applySlotScale(1,false);`);
   await audit("PAROLE finestra bassa 1280x640", `startWord(3);`);
   await audit("TROFEI finestra bassa 1280x640", `showScreen('trophies');`);
-  await audit("TACHITOSCOPIO impostazioni finestra bassa 1280x640", `document.getElementById('tachyOpenBtn').click();`);
+  await audit("TACHITOSCOPIO impostazioni finestra bassa 1280x640", `PercorsiDebug.apri('allenamento'); document.getElementById('tachyOpenBtn').click();`);
   await audit("TACHITOSCOPIO sessione finestra bassa 1280x640", `document.getElementById('tachyStartBtn').click();`);
   await audit("TACHITOSCOPIO risposta finestra bassa 1280x640", `document.getElementById('tachyContinueBtn').click(); document.getElementById('tachyContinueBtn').click();`);
   await audit("TACHITOSCOPIO riepilogo finestra bassa 1280x640", `tachyFinish();`);
@@ -319,7 +319,7 @@ app.whenReady().then(async () => {
   const phone = await audit("LIVELLO 1 telefono 390x844", `startLevel(0);`);
   if (!phone.tileCleared) problems.push("telefono: la barra inferiore copre le tessere");
   await audit("PRIMA PAROLA telefono 390x844", `startSyll(93);`);
-  await audit("TACHITOSCOPIO impostazioni telefono 390x844", `document.getElementById('tachyOpenBtn').click();`);
+  await audit("TACHITOSCOPIO impostazioni telefono 390x844", `PercorsiDebug.apri('allenamento'); document.getElementById('tachyOpenBtn').click();`);
   await audit("TACHITOSCOPIO sessione telefono 390x844", `document.getElementById('tachyStartBtn').click();`);
   await audit("TACHITOSCOPIO risposta telefono 390x844", `document.getElementById('tachyContinueBtn').click(); document.getElementById('tachyContinueBtn').click();`);
   await audit("TACHITOSCOPIO riepilogo telefono 390x844", `tachyFinish();`);

@@ -33,4 +33,9 @@ function renderTrophies() {
     node.setAttribute("aria-label", `${t.n}: ${t.d}. ${got ? "Sbloccato" : "Bloccato"}`);
     grid.appendChild(node);
   });
+  /* Diario di Lino (Avventura): semi, fiori, adesivi, compagni, ultimi giochi */
+  const diary = $("#diaryAvventura");
+  if (diary && window.AvventuraUI && window.AvventuraStore) {
+    try { AvventuraUI.renderDiary(diary, AvventuraStore.profilo()); } catch (e) { /* diario facoltativo */ }
+  }
 }

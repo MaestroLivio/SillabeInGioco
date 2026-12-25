@@ -1,5 +1,5 @@
 /* Service worker — cache offline per l'app Sillabe in Gioco */
-const CACHE = "sillabe-v2.16.0-2";
+const CACHE = "sillabe-v2.17.0-1";
 /* 40 frasi + 20 parole + 7 gruppi del percorso sillabico */
 const ILLUSTRATIONS = Array.from({ length: 67 }, (_, i) => `./illustrations/${String(i + 1).padStart(2, "0")}.png`);
 // Solo l'indice audio si precarica: i singoli clip sono centinaia e vengono
@@ -21,6 +21,7 @@ const ASSETS = [
   "./css/app.css",
   "./css/viaggio.css",
   "./css/avventura.css",
+  "./css/percorsi.css",
   "./js/fonemi.js",
   "./js/app/00-avvio-zoom.js",
   "./js/app/00-util.js",
@@ -47,6 +48,7 @@ const ASSETS = [
   "./js/viaggio.js",
   "./js/unita-apprendimento.js",
   "./js/app/18-unita.js",
+  "./js/app/19-percorsi.js",
   "./js/avventura/store.js",
   "./js/avventura/mondi.js",
   "./js/avventura/sprite.js",

@@ -13,18 +13,21 @@ $("#homeCloseBtn").onclick = () => {
   if (window.desktopAPI && window.desktopAPI.close) window.desktopAPI.close();
   else if (window.close) { window.close(); toast("Puoi chiudere la scheda del browser 🙂"); }
 };
-$("#toolExercises").onclick = startChosenExercise;
+/* I vecchi pulsanti della home ora vivono dentro «Percorsi» (js/app/19-percorsi.js),
+   che li costruisce dopo questo file: qui si collegano solo se esistono già. */
+const bindHomeTool = (sel, fn) => { const b = $(sel); if (b) b.onclick = fn; };
+bindHomeTool("#toolExercises", startChosenExercise);
 /* laboratorio parole: apre la prima parola non ancora completata */
-$("#toolWords").onclick = () => {
+bindHomeTool("#toolWords", () => {
   fx("click");
   progress.words = progress.words || {};
   const next = WORDS.find(w => !progress.words[w.id]) || WORDS[0];
   startWord(next.index);
-};
-$("#toolSounds").onclick = () => { fx("click"); buildSoundQuiz(null); };
-$("#toolPrint").onclick = () => { buildPrintSheet(LEVELS[Math.max(0, (progress.lastLevel || 1) - 1)]); setTimeout(() => window.print(), 120); };
-$("#toolTrophies").onclick = () => showScreen("trophies");
-$("#toolHelp").onclick = openHelp;
+});
+bindHomeTool("#toolSounds", () => { fx("click"); buildSoundQuiz(null); });
+bindHomeTool("#toolPrint", () => { buildPrintSheet(LEVELS[Math.max(0, (progress.lastLevel || 1) - 1)]); setTimeout(() => window.print(), 120); });
+bindHomeTool("#toolTrophies", () => showScreen("trophies"));
+bindHomeTool("#toolHelp", openHelp);
 
 $("#levelHomeBtn").onclick = () => { switchScreenCleanup(); showScreen("home"); };
 $("#levelCloseBtn").onclick = () => { switchScreenCleanup(); showScreen("home"); };

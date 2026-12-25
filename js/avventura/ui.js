@@ -100,8 +100,8 @@
             <p id="avNidoSub">${world.intro} ${u ? `${u.id}: ${u.obiettivo}` : ""}</p>
             <div class="av-nido-actions">
               <button class="btn primary" id="avContinueBtn" type="button">▶ Continua · ${nomeMomento(mom)}</button>
-              <button class="btn av-world-btn" id="avMapBtn" type="button" aria-label="Apri la mappa dei mondi">🗺 Mappa dei mondi</button>
-              <button class="btn av-world-btn" id="avGamesBtn" type="button" aria-label="Apri i giochi arcade">🎮 Giochi di oggi</button>
+              <button class="btn av-world-btn" id="avPercorsiBtn" type="button" aria-label="Apri Percorsi: tutti i percorsi e i giochi">🧭 Percorsi</button>
+              <button class="btn av-world-btn" id="avDiaryBtn" type="button" aria-label="Apri il Diario di Lino">📔 Diario</button>
               ${cap ? `<button class="btn av-world-btn" id="avCapsulaBtn" type="button" aria-label="Capsula del ripasso">🔄 Capsula del ripasso: ${cap.contenuti.join(" · ")}</button>` : ""}
             </div>
             <div class="av-nido-chips">
@@ -120,10 +120,14 @@
       if (typeof continueLastStep === "function") continueLastStep();
       else if (typeof apriUnita === "function") apriUnita(uid);
     };
-    const map = box.querySelector("#avMapBtn");
-    if (map) map.onclick = () => { if (typeof fx === "function") fx("click"); openMap(world.id); };
-    const games = box.querySelector("#avGamesBtn");
-    if (games) games.onclick = () => { if (typeof fx === "function") fx("click"); if (window.AvventuraArcade) AvventuraArcade.apriHub({ unit: uid }); };
+    const percorsi = box.querySelector("#avPercorsiBtn");
+    if (percorsi) percorsi.onclick = () => {
+      if (typeof fx === "function") fx("click");
+      if (window.PercorsiDebug) PercorsiDebug.apri();
+      else openMap(world.id);
+    };
+    const diary = box.querySelector("#avDiaryBtn");
+    if (diary) diary.onclick = () => { if (typeof fx === "function") fx("click"); if (typeof showScreen === "function") showScreen("trophies"); };
     const capsula = box.querySelector("#avCapsulaBtn");
     if (capsula) capsula.onclick = () => {
       if (typeof fx === "function") fx("click");
@@ -133,6 +137,8 @@
 
   function openMap(worldId) {
     if (worldId) mondoScelto = worldId;
+    /* Tutti i percorsi stanno in «Percorsi»: la mappa dei mondi apre la tab Unità. */
+    if (window.PercorsiDebug) { PercorsiDebug.apri("unita"); return; }
     if (typeof showScreen === "function") showScreen("avventura");
     renderMap();
   }
