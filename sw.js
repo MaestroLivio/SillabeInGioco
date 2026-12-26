@@ -1,5 +1,5 @@
 /* Service worker — cache offline per l'app Sillabe in Gioco */
-const CACHE = "sillabe-v2.17.0-1";
+const CACHE = "sillabe-v2.17.0-5";
 /* 40 frasi + 20 parole + 7 gruppi del percorso sillabico */
 const ILLUSTRATIONS = Array.from({ length: 67 }, (_, i) => `./illustrations/${String(i + 1).padStart(2, "0")}.png`);
 // Solo l'indice audio si precarica: i singoli clip sono centinaia e vengono
@@ -55,7 +55,27 @@ const ASSETS = [
   "./js/avventura/audio.js",
   "./js/avventura/feedback.js",
   "./js/avventura/ambient.js",
+  "./js/avventura/motore/anim.js",
+  "./js/avventura/motore/scena.js",
+  "./js/avventura/motore/feedback.js",
+  "./js/avventura/motore/a11y.js",
+  "./js/avventura/motore/disegno.js",
+  "./js/avventura/evidenze.js",
   "./js/avventura/arcade-core.js",
+  "./js/avventura/scene/registro.js",
+  "./js/avventura/scene/corsa.js",
+  "./js/avventura/scene/pesca.js",
+  "./js/avventura/scene/giardino.js",
+  "./js/avventura/scene/robot.js",
+  "./js/avventura/scene/bolle.js",
+  "./js/avventura/scene/mercato.js",
+  "./js/avventura/scene/labirinto.js",
+  "./js/avventura/scene/astronave.js",
+  "./js/avventura/scene/officina.js",
+  "./js/avventura/scene/eco.js",
+  "./js/avventura/scene/proiettore.js",
+  "./js/avventura/scene/archetipi.js",
+  "./js/avventura/attivita.js",
   "./js/avventura/giochi/corsa.js",
   "./js/avventura/giochi/pesca.js",
   "./js/avventura/giochi/giardino.js",
@@ -68,6 +88,7 @@ const ASSETS = [
   "./js/avventura/giochi/fotogramma.js",
   "./js/avventura/ui.js",
   "./js/avventura/avventura.js",
+  "./js/avventura/percorso.js",
   "./illustrations/parole/manifest.json",
   "./icons/icon-192.png",
   "./icons/icon-512.png",

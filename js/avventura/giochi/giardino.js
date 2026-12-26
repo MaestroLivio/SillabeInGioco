@@ -4,9 +4,13 @@
   const A = window.AvventuraArcade;
   if (!A) return;
   A.registra({
-    id: "giardino", nome: "Giardino dei suoni", icona: "🌼", desc: "Fai sbocciare il fiore con il suono giusto.",
+    id: "giardino", nome: "Il Prato dei Quattro Semi", icona: "🌼", desc: "Fai sbocciare il fiore con il suono che senti nel prato di Lino.",
     mondi: ["A", "B", "C", "D", "E", "F"], momenti: ["ascolto", "riconosco", "verifica"], abilita: ["AS", "GR", "SI"],
     rounds: 6,
+    /* Motore di scena (Fase 2, ondata 2): Il Prato dei Quattro Semi. */
+    montaScena(api) {
+      return window.AvventuraScene && AvventuraScene.montaGiardino ? AvventuraScene.montaGiardino(api) : null;
+    },
     renderRound(api) {
       const c = api.content;
       const useSound = c.suoni && c.suoni.length && ["C", "D", "E"].includes(c.u && c.u.fase);

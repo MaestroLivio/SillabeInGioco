@@ -777,7 +777,7 @@
             <span class="v-pill">📊 ${m.pct}% complessivo</span>
             <span class="v-pill">🎯 ${m.ok ? "acquisita" : "da consolidare"}</span>
             <span class="v-pill">🧩 ${V.exercises.length} esercizi</span>
-            <button class="btn primary" id="vStartSession">▶ Avvia la sessione</button>
+            <button class="btn primary" id="vStartSession">▶ Gioca nella Valle</button>
             <button class="btn ghost small" id="vRetryErrors">🔁 Ripassa gli errori</button>
           </div>
         </div>
@@ -800,7 +800,13 @@
       else playPrompt(V.exercises[0]);
     };
     if ($("#vUnitFrasi")) $("#vUnitFrasi").onclick = () => { V.frasi.unitId = u.id; V.screen = "frasi"; renderViaggio(); };
-    $("#vStartSession").onclick = () => startExercise(0);
+    $("#vStartSession").onclick = () => {
+      /* Prima la scena della Valle: le attività dell'unità diventano una sfida
+         giocabile con lo stesso store del Viaggio. L'indice per l'adulto resta. */
+      if (window.AvventuraAttivita && AvventuraAttivita.apriViaggioUnita(u.id, { onChiudi: () => { if (V.screen === "unit") renderViaggio(); } })) return;
+      startSession(u.id);
+      startExercise(0);
+    };
     $("#vRetryErrors").onclick = () => {
       const p = progressOf(u.id);
       const idx = V.exercises.findIndex(ex => {
@@ -871,7 +877,10 @@
       card.innerHTML = `<span class="v-icon" aria-hidden="true">${optIcon(ex)}</span>
         <span class="v-body"><span class="v-name">${optName(ex)}</span><span class="v-desc">${optDesc(ex)}</span></span>`;
       card.setAttribute("aria-label", `${optName(ex)}. ${ex.consegna}.${done ? " Già completato." : ""}`);
-      card.onclick = () => startExercise(i);
+      card.onclick = () => {
+        if (window.AvventuraAttivita && AvventuraAttivita.apriViaggioUnita(u.id, { onChiudi: () => { if (V.screen === "unit") renderViaggio(); } })) return;
+        startExercise(i);
+      };
       list.appendChild(card);
     });
   }

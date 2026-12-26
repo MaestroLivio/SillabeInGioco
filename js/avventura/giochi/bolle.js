@@ -4,9 +4,13 @@
   const A = window.AvventuraArcade;
   if (!A) return;
   A.registra({
-    id: "bolle", nome: "Bolle e mongolfiere", icona: "🎈", desc: "Scoppia la bolla con la grafia giusta.",
+    id: "bolle", nome: "La Radura delle Bolle", icona: "🎈", desc: "Fai scoppiare la bolla con la grafia giusta nella radura di Lino.",
     mondi: ["A", "B", "C", "D", "E", "F"], momenti: ["riconosco", "leggo", "verifica"], abilita: ["GR", "VE", "PA"],
     rounds: 6,
+    /* Motore di scena (Fase 2, ondata 2): La Radura delle Bolle. */
+    montaScena(api) {
+      return window.AvventuraScene && AvventuraScene.montaBolle ? AvventuraScene.montaBolle(api) : null;
+    },
     renderRound(api) {
       const c = api.content;
       const item = A.shuffle(c.suoni)[0];

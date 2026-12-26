@@ -254,3 +254,205 @@ body.reduce-motion *,body.reduce-motion *::before,body.reduce-motion *::after{an
 .av-settings-section{margin-top:12px;padding-top:10px;border-top:2px dashed var(--line)}
 .av-settings-section h3{font-size:.82rem;letter-spacing:1px;text-transform:uppercase;color:var(--ink-soft);margin-bottom:8px}
 .av-focus-note{font-size:.72rem;color:var(--ink-soft);margin-top:4px}
+
+/* ==========================================================================
+   MOTORE DI SCENA · Fase 0 — Corsa dei Semi di Luce, Eco del Gufo,
+   Proiettore del Castello. Le scene riempiono lo stage; i menu restano sobri.
+   ========================================================================== */
+.av-scene-stage{justify-content:flex-start!important;align-items:stretch!important;text-align:left!important;gap:8px!important;padding:4px!important}
+.av-scene-corsa,.av-scene-eco,.av-scene-proiettore{width:100%;max-width:980px;margin:0 auto;display:flex;flex-direction:column;gap:8px}
+.av-corsa-head{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px 14px}
+.av-corsa-story{margin:0;font-size:.92rem;font-weight:700;color:var(--ink);max-width:62ch;line-height:1.35}
+.av-corsa-tools{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.av-corsa-wrap,.av-proj-studio{position:relative;width:100%}
+.av-corsa-canvas,.av-eco-canvas,.av-proj-canvas{display:block;width:100%;border-radius:22px;border:3px solid var(--av-world-d);background:#fff;box-shadow:var(--av-shadow-2)}
+.av-corsa-lanes,.av-eco-lanes{margin-top:10px;width:100%}
+.av-corsa-btns{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;width:100%}
+.av-lane-btn{min-height:74px;font-size:1.45rem;letter-spacing:1.5px;border-radius:18px;background:#fff;border-width:4px;display:grid;place-items:center}
+.av-lane-btn:focus-visible,.av-proj-choice:focus-visible,.av-proj-main:focus-visible{outline:4px solid var(--av-focus);outline-offset:3px}
+.av-lane-btn.av-correct{background:#dff6e4;border-color:#2e7d46;box-shadow:0 5px 0 #2e7d46}
+.av-lane-btn.av-wrong{background:#fde8e6;border-color:#b03a35}
+.av-fx-spark{position:absolute;width:9px;height:9px;border-radius:50%;pointer-events:none;z-index:3;animation:avSparkFly .8s ease-out forwards}
+@keyframes avSparkFly{0%{transform:translate(-50%,-50%) scale(.4);opacity:1}100%{transform:translate(calc(-50% + var(--dx,0px)),calc(-50% + var(--dy,0px))) scale(1);opacity:0}}
+.av-scene{background:var(--av-world-bg)}
+
+/* Proiettore del Castello */
+.av-proj-panel{position:absolute;inset:0;display:flex;align-items:center;justify-content:flex-end;padding:4% 5%;pointer-events:none}
+.av-proj-card{pointer-events:auto;width:min(370px,44%);min-width:270px;background:rgba(255,251,240,.97);border:3px solid var(--av-world-d);border-radius:22px;padding:14px 16px;box-shadow:var(--av-shadow-2);display:flex;flex-direction:column;align-items:center;gap:9px;text-align:center;color:var(--ink)}
+.av-proj-kicker{font-size:.7rem;font-weight:800;letter-spacing:1px;text-transform:uppercase;color:var(--ink-soft);background:rgba(255,255,255,.75);border:2px solid var(--av-world-d);border-radius:999px;padding:3px 10px}
+.av-proj-frame{display:grid;place-items:center;min-height:86px;width:100%;background:#FFFDF6;border:4px solid #E8C78C;border-radius:16px;padding:8px 12px;box-shadow:inset 0 0 0 3px #fff,0 6px 14px rgba(37,56,77,.14)}
+.av-proj-gold{border-color:#C98F12;background:#FFF6C9}
+.av-proj-big{font-size:clamp(2rem,5vw,2.9rem);font-weight:900;letter-spacing:2px;line-height:1.1;color:#25384D}
+.av-proj-covered{width:124px;height:84px;display:grid;place-items:center;font-size:2rem;border-radius:14px;border:3px dashed #C98A4B;background:repeating-linear-gradient(45deg,#f3e9d2 0 10px,#eadfc4 10px 20px)}
+.av-proj-sub,.av-proj-q{margin:0;font-size:.82rem;font-weight:700;color:var(--ink-soft);line-height:1.35}
+.av-proj-row{display:flex;gap:8px;flex-wrap:wrap;justify-content:center}
+.av-proj-main{min-height:48px;font-weight:800}
+.av-proj-btns{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;width:100%}
+.av-proj-choice{min-width:0;min-height:56px;font-size:1.05rem;padding:6px 8px;border-radius:16px}
+.av-proj-choices{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;width:100%}
+.av-proj-form{display:flex;gap:8px;width:100%}
+.av-proj-input{flex:1;min-width:0;min-height:50px;border-radius:14px;border:3px solid var(--av-world-d);padding:8px 12px;font:inherit;font-weight:800;font-size:1.15rem;text-transform:uppercase;color:var(--ink);background:#fff}
+.av-proj-built{min-height:50px;width:100%;display:grid;place-items:center;font-size:1.35rem;font-weight:900;letter-spacing:2px;border-radius:14px;border:3px dashed var(--av-world-d);background:rgba(255,255,255,.75)}
+.av-proj-img{max-width:100%;max-height:110px;object-fit:contain;border-radius:12px;background:#fff}
+.av-pause-sheet{position:absolute;inset:0;z-index:30;background:rgba(20,20,40,.45);display:grid;place-items:center;padding:16px}
+.av-pause-sheet .av-pause-box{background:var(--paper);border:3px solid var(--av-world-d);border-radius:22px;padding:20px;width:min(420px,92vw);display:flex;flex-direction:column;gap:10px;text-align:center;box-shadow:var(--av-shadow-2)}
+.av-pause-sheet h2{margin:0;font-size:1.25rem}
+.av-pause-sheet p{margin:0;font-size:.9rem;color:var(--ink-soft)}
+.av-game-card.av-game-scene{border-left:5px solid var(--av-world-d)}
+.av-a11y-group{display:flex;flex-wrap:wrap;gap:10px;justify-content:center}
+/* Scene Fase 2 (ondata 1–2): pesca, giardino, robot, bolle, mercato, labirinto, astronave, officina */
+.av-scene-pesca,.av-scene-giardino,.av-scene-robot,.av-scene-bolle,.av-scene-mercato,.av-scene-labirinto,.av-scene-astronave,.av-scene-officina{width:100%;max-width:980px;margin:0 auto;display:flex;flex-direction:column;gap:8px}
+.av-pesca-canvas,.av-giardino-canvas,.av-robot-canvas,.av-bolle-canvas,.av-mercato-canvas,.av-labirinto-canvas,.av-astronave-canvas,.av-officina-canvas{display:block;width:100%;border-radius:22px;border:3px solid var(--av-world-d);background:#fff;box-shadow:var(--av-shadow-2)}
+.av-a11y-group.av-corsa-btns{display:grid;grid-template-columns:repeat(auto-fit,minmax(110px,1fr));gap:10px;width:100%;justify-content:stretch}
+.av-a11y-group.av-corsa-btns.av-two{grid-template-columns:repeat(2,minmax(0,1fr))}
+.av-a11y-group.av-corsa-btns.av-three{grid-template-columns:repeat(3,minmax(0,1fr))}
+.av-a11y-group.av-corsa-btns.av-four{grid-template-columns:repeat(4,minmax(0,1fr))}
+.av-a11y-group.av-corsa-btns.av-bank{grid-template-columns:repeat(auto-fit,minmax(118px,1fr))}
+.av-a11y-group.av-corsa-btns .av-lane-btn{min-width:0;padding:6px 8px;border-color:var(--fiore-col,var(--av-world-d))}
+.av-a11y-group.av-corsa-btns .av-lane-btn.av-correct{border-color:#2e7d46}
+.av-a11y-group.av-corsa-btns .av-lane-btn.av-wrong{border-color:#b03a35}
+.av-a11y-group.av-corsa-btns .av-lane-btn:focus-visible{outline:4px solid var(--av-focus);outline-offset:3px}
+@media (max-width:560px){
+  .av-a11y-group.av-corsa-btns.av-four{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .av-a11y-group.av-corsa-btns.av-bank{grid-template-columns:repeat(auto-fit,minmax(96px,1fr))}
+}
+@media (max-width:720px){
+  .av-proj-panel{position:static;padding:10px 0 0}
+  .av-proj-card{width:100%;min-width:0}
+  .av-lane-btn{min-height:64px;font-size:1.2rem}
+  .av-corsa-story{font-size:.84rem}
+}
+@media (max-width:420px){
+  .av-corsa-btns{gap:6px}
+  .av-lane-btn{font-size:1.05rem;min-height:58px}
+}
+body.reduce-motion .av-fx-spark,body.focus-mode .av-fx-spark{display:none!important}
+
+/* ==========================================================================
+   FASE 1 — Pagina del Capitolo, missioni, sigilli (mappa e scheda unità)
+   ========================================================================== */
+.u-capitolo{width:100%}
+.cap-head{display:flex;flex-direction:column;gap:8px;background:var(--av-world-bg,var(--cream));border:2px solid var(--av-world-d,var(--line));border-radius:20px;padding:14px 16px;margin-bottom:12px}
+.cap-kicker{display:inline-flex;align-self:flex-start;align-items:center;gap:6px;font-size:.74rem;font-weight:800;letter-spacing:1px;text-transform:uppercase;background:rgba(255,255,255,.78);border:2px solid var(--av-world-d,var(--line));border-radius:999px;padding:4px 10px;color:var(--ink)}
+.cap-battuta{margin:0;font-size:.95rem;line-height:1.4;font-weight:700;color:var(--ink);max-width:66ch}
+.cap-progress{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.cap-progress-txt{font-size:.76rem;font-weight:800;color:var(--ink-soft)}
+.cap-object{align-self:flex-start;font-size:.76rem;font-weight:800;background:rgba(255,255,255,.75);border:2px dashed var(--av-world-d,var(--line));border-radius:12px;padding:4px 10px;color:var(--ink)}
+.cap-seals{display:inline-flex;align-items:center;gap:4px;flex-wrap:wrap}
+.cap-seal{display:inline-grid;place-items:center;min-width:24px;height:24px;padding:0 3px;border-radius:50%;border:2px solid var(--av-world-d,var(--line));background:#fff;color:var(--ink-soft);font-size:.78rem;line-height:1;font-weight:900}
+.cap-seal.on{background:#FFF6C9;border-color:#C98F12;color:#7A4A12}
+.cap-seal.gold{background:linear-gradient(135deg,#FFE27A,#F2B01E);border-color:#8A5A30;color:#5B3A12;border-radius:8px}
+.cap-lantern{display:flex;align-items:center;gap:8px;flex-wrap:wrap;width:100%;min-height:52px;margin:0 0 12px;padding:10px 14px;border-radius:16px;border:3px solid #B85E10;background:linear-gradient(180deg,#FFF6DD,#FFE3A8);color:#5B3A12;font:inherit;font-weight:900;font-size:.92rem;cursor:pointer;text-align:left;box-shadow:0 4px 0 #C98F12}
+.cap-lantern span{font-weight:700;font-size:.82rem}
+.cap-lantern:hover{filter:brightness(1.03)}
+.cap-lantern:focus-visible{outline:4px solid var(--av-focus);outline-offset:3px}
+.cap-missions{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:10px}
+.cap-mission{display:flex;align-items:center;gap:10px;min-height:72px;padding:10px 12px;border-radius:18px;border:3px solid var(--av-world-d,var(--line));background:#fff;color:var(--ink);font:inherit;text-align:left;cursor:pointer;box-shadow:0 4px 0 var(--av-world-d,var(--line));transition:transform var(--av-dur-fast) var(--av-ease-out),box-shadow var(--av-dur-fast) var(--av-ease-out)}
+.cap-mission:hover{transform:translateY(-2px);box-shadow:0 6px 0 var(--av-world-d,var(--line))}
+.cap-mission:active{transform:translateY(2px);box-shadow:0 2px 0 var(--av-world-d,var(--line))}
+.cap-mission:focus-visible{outline:4px solid var(--av-focus);outline-offset:3px}
+.cap-mission.done{background:#F0FAF1;border-color:#2E7D46;box-shadow:0 4px 0 #2E7D46}
+.cap-mission.star .cap-m-kicker{color:#7A4A12}
+.cap-m-ico{flex:0 0 auto;display:grid;place-items:center;width:44px;height:44px;border-radius:14px;background:var(--av-world-bg,var(--cream));border:2px solid var(--av-world-d,var(--line));font-size:1.4rem;line-height:1}
+.cap-m-body{display:flex;flex-direction:column;gap:2px;min-width:0;flex:1 1 auto}
+.cap-m-kicker{font-size:.68rem;font-weight:800;letter-spacing:.8px;text-transform:uppercase;color:var(--ink-soft)}
+.cap-m-title{font-size:.98rem;font-weight:900;line-height:1.15}
+.cap-m-desc{font-size:.76rem;font-weight:600;color:var(--ink-soft);line-height:1.3;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.cap-m-state{flex:0 0 auto;font-size:.72rem;font-weight:900;color:var(--av-world-d,var(--ink));white-space:nowrap}
+.cap-mission.done .cap-m-state{color:#1D6236}
+.u-unit-seals{display:inline-flex;align-items:center}
+.u-unit .cap-seal{min-width:16px;height:16px;font-size:.58rem;border-width:1.5px}
+.av-tappa .cap-seals{margin-top:2px}
+.av-tappa .cap-seal{min-width:18px;height:18px;font-size:.62rem}
+.u-legacy-details{margin-top:14px;border-top:2px dashed var(--line);padding-top:10px}
+.u-legacy-details>summary{cursor:pointer;font-weight:800;font-size:.86rem;color:var(--ink);min-height:44px;display:flex;align-items:center;gap:6px;list-style-position:inside}
+.u-legacy-details>summary:focus-visible{outline:4px solid var(--av-focus);outline-offset:3px;border-radius:8px}
+.u-legacy-note{font-weight:600;color:var(--ink-soft);font-size:.76rem}
+body.reduce-motion .cap-mission{transition:none}
+body.reduce-motion .cap-mission:hover{transform:none}
+@media (max-width:560px){
+  .cap-missions{grid-template-columns:1fr}
+  .cap-mission{min-height:64px}
+}
+@media (prefers-reduced-motion: reduce){
+  .cap-mission{transition:none}
+  .cap-mission:hover{transform:none}
+}
+
+/* ==========================================================================
+   FASE 3 — Archetipi di scena, Telaio, Teatro, Sfida, banner legacy
+   ========================================================================== */
+.av-scene-archetipo{width:100%;max-width:980px;margin:0 auto;display:flex;flex-direction:column;gap:8px}
+.av-arch-canvas{display:block;width:100%;border-radius:22px;border:3px solid var(--av-world-d);background:#fff;box-shadow:var(--av-shadow-2)}
+.av-arch-prompt{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;flex-wrap:wrap;margin-top:8px;text-align:center}
+.av-arch-prompt:empty{display:none}
+.av-world-host[data-av-world="F"] .av-corsa-story{color:#FFF6E8}
+.av-corsa-wrap.av-lungo .av-arch-prompt .av-arch-q{font-size:.8rem}
+.av-corsa-wrap.av-lungo .av-treno-slots{margin-top:4px}
+.av-corsa-wrap.av-lungo .av-treno-slots .av-slot-box{min-height:38px;min-width:42px;font-size:.95rem;padding:2px 6px}
+.av-corsa-wrap.av-lungo .av-treno-bank .av-choice,.av-corsa-wrap.av-lungo .av-bank .av-choice{min-height:48px;font-size:1rem;padding:4px 8px}
+.av-arch-q{margin:0;font-size:.92rem;font-weight:800;color:var(--ink);line-height:1.35;max-width:64ch}
+.av-arch-img{max-height:74px;max-width:140px;object-fit:contain;border-radius:12px;background:#fff;border:2px solid var(--av-world-d)}
+.av-arch-emoji{font-size:2.2rem;line-height:1}
+.av-arch-row{display:flex;align-items:center;justify-content:center;gap:10px;flex-wrap:wrap;margin-top:6px}
+.av-a11y-group.av-corsa-btns.av-five{grid-template-columns:repeat(5,minmax(0,1fr))}
+.av-choice.av-hint{outline:4px dashed #C98F12;outline-offset:2px;background:#FFF6C9}
+.av-treno-slots,.av-telaio-slots{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin-top:8px}
+.av-slot-box{display:inline-grid;place-items:center;min-width:58px;min-height:50px;padding:6px 10px;border-radius:14px;border:3px dashed var(--av-world-d);background:rgba(255,255,255,.8);font-weight:900;font-size:1.15rem;color:var(--ink-soft)}
+.av-slot-box.filled{border-style:solid;border-color:#C98F12;background:#FFF6C9;color:#3A2A1C}
+.av-slot-box.current{border-color:var(--av-world-d);background:#fff;box-shadow:0 0 0 4px rgba(255,210,63,.35)}
+.av-ponte-phrase{margin:0;font-size:clamp(1.2rem,2.6vw,1.7rem);font-weight:900;letter-spacing:1px;color:var(--ink);text-align:center}
+.av-ponte-blank{display:inline-block;min-width:2.6em;padding:0 6px;border-bottom:5px solid #B85E10;color:#B85E10;background:#FFF6DD;border-radius:8px 8px 0 0}
+.av-tamburo-row{display:flex;align-items:center;justify-content:center;gap:10px;flex-wrap:wrap;margin-top:8px}
+.av-drum-btn{min-height:64px;min-width:132px;padding:10px 18px;border-radius:22px;border:3px solid #8A4A2A;background:linear-gradient(180deg,#FFE9C7,#F6DDB8);color:#3A2A1C;font:inherit;font-weight:900;font-size:1.15rem;cursor:pointer;box-shadow:0 5px 0 #8A4A2A}
+.av-drum-btn:active{transform:translateY(2px);box-shadow:0 2px 0 #8A4A2A}
+.av-drum-btn:focus-visible{outline:4px solid var(--av-focus);outline-offset:3px}
+.av-drum-btn[disabled]{opacity:.55}
+.av-tamburo-dots{display:inline-flex;gap:6px;min-height:30px;align-items:center;font-size:1.35rem;color:var(--av-world-d)}
+.av-dot{color:rgba(37,56,77,.2);line-height:1}
+.av-dot.on{color:#E58A00}
+.av-memory-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin-top:10px;width:100%}
+.av-memory-card{position:relative;display:grid;place-items:center;min-height:96px;padding:8px;border-radius:18px;border:3px solid var(--av-world-d);background:linear-gradient(180deg,#FFFDF6,#F3E9D2);color:var(--ink);font:inherit;font-weight:900;cursor:pointer;box-shadow:0 4px 0 rgba(37,56,77,.16);transition:transform var(--av-dur-fast) var(--av-ease-out)}
+.av-memory-card:hover{transform:translateY(-2px)}
+.av-memory-card:focus-visible{outline:4px solid var(--av-focus);outline-offset:3px}
+.av-memory-card.flipped{background:#fff}
+.av-memory-card.matched{border-color:#2E7D46;background:#EAF8EC;box-shadow:0 4px 0 #2E7D46;cursor:default}
+.av-memory-card img{max-width:78px;max-height:62px;object-fit:contain;border-radius:10px;background:#fff}
+.av-memory-emoji{font-size:2.1rem;line-height:1}
+.av-memory-label{display:block;font-size:.72rem;font-weight:800;color:var(--ink-soft);margin-top:2px;text-transform:uppercase}
+.av-memory-word{font-size:clamp(1rem,2vw,1.35rem);letter-spacing:1px;font-weight:900}
+.av-memory-back{font-size:1.7rem;opacity:.75}
+.av-telaio-slots{gap:6px}
+.av-telaio-box{min-width:46px;min-height:48px;font-size:1.2rem;padding:4px 6px}
+.av-telaio-space{display:inline-block;width:16px}
+.av-telaio-keys{display:grid;grid-template-columns:repeat(auto-fit,minmax(46px,1fr));gap:6px;margin-top:8px;width:100%}
+.av-telaio-key{min-height:46px;min-width:44px;border-radius:12px;border:2px solid var(--av-world-d);background:#fff;color:var(--ink);font:inherit;font-weight:900;font-size:1.05rem;cursor:pointer;box-shadow:0 3px 0 rgba(37,56,77,.16)}
+.av-telaio-key:active{transform:translateY(2px);box-shadow:0 1px 0 rgba(37,56,77,.16)}
+.av-telaio-key:focus-visible{outline:4px solid var(--av-focus);outline-offset:2px}
+.av-telaio-key.wide{grid-column:span 2}
+.av-telaio-note{font-size:.76rem;font-weight:700;color:var(--ink-soft)}
+.av-teatro-line{margin:4px 0 0;text-align:center;font-size:clamp(1.05rem,2.2vw,1.4rem);font-weight:900;color:var(--ink);letter-spacing:.5px}
+.av-teatro-blank{font-weight:700;color:var(--ink-soft)}
+.legacy-banner{width:100%;display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;padding:6px 14px;margin:0;background:rgba(255,246,221,.92);border-bottom:2px dashed #C98A4B;font-size:.76rem;font-weight:800;color:#5B3A12}
+.legacy-banner .legacy-tag{display:inline-flex;align-items:center;gap:6px;padding:2px 10px;border-radius:999px;background:#fff;border:2px solid #C98A4B}
+.legacy-banner .btn{min-height:44px}
+body.reduce-motion .av-memory-card,body.reduce-motion .av-telaio-key{transition:none}
+@media (max-width:560px){
+  .av-memory-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .av-a11y-group.av-corsa-btns.av-five{grid-template-columns:repeat(3,minmax(0,1fr))}
+}
+
+/* Fase 4 — reazioni del compagno, album e imprese nel Diario */
+.av-reaction{margin:8px 0 0;font-size:.88rem;font-weight:800;color:#5B3A12;background:rgba(255,246,221,.85);border:2px dashed #C98A4B;border-radius:14px;padding:8px 12px;max-width:46ch;margin-left:auto;margin-right:auto}
+.av-album-h{font-size:.78rem;letter-spacing:.8px;text-transform:uppercase;color:var(--ink-soft);margin:0 0 6px}
+.av-nido-eventi{margin:8px 0 0;font-size:.8rem;font-weight:700;color:var(--ink-soft);line-height:1.35}
+.av-nido-racconto{display:flex;flex-direction:column;gap:3px;margin-top:10px;padding:10px 12px;border-radius:16px;border:2px dashed #C98A4B;background:rgba(255,246,221,.9);color:#5B3A12;font-size:.82rem;line-height:1.38;max-width:70ch}
+.av-nido-racconto b{font-size:.78rem;letter-spacing:.6px;text-transform:uppercase}
+body.reduce-motion .av-nido-racconto{transition:none}
+.av-scene-archetipo .btn{min-height:44px}
+.av-nido-missione{display:flex;align-items:center;gap:10px;margin-top:10px;padding:8px 12px;border-radius:16px;background:rgba(255,255,255,.72);border:2px solid var(--av-world-d,var(--line));max-width:72ch}
+.av-nido-missione-ico{flex:0 0 auto;width:46px;height:46px}
+.av-nido-missione-ico svg{width:100%;height:100%;display:block}
+.av-nido-missione-txt{display:flex;flex-direction:column;gap:1px;font-size:.82rem;line-height:1.3;color:var(--ink)}
+.av-nido-missione-txt b{font-size:.72rem;letter-spacing:.6px;text-transform:uppercase;color:var(--ink-soft)}
+.av-nido-missione.done{background:rgba(234,248,236,.9);border-color:#2E7D46}

@@ -4,9 +4,13 @@
   const A = window.AvventuraArcade;
   if (!A) return;
   A.registra({
-    id: "officina", nome: "Officina dei suoni difficili", icona: "⚙️", desc: "Scegli il pezzo giusto e il macchinario parte.",
+    id: "officina", nome: "La Macchina dei Suoni", icona: "⚙️", desc: "Incastra il pezzo giusto e accendi la macchina dei suoni difficili.",
     mondi: ["A", "B", "C", "D", "E", "F"], momenti: ["riconosco", "verifica", "scrivo"], abilita: ["GR", "PA", "VE"],
     rounds: 6,
+    /* Motore di scena (Fase 2, ondata 2): La Macchina dei Suoni. */
+    montaScena(api) {
+      return window.AvventuraScene && AvventuraScene.montaOfficina ? AvventuraScene.montaOfficina(api) : null;
+    },
     renderRound(api) {
       const c = api.content;
       const item = A.shuffle(c.suoni)[0];

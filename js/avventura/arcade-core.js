@@ -209,6 +209,53 @@
     if (first && first.focus) { try { first.focus({ preventScroll: true }); } catch (e) { /* niente focus */ } }
   }
 
+  /* Scene con motore proprio (montaScena): l'esito lo decide la scena.
+     Contatori, feedback e suono passano sempre da qui. */
+  function esitoScena(ok, opts) {
+    if (!S) return null;
+    const o = opts || {};
+    if (ok) {
+      const conAiuto = S.triesRound > 0 || !!o.aiuto;
+      if (!conAiuto) S.corrette++; else S.aiuti++;
+      S.triesRound++;
+      setFeedback(o.messaggio || "Bravo!", false);
+      if (window.AvventuraAudio) AvventuraAudio.play(o.suono || (conAiuto ? "av-pick" : "av-bloom"));
+      return { esito: conAiuto ? "corretto-con-aiuto" : "corretto", tentativi: S.triesRound, aiuto: conAiuto };
+    }
+    S.triesRound++;
+    if (S.triesRound === 1) S.aiuti++;
+    setFeedback(o.messaggio || "Quasi! Riprova con calma.", true);
+    if (window.AvventuraAudio) AvventuraAudio.play(o.suono || "av-softno");
+    return { esito: "errore", tentativi: S.triesRound, ritenta: S.triesRound === 1 && o.riprova !== false };
+  }
+
+  /* Passa al round successivo; chiama fine() dopo l'ultimo. */
+  function avanzaScena() {
+    if (!S) return false;
+    S.index++;
+    S.triesRound = 0;
+    S.target = null;
+    hud();
+    if (S.index >= S.total) { fine(); return false; }
+    return true;
+  }
+
+  function evidenzaScena(ev) {
+    if (!S) return null;
+    const e = ev || {};
+    const u = (function () { try { return window.UnitaApprendimento && UnitaApprendimento.unita(S.unit); } catch (err) { return null; } })();
+    const dichiarate = (S.def.abilita || []).filter(a => !u || u.abilita.includes(a));
+    const abilita = (e.abilita || dichiarate).filter(a => !u || u.abilita.includes(a));
+    const scelta = abilita.length ? abilita : (dichiarate.length ? dichiarate : (u ? u.abilita.slice(0, 1) : []));
+    if (window.AvventuraEvidenze) {
+      return AvventuraEvidenze.registra({
+        unita: S.unit, momento: S.momento, scenaId: S.def.id, abilita: scelta,
+        esito: e.esito, tentativi: e.tentativi, aiuto: e.aiuto, durataMs: e.durataMs, contenuto: e.contenuto
+      });
+    }
+    return null;
+  }
+
   function answer(ok, opts) {
     if (!S || S.locked) return "busy";
     const o = opts || {};
@@ -268,6 +315,11 @@
     AvventuraStore.aggiungiSemi(semi);
     AvventuraStore.aggiungiAdesivo("primo-gioco");
     AvventuraStore.aggiungiAdesivo("gioco-" + S.def.id);
+    if (AvventuraStore.aggiungiAlbum) AvventuraStore.aggiungiAlbum("scena-" + S.def.id);
+    try {
+      if (S.world && AvventuraStore.aggiungiAlbum) AvventuraStore.aggiungiAlbum("luogo-" + S.world.id);
+      if (S.unit && typeof unitaMastery === "function" && unitaMastery(S.unit).solida && AvventuraStore.segnaCapitolo) AvventuraStore.segnaCapitolo(S.unit);
+    } catch (e) { /* album facoltativo */ }
     if (stelle >= 2 && S.world && S.world.compagno) AvventuraStore.aggiungiCompagno(S.world.compagno);
     if (S.world && S.world.id === "A") {
       try {
@@ -316,8 +368,19 @@
     if (again && again.focus) { try { again.focus({ preventScroll: true }); } catch (e) { /* niente */ } }
   }
 
+  function riprendiDopoPausa() {
+    if (!S || !S.paused) return;
+    S.paused = false;
+    try { if (typeof closeSheet === "function") closeSheet(); } catch (e) { /* niente */ }
+    try { if (S.scenaMode && S.scenaControllo && S.scenaControllo.riprendi) S.scenaControllo.riprendi(); } catch (e) { /* niente */ }
+    if (S.pausedClassico) { S.pausedClassico = false; try { renderRound(); } catch (e) { /* niente */ } return; }
+    if (S.target) { try { sayTarget(S.api, S.target); } catch (e) { /* niente */ } }
+  }
+
   function apriPausa() {
-    if (!S) return;
+    if (!S || S.paused) return;
+    S.paused = true;
+    try { if (S.scenaControllo && S.scenaControllo.pausa) S.scenaControllo.pausa(); } catch (e) { /* niente */ }
     try { if (typeof stopAudio === "function") stopAudio(); } catch (e) { /* niente */ }
     if (typeof openSheet === "function") {
       openSheet("Pausa", `<div class="av-pause-box">
@@ -327,22 +390,28 @@
         <button class="btn ghost" id="avPauseEnd" type="button">Esci dal gioco</button>
       </div>`);
       const r = document.querySelector("#avResumeBtn"), s = document.querySelector("#avPauseSay"), e = document.querySelector("#avPauseEnd");
-      if (r) r.onclick = () => { if (typeof closeSheet === "function") closeSheet(); if (S && S.target) sayTarget(S.api, S.target); };
-      if (s) s.onclick = () => { if (S && S.target) sayTarget(S.api, S.target); };
-      if (e) e.onclick = () => { if (typeof closeSheet === "function") closeSheet(); chiudi(); };
+      if (r) r.onclick = () => riprendiDopoPausa();
+      if (s) s.onclick = () => { if (S && S.scenaMode && S.scenaControllo && S.scenaControllo.ripeti) S.scenaControllo.ripeti(); else if (S && S.target) sayTarget(S.api, S.target); };
+      if (e) e.onclick = () => { if (S) S.paused = false; if (typeof closeSheet === "function") closeSheet(); chiudi(); };
       if (r) r.focus();
       return;
     }
     // senza overlay: pausa semplice nel contenitore del gioco
+    S.pausedClassico = !S.scenaMode;
     const host = S.host;
     host.innerHTML = `<div class="av-results"><h2>In pausa</h2><div class="row"><button class="btn primary" id="avResume2" type="button">Riprendi</button><button class="btn ghost" id="avEnd2" type="button">Esci</button></div></div>`;
     const r2 = host.querySelector("#avResume2"), e2 = host.querySelector("#avEnd2");
-    if (r2) r2.onclick = () => { renderRound(); };
-    if (e2) e2.onclick = () => chiudi();
+    if (r2) r2.onclick = () => riprendiDopoPausa();
+    if (e2) e2.onclick = () => { if (S) S.paused = false; chiudi(); };
   }
 
   function onKey(e) {
     if (!S) return;
+    if (S.paused) {
+      if (e.key === "Escape") { e.preventDefault(); e.stopPropagation(); riprendiDopoPausa(); }
+      else if (e.key !== "Tab") e.stopPropagation();
+      return;
+    }
     if (e.key === "Escape") { e.preventDefault(); e.stopPropagation(); apriPausa(); return; }
     if (e.key === "ArrowRight" || e.key === "ArrowDown" || e.key === "ArrowLeft" || e.key === "ArrowUp") {
       const list = Array.from(S.host.querySelectorAll("[data-av-choice]:not([disabled])"));
@@ -375,8 +444,10 @@
     }
     S = {
       def, unit, momento, world, index: 0, total: def.rounds || 6,
-      corrette: 0, tentativi: 0, aiuti: 0, triesRound: 0, locked: false, finished: false, review: !!o.review,
+      corrette: 0, tentativi: 0, aiuti: 0, triesRound: 0, locked: false, finished: false, review: !!o.review, paused: false,
       started: Date.now(), timers: [], target: null, storeP: AvventuraStore.profilo(),
+      scenaMode: typeof def.montaScena === "function" && !!window.AvventuraScene,
+      scenaControllo: null, scenaPulizia: null, onChiudi: typeof o.onChiudi === "function" ? o.onChiudi : null,
       settings: Object.assign({ senzaTempo: true, particelle: true }, arcadeSettings, (typeof settings !== "undefined" ? { reduceMotion: settings.reduceMotion, focusMode: settings.focusMode, soundOn: settings.soundOn } : {})),
       content
     };
@@ -413,9 +484,23 @@
       settings: S.settings,
       get round() { return S ? S.index : 0; },
       get overlays() { return overlay; },
+      get totalRound() { return S ? S.total : 0; },
+      get scenaMode() { return !!(S && S.scenaMode); },
+      esitoScena(ok, opts) { const r = esitoScena(ok, opts); if (S) S.locked = false; return r; },
+      avanzaScena() { return avanzaScena(); },
+      evidenza(ev) { return evidenzaScena(ev); },
+      impostaScenaControllo(c) { if (S) S.scenaControllo = c || null; },
+      annuncia(testo) { if (window.AvventuraMotoreA11y) AvventuraMotoreA11y.annuncia(S ? S.host : null, testo); },
       say(text, opts) { if (typeof speak === "function") speak(text, opts || {}); },
       sayTarget(t) { S.target = t; sayTarget(S.api, t); },
       setTarget(t) { S.target = t; },
+      aggiornaHud(round, total) {
+        if (!S) return;
+        const el = S.overlay.querySelector("#avHudRound");
+        const t = Math.max(1, Number(total) || S.total);
+        const r = Math.max(0, Number(round) || 0);
+        if (el) el.textContent = `Round ${Math.min(t, r + 1)}/${t}`;
+      },
       play(name) { if (window.AvventuraAudio) AvventuraAudio.play(name); },
       answer(ok, opts) { return answer(ok, opts); },
       feedback(text, gentle) { setFeedback(text, gentle); },
@@ -432,19 +517,34 @@
     if (window.AvventuraAudio) {
       if (S.settings.musica) AvventuraAudio.startMusic(world.id); else AvventuraAudio.stopMusic();
     }
-    renderRound();
+    if (S.scenaMode) {
+      try {
+        const cleanup = def.montaScena(S.api);
+        if (typeof cleanup === "function") S.scenaPulizia = cleanup;
+      } catch (e) {
+        if (window.console && console.warn) console.warn("Scena non montata, uso il gioco classico:", def.id, e && e.message);
+        S.scenaMode = false;
+        renderRound();
+      }
+    } else {
+      renderRound();
+    }
     if (typeof announce === "function") announce(def.nome + " aperto. Round 1 di " + S.total);
   }
 
   function chiudi(silenzioso) {
     if (!S) return;
     clearTimers();
+    try { if (S.scenaControllo && S.scenaControllo.smonta) S.scenaControllo.smonta(); } catch (e) { /* niente */ }
+    try { if (S.scenaPulizia) S.scenaPulizia(); } catch (e) { /* niente */ }
     window.removeEventListener("keydown", S.keyHandler, true);
     try { if (typeof stopAudio === "function") stopAudio(); } catch (e) { /* niente */ }
     if (window.AvventuraAudio) AvventuraAudio.stopMusic();
     const overlay = S.overlay;
+    const onChiudi = S.onChiudi;
     S = null;
     if (overlay && overlay.parentNode) overlay.parentNode.removeChild(overlay);
+    try { if (onChiudi) onChiudi(); } catch (e) { /* niente */ }
     if (!silenzioso) {
       try { if (window.Avventura && Avventura.aggiornaDiario) Avventura.aggiornaDiario(); } catch (e) { /* niente */ }
     }

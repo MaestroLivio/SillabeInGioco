@@ -4,9 +4,13 @@
   const A = window.AvventuraArcade;
   if (!A) return;
   A.registra({
-    id: "pesca", nome: "Pesca delle sillabe", icona: "🎣", desc: "Cattura solo la sillaba che senti.",
+    id: "pesca", nome: "Pesca delle sillabe", icona: "🎣", desc: "Pesca il pesce-sillaba che senti nello Stagno degli Specchi.",
     mondi: ["A", "B", "C", "D", "E", "F"], momenti: ["ascolto", "riconosco"], abilita: ["AS", "GR", "ME", "SI"],
     rounds: 6,
+    /* Motore di scena (Fase 2, ondata 1): Lo Stagno degli Specchi. */
+    montaScena(api) {
+      return window.AvventuraScene && AvventuraScene.montaPesca ? AvventuraScene.montaPesca(api) : null;
+    },
     renderRound(api) {
       const c = api.content;
       const useSound = c.suoni && c.suoni.length && ["C", "D", "E"].includes(c.u && c.u.fase);

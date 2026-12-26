@@ -4,9 +4,13 @@
   const A = window.AvventuraArcade;
   if (!A) return;
   A.registra({
-    id: "robot", nome: "Robot componi-parola", icona: "🤖", desc: "Monta la parola, pezzo dopo pezzo.",
+    id: "robot", nome: "Il Laboratorio di Robotto", icona: "🤖", desc: "Monta la parola pezzo dopo pezzo nel laboratorio di Robotto.",
     mondi: ["A", "B", "C", "D", "E", "F"], momenti: ["costruisco", "scrivo", "leggo"], abilita: ["SI", "PA", "ME", "SC"],
     rounds: 5, riprova: true,
+    /* Motore di scena (Fase 2, ondata 2): Il Laboratorio di Robotto. */
+    montaScena(api) {
+      return window.AvventuraScene && AvventuraScene.montaRobot ? AvventuraScene.montaRobot(api) : null;
+    },
     renderRound(api) {
       const c = api.content;
       const parole = (c.paroleDaLab && c.paroleDaLab.length) ? c.paroleDaLab : c.parole;

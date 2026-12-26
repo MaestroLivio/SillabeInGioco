@@ -23,6 +23,16 @@ Tachitoscopio) in un curricolo organico.
 - La **sessione** segue i momenti dell'unità: Ascolto, Riconosco, Costruisco,
   Leggo, Occhio veloce, Scrivo, Verifica. Ogni momento si può riaprire.
 
+## Scene del motore e Prova del Capitolo (Fase 3)
+
+Ogni momento di ogni unità ha almeno una scena compatibile nel registro
+`AvventuraScene` (Eco, Lanterna, Treno, Ponte, Tamburo, Memory, Telaio,
+Proiettore, Teatro, Sfida, Lanterna del Ricordo). La scheda unità apre una
+scena per ogni missione; il momento **Verifica** apre la **Prova del Capitolo**:
+una Sfida di 8 prove che attraversa i momenti obbligatori e registra le
+evidenze tramite `AvventuraEvidenze`. Le attività storiche restano come indice
+per l'adulto con il pulsante «Gioca nella Valle».
+
 ## Le sei fasi
 
 | Fase | Nome | Unità |

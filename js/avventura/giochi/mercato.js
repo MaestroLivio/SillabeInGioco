@@ -4,9 +4,13 @@
   const A = window.AvventuraArcade;
   if (!A) return;
   A.registra({
-    id: "mercato", nome: "Il mercato delle parole", icona: "🏪", desc: "Servi il cliente con la parola giusta.",
+    id: "mercato", nome: "Il Mercato delle Ceste", icona: "🧺", desc: "Servi al cliente la cesta con la parola che ha chiesto.",
     mondi: ["A", "B", "C", "D", "E", "F"], momenti: ["riconosco", "leggo"], abilita: ["PA", "SI", "PR"],
     rounds: 5,
+    /* Motore di scena (Fase 2, ondata 2): Il Mercato delle Ceste. */
+    montaScena(api) {
+      return window.AvventuraScene && AvventuraScene.montaMercato ? AvventuraScene.montaMercato(api) : null;
+    },
     renderRound(api) {
       const c = api.content;
       const pool = c.parole.filter(p => p && p.testo);

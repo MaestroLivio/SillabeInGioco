@@ -39,6 +39,16 @@
     if (name === "av-camera") { toneAt(1200, 0, 0.07, "square", 0.04); toneAt(800, 0.03, 0.06, "sine", 0.04); return; }
     if (name === "av-capsula") { toneAt(392, 0, 0.2, "triangle", 0.06, 523); return; }
     if (name === "av-festa") { [523, 659, 784, 1046, 1318].forEach((f, i) => toneAt(f, i * 0.09, 0.22, "triangle", 0.07)); return; }
+    /* Motore di scena: eventi di gioco (fasce piccolo / medio / grande). */
+    if (name === "av-step") { toneAt(150 + Math.random() * 30, 0, 0.05, "triangle", 0.035, 110); return; }
+    if (name === "av-jump") { toneAt(440, 0, 0.13, "sine", 0.06, 760); return; }
+    if (name === "av-collect") { [659, 784, 988, 1318].forEach((f, i) => toneAt(f, i * 0.055, 0.15, "triangle", 0.06)); return; }
+    if (name === "av-stumble") { toneAt(330, 0, 0.16, "triangle", 0.05, 210); toneAt(240, 0.05, 0.14, "sine", 0.04, 180); return; }
+    if (name === "av-arrive") { [392, 523, 659, 784, 1046, 1318].forEach((f, i) => toneAt(f, i * 0.09, 0.28, "triangle", 0.065)); return; }
+    if (name === "av-projector") { toneAt(120, 0, 0.22, "sawtooth", 0.03, 180); toneAt(240, 0.05, 0.2, "sine", 0.035, 300); return; }
+    if (name === "av-page") { toneAt(520, 0, 0.09, "triangle", 0.04, 340); return; }
+    if (name === "av-lantern") { [523, 659, 880].forEach((f, i) => toneAt(f, i * 0.05, 0.18, "sine", 0.055)); return; }
+    if (name === "av-chime") { [659, 880, 1046].forEach((f, i) => toneAt(f, i * 0.07, 0.22, "triangle", 0.055)); return; }
     baseFx(name);
   }
 

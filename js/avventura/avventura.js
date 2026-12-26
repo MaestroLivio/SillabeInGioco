@@ -46,7 +46,8 @@
   function fillGames(box, uid, momento) {
     if (!box || !Arcade) return;
     const giochi = Arcade.giochiPer(uid, momento, false).slice(0, 8);
-    if (!giochi.length) { box.innerHTML = ""; return; }
+    const scene = (window.AvventuraScene && AvventuraScene.compatibili) ? AvventuraScene.compatibili(uid, momento, false) : [];
+    if (!giochi.length && !scene.length) { box.innerHTML = ""; return; }
     box.innerHTML = "";
     giochi.forEach(g => {
       const b = document.createElement("button");
@@ -54,6 +55,14 @@
       b.innerHTML = `<span class="av-game-emoji" aria-hidden="true">${g.icona || "🎮"}</span><span><span class="av-game-name">${g.nome}</span><span class="av-game-desc">${g.desc || ""}</span></span>`;
       b.setAttribute("aria-label", `${g.nome}: ${g.desc || ""}. Apre il gioco con i contenuti dell'unità ${uid}.`);
       b.onclick = () => { if (typeof fx === "function") fx("click"); Arcade.avvia(g.id, { unit: uid, momento }); };
+      box.appendChild(b);
+    });
+    scene.forEach(s => {
+      const b = document.createElement("button");
+      b.type = "button"; b.className = "av-game-card av-game-scene";
+      b.innerHTML = `<span class="av-game-emoji" aria-hidden="true">${s.icona || "✨"}</span><span><span class="av-game-name">${s.nome}</span><span class="av-game-desc">${s.desc || ""}</span></span>`;
+      b.setAttribute("aria-label", `${s.nome}: ${s.desc || ""}. Apre la scena con i contenuti dell'unità ${uid}.`);
+      b.onclick = () => { if (typeof fx === "function") fx("click"); AvventuraScene.avvia(s.id, { unit: uid, momento }); };
       box.appendChild(b);
     });
   }

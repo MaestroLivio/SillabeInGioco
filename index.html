@@ -97,7 +97,7 @@
   <div id="unitaView" class="u-shell"></div>
 </section>
 
-<section id="screen-tachy" class="screen" aria-label="Tachitoscopio: allenamento visivo e lessicale">
+<section id="screen-tachy" class="screen" data-legacy="true" aria-label="Tachitoscopio: allenamento visivo e lessicale">
   <header class="topbar">
     <div class="titlewrap">
       <span class="badge">Percorso autonomo</span>
@@ -108,6 +108,7 @@
       <button class="btn-close" id="tachyCloseBtn" aria-label="Chiudi il tachitoscopio">✕</button>
     </div>
   </header>
+  <div class="legacy-banner" data-legacy-banner><span class="legacy-tag">📖 Indice per l'adulto</span><span>Questa schermata resta come indice; il gioco è nella Valle.</span><button class="btn primary small" type="button" data-gioca-valle="tachy">🏔️ Gioca nella Valle · Proiettore del Castello</button></div>
   <main class="tachy-main">
     <section class="tachy-setup card" id="tachySetup" aria-labelledby="tachySetupTitle">
       <div class="tachy-intro">
@@ -223,7 +224,7 @@
   </footer>
 </section>
 
-<section id="screen-level" class="screen" aria-label="Livello in corso">
+<section id="screen-level" class="screen" data-legacy="true" aria-label="Livello in corso">
   <header class="topbar">
     <div class="titlewrap">
       <span class="badge" id="levelGroupBadge">Percorso 1</span>
@@ -234,6 +235,7 @@
       <button class="btn-close" id="levelCloseBtn" aria-label="Chiudi gioco">✕</button>
     </div>
   </header>
+  <div class="legacy-banner" data-legacy-banner><span class="legacy-tag">📖 Indice per l'adulto</span><span>Questa schermata resta come indice; il gioco è nella Valle.</span><button class="btn primary small" type="button" data-gioca-valle="frasi">🏔️ Gioca nella Valle · Sentiero delle Frasi</button><button class="btn ghost small" type="button" data-gioca-valle="scrittura">🧵 Telaio</button></div>
 
   <div class="stage">
     <div class="tvcol">
@@ -293,7 +295,7 @@
   </footer>
 </section>
 
-<section id="screen-words" class="screen" aria-label="Formazione di parole">
+<section id="screen-words" class="screen" data-legacy="true" aria-label="Formazione di parole">
   <header class="topbar">
     <div class="titlewrap">
       <span class="badge" id="wordsStageBadge">Unisco le lettere</span>
@@ -304,6 +306,7 @@
       <button class="btn-close" id="wordsCloseBtn" aria-label="Chiudi formazione parole">✕</button>
     </div>
   </header>
+  <div class="legacy-banner" data-legacy-banner><span class="legacy-tag">📖 Indice per l'adulto</span><span>Questa schermata resta come indice; il gioco è nella Valle.</span><button class="btn primary small" type="button" data-gioca-valle="parole">🏔️ Gioca nella Valle · Treno delle Parole</button></div>
 
   <div class="stage">
     <div class="tvcol">
@@ -364,7 +367,7 @@
   </footer>
 </section>
 
-<section id="screen-syll" class="screen" aria-label="La prima parola: percorso sillabico">
+<section id="screen-syll" class="screen" data-legacy="true" aria-label="La prima parola: percorso sillabico">
   <header class="topbar">
     <div class="titlewrap">
       <span class="badge" id="syllBadge">La prima parola · tappa 1</span>
@@ -375,6 +378,7 @@
       <button class="btn-close" id="syllCloseBtn" aria-label="Chiudi il percorso sillabico">✕</button>
     </div>
   </header>
+  <div class="legacy-banner" data-legacy-banner><span class="legacy-tag">📖 Indice per l'adulto</span><span>Questa schermata resta come indice; il gioco è nella Valle.</span><button class="btn primary small" type="button" data-gioca-valle="prima-parola">🏔️ Gioca nella Valle · Prima Parola</button></div>
 
   <div class="stage">
     <div class="tvcol">
@@ -435,7 +439,7 @@
   </footer>
 </section>
 
-<section id="screen-exercises" class="screen" aria-label="Esercizi">
+<section id="screen-exercises" class="screen" data-legacy="true" aria-label="Esercizi">
   <header class="topbar">
     <div class="titlewrap">
       <span class="badge">Esercizi</span>
@@ -446,6 +450,7 @@
       <button class="btn-close" id="quizCloseBtn" aria-label="Chiudi esercizi">✕</button>
     </div>
   </header>
+  <div class="legacy-banner" data-legacy-banner><span class="legacy-tag">📖 Indice per l'adulto</span><span>Questa schermata resta come indice; il gioco è nella Valle.</span><button class="btn primary small" type="button" data-gioca-valle="esercizi">🏔️ Gioca nella Valle · Sfida dei 4 Giochi</button></div>
   <div class="card" style="margin-top:16px">
     <div class="quiz-top">
       <span id="quizCounter">Domanda 1 di 8</span>
@@ -496,14 +501,18 @@
     <div class="stat-grid" id="trophyStats"></div>
     <h2 style="margin-top:10px">Traguardi</h2>
     <div class="trophy-grid" id="trophyGrid"></div>
+    <h2 style="margin-top:10px">Sala della Valle</h2>
+    <p class="muted" style="font-size:.8rem;margin:-4px 0 8px">I trofei raccontano cosa ha fatto Lino nella Valle delle Sillabe.</p>
+    <div class="trophy-grid" id="avTrophyGrid"></div>
     <div id="diaryAvventura" style="margin-top:16px"></div>
     <div class="row" style="margin-top:16px">
+      <button class="btn ghost small" id="avMetricsBtn" type="button">📊 Indicatori locali (CSV)</button>
       <button class="btn ghost small" id="resetProgressBtn">🗑️ Azzera i progressi</button>
     </div>
   </div>
 </section>
 
-<section id="screen-viaggio" class="screen" aria-label="Il viaggio delle sillabe">
+<section id="screen-viaggio" class="screen" data-legacy="true" aria-label="Il viaggio delle sillabe">
   <header class="topbar">
     <div class="titlewrap">
       <span class="badge">Percorso fonico-sillabico</span>
@@ -522,10 +531,11 @@
       <button class="btn-close" id="viaggioCloseBtn" aria-label="Chiudi il viaggio delle sillabe">✕</button>
     </div>
   </header>
+  <div class="legacy-banner" data-legacy-banner><span class="legacy-tag">📖 Indice per l'adulto</span><span>Questa schermata resta come indice; il gioco è nella Valle.</span><button class="btn primary small" type="button" data-gioca-valle="viaggio">🏔️ Gioca nella Valle · Viaggio nella Valle</button></div>
   <div id="viaggioView" class="v-shell"></div>
 </section>
 
-<section id="screen-stories" class="screen" aria-label="Storie illustrate">
+<section id="screen-stories" class="screen" data-legacy="true" aria-label="Storie illustrate">
   <header class="topbar">
     <div class="titlewrap">
       <span class="badge" id="storyBadge">Storia illustrata</span>
@@ -536,6 +546,7 @@
       <button class="btn-close" id="storiesCloseBtn" aria-label="Chiudi la storia">✕</button>
     </div>
   </header>
+  <div class="legacy-banner" data-legacy-banner><span class="legacy-tag">📖 Indice per l'adulto</span><span>Questa schermata resta come indice; il gioco è nella Valle.</span><button class="btn primary small" type="button" data-gioca-valle="storie">🏔️ Gioca nella Valle · Teatro delle Storie</button></div>
   <main class="story-view">
     <p class="story-intro" id="storyIntro"></p>
     <div class="story-scenes" id="storyScenes"></div>
@@ -642,7 +653,29 @@
 <script src="js/avventura/audio.js"></script>
 <script src="js/avventura/feedback.js"></script>
 <script src="js/avventura/ambient.js"></script>
+<!-- Motore di scena (Fase 0): animazione, loop, feedback, accessibilità, disegno, evidenze -->
+<script src="js/avventura/motore/anim.js"></script>
+<script src="js/avventura/motore/scena.js"></script>
+<script src="js/avventura/motore/feedback.js"></script>
+<script src="js/avventura/motore/a11y.js"></script>
+<script src="js/avventura/motore/disegno.js"></script>
+<script src="js/avventura/evidenze.js"></script>
 <script src="js/avventura/arcade-core.js"></script>
+<!-- Scene: registro + vertical slice (Corsa dei Semi di Luce, Eco del Gufo, Proiettore del Castello) -->
+<script src="js/avventura/scene/registro.js"></script>
+<script src="js/avventura/scene/corsa.js"></script>
+<script src="js/avventura/scene/pesca.js"></script>
+<script src="js/avventura/scene/giardino.js"></script>
+<script src="js/avventura/scene/robot.js"></script>
+<script src="js/avventura/scene/bolle.js"></script>
+<script src="js/avventura/scene/mercato.js"></script>
+<script src="js/avventura/scene/labirinto.js"></script>
+<script src="js/avventura/scene/astronave.js"></script>
+<script src="js/avventura/scene/officina.js"></script>
+<script src="js/avventura/scene/eco.js"></script>
+<script src="js/avventura/scene/proiettore.js"></script>
+<script src="js/avventura/scene/archetipi.js"></script>
+<script src="js/avventura/attivita.js"></script>
 <script src="js/avventura/giochi/corsa.js"></script>
 <script src="js/avventura/giochi/pesca.js"></script>
 <script src="js/avventura/giochi/giardino.js"></script>
@@ -655,5 +688,6 @@
 <script src="js/avventura/giochi/fotogramma.js"></script>
 <script src="js/avventura/ui.js"></script>
 <script src="js/avventura/avventura.js"></script>
+<script src="js/avventura/percorso.js"></script>
 </body>
 </html>

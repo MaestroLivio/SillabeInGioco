@@ -7,6 +7,10 @@
     id: "fotogramma", nome: "Fotogramma arcade", icona: "📸", desc: "Guarda, ricorda e ritrova la parola.",
     mondi: ["A", "B", "C", "D", "E", "F"], momenti: ["occhio", "verifica"], abilita: ["VE", "PA", "SI", "ME"],
     rounds: 5,
+    /* Motore di scena: «Il Proiettore del Castello» con lo stesso studio. */
+    montaScena(api) {
+      return window.AvventuraScene && AvventuraScene.montaFotogramma ? AvventuraScene.montaFotogramma(api) : null;
+    },
     renderRound(api) {
       const c = api.content;
       const pool = c.parole.filter(p => p && p.testo);

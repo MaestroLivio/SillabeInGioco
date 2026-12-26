@@ -55,6 +55,39 @@ esercizi, schede stampabili e trofei.
   obbligatorio e nessun game over; si apre dalla scheda unità e dal sentiero dei
   7 momenti. Sprite SVG, ambienti parallasse, SFX Web Audio, diario e semi sono
   locali e funzionano offline.
+- **Motore di scena e prime scene complete (Fase 0 del piano giochi).**
+  `js/avventura/motore/` (animazione, loop, feedback a fasce, accessibilità,
+  disegno procedurale su Canvas) e `js/avventura/evidenze.js` (contratto unico
+  verso il curricolo). *Corsa delle sillabe* è ora **La Corsa dei Semi di Luce**
+  (corsa calma a 3 corsie con Lino animato e Radura a strati), *Fotogramma
+  arcade* e il Tachitoscopio vivono come **Il Proiettore del Castello**
+  (esposizione manuale, nessun lampeggio), e **L'Eco del Gufo** porta in scena
+  l'ascolto. Le scene compaiono nel Nido, nella scheda unità e nella mappa e
+  registrano le risposte nelle abilità dell'unità. Vedi
+  `docs/PIANO_MIGLIORAMENTO_GIOCHI.md` e `docs/DIREZIONE_ARTISTICA.md`.
+- **Tutto il percorso diventa scena (Fase 3 del piano giochi).** Gli 11 archetipi
+  del motore (Eco, Lanterna, Treno, Ponte, Tamburo, Memory, Telaio, Proiettore,
+  Teatro, Sfida e Lanterna del Ricordo) sono scene generiche giocabili con i
+  contenuti di qualunque unità e con lo specchio accessibile DOM. Le attività
+  storiche — Prima parola, Formazione di parole, Le frasi (Sentiero), Viaggio
+  delle sillabe, Esercizi (Sfida dei 4 Giochi), Suoni difficili (Officina),
+  Storie (Teatro), Tachitoscopio completo (Proiettore) e Scrittura (Telaio con
+  tastiera fisica e a schermo) — si aprono come scene dalla Valle e da Percorsi,
+  scrivono gli stessi store didattici tramite il contratto di evidenze e
+  conservano le schermate storiche come «indice per l'adulto» con il pulsante
+  «Gioca nella Valle». La Verifica del capitolo è la *Prova del Capitolo*.
+- **Gamification etica estesa (Fase 4).** Nella schermata dei risultati il
+  compagno del mondo commenta con una battuta sempre positiva; il Diario ha la
+  tab **Album e imprese** (figurine delle scene e dei luoghi giocate, imprese
+  facoltative con condizioni chiare, senza rarità casuali né acquisti). Il Nido
+  mostra gli **eventi cosmetici** (fiori, capitoli, figurine, compagni incontrati),
+  il **Racconto del capitolo** quando l'unità è conclusa e la **Piccola Impresa
+  di Oggi**, stabile nella giornata e legata all'unità in corso. Lo store
+  `sillabe.avventura.v1` aggiunge in modo additivo `album`, `imprese`,
+  `reazioniViste` e `capitoli`. La **Sala dei Trofei** unisce i trofei storici
+  a 6 trofei narrativi della Valle; da lì si aprono gli **Indicatori locali**
+  (riepilogo e tabella per scena, esportabile in CSV, solo dati sul
+  dispositivo).
 - **Trascinamento delle sillabe** con snap‑in magnetico nella casella corretta.
 - Tre modalità d'ingresso alla tessera: **drag & drop** (mouse, dito, penna), **tap su tessera + tap sulla casella**, **tastiera** (Invio/Spazio).
 - **Un'illustrazione originale per ognuna delle 40 frasi e per ognuna delle 20 parole**: scene vettoriali da libro illustrato (personaggi, animali, arredi, paesaggi) in 1280×720, senza alcun testo dentro il disegno.

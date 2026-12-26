@@ -32,6 +32,7 @@
     "fonemi": "node scripts/fonemi/build.js",
     "test:audio": "node scripts/audio/verify.js",
     "test:avventura": "node scripts/avventura/verify.js",
+    "test:avventura:contratto": "node scripts/avventura/contratto.js",
     "test:menu": "node scripts/menu/verify.js",
     "test:fonemi": "node scripts/fonemi/verify.js",
     "test:pronuncia": "node scripts/audio/test-pronunciation.js",
@@ -47,7 +48,7 @@
     "test:visual": "electron scripts/visual-audit.js",
     "test:typing": "electron scripts/typing-audit.js",
     "test:levels": "electron scripts/levels-audit.js",
-    "test": "npm run validate && npm run test:viaggio && npm run test:unita && npm run test:clips && npm run test:viaggio:ui && npm run test:illustrations && npm run test:audio && npm run test:avventura && npm run test:menu && npm run test:voce && npm run test:fonemi && npm run test:pronuncia && npm run test:updater && npm run test:updater:integration && npm run test:desktop && npm run test:smoke && npm run test:typing && npm run test:levels && npm run test:layout && npm run test:visual",
+    "test": "npm run validate && npm run test:viaggio && npm run test:unita && npm run test:clips && npm run test:viaggio:ui && npm run test:illustrations && npm run test:audio && npm run test:avventura && npm run test:avventura:contratto && npm run test:avventura:offline && npm run test:avventura:budget && npm run test:avventura:scene && npm run test:menu && npm run test:voce && npm run test:fonemi && npm run test:pronuncia && npm run test:updater && npm run test:updater:integration && npm run test:desktop && npm run test:smoke && npm run test:typing && npm run test:levels && npm run test:layout && npm run test:visual",
     "clean:volumes": "node scripts/clean-volumes.js",
     "make:dmg": "node scripts/make-dmg.js arm64",
     "screenshots": "electron scripts/screenshots.js",
@@ -68,7 +69,10 @@
     "test:viaggio:ui": "electron scripts/viaggio-audit.js",
     "clips": "node scripts/clips/build.js",
     "test:clips": "node scripts/clips/verify.js",
-    "test:voce": "node scripts/audio/verify-unica.js"
+    "test:voce": "node scripts/audio/verify-unica.js",
+    "test:avventura:offline": "node scripts/avventura/offline.js",
+    "test:avventura:budget": "node scripts/avventura/asset-budget.js",
+    "test:avventura:scene": "electron scripts/avventura/scene-audit.js"
   },
   "devDependencies": {
     "electron": "^32.2.0",

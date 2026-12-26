@@ -224,6 +224,10 @@ app.whenReady().then(async () => {
     document.getElementById('tachyKind').value = 'letters';
     tachyActivityChanged();
     out.tachyLettersHaveVisualAnchors = tachyDataset('letters').some(item => item.img && item.anchor);
+    /* Dopo il Tachitoscopio aperto da Percorsi si torna a Percorsi: per
+       provare il focus delle impostazioni bisogna prima passare dalla home. */
+    showScreen('home');
+    await sleep(40);
     document.getElementById('homeSettingsBtn').focus();
     document.getElementById('homeSettingsBtn').click();
     document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape' }));

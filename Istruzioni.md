@@ -20,38 +20,38 @@ Per l'installazione tecnica vedi [README.md](README.md).
 
 ---
 
-## 2. La schermata Home
+## 2. La schermata Home: il Nido di Lino
 
-- **Continua** riprende l'ultimo passo dove eri rimasto, in qualunque percorso:
-  livello delle frasi, parola da comporre, tappa della prima parola o unità del
-  viaggio. Il testo del pulsante dice quale.
-- **Livello a caso** propone un esercizio qualsiasi tra i 40.
-- **Il tuo progresso** è nella scheda di benvenuto: il cerchio con la percentuale dei
-  40 livelli e, sotto, quattro numeri (livelli completati, stelle, precisione, tempo di gioco).
-- **Il tuo percorso**: la card subito sotto il benvenuto (vedi §2b). Somma le
-  unità del viaggio e le tappe del laboratorio, con un solo pulsante per
-  continuare.
-- **Imparare a leggere**: un menu con tre voci, ognuna con il suo elenco —
-  - **Le frasi**: i quattro percorsi delle frasi, 10 livelli ciascuno con le stelle
-    ottenute; tocca un percorso per aprire il primo livello non ancora completato.
-  - **La prima parola**: il percorso dal suono alla sillaba alla parola (12 tappe,
-    120 esercizi).
-  - **Formazione di parole**: le 20 parole da comporre, con la figura e lo stato di
-    completamento; in cima c'è «Continua dal laboratorio».
-- **Giochi e strumenti**: l'altro menu —
-  - **Giochi**: Suoni difficili ed Esercizi.
-  - **Strumenti**: Stampa, Trofei, Aiuto.
-- Le voci dei menu si aprono una alla volta e si richiudono toccandole di nuovo:
-  la home resta corta e ogni elenco compare solo quando serve.
-- **Sul telefono** la home resta a caratteri pieni e si scorre col dito: in
-  verticale le schede vanno una per riga, in orizzontale due, e i menu restano
-  ampi e leggibili senza rimpicciolire il testo. Anche la mappa del viaggio
-  scorre a caratteri pieni, con l'intestazione agganciata in alto; impostazioni,
-  aiuto e tappe restano alla stessa misura e si scorrono, con la ✕ sempre a
-  portata di dito.
+La home è il **Nido di Lino**: mostra il mondo in corso, l'unità, il prossimo
+momento, i semi, i fiori, i sigilli, gli eventi del Nido, il **Racconto del
+capitolo** quando un'unità è conclusa e la **Piccola Impresa di Oggi** (un invito
+breve e facoltativo, stabile nella giornata).
+
+- **Continua** apre subito la prossima missione dell'unità: ascolto, riconosco,
+  costruisco, leggo, occhio veloce, scrivo o verifica, come scena di gioco nella
+  Valle. Se c'è una **Lanterna del Ricordo** (capsula del ripasso), il Nido la
+  propone con il pulsante dedicato.
+- **Percorsi** apre l'unico menu a sei schede: **Frasi · Parole · Unità ·
+  Viaggio · Giochi · Allenamento**. Tutte le voci principali aprono una scena
+  della Valle; le schede sono accessibili da tastiera (frecce, Home/Fine).
+  - *Frasi*: i 4 percorsi delle frasi (Sentiero delle Frasi) e le 4 storie
+    illustrate (Teatro delle Storie).
+  - *Parole*: La prima parola (12 tappe) e Formazione di parole (20 parole).
+  - *Unità*: le 20 unità U01–U20 con pagine del capitolo, missioni e sigilli.
+  - *Viaggio*: i livelli del Viaggio delle Sillabe come Sfide, più il ripasso e
+    l'indice completo per l'adulto.
+  - *Giochi*: i 10 giochi arcade, i giochi del Viaggio come sfide, l'Officina dei
+    Suoni Difficili e la Sfida dei 4 Giochi.
+  - *Allenamento*: Il Proiettore del Castello (Tachitoscopio completo), Esercizi,
+    Suoni difficili, La Lanterna del Ricordo e Il Telaio delle Lettere; resta
+    anche l'indice del Tachitoscopio per l'adulto.
+- **Diario**: apre trofei, fiori, adesivi, compagni, ultimi giochi e la scheda
+  **Album e imprese** (figurine delle scene e dei luoghi, imprese facoltative con
+  condizioni chiare). Nessun dato esce dal dispositivo.
+- Le vecchie schermate di lavoro (livello, parole, prima parola, esercizi,
+  storie, tachitoscopio, viaggio) restano come **indice per l'adulto** con il
+  pulsante **«Gioca nella Valle»**.
 - L'ingranaggio in alto a destra apre le **impostazioni**; la ✕ chiude l'app (nel browser torna alla scheda precedente).
-
----
 
 ## 2b. Il viaggio delle sillabe (novità 2.3.0)
 

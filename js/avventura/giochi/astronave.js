@@ -4,9 +4,13 @@
   const A = window.AvventuraArcade;
   if (!A) return;
   A.registra({
-    id: "astronave", nome: "Astronave delle frasi", icona: "🚀", desc: "Rimetti in ordine le parole e parti.",
+    id: "astronave", nome: "L'Astronave delle Frasi", icona: "🚀", desc: "Rimetti in ordine le parole della frase e fai partire il razzo di Lino.",
     mondi: ["A", "B", "C", "D", "E", "F"], momenti: ["leggo", "verifica", "costruisco"], abilita: ["FR", "PA", "PR", "ME"],
     rounds: 4,
+    /* Motore di scena (Fase 2, ondata 2): L'Astronave delle Frasi. */
+    montaScena(api) {
+      return window.AvventuraScene && AvventuraScene.montaAstronave ? AvventuraScene.montaAstronave(api) : null;
+    },
     renderRound(api) {
       const c = api.content;
       const frasi = c.frasi.filter(f => f && (f.parole ? f.parole.length : String(f.testo).split(/\s+/).length) >= 2);

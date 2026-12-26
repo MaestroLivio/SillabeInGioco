@@ -574,7 +574,11 @@ function renderMappa(box) {
       <button class="btn ghost small" id="uTeacherBtn" type="button">🎓 Per l'insegnante</button>
     </div>`;
   box.appendChild(top);
-  $("#uContinueBtn").onclick = () => { fx("click"); apriMomento(uid, mom); };
+  $("#uContinueBtn").onclick = () => {
+    fx("click");
+    if (window.AvventuraPercorso && AvventuraPercorso.apriMissione(uid, mom)) return;
+    apriMomento(uid, mom);
+  };
   const mapBtn = $("#uMapWorldBtn");
   if (mapBtn) mapBtn.onclick = () => { fx("click"); if (window.Avventura) Avventura.openMap(); };
   $("#uMapSkillsBtn").onclick = mostraAbilita;
@@ -597,9 +601,11 @@ function renderMappa(box) {
       const b = el("button", "u-unit" + (mm.solida ? " solid" : "") + (inCorso ? " current" : "") + (!aperta ? " locked" : "") + (rivedere ? " review" : ""));
       b.type = "button";
       const stato = mm.solida ? (rivedere ? "da rivedere ❀" : "solida ✓") : inCorso ? "in corso" : aperta ? "da fare" : "si apre dopo " + unit.prerequisiti.join(", ");
+      const sigilli = window.AvventuraPercorso ? AvventuraPercorso.htmlSigilli(id) : "";
       b.innerHTML = `<span class="u-unit-code">${id}</span>
         <span class="u-unit-title">${unit.titolo}</span>
         <span class="u-unit-state">${stato}</span>
+        <span class="u-unit-seals">${sigilli}</span>
         <span class="u-unit-bar"><i style="width:${mm.pct}%"></i></span>`;
       b.setAttribute("aria-label", `${id} ${unit.titolo}. ${stato}. Abilità: ${unit.abilita.map(nomeAbilita).join(", ")}`);
       b.onclick = () => { fx("click"); apriUnita(id); };
@@ -657,6 +663,8 @@ function renderScheda(box, u) {
     </li>`;
   }).join("");
 
+  const capInfo = (window.AvventuraPercorso && AvventuraPercorso.capitolo) ? AvventuraPercorso.capitolo(u.id) : null;
+  const prossima = (window.AvventuraPercorso && AvventuraPercorso.prossimaMissione) ? AvventuraPercorso.prossimaMissione(u.id) : null;
   const statoTesto = m.solida
     ? "Unità solida. Puoi rivederla quando vuoi."
     : `${m.pct}% corrette · ${m.giorni} session${m.giorni === 1 ? "e" : "i"} · ${m.solide}/${u.abilita.length} abilità solide`;
@@ -670,25 +678,40 @@ function renderScheda(box, u) {
       ${field("Prima serve", u.prerequisiti.length ? u.prerequisiti.map(p => { const x = UA.unita(p); return `${p} ${x ? x.titolo : ""}`; }).join(" · ") : "Nessun prerequisito")}
       ${field("Contenuti", contenuti.join("<br>"))}
       ${field("Abilità", `<div class="u-ablist">${abilitaHtml}</div>`)}
-      ${field("Padronanza", `≥ ${Math.round((unitaImpostazioni().soglia || 0.8) * 100)}% di risposte corrette senza aiuto, in 2 sessioni diverse, con almeno un esercizio riuscito per ogni abilità e una frase letta correttamente.<br><b>${statoTesto}</b>`)}
+      ${field("Padronanza", `≥ ${Math.round((unitaImpostazioni().soglia || 0.8) * 100)}% di risposte corrette senza aiuto, in 2 sessioni diverse, con almeno una prova riuscita per ogni abilità e una frase letta correttamente.<br><b>${statoTesto}</b>`)}
       ${field("Prossima", next ? `${next.id} ${next.titolo}${unitaMastery(u.id).solida ? "" : " (dopo questa)"}` : "Fine del percorso: U20 si riapre sempre.")}
     </dl>
-    <h3 class="u-subtitle">Momenti dell'unità</h3>
-    <ol class="u-moments">${momentiHtml}</ol>
-    <h3 class="u-subtitle">Giochi dell'unità</h3>
-    <div class="av-games-arcade" id="uArcadeGames"></div>
-    ${giochiDiUnita(u.id).length ? `<h3 class="u-subtitle">Giochi del Viaggio</h3><div class="u-games-list" id="uCardGames"></div>` : ""}
+    ${capInfo ? `<h3 class="u-subtitle">Il Capitolo · ${capInfo.luogo} ${capInfo.icona}</h3>
+    <div id="uCapitolo" class="u-capitolo"></div>` : ""}
     <div class="row u-card-actions">
-      <button class="btn primary" id="uCardStart" type="button">▶ ${m.solida ? "Rivedi" : "Continua"}: ${nomeMomento(mom)}</button>
+      <button class="btn primary" id="uCardStart" type="button">▶ ${m.solida ? "Rivedi" : "Continua"}: ${prossima ? prossima.nome : nomeMomento(mom)}${prossima && prossima.scena ? " · " + prossima.scena.icona + " " + prossima.scena.nome : ""}</button>
       ${window.ViaggioDebug && u.contenuti.famiglie.length ? `<button class="btn ghost small" id="uCardViaggio" type="button">🧭 Apri nel Viaggio</button>` : ""}
       <button class="btn ghost small" id="uCardSkills" type="button">📊 Le mie abilità</button>
-    </div>`;
+    </div>
+    <details class="u-legacy-details">
+      <summary>Altri modi di giocare <small class="u-legacy-note">(attività classiche e giochi extra)</small></summary>
+      <h3 class="u-subtitle">Momenti dell'unità</h3>
+      <ol class="u-moments">${momentiHtml}</ol>
+      <h3 class="u-subtitle">Altri giochi dell'unità</h3>
+      <div class="av-games-arcade" id="uArcadeGames"></div>
+      ${giochiDiUnita(u.id).length ? `<h3 class="u-subtitle">Giochi del Viaggio</h3><div class="u-games-list" id="uCardGames"></div>` : ""}
+    </details>`;
   box.appendChild(card);
   $("#uCardBack").onclick = () => { US.view = "map"; US.unitId = null; renderUnita(); };
-  $("#uCardStart").onclick = () => { fx("click"); apriMomento(u.id, mom); };
+  $("#uCardStart").onclick = () => {
+    fx("click");
+    if (window.AvventuraPercorso && AvventuraPercorso.apriMissione(u.id, mom)) return;
+    apriMomento(u.id, mom);
+  };
   $("#uCardSkills").onclick = mostraAbilita;
+  const capBox = $("#uCapitolo");
+  if (capBox && window.AvventuraPercorso) AvventuraPercorso.renderCapitolo(capBox, u.id);
   card.querySelectorAll("[data-momento]").forEach(b => {
-    b.onclick = () => { fx("click"); apriMomento(u.id, b.dataset.momento); };
+    b.onclick = () => {
+      fx("click");
+      if (window.AvventuraPercorso && AvventuraPercorso.apriMissione(u.id, b.dataset.momento)) return;
+      apriMomento(u.id, b.dataset.momento);
+    };
   });
   const momGioco = u.momenti.includes("riconosco") ? "riconosco" : u.momenti.includes("costruisco") ? "costruisco" : u.momenti[0];
   const arcadeBox = $("#uArcadeGames");

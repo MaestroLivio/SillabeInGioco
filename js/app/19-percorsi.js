@@ -83,6 +83,7 @@
           if (!progress.levels[id]) { target = id - 1; break; }
           target = id - 1;
         }
+        if (window.AvventuraAttivita && AvventuraAttivita.apriFrasi(target)) return;
         startLevel(target);
       });
       list.appendChild(b);
@@ -98,7 +99,11 @@
           <span class="p-card-desc">${esc(s.intro)}</span>
           <span class="p-card-action">Apri la storia →</span>`;
         b.setAttribute("aria-label", `Storia illustrata: ${s.title}. ${s.intro}`);
-        b.addEventListener("click", () => { if (typeof fx === "function") fx("click"); openStory(i); });
+        b.addEventListener("click", () => {
+          if (typeof fx === "function") fx("click");
+          if (window.AvventuraAttivita && AvventuraAttivita.apriStoria(i)) return;
+          openStory(i);
+        });
         stories.appendChild(b);
       });
     }
@@ -107,6 +112,7 @@
       if (typeof fx === "function") fx("click");
       let next = 0;
       for (let i = 0; i < totale; i++) { if (!progress.levels[i + 1]) { next = i; break; } next = i; }
+      if (window.AvventuraAttivita && AvventuraAttivita.apriFrasi(next)) return;
       startLevel(next);
     };
   }
@@ -149,14 +155,23 @@
         <div class="p-word-grid" id="wordList"></div>
       </section>`;
     const cont = panel.querySelector("#pSyllContinue");
-    if (cont) cont.onclick = () => { if (typeof fx === "function") fx("click"); if (typeof startSyllPath === "function") startSyllPath(); };
+    if (cont) cont.onclick = () => {
+      if (typeof fx === "function") fx("click");
+      if (window.AvventuraAttivita && AvventuraAttivita.apriPrimaParola({})) return;
+      if (typeof startSyllPath === "function") startSyllPath();
+    };
     const openSteps = panel.querySelector("#pSyllOpen");
-    if (openSteps) openSteps.onclick = () => { if (typeof startSyllPath === "function") startSyllPath(); };
+    if (openSteps) openSteps.onclick = () => {
+      if (typeof fx === "function") fx("click");
+      if (window.AvventuraAttivita && AvventuraAttivita.apriPrimaParola({})) return;
+      if (typeof startSyllPath === "function") startSyllPath();
+    };
     panel.querySelectorAll("#pSyllSteps [data-step]").forEach(btn => {
       btn.addEventListener("click", () => {
         if (typeof fx === "function") fx("click");
         const i = Number(btn.dataset.step);
         const before = syllSteps.slice(0, i).reduce((n, s) => n + (s.items ? s.items.length : 0), 0);
+        if (window.AvventuraAttivita && AvventuraAttivita.apriPrimaParola({ tappa: i })) return;
         if (typeof startSyll === "function") startSyll(before);
       });
     });
@@ -164,6 +179,7 @@
     if (toolWords) toolWords.onclick = () => {
       if (typeof fx === "function") fx("click");
       const next = words.find(w => !progress.words[w.id]) || words[0];
+      if (next && window.AvventuraAttivita && AvventuraAttivita.apriParola(next.index)) return;
       if (next && typeof startWord === "function") startWord(next.index);
     };
     const wl = panel.querySelector("#wordList");
@@ -181,8 +197,12 @@
       thumb.src = `illustrations/${String(w.img).padStart(2, "0")}.png`;
       thumb.addEventListener("error", () => thumb.remove());
       b.querySelector(".wthumb-wrap").appendChild(thumb);
-      b.setAttribute("aria-label", `${w.word}, ${w.stage === "letters" ? "lettere" : "sillabe"}${rec ? ", completata" : ""}. Apri il laboratorio.`);
-      b.addEventListener("click", () => { if (typeof fx === "function") fx("click"); if (typeof startWord === "function") startWord(w.index); });
+      b.setAttribute("aria-label", `${w.word}, ${w.stage === "letters" ? "lettere" : "sillabe"}${rec ? ", completata" : ""}. Apri la scena.`);
+      b.addEventListener("click", () => {
+        if (typeof fx === "function") fx("click");
+        if (window.AvventuraAttivita && AvventuraAttivita.apriParola(w.index)) return;
+        if (typeof startWord === "function") startWord(w.index);
+      });
       wl.appendChild(b);
     });
   }
@@ -259,6 +279,7 @@
     panel.innerHTML = `<div class="p-head">
         <div><h2>Il viaggio delle sillabe</h2><p>Il percorso fonico-sillabico completo: ${unita.length} unità, ${famiglie.length} famiglie, ${D ? D.PAROLE.length : 0} parole, ${D ? D.FRASI.length : 0} frasi.</p></div>
         <div class="p-head-actions">
+          <button class="btn primary" id="pViaggioValley" type="button">🏔️ Gioca nella Valle</button>
           <button class="btn ghost" id="pViaggioFrasi" type="button">💬 Le frasi delle sillabe</button>
           <button class="btn ghost" id="pViaggioRipasso" type="button">🔁 Ripasso consigliato</button>
         </div>
@@ -285,15 +306,49 @@
           }).join("")}
         </div>
       </section>`;
+    const primaUnita = () => {
+      const lista = (D && D.UNITA) ? D.UNITA : [];
+      let u = lista[0];
+      try { if (window.ViaggioDebug && ViaggioDebug.mastery) u = lista.find(x => !ViaggioDebug.mastery(x.id).ok) || lista[0]; } catch (e) { /* niente */ }
+      return u ? u.id : null;
+    };
+    const unitaDiLivello = levelId => {
+      if (!D || !D.FAMIGLIE) return null;
+      const fam = D.FAMIGLIE.find(f => String(f.livello) === String(levelId) && f.unita && f.unita.length);
+      if (!fam) return null;
+      const first = fam.unita[0];
+      return typeof first === "string" ? first : (first && (first.testo || first.id)) || null;
+    };
     const entra = panel.querySelector("#vHomeEntra");
-    if (entra) entra.onclick = () => { if (typeof fx === "function") fx("click"); if (window.ViaggioDebug) ViaggioDebug.openViaggio("map"); };
+    if (entra) entra.onclick = () => {
+      if (typeof fx === "function") fx("click");
+      if (window.ViaggioDebug) ViaggioDebug.openViaggio("map");
+    };
+    const valley = panel.querySelector("#pViaggioValley");
+    if (valley) valley.onclick = () => {
+      if (typeof fx === "function") fx("click");
+      const uid = primaUnita();
+      if (uid && window.AvventuraAttivita && AvventuraAttivita.apriViaggioUnita(uid)) return;
+      if (window.ViaggioDebug) ViaggioDebug.openViaggio("map");
+    };
     const frasi = panel.querySelector("#pViaggioFrasi");
-    if (frasi) frasi.onclick = () => { if (typeof fx === "function") fx("click"); if (window.ViaggioDebug) ViaggioDebug.openViaggio("frasi"); };
+    if (frasi) frasi.onclick = () => {
+      if (typeof fx === "function") fx("click");
+      if (window.ViaggioDebug) ViaggioDebug.openViaggio("frasi");
+    };
     const rip = panel.querySelector("#pViaggioRipasso");
-    if (rip) rip.onclick = () => { if (typeof fx === "function") fx("click"); if (window.ViaggioDebug) ViaggioDebug.openViaggio("review"); };
+    if (rip) rip.onclick = () => {
+      if (typeof fx === "function") fx("click");
+      if (window.AvventuraPercorso && AvventuraPercorso.apriLanterna) {
+        try { if (AvventuraPercorso.apriLanterna(currentUnit())) return; } catch (e) { /* niente */ }
+      }
+      if (window.ViaggioDebug) ViaggioDebug.openViaggio("review");
+    };
     panel.querySelectorAll("#pViaggioLivelli [data-level]").forEach(btn => {
       btn.addEventListener("click", () => {
         if (typeof fx === "function") fx("click");
+        const uid = unitaDiLivello(btn.dataset.level);
+        if (uid && window.AvventuraAttivita && AvventuraAttivita.apriViaggioUnita(uid, { quanti: 6 })) return;
         if (!window.ViaggioDebug) { if (typeof toast === "function") toast("Il Viaggio non è disponibile."); return; }
         if (typeof ViaggioDebug.openLivello === "function") ViaggioDebug.openLivello(btn.dataset.level);
         else ViaggioDebug.openViaggio("map");
@@ -336,13 +391,39 @@
         `${g.nome}: ${g.desc || ""}. Apre il gioco con i contenuti dell'unità ${unit}.`));
     }
     if (filtroGiochi === "tutti" || filtroGiochi === "viaggio") {
-      viaggio.forEach(g => addCard(g.emoji || "🎲", g.nome, g.desc || "", "Viaggio delle sillabe",
-        () => { if (typeof fx === "function") fx("click"); if (typeof showScreen === "function") showScreen("viaggio"); if (window.ViaggioDebug) ViaggioDebug.startGame(g.id, {}); },
-        `${g.nome}: ${g.desc || ""}. Apre il gioco del Viaggio.`));
+      const D = window.ViaggioDati || null;
+      const unitaPerModelli = modelli => {
+        if (!D || !D.UNITA) return null;
+        const set = new Set(modelli || []);
+        for (const u of D.UNITA) {
+          try {
+            const lista = D.generaEsercizi(u.id) || [];
+            if (lista.some(ex => set.has(String(ex.modello || "").replace(/-\d+$/, "")) || (modelli || []).some(m => String(ex.modello || "").startsWith(m)))) return u.id;
+          } catch (e) { /* continua */ }
+        }
+        return D.UNITA[0] ? D.UNITA[0].id : null;
+      };
+      viaggio.forEach(g => addCard(g.emoji || "🎲", g.nome, g.desc || "", "Sfida del Viaggio",
+        () => {
+          if (typeof fx === "function") fx("click");
+          const uid = unitaPerModelli(g.modelli);
+          if (uid && window.AvventuraAttivita && AvventuraAttivita.apriViaggioUnita(uid, { modelli: g.modelli, quanti: 6 })) return;
+          if (typeof showScreen === "function") showScreen("viaggio");
+          if (window.ViaggioDebug) ViaggioDebug.startGame(g.id, {});
+        },
+        `${g.nome}: ${g.desc || ""}. Apre la sfida del Viaggio.`));
     }
     if (filtroGiochi === "tutti" || filtroGiochi === "quiz") {
-      addCard("👂", "Suoni difficili", "20 schede sui gruppi ortografici: che, chi, ce, ci, ghe, ghi, gli, gn, sci, sce…", "Allenamento", () => { if (typeof fx === "function") fx("click"); if (typeof buildSoundQuiz === "function") buildSoundQuiz(null); }, "Suoni difficili: scegli la grafia giusta.");
-      addCard("🧰", "Esercizi", "8 domande su sillabe, parole, iniziali, conteggi e lacune.", "Allenamento", () => { if (typeof fx === "function") fx("click"); if (typeof startChosenExercise === "function") startChosenExercise(); }, "Esercizi: 8 domande generate.");
+      addCard("👂", "Suoni difficili", "20 schede sui gruppi ortografici: che, chi, ce, ci, ghe, ghi, gli, gn, sci, sce…", "Officina dei suoni", () => {
+        if (typeof fx === "function") fx("click");
+        if (window.AvventuraAttivita && AvventuraAttivita.apriSuoni(null)) return;
+        if (typeof buildSoundQuiz === "function") buildSoundQuiz(null);
+      }, "Suoni difficili: scegli la grafia giusta.");
+      addCard("🧰", "Esercizi", "8 domande su sillabe, parole, iniziali, conteggi e lacune.", "Sfida dei 4 Giochi", () => {
+        if (typeof fx === "function") fx("click");
+        if (window.AvventuraAttivita && AvventuraAttivita.apriEsercizi()) return;
+        if (typeof startChosenExercise === "function") startChosenExercise();
+      }, "Esercizi: 8 domande generate.");
     }
     if (!grid.children.length) grid.innerHTML = `<div class="p-empty">Nessun gioco in questo filtro.</div>`;
     panel.querySelectorAll("[data-gfilter]").forEach(btn => {
@@ -362,7 +443,10 @@
           <div class="p-card-top"><span class="p-card-icon" aria-hidden="true">👁️‍🗨️</span><span class="p-card-star">Allenamento libero</span></div>
           <div class="p-card-title">Tachitoscopio</div>
           <p class="p-card-desc">Guarda, riconosci e ricorda lettere, sillabe e parole con prompt visivi. Esposizione manuale, senza fretta.</p>
-          <div class="p-actions"><button class="btn primary" id="tachyOpenBtn" type="button">Apri il tachitoscopio →</button></div>
+          <div class="p-actions">
+            <button class="btn primary" id="tachyValleyBtn" type="button">🏔️ Il Proiettore del Castello →</button>
+            <button class="btn ghost small" id="tachyOpenBtn" type="button">Indice per l'adulto</button>
+          </div>
         </div>
         <div class="p-card">
           <div class="p-card-top"><span class="p-card-icon" aria-hidden="true">🧰</span></div>
@@ -379,13 +463,14 @@
         <div class="p-card">
           <div class="p-card-top"><span class="p-card-icon" aria-hidden="true">🔁</span></div>
           <div class="p-card-title">Ripasso consigliato</div>
-          <p class="p-card-desc">Il Viaggio propone le unità da rivedere, senza voti e senza fretta.</p>
-          <div class="p-actions"><button class="btn ghost" id="pReviewBtn" type="button">Apri il ripasso →</button></div>
+          <p class="p-card-desc">La Lanterna del Ricordo riprende i suoni da rivedere, senza voti e senza fretta.</p>
+          <div class="p-actions"><button class="btn ghost" id="pReviewBtn" type="button">Apri la Lanterna →</button></div>
         </div>
       </div>
       <section class="p-section">
         <div class="p-section-head"><h3>Strumenti</h3></div>
         <div class="p-tool-list">
+          <button class="p-step" id="toolScrittura" type="button"><span class="p-step-name">🧵 Il Telaio delle Lettere</span></button>
           <button class="p-step" id="toolPrint" type="button"><span class="p-step-name">🖨️ Stampa una scheda</span></button>
           <button class="p-step" id="toolTrophies" type="button"><span class="p-step-name">🏆 Diario e trofei</span></button>
           <button class="p-step" id="toolHelp" type="button"><span class="p-step-name">❓ Aiuto e come funziona</span></button>
@@ -400,12 +485,37 @@
       if (typeof showScreen === "function") showScreen("tachy");
       const p = document.getElementById("tachyPreset"); if (p) p.focus();
     };
+    const tachyValley = panel.querySelector("#tachyValleyBtn");
+    if (tachyValley) tachyValley.onclick = () => {
+      if (typeof fx === "function") fx("click");
+      if (window.AvventuraAttivita && AvventuraAttivita.apriTachitoscopio()) return;
+      if (tachy) tachy.click();
+    };
     const ex = panel.querySelector("#toolExercises");
-    if (ex) ex.onclick = () => { if (typeof fx === "function") fx("click"); if (typeof startChosenExercise === "function") startChosenExercise(); };
+    if (ex) ex.onclick = () => {
+      if (typeof fx === "function") fx("click");
+      if (window.AvventuraAttivita && AvventuraAttivita.apriEsercizi()) return;
+      if (typeof startChosenExercise === "function") startChosenExercise();
+    };
     const su = panel.querySelector("#toolSounds");
-    if (su) su.onclick = () => { if (typeof fx === "function") fx("click"); if (typeof buildSoundQuiz === "function") buildSoundQuiz(null); };
+    if (su) su.onclick = () => {
+      if (typeof fx === "function") fx("click");
+      if (window.AvventuraAttivita && AvventuraAttivita.apriSuoni(null)) return;
+      if (typeof buildSoundQuiz === "function") buildSoundQuiz(null);
+    };
     const rev = panel.querySelector("#pReviewBtn");
-    if (rev) rev.onclick = () => { if (typeof fx === "function") fx("click"); if (window.ViaggioDebug) ViaggioDebug.openViaggio("review"); };
+    if (rev) rev.onclick = () => {
+      if (typeof fx === "function") fx("click");
+      if (window.AvventuraPercorso && AvventuraPercorso.apriLanterna) {
+        try { if (AvventuraPercorso.apriLanterna(currentUnit())) return; } catch (e) { /* niente */ }
+      }
+      if (window.ViaggioDebug) ViaggioDebug.openViaggio("review");
+    };
+    const scr = panel.querySelector("#toolScrittura");
+    if (scr) scr.onclick = () => {
+      if (typeof fx === "function") fx("click");
+      if (window.AvventuraAttivita && AvventuraAttivita.apriScrittura("frasi")) return;
+    };
     const pr = panel.querySelector("#toolPrint");
     if (pr) pr.onclick = () => { if (typeof buildPrintSheet === "function") buildPrintSheet(LEVELS[Math.max(0, (progress.lastLevel || 1) - 1)]); setTimeout(() => window.print(), 120); };
     const tr = panel.querySelector("#toolTrophies");

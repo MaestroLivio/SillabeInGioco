@@ -34,6 +34,10 @@
       fiori: {},
       adesivi: [],
       compagni: [],
+      album: [],
+      imprese: {},
+      reazioniViste: {},
+      capitoli: {},
       diario: [],
       capsula: { generata: Date.now(), contenuti: [], fatta: true },
       missione: { giorno: oggi, testo: "", fatta: false },
@@ -72,6 +76,10 @@
     p.fiori = p.fiori || {};
     p.adesivi = p.adesivi || [];
     p.compagni = p.compagni || [];
+    p.album = p.album || [];
+    p.imprese = p.imprese || {};
+    p.reazioniViste = p.reazioniViste || {};
+    p.capitoli = p.capitoli || {};
     p.diario = p.diario || [];
     p.impostazioniArcade = Object.assign({ senzaTempo: true, suoni: true, musica: false, particelle: true }, p.impostazioniArcade || {});
     p.missione = p.missione || { giorno: new Date().toISOString().slice(0, 10), testo: "", fatta: false };
@@ -138,6 +146,29 @@
         const p = profilo();
         if (p.compagni.includes(id)) return false;
         p.compagni.push(id); salva(); return true;
+      },
+      aggiungiAlbum(id) {
+        if (!id) return false;
+        const p = profilo();
+        if (p.album.includes(id)) return false;
+        p.album.push(id); salva(); return true;
+      },
+      segnaImpresa(id) {
+        if (!id) return false;
+        const p = profilo();
+        if (p.imprese[id]) return false;
+        p.imprese[id] = Date.now(); salva(); return true;
+      },
+      segnaReazione(id) {
+        if (!id) return false;
+        const p = profilo();
+        p.reazioniViste[id] = (p.reazioniViste[id] || 0) + 1; salva(); return p.reazioniViste[id];
+      },
+      segnaCapitolo(uid) {
+        if (!uid) return false;
+        const p = profilo();
+        if (p.capitoli[uid]) return false;
+        p.capitoli[uid] = Date.now(); salva(); return true;
       },
       aggiungiDiario(voce) {
         const p = profilo();

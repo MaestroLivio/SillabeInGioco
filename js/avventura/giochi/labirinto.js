@@ -4,9 +4,13 @@
   const A = window.AvventuraArcade;
   if (!A) return;
   A.registra({
-    id: "labirinto", nome: "Il labirinto di Lino", icona: "🌀", desc: "Scegli la porta giusta per attraversare.",
+    id: "labirinto", nome: "Il Rifugio di Pungo", icona: "🌀", desc: "Apri la porta-albero giusta nel bosco di Pungo per trovare il rifugio.",
     mondi: ["A", "B", "C", "D", "E", "F"], momenti: ["leggo", "verifica", "ascolto"], abilita: ["PA", "FR", "ME", "VE"],
     rounds: 5,
+    /* Motore di scena (Fase 2, ondata 2): Il Rifugio di Pungo. */
+    montaScena(api) {
+      return window.AvventuraScene && AvventuraScene.montaLabirinto ? AvventuraScene.montaLabirinto(api) : null;
+    },
     renderRound(api) {
       const c = api.content;
       const pool = c.parole.filter(p => p && p.testo);

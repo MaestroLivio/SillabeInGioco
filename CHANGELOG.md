@@ -4,9 +4,72 @@ Tutte le modifiche rilevanti di questo progetto sono documentate in questo file.
 Il formato segue [Keep a Changelog](https://keepachangelog.com/it/1.1.0/) e il progetto
 usa il [Versionamento Semantico](https://semver.org/lang/it/).
 
-## [2.17.0] — 25 dicembre 2026
+## [2.17.0] — 26 dicembre 2026
 
-### Aggiunto
+### Valle delle Sillabe
+
+#### Aggiunto
+- **Fase 3 del piano giochi — tutto il percorso diventa scena.** Nuovo file
+  `js/avventura/scene/archetipi.js` con gli archetipi generici **Lanterna,
+  Treno, Ponte, Tamburo, Memory, Telaio, Teatro e Sfida** (più Eco, Proiettore
+  e Lanterna del Ricordo già presenti): scenari Canvas procedurali, specchio
+  accessibile DOM, pausa/riprendi, rispetto di `reduceMotion`, evidenze solo
+  via `ctx.evidenzia`. Ogni scena dichiara `mondi`, `momenti`, `abilita`,
+  `contenuti` e `a11y`.
+- **Ponte tra attività e scene** (`js/avventura/attivita.js`): Prima parola,
+  Formazione di parole, Le frasi (Sentiero delle Frasi), Viaggio delle sillabe,
+  Esercizi (Sfida dei 4 Giochi), Suoni difficili (Officina), Storie (Teatro),
+  Tachitoscopio completo (Proiettore: 4 attività, 3 configurazioni, preset) e
+  Scrittura (Telaio con tastiera fisica e a schermo). Le scene aggiornano gli
+  stessi store didattici tramite il contratto di evidenze
+  (`progress.syll/words/levels`, `sillabe.viaggio.v1`,
+  `sillabe.tachitoscopio.v1`) e alimentano la capsula del ripasso.
+- **La Prova del Capitolo**: il momento Verifica apre un'unica Sfida di 8 prove
+  che attraversa i momenti obbligatori dell'unità.
+- **Schermate storiche come «indice per l'adulto»**: `#screen-level`,
+  `#screen-words`, `#screen-syll`, `#screen-exercises`, `#screen-tachy`,
+  `#screen-stories`, `#screen-viaggio` hanno `data-legacy="true"` e il pulsante
+  «Gioca nella Valle». Le voci principali di Percorsi aprono le scene.
+- **Test**: `scripts/avventura/verify.js` esteso a 10 giochi + 11 archetipi,
+  metadati, copertura di ogni momento per ogni unità, contratto di evidenze e
+  offline; nuovo `scripts/avventura/offline.js` (`test:avventura:offline`).
+
+- **Fase 4 — Gamification etica estesa**: reazioni del compagno nella
+  schermata dei risultati; campi additivi `album`, `imprese`, `reazioniViste`,
+  `capitoli` in `sillabe.avventura.v1`; tab **Album e imprese** nel Diario
+  (figurine delle scene/luoghi e imprese facoltative con condizioni chiare);
+  eventi cosmetici del Nido, **Racconto del capitolo** e **Piccola Impresa di
+  Oggi** stabile nella giornata. Nuovi `scripts/avventura/asset-budget.js`
+  (`test:avventura:budget`) e `scripts/avventura/scene-audit.js`
+  (`test:avventura:scene`, 119 controlli su archetipi, pausa, tastiera,
+  `reduce-motion`, evidenze e ponti). Documentazione aggiornata:
+  `Istruzioni.md`, `docs/VIAGGIO.md`, `docs/UNITA_DI_APPRENDIMENTO.md`,
+  `docs/COLLAUDO_FASE4.md` con esiti e piano di rollback. Sistemati due
+  controlli obsolescenti in `smoke-test.js` (focus impostazioni dalla home) e
+  l'audit visivo della mascotte (classe `av-lino` sul contenitore SVG).
+- **Sala dei Trofei ampliata** con 6 trofei narrativi della Valle (storia
+  ricavata dal diario locale) e **Indicatori locali** in `#screen-trophies`:
+  pannello con riepilogo e tabella per scena, esportabile in CSV (§12.2), solo
+  dati sul dispositivo. La Piccola Impresa di Oggi nel Nido è ora illustrata
+  dal compagno del mondo.
+- Nuovi controlli in `scripts/avventura/scene-audit.js`: `soundOn: false`,
+  `focusMode`, Sala dei Trofei, CSV indicatori e Nido (119 controlli).
+
+#### Modificato
+- Service worker: cache `sillabe-v2.17.0-5` con `scene/archetipi.js` e
+  `attivita.js`; `index.html` carica i nuovi moduli.
+- `percorso.js`: preferenze dei momenti aggiornate (Lanterna, Treno, Telaio,
+  Teatro, Sfida) e Verifica → Prova del Capitolo.
+- `proiettore.js`: preset/configurazione Tachitoscopio da scena, immagini
+  normalizzate.
+- Controlli di accessibilità: bersagli ≥ 44 px anche nei pulsanti secondari
+  degli archetipi; nessun overflow orizzontale a 320 px nelle scene e in
+  Percorsi.
+- Documentazione: `README.md` aggiornato.
+
+### Menu e navigazione
+
+#### Aggiunto
 - **Percorsi: un solo menu a 6 tab.** Nuova schermata `#screen-percorsi` con
   **Frasi · Parole · Unità · Viaggio · Giochi · Allenamento**. Tutti i percorsi
   e i giochi si aprono da qui; le tab sono accessibili (`role="tablist"`,
@@ -23,7 +86,7 @@ usa il [Versionamento Semantico](https://semver.org/lang/it/).
   di tab, card, topbar, badge, tabelle, Diario e pannelli.
 - **Test**: `npm run test:menu` verifica struttura, tab, token e cache.
 
-### Modificato
+#### Modificato
 - Le tab interne di Frasi e Pannello insegnante usano il nuovo stile leggibile.
 - La tab Unità filtra per fase; la tab Viaggio offre mappa, frasi delle sillabe,
   ripasso e gli 8 livelli; la tab Giochi riunisce 10 giochi arcade, 7 giochi del

@@ -40,6 +40,16 @@ token CSS e impostazioni dell'app.
 - **La scrittura facoltativa** della parola composta (tastiera del dispositivo
   o tastiera a schermo) alla fine del treno delle sillabe.
 
+## 1b. Le attività del Viaggio come scene (Fase 3)
+
+Dalla Valle e dalla scheda **Percorsi → Viaggio** le attività di un'unità si
+aprono come **Sfida** del motore di scena (scelte, conteggio, lacuna,
+composizione, riordino di frasi): stessi contenuti e stesso store
+`sillabe.viaggio.v1`, aggiornato tramite il contratto di evidenze. Le attività
+P2 (inventa frase, caccia alle occorrenze, memory e caccia multipla) restano
+nella veste storica secondo il piano §11. La schermata `#screen-viaggio` resta
+come indice per l'adulto con il pulsante «Gioca nella Valle».
+
 ## 2. File
 
 | File | Ruolo |

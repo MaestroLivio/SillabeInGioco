@@ -4,9 +4,14 @@
   const A = window.AvventuraArcade;
   if (!A) return;
   A.registra({
-    id: "corsa", nome: "Corsa delle sillabe", icona: "🏃", desc: "Corri sulla sillaba che senti.",
-    mondi: ["A", "B", "C", "D", "E", "F"], momenti: ["riconosco", "leggo"], abilita: ["AS", "ME", "SI", "PA", "VE"],
+    id: "corsa", nome: "Corsa delle sillabe", icona: "🏃", desc: "Corri sulla sillaba che senti e raccogli i semi di luce.",
+    mondi: ["A", "B", "C", "D", "E", "F"], momenti: ["ascolto", "riconosco", "leggo"], abilita: ["AS", "ME", "GR", "SI"],
     rounds: 6, sempre: false,
+    /* Motore di scena (Fase 0): corsa calma a 3 corsie con Lino animato.
+       Il renderRound resta come riserva per i contesti senza il motore. */
+    montaScena(api) {
+      return window.AvventuraScene && AvventuraScene.montaCorsa ? AvventuraScene.montaCorsa(api) : null;
+    },
     renderRound(api) {
       const c = api.content;
       const target = A.shuffle(c.sillabe)[0];

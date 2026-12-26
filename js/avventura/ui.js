@@ -66,13 +66,58 @@
   function missioneDelGiorno(p) {
     const oggi = new Date().toISOString().slice(0, 10);
     if (!p.missione || p.missione.giorno !== oggi || !p.missione.testo) {
-      const u = unitaInfo(corrente());
+      const uid = corrente();
+      const u = unitaInfo(uid);
       const sill = u && u.contenuti && u.contenuti.parole && u.contenuti.parole[0] ? u.contenuti.parole[0] : "una parola";
-      const testi = ["Ascolta 3 sillabe", "Gioca 1 round", "Riconosci " + String(sill).toLowerCase(), "Fai sbocciare un fiore"];
-      p.missione = { giorno: oggi, testo: testi[Math.floor(Math.random() * testi.length)], fatta: false };
+      /* La Piccola Impresa di Oggi è stabile nella giornata (nessun caso):
+         cambia con il giorno e con l'unità in corso. */
+      const testi = [
+        "Gioca una scena della Valle",
+        "Ascolta e riconosci " + String(sill).toLowerCase(),
+        "Accendi una lanterna nel Bosco",
+        "Fai sbocciare un fiore nel prato",
+        "Gioca 1 round con Lino",
+        "Scrivi una parola sul telaio"
+      ];
+      let h = 0;
+      const chiave = oggi + "|" + uid;
+      for (let i = 0; i < chiave.length; i++) h = (h * 31 + chiave.charCodeAt(i)) % 9973;
+      const testo = testi[h % testi.length];
+      p.missione = { giorno: oggi, testo, fatta: false };
       try { AvventuraStore.salva(); } catch (e) { /* niente */ }
     }
     return p.missione;
+  }
+
+  /* Eventi del Nido (solo cosmetici): raccontano cosa è cresciuto. */
+  function eventiDelNido(p) {
+    const eventi = [];
+    const fiori = Object.keys(p.fiori || {}).length;
+    if (fiori > 0) eventi.push(`🌼 Nel prato sono sbocciati ${fiori} ${fiori === 1 ? "fiore" : "fiori"}`);
+    const cap = Object.keys(p.capitoli || {}).length;
+    if (cap > 0) eventi.push(`📜 ${cap} ${cap === 1 ? "capitolo" : "capitoli"} nel libro di Lino`);
+    const album = (p.album || []).length;
+    if (album > 0) eventi.push(`📖 ${album} ${album === 1 ? "figurina" : "figurine"} nell'Album`);
+    const comp = (p.compagni || []).length;
+    if (comp > 0) eventi.push(`🐾 ${comp} ${comp === 1 ? "compagno incontrato" : "compagni incontrati"}`);
+    if (!eventi.length) eventi.push("🌱 Il Nido aspetta la prima avventura");
+    return eventi.join(" · ");
+  }
+
+  /* Racconto del capitolo: una vignetta testuale che compare quando il
+     capitolo è concluso. Sempre saltabile, mai bloccante. */
+  function raccontoCapitolo(p, uid, capInfo, sigilli, solida) {
+    if (!capInfo) return "";
+    const concluso = !!solida || !!(sigilli && sigilli.tot && sigilli.fatti >= sigilli.tot);
+    const gia = !!(p.capitoli && p.capitoli[uid]);
+    if (!concluso && !gia) return "";
+    const finale = sigilli && sigilli.dOro
+      ? "Lino ha ricevuto il Sigillo d'Oro: questo capitolo brilla per sempre nel libro."
+      : "Lino ha conquistato " + (capInfo.oggetto || "un nuovo oggetto") + " e lo ha messo nel suo zaino.";
+    return `<div class="av-nido-racconto" role="note">
+      <b>📖 Racconto del capitolo · ${uid} ${capInfo.luogo}</b>
+      <span>${capInfo.battutaCompleta} ${finale}</span>
+    </div>`;
   }
 
   function renderNido() {
@@ -88,35 +133,50 @@
     const missione = missioneDelGiorno(p);
     const numFiori = Object.keys(p.fiori || {}).length;
     const cap = (p.capsula && !p.capsula.fatta && p.capsula.contenuti && p.capsula.contenuti.length) ? p.capsula : null;
+    const scene = (window.AvventuraScene && AvventuraScene.compatibili) ? AvventuraScene.compatibili(uid, mom, false) : [];
+    const P = window.AvventuraPercorso || null;
+    const capInfo = P && P.capitolo ? P.capitolo(uid) : null;
+    const prossima = P && P.prossimaMissione ? P.prossimaMissione(uid) : null;
+    const lanterna = P && P.lanterna ? P.lanterna(uid) : null;
+    const sigilli = P && P.sigilli ? P.sigilli(uid) : null;
+    const racconto = raccontoCapitolo(p, uid, capInfo, sigilli, m.solida);
     box.setAttribute("data-av-world", world.id);
     box.innerHTML = `
       <div class="av-scene av-world-host" data-av-world="${world.id}">
         ${window.AvventuraAmbient ? AvventuraAmbient.html(world.id) : ""}
         <div class="av-nido-inner">
-          <div class="av-lino-big" aria-hidden="true">${window.AvventuraSprite ? AvventuraSprite.lino("saluto") : "🐻"}</div>
+          <div class="av-lino-big av-lino" aria-hidden="true">${window.AvventuraSprite ? AvventuraSprite.lino("saluto") : "🐻"}</div>
           <div class="av-nido-copy">
             <span class="av-nido-kicker">${world.icona} Mondo ${world.id} · ${world.nome}</span>
             <h2 id="avNidoTitle">Ciao! Oggi giochiamo con ${u ? u.titolo.toLowerCase() : "le sillabe"}?</h2>
-            <p id="avNidoSub">${world.intro} ${u ? `${u.id}: ${u.obiettivo}` : ""}</p>
+            <p id="avNidoSub">${capInfo ? `<b>${capInfo.icona} ${capInfo.luogo}</b> — ${capInfo.battutaCompleta} ` : ""}${world.intro} ${u ? `${u.id}: ${u.obiettivo}` : ""}</p>
             <div class="av-nido-actions">
-              <button class="btn primary" id="avContinueBtn" type="button">▶ Continua · ${nomeMomento(mom)}</button>
+              <button class="btn primary" id="avContinueBtn" type="button">▶ Continua · ${prossima ? prossima.nome : nomeMomento(mom)}${prossima && prossima.scena ? " · " + prossima.scena.icona + " " + prossima.scena.nome : ""}</button>
               <button class="btn av-world-btn" id="avPercorsiBtn" type="button" aria-label="Apri Percorsi: tutti i percorsi e i giochi">🧭 Percorsi</button>
               <button class="btn av-world-btn" id="avDiaryBtn" type="button" aria-label="Apri il Diario di Lino">📔 Diario</button>
-              ${cap ? `<button class="btn av-world-btn" id="avCapsulaBtn" type="button" aria-label="Capsula del ripasso">🔄 Capsula del ripasso: ${cap.contenuti.join(" · ")}</button>` : ""}
+              ${scene.slice(0, 2).map(s => `<button class="btn av-world-btn" type="button" data-av-scene="${s.id}" aria-label="Apri la scena ${s.nome}">${s.icona || "✨"} ${s.nome}</button>`).join("")}
+              ${lanterna ? `<button class="btn av-world-btn" id="avCapsulaBtn" type="button" aria-label="La Lanterna del Ricordo">🏮 Lanterna del Ricordo: ${lanterna.contenuti.join(" · ")}</button>` : cap ? `<button class="btn av-world-btn" id="avCapsulaBtn" type="button" aria-label="Capsula del ripasso">🔄 Capsula del ripasso: ${cap.contenuti.join(" · ")}</button>` : ""}
             </div>
             <div class="av-nido-chips">
               <span class="av-chip">📚 ${u ? u.id : uid} · ${m.solida ? "unità solida ✓" : (m.pct || 0) + "%"}</span>
+              ${sigilli ? `<span class="av-chip">🏅 ${sigilli.fatti}/${sigilli.tot} sigilli${sigilli.dOro ? " · ◆ oro" : ""}</span>` : ""}
               <span class="av-chip">🌱 ${p.semi || 0} semi</span>
               <span class="av-chip">🌼 ${numFiori} fiori</span>
-              <span class="av-chip" title="Missione del giorno">🎯 ${missione.fatta ? "Fatto! ✓" : missione.testo}</span>
               <span class="av-chip">🎓 ${nomeAbilita((u && u.abilita && u.abilita[0]) || "AS")}</span>
             </div>
+            <div class="av-nido-missione${missione.fatta ? " done" : ""}">
+              <span class="av-nido-missione-ico" aria-hidden="true">${window.AvventuraSprite && AvventuraSprite.compagno && world.compagno ? AvventuraSprite.compagno(world.compagno) : "🎯"}</span>
+              <span class="av-nido-missione-txt"><b>La Piccola Impresa di Oggi${missione.fatta ? " · fatta ✓" : ""}</b><span>${missione.fatta ? "Bravissimo! Domani il Nido proporrà una nuova piccola impresa." : missione.testo}</span></span>
+            </div>
+            <p class="av-nido-eventi" aria-live="polite">${eventiDelNido(p)}</p>
+            ${racconto}
           </div>
         </div>
       </div>`;
     const cont = box.querySelector("#avContinueBtn");
     if (cont) cont.onclick = () => {
       if (typeof fx === "function") fx("click");
+      if (window.AvventuraPercorso && AvventuraPercorso.continua(uid)) return;
       if (typeof continueLastStep === "function") continueLastStep();
       else if (typeof apriUnita === "function") apriUnita(uid);
     };
@@ -128,9 +188,13 @@
     };
     const diary = box.querySelector("#avDiaryBtn");
     if (diary) diary.onclick = () => { if (typeof fx === "function") fx("click"); if (typeof showScreen === "function") showScreen("trophies"); };
+    box.querySelectorAll("[data-av-scene]").forEach(b => {
+      b.onclick = () => { if (typeof fx === "function") fx("click"); if (window.AvventuraScene) AvventuraScene.avvia(b.dataset.avScene, { unit: uid, momento: b.dataset.avScene === "proiettore" ? "occhio" : mom }); };
+    });
     const capsula = box.querySelector("#avCapsulaBtn");
     if (capsula) capsula.onclick = () => {
       if (typeof fx === "function") fx("click");
+      if (lanterna && window.AvventuraPercorso && AvventuraPercorso.apriLanterna(uid)) return;
       if (window.AvventuraArcade) AvventuraArcade.avvia("pesca", { unit: uid, momento: "ascolto", review: true });
     };
   }
@@ -191,12 +255,16 @@
               const inCorso = !mm.solida && (x.id === uid || (rec && rec.ultima));
               const stato = mm.solida ? "solida ✓" : inCorso ? "in corso" : aperta ? "da fare" : "si apre dopo " + (x.prerequisiti || []).join(", ");
               const mom = prossimoMomento(x.id);
+              const capX = (window.AvventuraPercorso && AvventuraPercorso.capitolo) ? AvventuraPercorso.capitolo(x.id) : null;
+              const seals = (window.AvventuraPercorso && AvventuraPercorso.htmlSigilli) ? AvventuraPercorso.htmlSigilli(x.id) : "";
+              const scelta = (window.AvventuraPercorso && AvventuraPercorso.scenaPerMomento) ? AvventuraPercorso.scenaPerMomento(x.id, mom) : null;
               return `<button class="av-tappa${mm.solida ? " solid" : ""}${inCorso ? " current" : ""}${aperta ? "" : " locked"}" type="button" data-unit="${x.id}" ${aperta ? "" : "aria-disabled=\"true\""}>
-                <span class="av-tappa-top"><span class="av-tappa-code">${x.id}</span><span class="av-tappa-state">${stato}</span></span>
-                <span class="av-tappa-title">${x.titolo}</span>
-                <span class="av-tappa-obj">${x.obiettivo}</span>
+                <span class="av-tappa-top"><span class="av-tappa-code">${capX ? capX.icona + " " : ""}${x.id}</span><span class="av-tappa-state">${stato}</span></span>
+                <span class="av-tappa-title">${capX ? capX.luogo : x.titolo}</span>
+                <span class="av-tappa-obj">${x.titolo} — ${x.obiettivo}</span>
+                <span class="av-tappa-obj">${seals}</span>
                 <span class="av-tappa-bar"><i style="width:${mm.pct || 0}%"></i></span>
-                <span class="av-tappa-obj" style="font-weight:800">Prossimo: ${nomeMomento(mom)}</span>
+                <span class="av-tappa-obj" style="font-weight:800">Prossima: ${nomeMomento(mom)}${scelta ? " · " + scelta.icona + " " + scelta.nome : ""}</span>
               </button>`;
             }).join("")}
           </div>
@@ -235,8 +303,68 @@
         b.onclick = () => AvventuraArcade.avvia(g.id, { unit: uid, momento: g.momenti && g.momenti[0] });
         gamesBox.appendChild(b);
       });
+      const scene = (window.AvventuraScene && AvventuraScene.compatibili) ? AvventuraScene.compatibili(uid, prossimoMomento(uid), false) : [];
+      scene.forEach(s => {
+        const b = document.createElement("button");
+        b.type = "button"; b.className = "av-game-card av-game-scene";
+        b.innerHTML = `<span class="av-game-emoji" aria-hidden="true">${s.icona || "✨"}</span><span><span class="av-game-name">${s.nome}</span><span class="av-game-desc">${s.desc || ""}</span></span>`;
+        b.onclick = () => AvventuraScene.avvia(s.id, { unit: uid, momento: s.id === "proiettore" ? "occhio" : prossimoMomento(uid) });
+        gamesBox.appendChild(b);
+      });
     }
     renderDiary(box.querySelector("#avDiary"), p);
+  }
+
+  function escUi(s) {
+    return String(s == null ? "" : s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", "\"": "&quot;" }[c]));
+  }
+
+  /* Album delle Avventure (Fase 4): una figurina per ogni scena giocata e
+     per ogni luogo visitato; condizioni chiare, nessun doppione casuale. */
+  function albumHtml(p) {
+    const album = p.album || [];
+    const voci = [];
+    try {
+      if (window.AvventuraScene && AvventuraScene.lista) {
+        AvventuraScene.lista().forEach(s => {
+          if (s.soloGioco && s.id !== "ricordo") return;
+          voci.push({ id: "scena-" + s.id, icona: s.icona || "✨", nome: s.nome, cond: "Gioca a " + s.nome });
+        });
+        AvventuraScene.lista().filter(s => s.soloGioco && s.id !== "ricordo").forEach(s =>
+          voci.push({ id: "scena-" + s.id, icona: s.icona || "🎮", nome: s.nome, cond: "Gioca a " + s.nome }));
+      }
+    } catch (e) { /* album vuoto */ }
+    try {
+      if (window.AvventuraArcade && AvventuraArcade.GIOCHI) {
+        Object.keys(AvventuraArcade.GIOCHI).forEach(id => {
+          if (!voci.some(v => v.id === "scena-" + id)) {
+            const g = AvventuraArcade.GIOCHI[id];
+            voci.push({ id: "scena-" + id, icona: g.icona || "🎮", nome: g.nome || id, cond: "Gioca a " + (g.nome || id) });
+          }
+        });
+      }
+    } catch (e) { /* album senza giochi */ }
+    try {
+      if (window.MondiAvventura) MondiAvventura.LISTA.forEach(m => voci.push({ id: "luogo-" + m.id, icona: m.icona, nome: m.breve, cond: "Gioca nel mondo " + m.nome }));
+    } catch (e) { /* niente */ }
+    const uniche = [], visti = new Set();
+    voci.forEach(v => { if (!visti.has(v.id)) { visti.add(v.id); uniche.push(v); } });
+    return uniche.map(v => {
+      const presa = album.includes(v.id);
+      return `<span class="av-badge-pill${presa ? "" : " off"}" title="${escUi(v.cond)}" aria-label="${escUi(v.nome)}: ${presa ? "nel tuo album" : "da scoprire"}">${presa ? v.icona : "🔒"} ${escUi(v.nome)}</span>`;
+    }).join("");
+  }
+
+  /* Imprese personali (facoltative, mai prerequisito). */
+  function impreseHtml(p) {
+    const IMPRESE = [
+      ["cinque-scene", "🗺️", "Cinque scene", "Gioca a cinque scene diverse"],
+      ["senza-inciampi", "✨", "Senza inciampi", "Completa una scena di almeno quattro prove senza errori"],
+      ["fiore-dorato", "🌼", "Fiore dorato", "Fai crescere un fiore fino al terzo petalo"],
+      ["capitolo", "📜", "Sigillo del capitolo", "Rendi solida un'unità"]
+    ];
+    const fatte = p.imprese || {};
+    return IMPRESE.map(([id, ic, nome, cond]) => `<span class="av-badge-pill${fatte[id] ? "" : " off"}" title="${escUi(cond)}" aria-label="${escUi(nome)}: ${fatte[id] ? "fatta" : "da provare"}">${fatte[id] ? "✓" : "🔒"} ${ic} ${escUi(nome)}</span>`).join("");
   }
 
   function renderDiary(box, p) {
@@ -250,11 +378,13 @@
         <span class="av-chip">🌼 ${Object.keys(p.fiori || {}).length} fiori</span>
         <span class="av-chip">🏅 ${(p.adesivi || []).length} adesivi</span>
         <span class="av-chip">🧑‍🤝‍🧑 ${(p.compagni || []).length} compagni</span>
+        <span class="av-chip">📖 ${(p.album || []).length} figurine</span>
         ${(p.capsula && !p.capsula.fatta && p.capsula.contenuti && p.capsula.contenuti.length) ? `<span class="av-chip">🔄 Ripasso: ${p.capsula.contenuti.join(" · ")}</span>` : ""}
       </div>
       <div class="av-diary-tabs" role="tablist" aria-label="Diario">
         <button class="av-diary-tab" type="button" role="tab" aria-selected="true" data-tab="fiori">Fiori</button>
         <button class="av-diary-tab" type="button" role="tab" aria-selected="false" data-tab="adesivi">Adesivi</button>
+        <button class="av-diary-tab" type="button" role="tab" aria-selected="false" data-tab="album">Album e imprese</button>
         <button class="av-diary-tab" type="button" role="tab" aria-selected="false" data-tab="diario">Ultimi giochi</button>
       </div>
       <div id="avDiaryBody">
@@ -266,6 +396,12 @@
     const show = tab => {
       tabs.forEach(t => t.setAttribute("aria-selected", t.dataset.tab === tab ? "true" : "false"));
       if (tab === "fiori") body.innerHTML = `<div class="av-fiori">${fioriHtml(p)}</div>`;
+      else if (tab === "album") {
+        body.innerHTML = `<h3 class="av-album-h">Album delle Avventure</h3>
+          <div class="av-badges">${albumHtml(p)}</div>
+          <h3 class="av-album-h" style="margin-top:12px">Imprese del Nido <span style="font-weight:600;text-transform:none;letter-spacing:0">(facoltative)</span></h3>
+          <div class="av-badges">${impreseHtml(p)}</div>`;
+      }
       else if (tab === "adesivi") {
         const nomi = window.AvventuraSprite ? AvventuraSprite.COMPAGNI_NOME : {};
         body.innerHTML = `<div class="av-badges">${adesiviHtml(p)}</div>
