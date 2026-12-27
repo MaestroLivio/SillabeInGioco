@@ -242,7 +242,7 @@
       bottoni = [];
       const classe = "av-corsa-btns av-lanterna-btns " + (opts.length >= 5 ? "av-five" : opts.length === 4 ? "av-four" : "av-three");
       const gruppo = baseBottoni("Scegli la lanterna", opts.map((o, i) => ({
-        val: i, testo: maiusc(o), illustrata: p.tipo === "immagine" || p.scelteParole, aria: `Lanterna ${i + 1}: ${o}`, classe: "av-lane-btn"
+        val: i, testo: maiusc(o), illustrata: p.scelteIllustrate, aria: `Lanterna ${i + 1}: ${o}`, classe: "av-lane-btn"
       })), classe, i => scegli(Number(i)));
       if (gruppo) {
         lanesBox.appendChild(gruppo);
@@ -815,7 +815,7 @@
       bankBox.innerHTML = "";
       bottoni = [];
       const gruppo = baseBottoni("Scegli il pezzo che completa il ponte", p.opzioni.map((o, i) => ({
-        val: i, testo: p.tipo === "frase" ? o : maiusc(o), illustrata: p.tipo === "frase", aria: `Pezzo ${i + 1}: ${o}`, classe: "av-lane-btn"
+        val: i, testo: p.tipo === "frase" ? o : maiusc(o), aria: `Pezzo ${i + 1}: ${o}`, classe: "av-lane-btn"
       })), "av-corsa-btns av-bank av-" + (p.opzioni.length >= 4 ? "four" : "three"), i => scegli(Number(i)));
       if (gruppo) {
         bankBox.appendChild(gruppo);
@@ -1329,7 +1329,7 @@
             b.innerHTML = FigureCAA.html(c.parola, c.img, c.emo) + etichetta;
             b.setAttribute("aria-label", `Figura: ${c.parola}, scoperta`);
           } else {
-            b.innerHTML = `${FigureCAA.html(c.parola)}<span class="av-memory-word">${esc(maiusc(c.testo))}</span>`;
+            b.innerHTML = `<span class="av-memory-word">${esc(maiusc(c.testo))}</span>`;
             b.setAttribute("aria-label", `Parola: ${c.testo}, scoperta`);
           }
         } else {
@@ -1879,7 +1879,7 @@
       bottoni = [];
       if (p.modo === "battuta") {
         const gruppo = baseBottoni("Scegli la parola che manca", p.opzioni.map((o, i) => ({
-          val: i, testo: o, illustrata: true, aria: `Battuta ${i + 1}: ${o}`, classe: "av-lane-btn"
+          val: i, testo: o, aria: `Battuta ${i + 1}: ${o}`, classe: "av-lane-btn"
         })), "av-corsa-btns av-bank av-" + (p.opzioni.length >= 4 ? "four" : "three"), i => scegli(Number(i)));
         if (gruppo) { panelBox.appendChild(gruppo); bottoni = Array.from(gruppo.querySelectorAll("button")); if (A11Y) A11Y.live(host); }
       } else {
@@ -1894,7 +1894,7 @@
         linea.innerHTML = `<span class="av-teatro-blank">Inizia la frase…</span>`;
         panelBox.appendChild(linea);
         const gruppo = baseBottoni("Scegli la parola da recitare", banco.map((b, i) => ({
-          val: i, testo: b.testo, illustrata: true, aria: `Parola: ${b.testo}`, classe: "av-lane-btn"
+          val: i, testo: b.testo, aria: `Parola: ${b.testo}`, classe: "av-lane-btn"
         })), "av-corsa-btns av-bank av-four", i => scegliParola(Number(i), banco));
         if (gruppo) {
           panelBox.appendChild(gruppo);
@@ -2222,9 +2222,7 @@
     }
     function svuotaPanel() { panelBox.innerHTML = ""; bottoni = []; }
     function gruppoScelte(etichetta, voci, onScelta, classe) {
-      if (p.scelteParole || p.lacunaFrase || p.tipo === "frase" || p.tipo === "immagine") {
-        voci.forEach(v => { v.illustrata = p.figuraComune || true; });
-      }
+      if (p.scelteIllustrate) voci.forEach(v => { v.illustrata = true; });
       const g = baseBottoni(etichetta, voci, "av-corsa-btns av-bank " + (classe || "av-four"), onScelta);
       if (g) { panelBox.appendChild(g); bottoni = Array.from(g.querySelectorAll("button")); if (A11Y) A11Y.live(host); }
       return g;

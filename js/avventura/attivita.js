@@ -470,8 +470,7 @@
       const say = st.testo || (st.parola ? String(st.parola).toLowerCase() : (audio.testo || ""));
       return Object.assign({}, base, {
         tipo: "scelta", target: ex.soluzione, opzioni,
-        scelteParole: (ex.opzioni || []).some(o => o.tipo === "parola"),
-        figuraComune: st.parola && ex.opzioni?.every(o => o.tipo === "parola" && !o.immagine) ? st.parola : null,
+        scelteIllustrate: !!ex.opzioni?.length && ex.opzioni.every(o => o.tipo === "parola" && o.immagine),
         say: String(say).toLowerCase(), gruppo: audio.gruppo || "syl",
         parola: st.parola ? String(st.parola).toLowerCase() : null,
         img, emo, abilita

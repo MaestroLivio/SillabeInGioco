@@ -1127,7 +1127,6 @@ function buildStoria(body, u, mom) {
   const fillFb = $("#uStoryFillFb");
   shuffleArr([st.missing, ...distract]).forEach(w => {
     const b = el("button", "u-opt", w);
-    FigureCAA.scelta(b, w);
     b.type = "button";
     b.onclick = () => {
       if (fillDone) return;
@@ -1157,7 +1156,6 @@ function buildStoria(body, u, mom) {
     answer.textContent = scelta.map(x => x.word).join(" ");
     shuffleArr(target.map((word, i) => ({ word, i }))).forEach(item => {
       const b = el("button", "u-opt", item.word);
-      FigureCAA.scelta(b, item.word);
       b.type = "button";
       b.disabled = scelta.some(x => x.i === item.i);
       b.onclick = () => {
@@ -1542,7 +1540,6 @@ function buildVerifica(body, u, mom) {
     q.options.forEach(o => {
       const shown = String(o).toUpperCase();
       const b = el("button", "u-opt", shown);
-      if (q.tipo === "frase") FigureCAA.scelta(b, shown);
       b.type = "button";
       b.onclick = () => {
         if (answered) return;

@@ -206,7 +206,7 @@
       if (prompt && S.target && !prompt.querySelector("img")) {
         FigureCAA.scelta(prompt, S.target.frase?.testo || S.target.word);
       }
-      if (["mercato", "labirinto", "astronave", "fotogramma"].includes(S.def.id)) {
+      if (S.def.id === "mercato" || (S.def.id === "labirinto" && S.target?.kind === "word")) {
         host.querySelectorAll("[data-av-choice]").forEach(b => {
           if (!b.querySelector("img")) FigureCAA.scelta(b, b.dataset.word || b.dataset.val);
         });

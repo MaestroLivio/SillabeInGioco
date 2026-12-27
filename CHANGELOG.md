@@ -4,6 +4,10 @@ Tutte le modifiche rilevanti di questo progetto sono documentate in questo file.
 Il formato segue [Keep a Changelog](https://keepachangelog.com/it/1.1.0/) e il progetto
 usa il [Versionamento Semantico](https://semver.org/lang/it/).
 
+## [2.17.2] — 27 dicembre 2026
+
+- Mantenute le figure sugli stimoli e nelle scelte visive. Le alternative di lettura, ortografia e riordino mostrano solo il testo. Nel Memory la figura si abbina alla parola; in «Inventa» le tessere restano illustrate.
+
 ## [2.17.1] — 27 dicembre 2026
 
 - Ripristinate le figure nei quiz, nelle Unità, nel Viaggio e nella Valle. Le parole e le frasi usano illustrazioni locali o simboli, anche nelle risposte.

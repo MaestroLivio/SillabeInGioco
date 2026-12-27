@@ -1035,7 +1035,6 @@
       b.setAttribute("aria-label", `Sillaba ${opt.testo}`);
     } else {
       b.textContent = opt.testo;
-      if (opt.tipo === "parola") FigureCAA.scelta(b, ex.stimolo.parola || opt.testo);
       b.setAttribute("aria-label", opt.testo);
     }
     if (ex.interazione === "multipla") {
@@ -1387,7 +1386,6 @@
       b.className = "v-slot " + (s ? "filled" : "empty");
       b.dataset.slot = String(i);
       b.textContent = s ? s.testo : "…";
-      if (s && V.order.isFrase) FigureCAA.scelta(b, s.testo);
       b.setAttribute("aria-label", s ? `Casella ${i + 1}: ${s.testo}. Tocca per togliere.` : `Casella ${i + 1} vuota`);
       b.onclick = () => {
         if (V.answered || !V.slots[i]) return;
@@ -1406,7 +1404,6 @@
       b.type = "button";
       b.className = "v-tile";
       b.textContent = t.testo;
-      if (V.order.isFrase) FigureCAA.scelta(b, t.testo);
       b.dataset.tile = t.id;
       b.setAttribute("aria-label", `Tessera ${t.testo}. Tocca per inserirla.`);
       b.onclick = () => placeTile(t.id);
@@ -1609,10 +1606,7 @@
       b.dataset.card = c.id;
       if (V.memory.open.includes(c.id) || V.memory.matched.has(c.id)) {
         if (c.kind === "img") b.innerHTML = imageHTML(c.immagine, c.alt, "v-mimg", c.parola);
-        else {
-          b.textContent = c.testo;
-          if (c.testo === c.parola) FigureCAA.scelta(b, c.parola);
-        }
+        else b.textContent = c.testo;
         b.setAttribute("aria-label", (c.kind === "img" ? "Immagine: " + (c.alt || c.parola) : "Sillaba " + c.testo));
       } else {
         b.textContent = "";
@@ -1693,6 +1687,7 @@
     V.inventa.seq.forEach((w, i) => {
       const b = document.createElement("button");
       b.type = "button"; b.className = "v-slot filled"; b.textContent = w;
+      // In «Inventa» le figure aiutano a costruire liberamente il messaggio.
       FigureCAA.scelta(b, w);
       b.onclick = () => { if (V.answered) return; V.inventa.seq.splice(i, 1); renderInventa(); };
       slots.appendChild(b);

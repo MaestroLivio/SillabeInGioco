@@ -137,7 +137,6 @@ function renderStory() {
   const distractors = ["gatto", "fiore", "scuola", "palla"].filter(w => w !== story.missing).slice(0, 3);
   shuffleArr([story.missing, ...distractors]).forEach(word => {
     const b = el("button", "btn ghost small", word);
-    FigureCAA.scelta(b, word);
     b.type = "button";
     b.addEventListener("click", () => {
       fx(word === story.missing ? "place" : "wrong");
@@ -179,7 +178,6 @@ function renderStory() {
   });
   shuffleArr(targetWords.map((word, i) => ({word, i}))).forEach(item => {
     const b = el("button", "story-word", item.word);
-    FigureCAA.scelta(b, item.word);
     b.type = "button";
     b.dataset.order = String(item.i);
     b.draggable = true;

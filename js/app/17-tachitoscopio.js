@@ -338,7 +338,6 @@ function tachyShowResponse() {
     button.type = "button";
     button.className = "tachy-choice";
     button.textContent = choice;
-    if (item.type === "word") FigureCAA.scelta(button, choice);
     button.addEventListener("click", () => tachyCheck(choice));
     grid.appendChild(button);
   });

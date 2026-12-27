@@ -135,7 +135,7 @@
       const gruppo = A11Y.creaGruppo({
         etichetta: usaFrase ? "Scegli la parola che è nella frase" : "Scegli la porta con la parola che hai sentito",
         classe: "av-corsa-btns" + (opts.length === 2 ? " av-two" : " av-three"),
-        voci: opts.map((o, i) => ({ val: i, testo: usaFrase ? o : o.toUpperCase(), illustrata: true, aria: `Porta ${i + 1}: ${o}`, classe: "av-lane-btn" })),
+        voci: opts.map((o, i) => ({ val: i, testo: usaFrase ? o : o.toUpperCase(), illustrata: !usaFrase, aria: `Porta ${i + 1}: ${o}`, classe: "av-lane-btn" })),
         onScelta: (i) => scegli(Number(i))
       });
       btnsBox.appendChild(gruppo);

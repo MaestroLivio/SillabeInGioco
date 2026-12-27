@@ -184,7 +184,7 @@
           const gruppo = A11Y.creaGruppo({
             etichetta: "Scegli il fotogramma giusto",
             classe: "av-proj-btns",
-            voci: opts.map(x => ({ val: x, testo: maiuscolo(x), illustrata: p.type === "word", aria: maiuscolo(x), classe: "av-proj-choice" })),
+            voci: opts.map(x => ({ val: x, testo: maiuscolo(x), aria: maiuscolo(x), classe: "av-proj-choice" })),
             onScelta: (val) => controlla(val === p.target)
           });
           box.replaceWith(gruppo);

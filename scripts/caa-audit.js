@@ -84,6 +84,7 @@ async function verifica() {
   showScreen("tachy");
   tachyStart();
   tachyShowResponse();
+  assert(!document.querySelector(".tachy-choice img"), "Tachistoscopio: la scelta deve richiedere la lettura");
   controlla(document.querySelector("#screen-tachy"));
   tachyCheck(TACHY.items[0].target);
   assert(!document.querySelector("#tachyImage").hidden, "Tachistoscopio senza figura");
@@ -113,13 +114,18 @@ async function verifica() {
     const esercizi = ViaggioDebug.V.exercises;
     for (const [i, ex] of esercizi.entries()) {
       for (const o of ex.opzioni || []) {
-        if (o.tipo === "parola") assert(FigureCAA.html(ex.stimolo.parola || o.testo), "Opzione senza figura: " + o.testo);
+        if (o.immagine || ex.modello === "inventa") assert(FigureCAA.html(o.testo), "Opzione senza figura: " + o.testo);
       }
       if (modelli.has(ex.modello)) continue;
       ViaggioDebug.startExercise(i);
       await pausa(30);
       const box = document.querySelector("#screen-viaggio");
       assert(box.querySelector("#vStimulus"), "Stimolo mancante: " + ex.modello);
+      if (["frase-completa","frase-ordina","mod-doppia","mod-cqu"].includes(ex.modello)) {
+        assert(!box.querySelector(".v-option img,.v-tile img"), "Suggerimento nella risposta: " + ex.modello);
+      }
+      if (ex.modello === "inventa") assert(box.querySelector(".v-tile img"), "Inventa senza tessere illustrate");
+      if (ex.modello === "trova-iniziale") assert(box.querySelector(".image-option img,.image-option .v-emoji-big"), "Scelta visiva senza immagini");
       if (ex.stimolo.parola || ex.stimolo.fraseId || ex.stimolo.audio?.gruppo === "parole") {
         assert(box.querySelector("#vStimulus img,#vStimulus .v-emoji-big"), "Stimolo senza figura: " + ex.modello);
       }
@@ -137,6 +143,10 @@ async function verifica() {
     const box = document.querySelector("#av-arcade");
     if (!box) { errori.add("Non montato: " + id); continue; }
     box.querySelector("[data-mostra]")?.click();
+    if (["teatro","astronave","ponte","proiettore","fotogramma"].includes(id)) {
+      assert(!box.querySelector(".av-choice img"), "Scelta testuale illustrata: " + id);
+    }
+    if (id === "mercato") assert(box.querySelector(".av-choice img"), "Mercato senza ceste illustrate");
     if (["bolle","officina","mercato","robot","labirinto","astronave","treno","tamburo","ponte","teatro","telaio","proiettore","fotogramma"].includes(id)) {
       assert(box.querySelector(".caa-figure img"), "Scena senza figura: " + id);
     }

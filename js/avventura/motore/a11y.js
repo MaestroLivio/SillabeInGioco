@@ -44,7 +44,7 @@
       if (v.aria) b.setAttribute("aria-label", v.aria);
       if (v.disabilitato) b.disabled = true;
       b.textContent = v.testo == null ? String(v.val) : String(v.testo);
-      if (v.illustrata) FigureCAA.scelta(b, v.illustrata === true ? v.testo : v.illustrata);
+      if (v.illustrata) FigureCAA.scelta(b, v.testo);
       b.addEventListener("click", () => { if (!b.disabled && o.onScelta) o.onScelta(v.val, b); });
       wrap.appendChild(b);
     });
