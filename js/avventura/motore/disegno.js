@@ -304,7 +304,15 @@
       ctx.fillStyle = "rgba(37,56,77,.28)";
       ctx.fillText(txt, x + 2, y + 3);
     }
+    // Un contorno opaco mantiene il contrasto anche quando lo sfondo si muove.
     ctx.fillStyle = o.colore || "#25384D";
+    const rgb = /^#([a-f\d]{2})([a-f\d]{2})([a-f\d]{2})$/i.exec(ctx.fillStyle);
+    const chiaro = !rgb || rgb.slice(1).reduce((sum, c, i) =>
+      sum + [0.2126, 0.7152, 0.0722][i] * Math.pow((parseInt(c, 16) / 255 + 0.055) / 1.055, 2.4), 0) > 0.179;
+    ctx.lineJoin = "round";
+    ctx.strokeStyle = chiaro ? "#000" : "#fff";
+    ctx.lineWidth = Math.max(3, (o.size || 26) * .17);
+    ctx.strokeText(txt, x, y);
     ctx.fillText(txt, x, y);
     ctx.restore();
   }

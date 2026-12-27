@@ -6,7 +6,7 @@
  *  - esiste #screen-percorsi con 6 tab e i relativi pannelli;
  *  - css/percorsi.css definisce la scala --menu-* e alza i testi dei menu;
  *  - index.html e sw.js includono css/percorsi.css e js/app/19-percorsi.js;
- *  - la versione è 2.17.0 e la cache del service worker è aggiornata.
+ *  - la cache del service worker è allineata alla versione.
  *
  * Uso: node scripts/menu/verify.js
  */
@@ -59,8 +59,8 @@ ok(/\.p-panel\[hidden\]\{display:none/.test(css), "percorsi.css: i pannelli nasc
 
 ok(sw.includes("css/percorsi.css"), "sw.js: manca css/percorsi.css");
 ok(sw.includes("js/app/19-percorsi.js"), "sw.js: manca js/app/19-percorsi.js");
-ok(/sillabe-v2\.17\.0-/.test(sw), "sw.js: cache non aggiornata a v2.17.0");
-ok(pkg.version === "2.17.0", `package.json: versione ${pkg.version}, attesa 2.17.0`);
+ok(sw.includes(`sillabe-v${pkg.version}-`), `sw.js: cache non aggiornata a v${pkg.version}`);
+ok(pkg.version === JSON.parse(read("package-lock.json")).version, "Versioni diverse tra package.json e lockfile");
 ok((pkg.scripts || {})["test:menu"] === "node scripts/menu/verify.js", "package.json: manca lo script test:menu");
 
 /* Le schermate di lavoro restano senza scroll: la regola è ribadita in percorsi.css */
@@ -71,4 +71,4 @@ if (errors.length) {
   errors.forEach(e => console.error("  - " + e));
   process.exit(1);
 }
-console.log(`✔ Menu/Percorsi: 6 tab (${TAB_IDS.join(", ")}) in #screen-percorsi, niente fisarmonica in home, token --menu-* e cache v2.17.0-1`);
+console.log(`✔ Menu/Percorsi: 6 tab (${TAB_IDS.join(", ")}) in #screen-percorsi, niente fisarmonica in home, token --menu-* e cache v${pkg.version}`);

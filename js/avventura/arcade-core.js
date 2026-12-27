@@ -201,6 +201,16 @@
     hud();
     try {
       S.def.renderRound(S.api);
+      // Anche la versione senza canvas usa la figura del bersaglio.
+      const prompt = host.querySelector(".av-prompt");
+      if (prompt && S.target && !prompt.querySelector("img")) {
+        FigureCAA.scelta(prompt, S.target.frase?.testo || S.target.word);
+      }
+      if (["mercato", "labirinto", "astronave", "fotogramma"].includes(S.def.id)) {
+        host.querySelectorAll("[data-av-choice]").forEach(b => {
+          if (!b.querySelector("img")) FigureCAA.scelta(b, b.dataset.word || b.dataset.val);
+        });
+      }
     } catch (e) {
       host.innerHTML = `<div class="av-results"><h2>Ops!</h2><p>Questo gioco non è disponibile adesso.</p><button class="btn primary" data-av-close>Chiudi</button></div>`;
       const b = host.querySelector("[data-av-close]"); if (b) b.onclick = chiudi;
@@ -493,7 +503,7 @@
       annuncia(testo) { if (window.AvventuraMotoreA11y) AvventuraMotoreA11y.annuncia(S ? S.host : null, testo); },
       say(text, opts) { if (typeof speak === "function") speak(text, opts || {}); },
       sayTarget(t) { S.target = t; sayTarget(S.api, t); },
-      setTarget(t) { S.target = t; },
+      setTarget(t) { S.target = t; FigureCAA.scena(S.host, t); },
       aggiornaHud(round, total) {
         if (!S) return;
         const el = S.overlay.querySelector("#avHudRound");

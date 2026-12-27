@@ -64,9 +64,8 @@ const TACHY = {
 };
 
 function tachyIllustration(item, image = $("#tachyImage")) {
-  image.src = typeof item.img === "string" && item.img.indexOf("illustrations/") === 0
-    ? item.img
-    : `illustrations/${String(item.img).padStart(2, "0")}.png`;
+  image.src = FigureCAA.cerca(item.anchor)[0]?.src || (typeof item.img === "string"
+    ? item.img : `illustrations/${String(item.img).padStart(2, "0")}.png`);
   let alt = TACHY_PICTURE_DESCRIPTIONS[item.anchor] || item.descrizione || `Figura di ${item.anchor}`;
   if (alt.length <= 10) alt = `Illustrazione: ${alt}`;
   image.alt = alt;
@@ -339,6 +338,7 @@ function tachyShowResponse() {
     button.type = "button";
     button.className = "tachy-choice";
     button.textContent = choice;
+    if (item.type === "word") FigureCAA.scelta(button, choice);
     button.addEventListener("click", () => tachyCheck(choice));
     grid.appendChild(button);
   });
@@ -401,6 +401,7 @@ function tachyCheck(value) {
     return;
   }
   TACHY.answered = true;
+  tachyIllustration(item);
   if (TACHY.helped) {
     TACHY.assisted++;
     if (!TACHY.mistakes) TACHY.assistedFirstTry++;

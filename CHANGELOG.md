@@ -4,6 +4,13 @@ Tutte le modifiche rilevanti di questo progetto sono documentate in questo file.
 Il formato segue [Keep a Changelog](https://keepachangelog.com/it/1.1.0/) e il progetto
 usa il [Versionamento Semantico](https://semver.org/lang/it/).
 
+## [2.17.1] — 27 dicembre 2026
+
+- Ripristinate le figure nei quiz, nelle Unità, nel Viaggio e nella Valle. Le parole e le frasi usano illustrazioni locali o simboli, anche nelle risposte.
+- Corretto il quiz misto: le domande sulle parole usano la sillabazione del dizionario.
+- Migliorato il contrasto nei temi chiaro e notte, anche per risposte, comandi, tastiera e testi sulle scene animate.
+- Aggiunto `npm run test:caa` per controllare i contenuti illustrati e misurare il contrasto in Electron.
+
 ## [2.17.0] — 26 dicembre 2026
 
 ### Valle delle Sillabe

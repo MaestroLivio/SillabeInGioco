@@ -233,9 +233,7 @@
     function disegnaPrompt() {
       if (!promptEl) return;
       const img = p.img || p.immagine || null;
-      let corpo = "";
-      if (img) corpo += `<img class="av-arch-img" src="${esc(img)}" alt="${esc(p.alt || "Figura da riconoscere")}">`;
-      else if (p.emoji) corpo += `<span class="av-arch-emoji" aria-hidden="true">${esc(p.emoji)}</span>`;
+      const corpo = p.gruppo === "syl" && !p.parola && !img ? "" : FigureCAA.prova(p);
       const testo = p.consegna || (p.tipo === "immagine" || img ? "Guarda l'immagine e accendi la lanterna giusta." : "Ascolta il suono e accendi la lanterna che lo ripete.");
       promptEl.innerHTML = `${corpo}<p class="av-arch-q">${esc(testo)}</p>`;
     }
@@ -244,7 +242,7 @@
       bottoni = [];
       const classe = "av-corsa-btns av-lanterna-btns " + (opts.length >= 5 ? "av-five" : opts.length === 4 ? "av-four" : "av-three");
       const gruppo = baseBottoni("Scegli la lanterna", opts.map((o, i) => ({
-        val: i, testo: maiusc(o), aria: `Lanterna ${i + 1}: ${o}`, classe: "av-lane-btn"
+        val: i, testo: maiusc(o), illustrata: p.tipo === "immagine" || p.scelteParole, aria: `Lanterna ${i + 1}: ${o}`, classe: "av-lane-btn"
       })), classe, i => scegli(Number(i)));
       if (gruppo) {
         lanesBox.appendChild(gruppo);
@@ -501,9 +499,7 @@
     }
     function disegnaPrompt() {
       if (!promptEl) return;
-      let corpo = "";
-      if (p.img) corpo += `<img class="av-arch-img" src="${esc(p.img)}" alt="${esc(p.alt || "Figura da comporre")}">`;
-      else if (p.emoji) corpo += `<span class="av-arch-emoji" aria-hidden="true">${esc(p.emoji)}</span>`;
+      const corpo = p.gruppo === "syl" ? "" : FigureCAA.prova(p);
       const testo = p.consegna || (p.frase ? "Rimetti in ordine i vagoni-sillaba della frase." : "Aggancia i vagoni-sillaba nell'ordine giusto.");
       promptEl.innerHTML = `${corpo}<p class="av-arch-q">${esc(testo)}</p>`;
     }
@@ -808,10 +804,10 @@
       if (!promptEl) return;
       if (p.tipo === "frase") {
         const parole = p.parole.map((w, i) => i === p.mancanteIndice ? `<span class="av-ponte-blank">______</span>` : esc(w));
-        promptEl.innerHTML = `<p class="av-ponte-phrase">${parole.join(" ")}</p><p class="av-arch-q">Quale parola manca nella frase?</p>`;
+        promptEl.innerHTML = `${FigureCAA.prova(p)}<p class="av-ponte-phrase">${parole.join(" ")}</p><p class="av-arch-q">Quale parola manca nella frase?</p>`;
       } else {
         const parti = p.parti.map((s, i) => i === p.mancanteIndice ? `<span class="av-ponte-blank">?</span>` : esc(maiusc(s)));
-        const img = p.img ? `<img class="av-arch-img" src="${esc(p.img)}" alt="${esc(p.alt || "Figura della parola")}">` : (p.emo ? `<span class="av-arch-emoji" aria-hidden="true">${esc(p.emo)}</span>` : "");
+        const img = FigureCAA.prova(p);
         promptEl.innerHTML = `${img}<p class="av-ponte-phrase">${parti.join("-")}</p><p class="av-arch-q">Quale asse-sillaba manca per completare la parola?</p>`;
       }
     }
@@ -819,7 +815,7 @@
       bankBox.innerHTML = "";
       bottoni = [];
       const gruppo = baseBottoni("Scegli il pezzo che completa il ponte", p.opzioni.map((o, i) => ({
-        val: i, testo: p.tipo === "frase" ? o : maiusc(o), aria: `Pezzo ${i + 1}: ${o}`, classe: "av-lane-btn"
+        val: i, testo: p.tipo === "frase" ? o : maiusc(o), illustrata: p.tipo === "frase", aria: `Pezzo ${i + 1}: ${o}`, classe: "av-lane-btn"
       })), "av-corsa-btns av-bank av-" + (p.opzioni.length >= 4 ? "four" : "three"), i => scegli(Number(i)));
       if (gruppo) {
         bankBox.appendChild(gruppo);
@@ -1058,9 +1054,7 @@
     function aggiornaProg() { if (progEl) progEl.textContent = `Tamburo ${Math.min(total, round + 1)}/${total} · ✨ ${corrette}`; }
     function disegnaPrompt() {
       if (!promptEl) return;
-      let corpo = "";
-      if (p.img) corpo += `<img class="av-arch-img" src="${esc(p.img)}" alt="${esc(p.alt || "Figura della parola")}">`;
-      else if (p.emo) corpo += `<span class="av-arch-emoji" aria-hidden="true">${esc(p.emo)}</span>`;
+      const corpo = FigureCAA.prova(p);
       promptEl.innerHTML = `${corpo}<p class="av-arch-q">${esc(p.consegna || "Ascolta la parola: quante sillabe senti? Battele sul tamburo.")}</p>`;
     }
     function disegnaDots() {
@@ -1253,8 +1247,8 @@
     const c = ctx.content || {};
     let parole = (c.parole && c.parole.length ? c.parole : []).filter(w => w && (w.testo || w.parola));
     if (parole.length < 4) {
-      const base = (c.sillabe && c.sillabe.length ? c.sillabe : ["MA", "ME", "MI", "MO"]).map(maiusc);
-      parole = parole.concat(base.map(s => ({ testo: s, sillabe: [s], emo: "🌼", parola: s })));
+      const base = ViaggioDati.PAROLE.filter(w => !parole.some(p => norm(p.testo) === norm(w.testo)));
+      parole = parole.concat(base.slice(0, 4 - parole.length));
     }
     const scelte = mescola(parole).slice(0, Math.min(8, Math.max(4, parole.length)));
     const boards = [];
@@ -1332,10 +1326,10 @@
         if (c.scoperta || c.trovata) {
           if (c.tipo === "figura") {
             const etichetta = c.parola && norm(c.parola) !== norm(c.testo) ? `<span class="av-memory-label">${esc(c.parola)}</span>` : "";
-            b.innerHTML = c.img ? `<img src="${esc(c.img)}" alt="${esc(c.alt)}">` : `<span class="av-memory-emoji" aria-hidden="true">${esc(c.emo || "🌼")}</span>${etichetta}`;
+            b.innerHTML = FigureCAA.html(c.parola, c.img, c.emo) + etichetta;
             b.setAttribute("aria-label", `Figura: ${c.parola}, scoperta`);
           } else {
-            b.innerHTML = `<span class="av-memory-word">${esc(maiusc(c.testo))}</span>`;
+            b.innerHTML = `${FigureCAA.html(c.parola)}<span class="av-memory-word">${esc(maiusc(c.testo))}</span>`;
             b.setAttribute("aria-label", `Parola: ${c.testo}, scoperta`);
           }
         } else {
@@ -1564,9 +1558,7 @@
     function aggiornaProg() { if (progEl) progEl.textContent = `${p && p.frase ? "Frase" : "Parola"} ${Math.min(total, round + 1)}/${total} · ✨ ${corrette}`; }
     function disegnaPrompt() {
       if (!promptEl) return;
-      let corpo = "";
-      if (p.img) corpo += `<img class="av-arch-img" src="${esc(p.img)}" alt="${esc("Figura della " + p.etichetta)}">`;
-      else if (p.emo) corpo += `<span class="av-arch-emoji" aria-hidden="true">${esc(p.emo)}</span>`;
+      const corpo = FigureCAA.prova(p);
       promptEl.innerHTML = `${corpo}<p class="av-arch-q">${esc(p.consegna)}</p>`;
     }
     function disegnaSlots() {
@@ -1880,13 +1872,14 @@
       } else {
         promptEl.innerHTML = `<p class="av-arch-q">${esc("Rimetti in ordine le parole della frase: tocca la parola giusta per ogni battuta.")}</p>`;
       }
+      FigureCAA.scelta(promptEl, p.frase);
     }
     function disegnaPannello() {
       panelBox.innerHTML = "";
       bottoni = [];
       if (p.modo === "battuta") {
         const gruppo = baseBottoni("Scegli la parola che manca", p.opzioni.map((o, i) => ({
-          val: i, testo: o, aria: `Battuta ${i + 1}: ${o}`, classe: "av-lane-btn"
+          val: i, testo: o, illustrata: true, aria: `Battuta ${i + 1}: ${o}`, classe: "av-lane-btn"
         })), "av-corsa-btns av-bank av-" + (p.opzioni.length >= 4 ? "four" : "three"), i => scegli(Number(i)));
         if (gruppo) { panelBox.appendChild(gruppo); bottoni = Array.from(gruppo.querySelectorAll("button")); if (A11Y) A11Y.live(host); }
       } else {
@@ -1901,7 +1894,7 @@
         linea.innerHTML = `<span class="av-teatro-blank">Inizia la frase…</span>`;
         panelBox.appendChild(linea);
         const gruppo = baseBottoni("Scegli la parola da recitare", banco.map((b, i) => ({
-          val: i, testo: b.testo, aria: `Parola: ${b.testo}`, classe: "av-lane-btn"
+          val: i, testo: b.testo, illustrata: true, aria: `Parola: ${b.testo}`, classe: "av-lane-btn"
         })), "av-corsa-btns av-bank av-four", i => scegliParola(Number(i), banco));
         if (gruppo) {
           panelBox.appendChild(gruppo);
@@ -2215,9 +2208,7 @@
     }
     function disegnaPrompt() {
       if (!promptEl) return;
-      let corpo = "";
-      if (p.img) corpo += `<img class="av-arch-img" src="${esc(p.img)}" alt="${esc(p.alt || "Figura da riconoscere")}">`;
-      else if (p.emo) corpo += `<span class="av-arch-emoji" aria-hidden="true">${esc(p.emo)}</span>`;
+      const corpo = p.gruppo === "syl" && !p.parola && !p.img ? "" : FigureCAA.prova(p);
       let extra = "";
       if (p.tipo === "lacuna") {
         if (p.lacunaFrase) extra = `<p class="av-ponte-phrase">${p.parole.map((w, i) => i === p.mancanteIndice ? `<span class="av-ponte-blank">______</span>` : esc(w)).join(" ")}</p>`;
@@ -2231,6 +2222,9 @@
     }
     function svuotaPanel() { panelBox.innerHTML = ""; bottoni = []; }
     function gruppoScelte(etichetta, voci, onScelta, classe) {
+      if (p.scelteParole || p.lacunaFrase || p.tipo === "frase" || p.tipo === "immagine") {
+        voci.forEach(v => { v.illustrata = p.figuraComune || true; });
+      }
       const g = baseBottoni(etichetta, voci, "av-corsa-btns av-bank " + (classe || "av-four"), onScelta);
       if (g) { panelBox.appendChild(g); bottoni = Array.from(g.querySelectorAll("button")); if (A11Y) A11Y.live(host); }
       return g;

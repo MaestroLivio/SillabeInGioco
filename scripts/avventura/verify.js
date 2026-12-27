@@ -202,7 +202,7 @@ ok(sw.includes("css/avventura.css"), "sw.js: manca css/avventura.css");
 );
 NUOVI.forEach(n => ok(sw.includes(`js/avventura/${n}.js`), `sw.js: manca js/avventura/${n}.js`));
 ATTESI.forEach(id => ok(sw.includes(`js/avventura/giochi/${FILE_GIOCHI[id]}`), `sw.js: manca il gioco ${id}`));
-ok(/sillabe-v2\.17\.0-/.test(sw), "sw.js: la cache non è stata aggiornata a v2.17.0");
+ok(sw.includes(`sillabe-v${require("../../package.json").version}-`), "sw.js: cache non aggiornata");
 
 /* Offline: i file del motore e delle scene non devono contenere URL remote. */
 NUOVI.concat(["motore/feedback", "motore/a11y", "motore/disegno"]).forEach(n => {

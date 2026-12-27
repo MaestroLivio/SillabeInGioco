@@ -893,6 +893,7 @@ function buildAscolto(body, u, mom) {
   const wordBox = $("#uListenWords");
   parole.forEach(p => {
     const b = el("button", "u-sound word", "🔊 " + p.testo);
+    FigureCAA.scelta(b, p.testo);
     b.type = "button";
     b.setAttribute("aria-label", `Ascolta la parola ${p.testo}`);
     b.onclick = () => {
@@ -977,6 +978,7 @@ function buildCostruisco(body, u, mom) {
   const shuffled = shuffleArr(parola.sillabe.map((s, i) => ({ s, i })));
   body.innerHTML = `<h2>3 · Costruisco</h2>
     <p>Metti le sillabe in ordine e forma la parola. Puoi ascoltarla.</p>
+    ${FigureCAA.html(parola.testo)}
     <div class="row">
       <button class="btn ghost small" id="uCostrListen" type="button">🔊 Ascolta la parola</button>
     </div>
@@ -1029,6 +1031,7 @@ function buildLeggo(body, u, mom) {
   let ascoltata = false, letto = false;
   body.innerHTML = `<h2>4 · Leggo</h2>
     <p>Leggi la frase. Prima puoi ascoltarla.</p>
+    ${FigureCAA.html(frase.testo)}
     <div class="u-phrase" id="uPhraseText"></div>
     <div class="row">
       <button class="btn ghost" id="uPhraseListen" type="button">🔊 Ascolta la frase</button>
@@ -1124,6 +1127,7 @@ function buildStoria(body, u, mom) {
   const fillFb = $("#uStoryFillFb");
   shuffleArr([st.missing, ...distract]).forEach(w => {
     const b = el("button", "u-opt", w);
+    FigureCAA.scelta(b, w);
     b.type = "button";
     b.onclick = () => {
       if (fillDone) return;
@@ -1153,6 +1157,7 @@ function buildStoria(body, u, mom) {
     answer.textContent = scelta.map(x => x.word).join(" ");
     shuffleArr(target.map((word, i) => ({ word, i }))).forEach(item => {
       const b = el("button", "u-opt", item.word);
+      FigureCAA.scelta(b, item.word);
       b.type = "button";
       b.disabled = scelta.some(x => x.i === item.i);
       b.onclick = () => {
@@ -1201,7 +1206,7 @@ function buildStoria(body, u, mom) {
 function descriviPreset(t) {
   const kind = { words: "parole", syllables: "sillabe", letters: "lettere o suoni iniziali" }[t.kind] || t.kind;
   const activity = { recognize: "guarda e riconosci", picture: "immagine → parola", recall: "guarda e ricorda", build: "ricostruisci con le sillabe" }[t.activity] || t.activity;
-  const prompt = { before: "immagine prima", after: "immagine dopo", always: "immagine sempre visibile", off: "senza immagine" }[t.prompt] || t.prompt;
+  const prompt = { before: "immagine prima", after: "immagine dopo", always: "immagine sempre visibile", off: "figura nella risposta" }[t.prompt] || t.prompt;
   const timing = t.timing === "manual" ? "decidi tu quando continuare" : `${t.timing} millisecondi`;
   return `${kind} · ${activity} · ${t.count} prove · ${timing} · ${prompt}`;
 }
@@ -1244,7 +1249,7 @@ function buildTastiera(body, u, mom, opts) {
   let tentativi = 0, fatto = false;
   body.innerHTML = `<h2>${opts.titolo}</h2>
     <p>${opts.istruzione}</p>
-    ${opts.img ? `<div class="u-story-scene"><img src="${opts.img}" alt="${opts.alt || "Figura"}"></div>` : ""}
+    ${FigureCAA.html(opts.risposta, opts.img)}
     ${opts.mostra ? `<div class="u-phrase">${opts.mostra}</div>` : ""}
     <div class="row">${opts.ascolta ? `<button class="btn ghost" id="uTypeListen" type="button">🔊 Ascolta</button>` : ""}</div>
     <div class="u-type-row">
@@ -1377,6 +1382,7 @@ function buildScrivo(body, u, mom) {
   const mostrata = parola.sillabe.map((s, i) => i === pos ? "____" : s).join("");
   body.innerHTML = `<h2>6 · Scrivo</h2>
     <p>Ascolta la parola e scegli la sillaba che manca.</p>
+    ${FigureCAA.html(parola.testo)}
     <div class="row"><button class="btn ghost" id="uScriviListen" type="button">🔊 Ascolta la parola</button></div>
     <div class="u-wordbuild"><span>${mostrata}</span></div>
     <div class="u-options" id="uScriviOpts"></div>
@@ -1410,13 +1416,14 @@ function buildScrivoSuono(body, u, mom, scheda, item) {
   const frase = fraseScheda(scheda);
   body.innerHTML = `<h2>6 · Scrivo · scheda del suono</h2>
     <p>Ascolta la parola e scegli il gruppo di lettere giusto. Poi leggi la frase con il suono.</p>
+    ${FigureCAA.html(item.word)}
     <div class="row"><button class="btn ghost" id="uSuonoListen" type="button">🔊 Ascolta la parola</button></div>
     <div class="u-options" id="uSuonoOpts"></div>
     <p class="u-feedback" id="uSuonoFb" role="status"></p>
     <div id="uSuonoAfter" hidden>
       <div class="u-target-phrase">
         <span class="badge">Frase con il suono</span>
-        <p id="uSuonoPhrase"></p>
+        ${FigureCAA.html(frase.testo)}<p id="uSuonoPhrase"></p>
         <button class="btn ghost small" id="uSuonoPhraseListen" type="button">🔊 Ascolta la frase</button>
       </div>
     </div>`;
@@ -1472,7 +1479,7 @@ function buildVerifica(body, u, mom) {
     const pos = Math.floor(Math.random() * p.sillabe.length);
     const target = p.sillabe[pos];
     domande.push({
-      tipo: "missing", skill: "PA",
+      tipo: "missing", skill: "PA", figura: p.testo,
       prompt: "Quale sillaba manca nella parola?",
       target, options: scegliOpzioni(target, poolSillabeUnita(u), 4),
       speak: () => speak(p.audioKey || p.testo.toLowerCase(), { group: "parole" }),
@@ -1488,7 +1495,7 @@ function buildVerifica(body, u, mom) {
     const item = schedaSuono(scheda.sound);
     if (item) {
       domande.push({
-        tipo: "sound", skill: "GR",
+        tipo: "sound", skill: "GR", figura: item.word,
         prompt: "Ascolta e scegli il gruppo di lettere giusto.",
         target: item.sound, options: shuffleArr(item.options.slice()).map(x => x.toUpperCase()),
         speak: () => speak(item.word.toLowerCase(), { group: "parole" }),
@@ -1506,7 +1513,7 @@ function buildVerifica(body, u, mom) {
       const target = paroleTesto[paroleTesto.length - 1];
       const others = (viaggioDati() ? viaggioDati().PAROLE.map(p => p.testo) : []).filter(w => w !== target);
       domande.push({
-        tipo: "frase", skill: "FR",
+        tipo: "frase", skill: "FR", figura: f.testo,
         prompt: `Quale parola completa la frase: «${paroleTesto.slice(0, -1).join(" ")} ____»?`,
         target, options: shuffleArr([target, ...shuffleArr(others).slice(0, 3)]),
         speak: () => parlaFrase(f),
@@ -1524,6 +1531,7 @@ function buildVerifica(body, u, mom) {
     body.innerHTML = `<h2>7 · Verifica</h2>
       <p class="u-qcount">Domanda ${i + 1} di ${totale}</p>
       <p class="u-q">${q.prompt}</p>
+      ${FigureCAA.html(q.figura)}
       ${q.mostra ? `<div class="u-wordbuild"><span>${q.mostra}</span></div>` : ""}
       <div class="row"><button class="btn ghost small" id="uVerListen" type="button">🔊 Ascolta</button></div>
       <div class="u-options" id="uVerOpts"></div>
@@ -1534,6 +1542,7 @@ function buildVerifica(body, u, mom) {
     q.options.forEach(o => {
       const shown = String(o).toUpperCase();
       const b = el("button", "u-opt", shown);
+      if (q.tipo === "frase") FigureCAA.scelta(b, shown);
       b.type = "button";
       b.onclick = () => {
         if (answered) return;

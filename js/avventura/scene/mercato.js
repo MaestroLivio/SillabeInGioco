@@ -107,7 +107,7 @@
       const gruppo = A11Y.creaGruppo({
         etichetta: "Scegli la cesta con la parola che chiede il cliente",
         classe: "av-corsa-btns av-four",
-        voci: opts.map((o, i) => ({ val: i, testo: String(o.testo).toUpperCase(), aria: `Cesta ${i + 1}: ${o.testo}`, classe: "av-lane-btn" })),
+        voci: opts.map((o, i) => ({ val: i, testo: String(o.testo).toUpperCase(), illustrata: true, aria: `Cesta ${i + 1}: ${o.testo}`, classe: "av-lane-btn" })),
         onScelta: (i) => scegli(Number(i))
       });
       btnsBox.appendChild(gruppo);

@@ -29,7 +29,7 @@
     const simili = pool.filter(t => Math.abs(t.length - prova.target.length) <= 1);
     const fonte = simili.length >= n ? simili : pool;
     const out = mescola(fonte).slice(0, n);
-    const ripiego = ["MA", "ME", "MI", "MO", "PA", "PE", "SO", "LA", "TE", "NE"];
+    const ripiego = prova.type === "word" ? ["CASA", "SOLE", "GATTO", "PANE"] : ["MA", "ME", "MI", "MO", "PA", "PE", "SO", "LA", "TE", "NE"];
     let k = 0;
     while (out.length < n && k < ripiego.length) {
       const c = ripiego[k++];
@@ -121,10 +121,8 @@
     }
 
     function contenutoFotogramma(p) {
-      if (attivita === "picture" && p.img) {
-        return `<img class="av-proj-img" src="${p.img}" alt="Figura da riconoscere">`;
-      }
-      return `<span class="av-proj-big">${maiuscolo(p.target)}</span>`;
+      const figura = FigureCAA.prova(p);
+      return attivita === "picture" ? figura : `${figura}<span class="av-proj-big">${maiuscolo(p.target)}</span>`;
     }
 
     function mostra() {
@@ -177,7 +175,7 @@
       } else {
         const opts = mescola([p.target].concat(distrattori(p, prove, 3)));
         panel.innerHTML = `<div class="av-proj-card av-proj-dark">
-          ${attivita === "picture" && p.img ? `<img class="av-proj-img" src="${p.img}" alt="Figura da riconoscere">` : `<div class="av-proj-covered" aria-hidden="true">👀</div>`}
+          ${FigureCAA.prova(p)}
           <p class="av-proj-q">${msg}</p>
           <div data-choices></div>
         </div>`;
@@ -186,7 +184,7 @@
           const gruppo = A11Y.creaGruppo({
             etichetta: "Scegli il fotogramma giusto",
             classe: "av-proj-btns",
-            voci: opts.map(x => ({ val: x, testo: maiuscolo(x), aria: maiuscolo(x), classe: "av-proj-choice" })),
+            voci: opts.map(x => ({ val: x, testo: maiuscolo(x), illustrata: p.type === "word", aria: maiuscolo(x), classe: "av-proj-choice" })),
             onScelta: (val) => controlla(val === p.target)
           });
           box.replaceWith(gruppo);
@@ -198,7 +196,7 @@
         return;
       }
       panel.innerHTML = `<div class="av-proj-card av-proj-dark">
-        <div class="av-proj-covered" aria-hidden="true">👀</div>
+        ${FigureCAA.prova(p)}
         <p class="av-proj-q">${msg}</p>
         ${corpo}
       </div>`;
@@ -280,6 +278,7 @@
       const p = prova();
       const ultimo = indice + 1 >= prove.length;
       panel.innerHTML = `<div class="av-proj-card av-proj-ok">
+        ${FigureCAA.prova(p)}
         <div class="av-proj-frame av-proj-gold" aria-hidden="true"><span class="av-proj-big">${maiuscolo(p.target)}</span></div>
         <p class="av-proj-q">Fotogramma ritrovato${p.anchor && normalizza(p.anchor) !== normalizza(p.target) ? " · parola-immagine: " + maiuscolo(p.anchor) : ""}</p>
         <button class="btn primary av-proj-main" type="button" data-avanti>${ultimo ? "Vedi il riepilogo" : "Prossimo fotogramma →"}</button>

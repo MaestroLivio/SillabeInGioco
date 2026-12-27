@@ -249,7 +249,7 @@
         const t = Number(total) || ctx.total;
         if (hudRound) hudRound.textContent = `Round ${Math.min(t, ctx.round + 1)}/${t}`;
       },
-      setTarget(t) { ctx.target = t; },
+      setTarget(t) { ctx.target = t; FigureCAA.scena(host, t); },
       sayTarget(t) {
         if (!t) return;
         ctx.target = t;

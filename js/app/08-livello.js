@@ -1690,7 +1690,9 @@ function typingPrepare(opts) {
   $("#tlSub").textContent = area === "level" ? "Scrivi tutta la frase" : "Scrivi quello che hai composto";
   const iw = $("#tlImgWrap");
   iw.innerHTML = "";
-  if (TYPE.img) {
+  if (area === "viaggio" || area === "level") {
+    iw.innerHTML = FigureCAA.html(opts.target, TYPE.img, TYPE.emoji);
+  } else if (TYPE.img) {
     const im = document.createElement("img");
     im.alt = "";
     im.src = `illustrations/${String(TYPE.img).padStart(2, "0")}.png`;

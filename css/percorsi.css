@@ -141,3 +141,45 @@ body.theme-night .p-card-bar{background:#3a4c63}
   .p-card,.p-tab{transition:none!important}
 }
 body.reduce-motion .p-card,body.reduce-motion .p-tab{transition:none!important}
+/* Supporto visivo comune a quiz, Unità, Viaggio e Valle. Le immagini
+   non aggiungono caratteri al testo della risposta né intercettano il drag. */
+.caa-figure{display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:4px;max-width:100%;margin:4px auto;pointer-events:none}
+.caa-figure>img,.v-stimulus .caa-figure>img{display:block;width:auto;height:clamp(70px,12vh,112px);max-width:100%;object-fit:contain;background:white;border-radius:12px}
+button .caa-figure>img,.v-option .caa-figure>img{width:auto;height:48px;max-width:min(100%,92px);object-fit:contain;margin:0}
+button:has(>.caa-figure){overflow-wrap:anywhere;flex-direction:column;max-width:100%}
+.caa-figure>img:not(:only-child){max-width:30%;height:64px}
+.caa-figure>img[src^="data:image/svg+xml"]{max-width:min(100%,280px)}
+button .caa-figure>img[src^="data:image/svg+xml"]{max-width:min(100%,82px)}
+body :is(.opt,.disc-opt,.u-opt,.tachy-choice,.v-option,.v-mcard,.u-sound,.btn,.tile,.slot):disabled{opacity:1}
+body :is(.opt,.disc-opt,.u-opt,.tachy-choice,.v-option,.u-sound,.btn):disabled{border-style:dashed}
+body :is(.opt,.u-opt,.v-option,.disc-opt,.v-feedback,.v-slot,.v-syl,.tl-cell,.slot):is(.correct,.good,.ok,.hit,.filled:not(.tl-cell)){
+  background:#eaf9ee;color:#165329
+}
+body :is(.opt,.u-opt,.v-option,.disc-opt,.tl-cell):is(.wrong,.bad){background:#fdecea;color:#80231e}
+body :is(.u-bslot.filled,.v-feedback.no,.v-syl.missed){background:#fff4d8;color:#633500}
+body .v-mcard:is(.matched,.flipped){color:var(--ink);background:var(--paper);opacity:1;overflow-wrap:anywhere}
+body .v-mcard.hidden-card{background:#244c79}
+body .v-stimulus :is(.v-word,.v-syllable){color:var(--ink);overflow-wrap:anywhere}
+body .tachy-feedback,body .tl-feedback.ok{color:#19572e}
+body.theme-night :is(.tachy-feedback,.tl-feedback.ok){color:#a7f3bd}
+body .btn.primary{color:#082c15}
+body .btn.danger{background:#932d29}
+body .tile::before,body .btn.primary::after{display:none}
+body :is(.radio,.big-radio){background:linear-gradient(#ad3531,#852522);color:white}
+body .radio :is(.rlabel,.rsub){opacity:1}
+body .tv-label{background:#154c46;color:white;opacity:1}
+body .nav-btn{background:linear-gradient(#285f99,#173c6c)}
+body .connector .badge-c{color:#412600}
+body:not(.theme-night) .wordbig{color:#164673}
+body :is(.close-x,.btn.small){min-height:44px;min-width:44px}
+body .btn-close{background:#982e2b;color:white;min-width:44px;min-height:44px}
+body .topbar{background:linear-gradient(#21609b,#174470);color:white}
+body .topbar p{opacity:1}
+body .u-tab.active{color:#193a59}
+body .u-steps li.done{color:#165329;background:#eaf9ee}
+body .v-pic .v-pic-say,body .v-sentence .v-syl.selected,body .v-highlight{color:#182f47}
+body .v-tab.active{background:#21588c;color:white}
+body.theme-night .v-option.correct{color:#c6ffda}
+body.theme-night .v-option.wrong{color:#ffd9d6}
+body .v-sentence .v-syl.wrong{color:#78221e}
+body .v-sentence .v-syl.hit{color:#165329}

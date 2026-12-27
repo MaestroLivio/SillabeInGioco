@@ -968,6 +968,7 @@
   function stimulusHTML(ex) {
     const st = ex.stimolo || {};
     if (st.tipo === "audio") {
+      if (st.audio?.gruppo === "parole") return FigureCAA.html(st.testo);
       return `<div><div class="v-emoji-big" aria-hidden="true">🔊</div><div class="v-cap">Ascolta e scegli</div></div>`;
     }
     if (st.tipo === "sillaba" || st.tipo === "suono" || st.tipo === "gruppo") {
@@ -994,7 +995,7 @@
       if (!f) return `<div class="v-empty">Frase non disponibile.</div>`;
       const opts = { blank: st.buco, segment: st.tipo === "frase-segmentata", selectable: st.tipo === "frase-segmentata", selected: new Set(), reveal: new Set() };
       return `<div style="width:100%">
-        <div class="v-ill-row">${(st.illustrazioni || []).map(e => `<span class="v-ill">${e}</span>`).join("")}</div>
+        ${FigureCAA.html(f.testo)}
         ${st.tipo === "frase-buco" ? sentenceHTML(f, opts) : `<div class="v-cap">${st.tipo === "frase-segmentata" ? "Ascolta la frase e tocca tutte le sillabe bersaglio." : "Ascolta la frase, poi costruiscila."}</div>`}
       </div>`;
     }
@@ -1002,10 +1003,10 @@
       return `<div><div class="v-syllable">${st.testo || ex.unitTesto}</div><div class="v-cap">Tocca tutte le immagini giuste.</div></div>`;
     }
     if (st.tipo === "inventa") {
-      return `<div style="width:100%"><div class="v-ill-row">${(st.illustrazioni || []).map(e => `<span class="v-ill">${e}</span>`).join("")}</div><div class="v-cap">Scegli le parole e costruisci una frase sensata.</div></div>`;
+      return `<div style="width:100%">${FigureCAA.html(D.frase(st.fraseId)?.testo || ex.soluzione[0].join(" "))}<div class="v-cap">Scegli le parole e costruisci una frase sensata.</div></div>`;
     }
     if (st.tipo === "parola") {
-      return `<div><div class="v-syllable">${st.testo}</div><div class="v-cap">Ascolta e scegli.</div></div>`;
+      return `<div>${FigureCAA.html(st.testo)}<div class="v-syllable">${st.testo}</div><div class="v-cap">Ascolta e scegli.</div></div>`;
     }
     return `<div class="v-empty">${ex.consegna}</div>`;
   }
@@ -1034,6 +1035,7 @@
       b.setAttribute("aria-label", `Sillaba ${opt.testo}`);
     } else {
       b.textContent = opt.testo;
+      if (opt.tipo === "parola") FigureCAA.scelta(b, ex.stimolo.parola || opt.testo);
       b.setAttribute("aria-label", opt.testo);
     }
     if (ex.interazione === "multipla") {
@@ -1385,6 +1387,7 @@
       b.className = "v-slot " + (s ? "filled" : "empty");
       b.dataset.slot = String(i);
       b.textContent = s ? s.testo : "…";
+      if (s && V.order.isFrase) FigureCAA.scelta(b, s.testo);
       b.setAttribute("aria-label", s ? `Casella ${i + 1}: ${s.testo}. Tocca per togliere.` : `Casella ${i + 1} vuota`);
       b.onclick = () => {
         if (V.answered || !V.slots[i]) return;
@@ -1403,6 +1406,7 @@
       b.type = "button";
       b.className = "v-tile";
       b.textContent = t.testo;
+      if (V.order.isFrase) FigureCAA.scelta(b, t.testo);
       b.dataset.tile = t.id;
       b.setAttribute("aria-label", `Tessera ${t.testo}. Tocca per inserirla.`);
       b.onclick = () => placeTile(t.id);
@@ -1605,7 +1609,10 @@
       b.dataset.card = c.id;
       if (V.memory.open.includes(c.id) || V.memory.matched.has(c.id)) {
         if (c.kind === "img") b.innerHTML = imageHTML(c.immagine, c.alt, "v-mimg", c.parola);
-        else b.textContent = c.testo;
+        else {
+          b.textContent = c.testo;
+          if (c.testo === c.parola) FigureCAA.scelta(b, c.parola);
+        }
         b.setAttribute("aria-label", (c.kind === "img" ? "Immagine: " + (c.alt || c.parola) : "Sillaba " + c.testo));
       } else {
         b.textContent = "";
@@ -1686,6 +1693,7 @@
     V.inventa.seq.forEach((w, i) => {
       const b = document.createElement("button");
       b.type = "button"; b.className = "v-slot filled"; b.textContent = w;
+      FigureCAA.scelta(b, w);
       b.onclick = () => { if (V.answered) return; V.inventa.seq.splice(i, 1); renderInventa(); };
       slots.appendChild(b);
     });
@@ -1694,6 +1702,7 @@
     V.inventa.parole.forEach((w, i) => {
       const b = document.createElement("button");
       b.type = "button"; b.className = "v-tile"; b.textContent = w;
+      FigureCAA.scelta(b, w);
       b.onclick = () => {
         if (V.answered) return;
         V.inventa.seq.push(w);
@@ -1928,7 +1937,7 @@
     if (V.frasi.mode === 1) {
       body.innerHTML = `<div class="v-phrase-card">
         <div class="v-sentence" id="vPhraseSentence">${sentenceHTML(f, { segment: true, selectable: false })}</div>
-        <div class="v-ill-row">${(f.illustrazioni || []).map(e => `<span class="v-ill">${e}</span>`).join("")}</div>
+        ${FigureCAA.html(f.testo)}
         <div class="v-translation">${f.occorrenze.length} occorrenze di ${u.testo}</div>
         <div class="v-actions" style="justify-content:center">
           <button class="btn primary" id="vPhraseFull">🔊 Ascolta la frase</button>
@@ -1945,6 +1954,7 @@
       };
     } else if (V.frasi.mode === 2) {
       body.innerHTML = `<div class="v-phrase-card">
+        ${FigureCAA.html(f.testo)}
         <div class="v-sentence">${sentenceHTML(f, { segment: false, blank: pickBlank(f) })}</div>
         <div class="v-actions" style="justify-content:center"><button class="btn primary" id="vPhrasePlay2">🔊 Ascolta e completa</button></div>
         <div class="v-cap">Una parola è stata tolta: ascolta la frase e scegli quella che manca.</div>
@@ -1952,7 +1962,7 @@
       $("#vPhrasePlay2").onclick = () => startFraseExercise(u.id, "frase-completa");
     } else if (V.frasi.mode === 3) {
       body.innerHTML = `<div class="v-phrase-card">
-        <div class="v-ill-row">${(f.illustrazioni || []).map(e => `<span class="v-ill">${e}</span>`).join("")}</div>
+        ${FigureCAA.html(f.testo)}
         <div class="v-cap">Riordina le parole per ricostruire la frase ascoltata.</div>
         <div class="v-actions" style="justify-content:center"><button class="btn primary" id="vPhrasePlay3">🧱 Costruisci la frase</button></div>
       </div>`;
@@ -1963,7 +1973,7 @@
         body.innerHTML = `<div class="v-empty">Per questa sillaba c'è una sola frase approvata: la modalità «Inventa» si attiva quando il dizionario avrà più combinazioni verificate.</div>`;
       } else {
         body.innerHTML = `<div class="v-phrase-card">
-          <div class="v-ill-row">${(inventabili[0].illustrazioni || []).map(e => `<span class="v-ill">${e}</span>`).join("")}</div>
+          ${FigureCAA.html(inventabili[0].testo)}
           <div class="v-cap">Usa le parole per inventare una frase nuova, grammaticalmente corretta e con la sillaba ${u.testo}.</div>
           <div class="v-actions" style="justify-content:center"><button class="btn primary" id="vPhrasePlay4">✨ Inventa</button></div>
         </div>`;

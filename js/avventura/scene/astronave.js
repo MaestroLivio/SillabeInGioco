@@ -108,7 +108,7 @@
       const gruppo = A11Y.creaGruppo({
         etichetta: "Parole della frase: toccale nell'ordine giusto",
         classe: "av-corsa-btns av-bank",
-        voci: bank.map((w, i) => ({ val: i, testo: w, aria: `Parola ${w}`, classe: "av-lane-btn av-piece" })),
+        voci: bank.map((w, i) => ({ val: i, testo: w, illustrata: true, aria: `Parola ${w}`, classe: "av-lane-btn av-piece" })),
         onScelta: (i) => scegli(Number(i))
       });
       btnsBox.appendChild(gruppo);

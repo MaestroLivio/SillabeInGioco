@@ -67,9 +67,15 @@ function buildSoundQuiz(onlyId) {
   renderQuestion();
 }
 
+/* Le sillabe di un livello appartengono a più parole. Per le domande
+   lessicali usiamo solo parole con segmentazione esplicita e figura. */
+function paroleQuiz() {
+  return ViaggioDati.PAROLE.filter(p => p.sillabe.length >= 3 && p.sillabe.length <= 9 && p.immagine)
+    .map(p => p.sillabe.map(s => s.toLowerCase()));
+}
 function buildQuiz() {
   const syls = allSyllables();
-  const words = LEVELS.map(l => l.syllables).filter(a => a.length >= 3 && a.length <= 9);
+  const words = paroleQuiz();
   $("#quizTitle").textContent = "Allenamento sillabe";
   quiz.items = [];
   for (let i = 0; i < QUIZ_LEN; i++) {
@@ -119,14 +125,10 @@ function buildQuiz() {
   renderQuestion();
 }
 
-/* Il riquadro sopra la domanda resta vuoto in tutti i quiz.
-
-   Nella versione precedente mostrava il gruppo da riconoscere («CHI» grande)
-   e la parola che lo contiene con il gruppo evidenziato: bastava copiare,
-   non scegliere. Il compito è ascoltare la parola e decidere la grafia, quindi
-   l'unica cosa da mostrare è il pulsante che la fa risentire. */
+/* Mostriamo la figura, senza anticipare la grafia. */
 function renderQuizFocus() {
-  $("#quizFocus").innerHTML = "";
+  const q = quiz.items[quiz.i];
+  $("#quizFocus").innerHTML = FigureCAA.html(q.word || q.parola || q.speak);
 }
 
 function renderQuestion() {

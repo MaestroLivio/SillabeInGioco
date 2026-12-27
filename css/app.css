@@ -9,7 +9,7 @@
   --red:#d94b45; --red-d:#b03a35;
   --green:#3fae5a; --green-d:#2c8a44;
   --cream:#fff7e8; --paper:#ffffff;
-  --ink:#25384d; --ink-soft:#5a7189;
+  --ink:#25384d; --ink-soft:#40546b;
   --line:#d8e6f2;
   --radius:18px; --radius-sm:12px;
   --shadow:0 6px 0 rgba(37,56,77,.16);
@@ -298,7 +298,7 @@ body.theme-night .slot{background:#2a3d55;border-color:#43648a;color:#dbeeff}
   border-left:3px dashed #8ec0e6
 }
 body.theme-night .wordgap{border-color:#4f7ba3}
-.slot.prefilled{background:#e9edf2;border-color:#c4ccd6;border-style:dashed;color:#7b8794}
+.slot.prefilled{background:#e9edf2;border-color:#c4ccd6;border-style:dashed;color:#40546b}
 body.theme-night .slot.prefilled{background:#31435c;border-color:#4a6484;color:#a9bdd3}
 .slot.filled{background:#eaf9ee;border-color:var(--green);color:var(--green-d);animation:pop .25s ease}
 body.theme-night .slot.filled{background:#22402c;border-color:#4ec173;color:#a9efbd}
@@ -331,7 +331,7 @@ body.theme-night .disc-grid{background:#1e2c3e;border-color:#33506e}
 .disc-opt:active{transform:translateY(2px);box-shadow:none}
 .disc-opt.good{background:#eaf9ee;border-color:var(--green);color:var(--green-d);box-shadow:0 4px 0 rgba(63,174,90,.4)}
 .disc-opt.bad{background:#fdecea;border-color:var(--red);color:var(--red-d);animation:shake .4s}
-.disc-opt.dim{opacity:.5}
+.disc-opt.dim{border-style:dashed}
 body.theme-night .disc-opt{background:linear-gradient(180deg,#2f4660,#26374b);border-color:#43648a;color:#dbeeff;box-shadow:0 4px 0 #1c2a3a}
 @keyframes pop{0%{transform:scale(.86)}60%{transform:scale(1.06)}100%{transform:scale(1)}}
 @keyframes shake{0%,100%{transform:translateX(0)}25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
@@ -392,7 +392,7 @@ body.theme-night .tile{background:#3a3020;color:#ffe0ad;border-color:#c78a2c}
 .story-options{display:flex;flex-wrap:wrap;justify-content:center;gap:8px;margin:12px 0}
 .story-word{min-height:44px;padding:9px 13px;background:var(--cream);border:2px solid var(--orange);border-radius:12px;font-weight:700;box-shadow:0 3px 0 var(--orange-d);transition:transform .12s}
 .story-word:hover{transform:translateY(-2px)}
-.story-word:disabled{opacity:.4;text-decoration:line-through}
+.story-word:disabled{opacity:1;text-decoration:line-through}
 .story-answer{min-height:44px;padding:8px 12px;border:2px dashed var(--blue-l);border-radius:12px;text-align:center;font-size:1.1rem;font-weight:700;margin:8px 0}
 .story-feedback{min-height:1.5em;text-align:center;font-weight:700;color:var(--green-d)}
 .story-link{width:100%;min-height:44px;padding:8px 12px;text-align:left;border:2px dashed var(--blue-l);border-radius:12px;color:var(--blue-d);font-weight:700;background:var(--paper)}
@@ -496,7 +496,7 @@ body.theme-night .bottombar{background:linear-gradient(180deg,#26374b,#1d2a3b)}
 .sheet.wide{max-width:min(1100px,94vw)}
 .sheet-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:14px;gap:10px}
 .sheet-head h2{font-size:1.05rem}
-.close-x{width:34px;height:34px;border-radius:50%;background:var(--red);color:#fff;font-weight:700;flex:0 0 auto}
+.close-x{width:44px;height:44px;border-radius:50%;background:#982e2b;color:#fff;font-weight:700;flex:0 0 auto}
 .field{display:flex;align-items:center;justify-content:space-between;gap:14px;padding:10px 0;border-bottom:1px solid var(--line)}
 .field:last-child{border-bottom:none}
 .field label{font-size:.88rem}
@@ -796,7 +796,7 @@ body.theme-night .tl-feedback.bad{color:#f3a19c}
 .slot.show-copy:not(.filled):not(.prefilled)::before{
   content:attr(data-copy);inset:0;border:0;
   display:flex;align-items:center;justify-content:center;
-  color:#a9823c;font-weight:700;letter-spacing:.02em
+  color:#755016;font-weight:700;letter-spacing:.02em
 }
 body.theme-night .slot.show-copy{background:#3a3222;border-color:var(--orange)}
 body.theme-night .slot.show-copy:not(.filled):not(.prefilled)::before{color:#f0c77a}
@@ -1019,7 +1019,7 @@ body.theme-night .osk-key{background:linear-gradient(180deg,#33475f,#2a3b50);bor
   --red:#e8564e; --red-d:#b83a34;
   --green:#3cb463; --green-d:#257f42;
   --cream:#fff8ea; --paper:#ffffff;
-  --ink:#22364d; --ink-soft:#5c7490;
+  --ink:#22364d; --ink-soft:#374d65;
   --line:#d4e6f5;
   --sun:#ffd23f; --coral:#ff7f6a; --mint:#41cbb0; --grape:#9b7bf0; --pink:#ff9ec7;
   --radius:20px;

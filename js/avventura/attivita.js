@@ -470,6 +470,8 @@
       const say = st.testo || (st.parola ? String(st.parola).toLowerCase() : (audio.testo || ""));
       return Object.assign({}, base, {
         tipo: "scelta", target: ex.soluzione, opzioni,
+        scelteParole: (ex.opzioni || []).some(o => o.tipo === "parola"),
+        figuraComune: st.parola && ex.opzioni?.every(o => o.tipo === "parola" && !o.immagine) ? st.parola : null,
         say: String(say).toLowerCase(), gruppo: audio.gruppo || "syl",
         parola: st.parola ? String(st.parola).toLowerCase() : null,
         img, emo, abilita
@@ -592,7 +594,7 @@
     if (typeof allSyllables !== "function" || typeof contestoSillaba !== "function") return [];
     const syls = allSyllables();
     if (!syls.length) return [];
-    const words = (typeof LEVELS !== "undefined" ? LEVELS : []).map(l => l.syllables).filter(a => a.length >= 3 && a.length <= 9);
+    const words = paroleQuiz();
     const out = [];
     const len = (typeof QUIZ_LEN === "number" ? QUIZ_LEN : 8);
     const tipi = ["ascolta", "inizio", "conta", "lacuna"];
@@ -888,8 +890,8 @@
       const altre2 = shuffle(uniq(sillabe).filter(x => maiusc(x) !== maiusc(s2))).slice(0, 3);
       out.push({ tipo: "scelta", target: s2, say: s2, gruppo: "syl", opzioni: shuffle([s2].concat(altre2)), abilita: abilitaDi(u, ["AS", "ME"]), consegna: "Ascolta e scegli la sillaba giusta.", chiave: "capitolo-" + unit + "-6" });
     }
-    const paroleFrase = parole.slice(0, Math.min(3, parole.length)).map(w => w.testo);
-    const fraseTesto = paroleFrase.join(" ");
+    const fraseTesto = c.frasi?.[0]?.testo || "Il gatto beve il latte";
+    const paroleFrase = fraseTesto.replace(/[.!?]$/, "").split(/\s+/);
     out.push({ tipo: "frase", parole: paroleFrase, frase: fraseTesto, target: fraseTesto, say: fraseTesto, abilita: abilitaDi(u, ["FR", "PA"]), consegna: "Rimetti in ordine le parole della frase.", chiave: "capitolo-" + unit + "-7" });
     if (parole[3]) {
       const p3 = parole[3];
