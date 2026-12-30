@@ -8,6 +8,8 @@ let lastStars = 3;
 function showResults(stars, seconds) {
   if (typeof stars === "number") lastStars = stars;
   const lvl = currentLevel();
+  if (window.AvventuraStore?.profilo().pratica?.area==="level") AvventuraStore.pratica(null);
+  $("#resultsListen").onclick=()=>speakSentence(lvl);
   const rec = progress.levels[lvl.id];
   const starCount = rec ? rec.stars : lastStars;
   const perfect = starCount === 3;

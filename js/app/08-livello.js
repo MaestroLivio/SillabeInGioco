@@ -255,7 +255,8 @@ function fitSfora() {
   const bar = active.querySelector(".bottombar");
   const altezza = active.getBoundingClientRect().height +
     (bar ? bar.getBoundingClientRect().height : 0) + 24 * z;
-  if (altezza > window.innerHeight + 1) return true;
+  const tastiera = app.classList.contains("typing-level") && OSK.open ? $("#osk").getBoundingClientRect().height + 14 : 0;
+  if (altezza + tastiera > window.innerHeight + 1) return true;
   /* Le tessere sono l'ultimo contenuto prima della barra: se la barra le copre
      la schermata non entra, anche quando l'altezza complessiva sembra bastare. */
   const pool = ["#tilePool", "#wordsTilePool", "#syllTilePool"]
@@ -1396,6 +1397,7 @@ function clearSlotCopy(slotEl) {
 function enterWriteMode() {
   if (L.screen !== "level") return;
   WRITE.on = true;
+  window.AvventuraStore?.pratica("level",L.levelIndex);
   syncWriteButton();
   L.selectedTile = null;
   $$(".tile.selected").forEach(n => n.classList.remove("selected"));
@@ -1437,7 +1439,7 @@ const OSK = { open: false, min: false, left: null, top: null, drag: null };
 function buildOsk() {
   const body = $("#oskBody");
   if (!body || body.children.length) return;
-  ["qwertyuiop", "asdfghjkl", "zxcvbnm"].forEach(letters => {
+  ["qwertyuiop", "asdfghjkl", "zxcvbnm", "àèéìòù"].forEach(letters => {
     const row = el("div", "osk-row");
     letters.split("").forEach(ch => {
       const b = el("button", "osk-key", ch.toUpperCase());
@@ -1472,6 +1474,10 @@ function buildOsk() {
   clear.addEventListener("click", clearTyped);
   last.appendChild(clear);
   body.appendChild(last);
+  document.getElementById("oskCenter").onclick = () => {
+    OSK.left = OSK.top = null;
+    saveOskPrefs(); applyOskPos();
+  };
 }
 
 function pressOsk(ch) {
@@ -1538,6 +1544,7 @@ function clampOsk() {
 }
 
 function startOskDrag(e) {
+  if(e.target?.closest("button"))return;
   if (e.pointerType === "mouse" && e.button !== 0) return;
   const osk = $("#osk");
   if (!osk) return;
@@ -1586,7 +1593,7 @@ function applyOskReserve(zoom) {
   const app = document.querySelector(".app");
   const on = !!(osk && !osk.hidden && app && app.classList.contains("typing-mode"));
   const z = zoom || fitZoom || 1;
-  const h = on ? Math.ceil(osk.getBoundingClientRect().height / z) + 14 : 0;
+  const h = on ? Math.ceil((osk.getBoundingClientRect().height + 12) / z) : 0;
   const value = h ? h + "px" : "0px";
   if (document.documentElement.style.getPropertyValue("--osk-h") !== value) {
     document.documentElement.style.setProperty("--osk-h", value);
@@ -1594,7 +1601,7 @@ function applyOskReserve(zoom) {
 }
 function refreshOskReserve() {
   applyOskReserve();
-  if (!document.querySelector(".app.typing-level")) scheduleFit();
+  scheduleFit();
 }
 
 function openOsk() {
@@ -1608,7 +1615,7 @@ function openOsk() {
   const title = $("#oskTitle");
   if (title) title.textContent = "Tastiera";
   if (btn) {
-    btn.textContent = OSK.min ? "▸" : "▾";
+    btn.textContent = OSK.min ? "⌨" : "−";
     btn.setAttribute("aria-expanded", OSK.min ? "false" : "true");
     btn.setAttribute("aria-label", OSK.min ? "Ingrandisci la tastiera" : "Riduci la tastiera");
   }
@@ -1637,10 +1644,11 @@ function toggleOskMin() {
   osk.classList.toggle("min", OSK.min);
   const btn = $("#oskMinBtn");
   if (btn) {
-    btn.textContent = OSK.min ? "▸" : "▾";
+    btn.textContent = OSK.min ? "⌨" : "−";
     btn.setAttribute("aria-expanded", OSK.min ? "false" : "true");
     btn.setAttribute("aria-label", OSK.min ? "Ingrandisci la tastiera" : "Riduci la tastiera");
   }
+  applyOskPos();
   saveOskPrefs();
   refreshOskReserve();
 }
@@ -1664,7 +1672,7 @@ function typingPrepare(opts) {
 
   TYPE.active = true;
   TYPE.onDone = typeof opts.onDone === "function" ? opts.onDone : null;
-  TYPE.target = String(opts.target || "").toLowerCase();
+  TYPE.target = String(opts.target || "").normalize("NFC").replace(/[’‘]/g,"'").toLowerCase();
   TYPE.typed = "";
   TYPE.done = false;
   TYPE.mistakes = 0;
@@ -1752,8 +1760,8 @@ function setTypingFeedback(text, tone) {
 function typeChar(ch) {
   if (!TYPE.active || TYPE.done) return false;
   if (TYPE.area === "level") return typeLevelSyllable(ch);
-  const letter = String(ch || "").toLowerCase();
-  if (!/^[a-z '.,!?]$/.test(letter)) return false;
+  const letter = String(ch || "").normalize("NFC").replace(/[’‘]/g,"'").toLowerCase();
+  if (!/^[a-zàèéìòù '.,!?]$/.test(letter)) return false;
   if (TYPE.typed.length >= TYPE.target.length) return false;
   TYPE.typed += letter;
   fx("click");
@@ -1767,7 +1775,7 @@ function typeChar(ch) {
 }
 
 function typeLevelSyllable(ch) {
-  const letter = String(ch || "").toLowerCase();
+  const letter = String(ch || "").normalize("NFC").replace(/[’‘]/g,"'").toLowerCase();
   if (!/^[a-zàèéìòù']$/i.test(letter)) return false;
   const slot = L.slots.find(s => !s.filled);
   if (!slot) return false;

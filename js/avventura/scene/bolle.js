@@ -72,7 +72,7 @@
     if (riprova) riprova.onclick = () => { if (said) api.sayTarget(said); };
 
     function dopo(ms, fn) {
-      const t = setTimeout(() => { timers = timers.filter(x => x !== t); if (!distrutto) fn(); }, ms);
+      const t = host.orologio.dopo(() => { timers = timers.filter(x => x !== t); if (!distrutto) fn(); }, ms);
       timers.push(t);
       return t;
     }
@@ -119,7 +119,7 @@
       disegnaBottoni();
       aggiornaProg();
       api.aggiornaHud(round, total);
-      api.feedback("");
+      api.feedback(settings.volume===0 ? "Cerca "+target : "");
       if (A11Y) A11Y.annuncia(host, "Ascolta la parola e scegli la bolla con la grafia giusta.");
     }
 
@@ -146,7 +146,7 @@
       if (val === target) {
         bloccato = true; gufoStato = "festa";
         scoppia(i);
-        const esito = api.esitoScena(true, { suono: "av-pop", messaggio: `Scoppiata! ${target}` });
+        const esito = api.esitoScena(true, { aiuto:settings.volume===0, suono: "av-pop", messaggio: `Scoppiata! ${target}` });
         api.play("av-bloom");
         api.evidenza({ esito: esito.esito, tentativi: esito.tentativi, aiuto: esito.aiuto, contenuto: { testo: val, parola: item && item.word || null } });
         if (esito.esito === "corretto") corrette++; else aiuti++;
@@ -155,7 +155,9 @@
         if (FX) FX.emetti(wrap, "medio", { x: X[i], y: 0.52, colore: COLORI[i % COLORI.length], suono: false });
         dopo(1300, avanza);
       } else {
-        const r = api.esitoScena(false, { suono: "av-softno", messaggio: "Bolla sbagliata: riascolta e riprova." });
+        const scarto=Array.from(String(val)).findIndex((c,k)=>target[k]!==c);
+        const punto=(scarto<0?val.length:scarto)+1;
+        const r = api.esitoScena(false, { suono:"av-softno",messaggio:"Confronta la posizione "+punto+" nel gruppo. Riascolta la parola." });
         if (bolle[i]) bolle[i].scuoti = 1;
         if (bottoni[i]) { bottoni[i].classList.add("av-wrong"); bottoni[i].disabled = true; }
         if (!r.ritenta) {
@@ -197,7 +199,7 @@
 
     function bolla(g, cx, cy, r, colore, testo, apertura, scuoti, giusto, dt) {
       g.save();
-      g.translate(cx, cy + (prefs.ridotto ? 0 : Math.sin(tempo * 1.1 + dt) * 9));
+      g.translate(cx, cy + (host.manuale || prefs.ridotto ? 0 : Math.sin(tempo * 1.1 + dt) * 9));
       if (scuoti > 0) g.rotate(Math.sin(tempo * 28) * 0.07 * scuoti);
       const sc = 1 - apertura * 0.85;
       if (apertura > 0 && apertura < 1) g.globalAlpha = 1 - apertura;
@@ -296,7 +298,7 @@
     function smonta() {
       if (distrutto) return;
       distrutto = true;
-      timers.forEach(t => clearTimeout(t)); timers = [];
+      timers.forEach(host.orologio.annulla); timers = [];
       if (loop) loop.stop();
       document.removeEventListener("keydown", onKey, true);
       if (canvas) canvas.removeEventListener("click", onCanvasClick);

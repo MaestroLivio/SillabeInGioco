@@ -87,6 +87,7 @@ function playClip(file, opts = {}) {
   return new Promise(resolve => {
     const a = new Audio(file);
     a.preload = "auto";
+    if(opts.lento)a.playbackRate=.75;
     currentClip = a;
     let done = false;
     const end = ok => {
@@ -96,7 +97,10 @@ function playClip(file, opts = {}) {
       resolve(ok);
     };
     a.onended = () => end(true);
-    a.onerror = () => end(false);
+    a.onerror = () => {
+      if (!done && currentClip === a && typeof toast === "function") toast("Audio non disponibile. Riprova con Riascolta o scegli una prova visiva.");
+      end(false);
+    };
     // il volume segue le impostazioni, il ritmo è già nel file
     a.volume = typeof settings.volume === "number" ? Math.max(0, Math.min(1, settings.volume)) : 1;
     const p = a.play();
@@ -205,7 +209,7 @@ function speak(text, opts = {}) {
     const file = audioFileFor(text, opts.group, chiave);
     if (!file) { segnalaAudioMancante(text, opts); return; }
     if (!opts.queue) stopAudio();
-    playClip(file).then(ok => {
+    playClip(file,{lento:opts.lento}).then(ok => {
       if (opts.isCurrent && !opts.isCurrent()) return;
       if (!ok) { segnalaAudioMancante(text, opts); return; }
       if (opts.onend) opts.onend();

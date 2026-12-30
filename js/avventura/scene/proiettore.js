@@ -25,7 +25,7 @@
   function maiuscolo(s) { return String(s == null ? "" : s).toUpperCase(); }
 
   function distrattori(prova, prove, n) {
-    const pool = prove.map(p => p.target).filter(t => t && t !== prova.target);
+    const pool = [...new Set(prove.map(p => maiuscolo(p.target)).filter(t => t && normalizza(t)!==normalizza(prova.target)))];
     const simili = pool.filter(t => Math.abs(t.length - prova.target.length) <= 1);
     const fonte = simili.length >= n ? simili : pool;
     const out = mescola(fonte).slice(0, n);
@@ -33,7 +33,7 @@
     let k = 0;
     while (out.length < n && k < ripiego.length) {
       const c = ripiego[k++];
-      if (c !== prova.target && !out.includes(c)) out.push(c);
+      if (normalizza(c)!==normalizza(prova.target) && !out.includes(c)) out.push(c);
     }
     return out;
   }
@@ -69,7 +69,22 @@
     let loop = null;
     let canvas = null, panel = null, wrap = null, progEl = null, riprovaBtn = null;
     let bottoniRisposta = [];
-    let primoColpo = 0;
+    let primoColpo = 0, saltate = 0, scadenza;
+    const manuale=AvventuraStore.profilo().calma || AvventuraStore.profilo().bloccoTempo;
+    const durata=manuale ? 0 : Number(o.timing)||0;
+    const nomi={recognize:"Riconosci",recall:"Scrivi",picture:"Associa",build:"Componi"};
+    function prosegui() {
+      if(fase==="fine")return;
+      host.orologio.annulla(scadenza);
+      if (indice+1>=prove.length) {
+        fase="fine";
+        const totale=prove.length-saltate;
+        o.onFine?.({primoColpo,totale,aiuti:totale-primoColpo,saltate});
+      } else {
+        indice++; fase="intro"; tentativi=0; ascoltato=false; parte=[]; costruita=[];
+        renderIntro();aggiornaProg();o.feedback("");
+      }
+    }
 
     host.innerHTML = `<div class="av-scene-proiettore">
       <div class="av-corsa-head">
@@ -112,16 +127,19 @@
       const p = prova();
       panel.innerHTML = `<div class="av-proj-card av-proj-prompt">
         <span class="av-proj-kicker">Fotogramma ${indice + 1} di ${prove.length}</span>
-        <p class="av-proj-sub">Il proiettore è pronto. Quando vuoi tu, senza fretta.</p>
+        <p class="av-proj-sub">${nomi[attivita]} · ${prove.length} prove · ${durata?durata+" ms":"Esposizione manuale"} · ${o.audio?"Audio attivo":"Senza audio"}</p>
+        ${o.prompt==="before"||o.prompt==="always"?FigureCAA.prova(p):""}
+        <p data-segnale></p>
         <button class="btn primary av-proj-main" type="button" data-mostra>🎞️ Mostra il fotogramma</button>
       </div>`;
+      panel.querySelector("[data-segnale]").textContent=({countdown:"3 · 2 · 1",guide:p.anchor,focus:"Guarda e ricorda"})[o.cue]||"";
       const b = panel.querySelector("[data-mostra]");
       if (b) { b.onclick = mostra; b.focus({ preventScroll: true }); }
       if (riprovaBtn) riprovaBtn.hidden = true;
     }
 
     function contenutoFotogramma(p) {
-      const figura = FigureCAA.prova(p);
+      const figura = attivita==="picture" || o.prompt==="always" ? FigureCAA.prova(p) : "";
       return attivita === "picture" ? figura : `${figura}<span class="av-proj-big">${maiuscolo(p.target)}</span>`;
     }
 
@@ -143,14 +161,41 @@
       const nas = panel.querySelector("[data-nascondi]");
       if (nas) { nas.onclick = nascondi; nas.focus({ preventScroll: true }); }
       if (riprovaBtn) riprovaBtn.hidden = true;
-      if (attivita !== "picture" && o.audio) ascolta();
+      if (attivita !== "picture" && o.audio) o.parla?.(p);
+      const fotogramma=panel.querySelector("[data-frame]");
+      if(durata) {
+        const immagini=[...fotogramma.querySelectorAll("img")];
+        Promise.allSettled(immagini.map(img=>img.decode())).then(()=>{
+          if (distrutto || fase!=="esposto" || !fotogramma.isConnected) return;
+          scadenza=host.orologio.dopo(nascondi,durata);
+        });
+      }
     }
 
     function nascondi() {
       if (fase !== "esposto") return;
+      host.orologio.annulla(scadenza);
+      if (typeof stopAudio==="function")stopAudio();
       fase = "risposta";
       iniziataProva = Date.now();
       renderRisposta();
+      {
+        const azioni=document.createElement("div");
+        azioni.className="av-proj-row";
+        azioni.innerHTML='<button data-rivedi class="btn ghost small">Rivedi</button><button data-salta class="btn ghost small">Salta</button>';
+        panel.append(azioni);
+        azioni.querySelector("[data-rivedi]").onclick=()=>{
+          if(fase!=="risposta")return;
+          ascoltato=true;fase="intro";mostra();
+        };
+        if(!o.percorso) azioni.querySelector("[data-salta]").remove();
+        else azioni.querySelector("[data-salta]").onclick=()=>{
+          if(fase!=="risposta")return;
+          saltate++;
+          o.onSalta?.();
+          prosegui();
+        };
+      }
     }
 
     function renderRisposta() {
@@ -175,7 +220,7 @@
       } else {
         const opts = mescola([p.target].concat(distrattori(p, prove, 3)));
         panel.innerHTML = `<div class="av-proj-card av-proj-dark">
-          ${FigureCAA.prova(p)}
+          ${["before","off"].includes(o.prompt) ? "" : FigureCAA.prova(p)}
           <p class="av-proj-q">${msg}</p>
           <div data-choices></div>
         </div>`;
@@ -196,7 +241,7 @@
         return;
       }
       panel.innerHTML = `<div class="av-proj-card av-proj-dark">
-        ${FigureCAA.prova(p)}
+        ${["before","off"].includes(o.prompt) ? "" : FigureCAA.prova(p)}
         <p class="av-proj-q">${msg}</p>
         ${corpo}
       </div>`;
@@ -204,7 +249,22 @@
         const form = panel.querySelector("[data-form]");
         const input = panel.querySelector("#avProjInput");
         if (form) form.addEventListener("submit", e => { e.preventDefault(); const v = input ? input.value : ""; if (!String(v).trim()) { o.feedback("Scrivi una risposta, oppure ascolta di nuovo.", true); return; } controlla(normalizza(v) === normalizza(p.target)); });
-        if (input) input.focus({ preventScroll: true });
+        if (input) {
+          input.addEventListener("keydown", e => {
+            if (e.repeat && e.key.length===1 && !e.isComposing) e.preventDefault();
+          });
+          const pad = document.createElement("details");
+          pad.innerHTML = '<summary>⌨ Tastiera a schermo</summary><div></div><button type="button">⌫ Cancella</button>';
+          form.after(pad);
+          VoloDita.tastiera(pad.querySelector("div"), c => {
+            input.setRangeText(c, input.selectionStart, input.selectionEnd, "end");
+          });
+          pad.lastElementChild.onclick = () => {
+            const start = input.selectionStart, end = input.selectionEnd;
+            input.setRangeText("", start === end ? Math.max(0,start-1) : start, end, "end");
+          };
+          input.focus({ preventScroll: true });
+        }
       } else if (attivita === "build") {
         const box = panel.querySelector("[data-parts]");
         const built = panel.querySelector("[data-built]");
@@ -243,6 +303,7 @@
         fase = "esito";
         const p = prova();
         const aiuto = tentativi > 0 || ascoltato;
+        if(o.audio) o.parla?.(p);
         if (!aiuto) primoColpo++;
         o.feedback(`Sì, ${maiuscolo(p.target)}!${p.anchor && normalizza(p.anchor) !== normalizza(p.target) ? " La parola-immagine è " + maiuscolo(p.anchor) + "." : " Ben ritrovato."}`, false);
         o.riproduci("av-chime");
@@ -285,15 +346,7 @@
       </div>`;
       const b = panel.querySelector("[data-avanti]");
       if (b) {
-        b.onclick = () => {
-          if (ultimo) {
-            fase = "fine";
-            if (o.onFine) o.onFine({ primoColpo, totale: prove.length, aiuti: prove.length - primoColpo });
-          } else {
-            indice++; fase = "intro"; tentativi = 0; ascoltato = false; parte = []; costruita = [];
-            renderIntro(); aggiornaProg(); o.feedback("");
-          }
-        };
+        b.onclick = prosegui;
         b.focus({ preventScroll: true });
       }
       if (riprovaBtn) riprovaBtn.hidden = true;
@@ -423,7 +476,7 @@
   function montaProiettore(ctx) {
     const UA = window.UnitaApprendimento;
     const tachy = (ctx.opts && ctx.opts.tachy) || null;
-    const presetTachy = tachy ? { kind: tachy.kind || "words", activity: tachy.activity || "recognize", audio: tachy.audio !== false } : null;
+    const presetTachy = tachy ? { ...tachy, kind: tachy.kind || "words", activity: tachy.activity || "recognize", audio: tachy.audio !== false } : null;
     const preset = (presetTachy || (UA && UA.tachistoPresetDaUnita && UA.tachistoPresetDaUnita(ctx.unit))) || { kind: "words", activity: "recognize", count: "5", audio: true };
     const kind = preset.kind || "words";
     const attivita = ["recognize", "recall", "build", "picture"].includes(preset.activity) ? preset.activity : "recognize";
@@ -446,8 +499,9 @@
     }
     const prefs = window.AvventuraMotoreScena ? AvventuraMotoreScena.preferenze() : { ridotto: false };
     const studio = creaStudio({
-      host: ctx.host, prove, attivita, audio: preset.audio !== false, prefs, worldId: (ctx.world && ctx.world.id) || "F",
+      host: ctx.host, prove, attivita, percorso:true, timing:preset.timing, prompt:preset.prompt, cue:preset.cue, audio: preset.audio !== false, prefs, worldId: (ctx.world && ctx.world.id) || "F",
       onProva(i, tot) { ctx.aggiornaHud(i, tot); },
+      onSalta() { AvventuraEvidenze.annota?.({scenaId:"proiettore",unita:ctx.unit,abilita:["VE"],esito:"saltato"}); },
       parla(p) {
         const t = String(p.target || "");
         if (p.type === "letter" || p.type === "syllable") ctx.parla(t.toLowerCase(), { group: "syl" });
@@ -463,8 +517,8 @@
       },
       onFine(r) {
         const momScena = (ctx.momento === "verifica" || ctx.momento === "occhio") ? ctx.momento : "occhio";
-        try { if (typeof unitaMomentoFatto === "function") unitaMomentoFatto(ctx.unit, momScena); } catch (e) { /* niente */ }
-        ctx.apriRisultato({ icona: "📽️", titolo: "Il proiettore sorride!", corrette: r.primoColpo, total: r.totale, aiuti: r.aiuti, unita: ctx.unit, momento: momScena });
+
+        ctx.apriRisultato({ icona: "📽️", titolo: r.totale ? "Fotogrammi completati" : "Nessuna risposta registrata", saltate:r.saltate, corrette: r.primoColpo, total: r.totale, aiuti: r.aiuti, unita: ctx.unit, momento: momScena });
       }
     });
     ctx.impostaControllo({ pausa: studio.pausa, riprendi: studio.riprendi, smonta: () => { studio.pausa(); studio.smonta(); } });
@@ -483,8 +537,8 @@
     const prefs = window.AvventuraMotoreScena ? AvventuraMotoreScena.preferenze() : { ridotto: false };
     const parole = ((api.content && api.content.parole) || []).filter(p => p && p.testo);
     const totale = Math.max(3, Number(api.total) || 5);
-    const scelte = mescola(parole).slice(0, Math.min(totale, parole.length));
-    while (scelte.length < 3) scelte.push({ testo: ["MA", "ME", "MI"][scelte.length] });
+    const gruppo = mescola(parole.length ? parole : api.content.sillabe.map(testo => ({testo})));
+    const scelte = Array.from({length:totale}, (_, i) => gruppo[i % gruppo.length]);
     const prove = scelte.map(p => ({
       target: String(p.testo),
       units: (p.sillabe && p.sillabe.length ? p.sillabe : [p.testo]).map(x => String(x)),

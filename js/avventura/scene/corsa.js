@@ -78,7 +78,7 @@
     if (riprova) riprova.onclick = () => { if (target) api.sayTarget({ kind: "syllable", text: target }); };
 
     function dopo(ms, fn) {
-      const t = setTimeout(() => { timers = timers.filter(x => x !== t); if (!distrutto) fn(); }, ms);
+      const t = host.orologio.dopo(() => { timers = timers.filter(x => x !== t); if (!distrutto) fn(); }, ms);
       timers.push(t);
       return t;
     }
@@ -134,7 +134,7 @@
       api.sayTarget({ kind: "syllable", text: target });
       disegnaBottoni();
       aggiornaProg();
-      api.feedback("");
+      api.feedback(settings.volume===0 ? "Cerca "+target : "");
     }
 
     function esplodi(indice, colore) {
@@ -161,7 +161,8 @@
         locked = true; scelta = i;
         lino.lane = i; lino.saltoAttivo = true; lino.saltoT = 0; lino.stato = "salto";
         lanternaAccesa = i;
-        const esito = api.esitoScena(true, { suono: "av-jump", messaggio: `Sì! ${target}. Seme di luce raccolto ✨` });
+        api.sayTarget({kind:"syllable",text:target});
+        const esito = api.esitoScena(true, { aiuto: settings.volume===0, suono: "av-jump", messaggio: `Sì! ${target}. Seme di luce raccolto ✨` });
         api.evidenza({ esito: esito.esito, tentativi: esito.tentativi, aiuto: esito.aiuto, contenuto: { testo: val, sillaba: target } });
         if (esito.esito === "corretto") corrette++; else aiuti++;
         esplodi(i);
@@ -177,7 +178,7 @@
         lino.stato = "inciampo"; lino.inchino = 0;
         if (FX) FX.emetti(wrap, "piccolo", { x: LANE_X[lino.lane], y: 0.82, colore: "#C7B6F0", suono: false, forza: 4 });
         if (bottoni[i]) { bottoni[i].classList.add("av-wrong"); bottoni[i].disabled = true; }
-        setTimeout(() => { if (!distrutto && lino.stato === "inciampo") lino.stato = "fermo"; }, 480);
+        host.orologio.dopo(() => { if (!distrutto && lino.stato === "inciampo") lino.stato = "fermo"; }, 480);
         if (!r.ritenta) {
           locked = true;
           api.evidenza({ esito: "errore", tentativi: r.tentativi, aiuto: true, contenuto: { testo: val, sillaba: target } });
@@ -284,8 +285,8 @@
         if (D) D.testo(ctx, opts[i] || "", x, 225, { size: 34, colore: "#25384D" });
         else { ctx.fillStyle = "#25384D"; ctx.font = "800 34px system-ui"; ctx.textAlign = "center"; ctx.fillText(opts[i] || "", x, 230); }
       }
-      // seme di luce sopra la sillaba giusta finché si sceglie
-      if (fase === "gioco" && !locked && target && opts.length) {
+      // Il seme appare solo dopo la scelta.
+      if (locked && target && opts.length && scelta===opts.indexOf(target)) {
         const gi = Math.max(0, opts.indexOf(target));
         const sx = LANE_X[gi] * W, sy = 168 + Math.sin(tempo * 3) * 5;
         if (D) { D.macchiaLuce(ctx, sx, sy, 46, "rgba(255,233,160,.9)"); D.ellisse(ctx, sx, sy, 11, 11, "#FFF3B0"); D.ellisse(ctx, sx - 3, sy - 3, 4, 4, "#FFFFFF"); }
@@ -326,7 +327,7 @@
     function smonta() {
       if (distrutto) return;
       distrutto = true;
-      timers.forEach(t => clearTimeout(t));
+      timers.forEach(host.orologio.annulla);
       timers = [];
       if (loop) loop.stop();
       document.removeEventListener("keydown", onKey, true);

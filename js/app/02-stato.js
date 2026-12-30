@@ -33,7 +33,12 @@ function loadJSON(key, fallback) {
   } catch (e) { return fallback; }
 }
 function saveJSON(key, value) {
-  try { localStorage.setItem(key, JSON.stringify(value)); } catch (e) { /* storage pieno o negato */ }
+  try { localStorage.setItem(key, JSON.stringify(value)); return true; }
+  catch (e) { avvisaArchivio(); return false; }
+}
+function avvisaArchivio() {
+  const box = document.getElementById("toast");
+  if (box) toast("Spazio locale non disponibile. La sessione continua senza salvataggio.",6000);
 }
 
 let settings = loadJSON(SETTINGS_KEY, DEFAULT_SETTINGS);

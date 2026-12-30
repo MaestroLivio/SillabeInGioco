@@ -15,6 +15,8 @@ function openSheet(title, html, opts) {
   $("#overlayClose").focus();
 }
 function closeSheet() {
+  const resume = document.querySelector("#overlay.open #avResumeBtn");
+  if (resume && document.querySelector("#av-arcade[inert]")) { resume.click(); return; }
   $("#overlay").classList.remove("open");
   sheetTrigger?.focus();
   sheetTrigger = null;
@@ -25,8 +27,8 @@ function applySettings() {
   document.body.classList.toggle("theme-night", settings.theme === "night");
   document.body.classList.toggle("theme-prato", settings.theme === "prato");
   document.body.classList.toggle("theme-mare", settings.theme === "mare");
-  document.body.classList.toggle("focus-mode", !!settings.focusMode);
-  document.body.classList.toggle("reduce-motion", !!settings.reduceMotion);
+  document.body.classList.toggle("focus-mode", !!settings.focusMode || !!window.AvventuraStore?.profilo().calma);
+  document.body.classList.toggle("reduce-motion", !!settings.reduceMotion || !!window.AvventuraStore?.profilo().calma);
   // tutto maiuscolo: agisce su ogni testo visibile (tessere, caselle,
   // menu, pulsanti, tastiera e lettere digitate)
   document.body.classList.toggle("all-caps", !!settings.allCaps);
@@ -52,6 +54,7 @@ function openSettings() {
     : "";
   const avSet = (window.AvventuraStore && AvventuraStore.profilo().impostazioniArcade) || { senzaTempo: true, musica: false, particelle: true };
   openSheet("Impostazioni", `
+    <p class="muted">${location.protocol === "file:" ? "App locale" : document.body.dataset.offline === "pronto" ? "Nucleo pronto offline · Le registrazioni vengono conservate dopo il primo ascolto." : "Preparazione offline non ancora confermata."}</p>
     <div class="field"><label for="setFont">Dimensione testo<span class="hint">Più grande per leggere meglio</span></label>
       <input id="setFont" type="range" min="0.9" max="1.5" step="0.05" value="${settings.fontScale}"></div>
     <div class="field"><label for="setRate">Velocità voce<span class="hint">0,6 lenta · 1,4 veloce</span></label>
@@ -84,14 +87,15 @@ function openSettings() {
       <select id="setExercise">${exOpts}</select></div>
     <div class="av-settings-section">
       <h3>Giochi e movimento</h3>
-      <div class="field"><label for="setAvNoTime">Giochi senza tempo<span class="hint">Nessun cronometro, nessuna fretta</span></label>
-        <label class="switch"><input id="setAvNoTime" type="checkbox" ${avSet.senzaTempo ? "checked" : ""}><span></span></label></div>
+      <div class="field"><label for="setAvNoTime">Blocca il ritmo senza tempo<span class="hint">Nessun cronometro, nessuna fretta</span></label>
+        <label class="switch"><input id="setAvNoTime" type="checkbox" ${(window.AvventuraStore?.profilo().bloccoTempo || window.AvventuraStore?.profilo().calma) ? "checked" : ""}><span></span></label></div>
+      <div class="field"><label for="setAvLarge">Tasti grandi e uso con una mano</label><input id="setAvLarge" type="checkbox" ${avSet.grandi ? "checked" : ""}></div>
       <div class="field"><label for="setAvMusic">Musica dei mondi<span class="hint">Musica leggera generata sul dispositivo</span></label>
         <label class="switch"><input id="setAvMusic" type="checkbox" ${avSet.musica ? "checked" : ""}><span></span></label></div>
       <div class="field"><label for="setAvParticles">Particelle e feste<span class="hint">Petali, lucciole, coriandoli</span></label>
         <label class="switch"><input id="setAvParticles" type="checkbox" ${avSet.particelle !== false ? "checked" : ""}><span></span></label></div>
       <div class="row" style="margin:6px 0 4px">
-        <button class="btn ghost small" id="avPresetCalm" type="button">🌙 Profilo calmo</button>
+        <button class="btn ghost small" id="avPresetCalm" type="button">${window.AvventuraStore?.profilo().calma ? "Disattiva profilo calmo" : "🌙 Profilo calmo"}</button>
         <button class="btn ghost small" id="avResetBtn" type="button">↺ Azzera solo l’Avventura</button>
       </div>
       <p class="av-focus-note">«Profilo calmo» accende Riduci animazioni, Modalità concentrazione, giochi senza tempo e spegne particelle e musica. Resta tutto modificabile.</p>
@@ -136,16 +140,28 @@ function openSettings() {
     const input = $("#" + id);
     if (!input || !window.AvventuraStore) return;
     input.addEventListener("change", () => {
+      if (key==="senzaTempo") AvventuraStore.profilo().bloccoTempo = input.checked;
       AvventuraStore.impostaArcade({ [key]: input.checked });
       if (key === "particelle" && typeof AvventuraFeedback !== "undefined") { /* le particelle si leggono a ogni gioco */ }
     });
   };
   bindAv("setAvNoTime", "senzaTempo");
+  bindAv("setAvLarge","grandi");
   bindAv("setAvMusic", "musica");
   bindAv("setAvParticles", "particelle");
   const presetCalm = $("#avPresetCalm");
   if (presetCalm) presetCalm.onclick = () => {
-    settings.reduceMotion = true; settings.focusMode = true; settings.soundOn = settings.soundOn;
+    const p = AvventuraStore.profilo();
+    if (p.calma) {
+      Object.assign(p.impostazioniArcade,p.calma.arcade);
+      delete p.calma;
+      AvventuraStore.salva();
+      saveJSON(SETTINGS_KEY,settings); applySettings(); closeSheet();
+      toast("Ritmo precedente ripristinato.");
+      return;
+    }
+    p.calma={arcade:{...p.impostazioniArcade}};
+
     saveJSON(SETTINGS_KEY, settings); applySettings();
     if (window.AvventuraStore) AvventuraStore.impostaArcade({ senzaTempo: true, particelle: false, musica: false });
     if (window.AvventuraAudio) AvventuraAudio.stopMusic();
@@ -155,8 +171,8 @@ function openSettings() {
   const resetAv = $("#avResetBtn");
   if (resetAv) resetAv.onclick = () => {
     if (!window.AvventuraStore) return;
-    if (typeof confirm === "function" && !confirm("Azzerare solo semi, fiori, adesivi e diario dell’Avventura? I progressi didattici restano.")) return;
-    AvventuraStore.resetAvventura();
+    if (typeof confirm === "function" && !confirm("Azzerare solo semi, fiori, adesivi e diario del profilo attivo? Restano tappe, record, album e progressi didattici.")) return;
+    if (!AvventuraStore.resetAvventura()) return;
     toast("Avventura azzerata. I progressi didattici sono intatti.");
     if (window.Avventura) Avventura.aggiornaDiario();
     closeSheet();
@@ -223,6 +239,8 @@ function openHelp() {
     <p class="muted" style="font-size:.78rem">I cinque percorsi sono: <b>La prima parola</b> (suoni e sillabe),
       <b>La prima frase</b>, <b>Frasi semplici</b>, <b>Frasi che si uniscono</b>, <b>Frasi che si intrecciano</b>.
       Il primo ha una numerazione sua, gli altri quattro restano i 40 livelli.</p>
+    <p><b>Scrittura.</b> In Frasi e Parole attiva Scrivi. Per allenare le dita apri Il volo delle dita da Giochi o Allenamento.</p>
+    <p><b>Nella Valle.</b> Tocca ⌨ oppure digita una risposta. Tocca ★ o premi + per raccogliere i semi. Con ∞ giochi senza tempo. Premi ∞ per cambiare ritmo e raccogli al centro della barra per raddoppiare il bonus.</p>
     <p class="muted" style="font-size:.78rem">Scorciatoie da tastiera: ← → per cambiare livello o parola, R per rifare, Esc per tornare alla home.</p>
     <div class="row" style="justify-content:flex-end;margin-top:12px"><button class="btn ghost small" id="helpDone">Ho capito</button></div>
   `);

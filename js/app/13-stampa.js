@@ -17,7 +17,7 @@ function buildPrintSheet(level) {
     `;
   }).join("");
 
-  const tiles = shuffleArr(level.parts.flatMap(p => p.syllables).filter((s, i, a) => a.indexOf(s) === i));
+  const tiles = shuffleArr(level.parts.flatMap(p => p.syllables.filter((s,i)=>!p.prefilled[i])));
   sheet.innerHTML = `
     <div class="ps-head">
       <h1>${level.title}</h1>
@@ -33,7 +33,13 @@ function buildPrintSheet(level) {
     </div>`;
 }
 
+function anteprimaScheda(level) {
+  buildPrintSheet(level);
+  openSheet("Anteprima della scheda", `<div class="sig-print">${$("#printSheet").innerHTML}</div>
+    <button class="btn primary" id="sigPrint">Stampa</button> <button class="btn ghost" id="sigCancel">Annulla</button>`,{wide:true});
+  $("#sigPrint").onclick=()=>window.print();
+  $("#sigCancel").onclick=closeSheet;
+}
 function printCurrent() {
-  buildPrintSheet(currentLevel());
-  setTimeout(() => window.print(), 120);
+  anteprimaScheda(currentLevel());
 }

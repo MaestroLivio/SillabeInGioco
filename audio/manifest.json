@@ -5726,8 +5726,8 @@
    },
    "2": {
     "file": "audio/frasi/02.mp3",
-    "dur": 1.2,
-    "spoken": "La mamma lava i piatti"
+    "dur": 1.12,
+    "spoken": "Luca lava i piatti"
    },
    "3": {
     "file": "audio/frasi/03.mp3",
@@ -5741,8 +5741,8 @@
    },
    "5": {
     "file": "audio/frasi/05.mp3",
-    "dur": 1.46,
-    "spoken": "La nonna cucina la torta"
+    "dur": 1.39,
+    "spoken": "Il papà cucina la torta"
    },
    "6": {
     "file": "audio/frasi/06.mp3",
@@ -5776,13 +5776,13 @@
    },
    "12": {
     "file": "audio/frasi/12.mp3",
-    "dur": 1.42,
-    "spoken": "La bambina disegna un fiore"
+    "dur": 1.45,
+    "spoken": "Il bambino disegna un fiore"
    },
    "13": {
     "file": "audio/frasi/13.mp3",
-    "dur": 1.69,
-    "spoken": "Il papà guida la macchina rossa"
+    "dur": 1.66,
+    "spoken": "La nonna guida la macchina rossa"
    },
    "14": {
     "file": "audio/frasi/14.mp3",
@@ -5892,7 +5892,7 @@
    "35": {
     "file": "audio/frasi/35.mp3",
     "dur": 2.41,
-    "spoken": "Mentre la mamma cucina il papà legge il giornale"
+    "spoken": "Mentre il papà cucina la mamma legge il giornale"
    },
    "36": {
     "file": "audio/frasi/36.mp3",

@@ -13,7 +13,11 @@
 set -euo pipefail
 
 ROOT="$(cd "$(dirname "$0")/../.." && pwd)"
-CACHE="${VOICE_CACHE:-$ROOT/cache/voce}"
+DEFAULT="$ROOT/cache/voce"
+if [[ "$(uname)" == Darwin && ! -f "$DEFAULT/model/it_IT-serena-high.onnx" ]]; then
+  DEFAULT="$HOME/Library/Application Support/SillabeInGioco/voce"
+fi
+CACHE="${VOICE_CACHE:-$DEFAULT}"
 VENV="$CACHE/venv"
 MODEL_DIR="$CACHE/model"
 MODEL="it_IT-serena-high"

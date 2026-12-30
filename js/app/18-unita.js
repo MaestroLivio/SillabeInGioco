@@ -134,7 +134,7 @@ function parolaConSillabe(uid) {
   }
   return out;
 }
-function unitaFrasi(uid) {
+function unitaFrasi(uid,soloUnita=false) {
   const u = UA.unita(uid);
   const D = viaggioDati();
   if (!u || !D) return [];
@@ -169,8 +169,10 @@ function unitaFrasi(uid) {
       });
     });
   }
-  if (!out.length) {
-    D.FRASI.slice(0, 3).forEach(f => add({
+  if (!out.length && !soloUnita) {
+    const nomi = new Set(unitaParole(uid).map(p=>p.testo.toUpperCase()));
+    const collegate = D.FRASI.filter(f=>f.parole.some(p=>nomi.has(p.testo.toUpperCase())));
+    (collegate.length ? collegate : D.FRASI).slice(0, 3).forEach(f => add({
       testo: f.testo, id: f.id, group: "frasiViaggio",
       parole: f.parole.map(p => p.testo)
     }));
@@ -608,7 +610,7 @@ function renderMappa(box) {
         <span class="u-unit-seals">${sigilli}</span>
         <span class="u-unit-bar"><i style="width:${mm.pct}%"></i></span>`;
       b.setAttribute("aria-label", `${id} ${unit.titolo}. ${stato}. Abilità: ${unit.abilita.map(nomeAbilita).join(", ")}`);
-      b.onclick = () => { fx("click"); apriUnita(id); };
+      b.dataset.scheda=id; b.onclick = () => { fx("click"); apriUnita(id); };
       grid.appendChild(b);
     });
     sec.appendChild(grid);
@@ -673,14 +675,14 @@ function renderScheda(box, u) {
       <span class="u-pill">${m.solida ? "🎯 solida" : m.tot ? "📊 " + m.pct + "%" : "🌱 da iniziare"}</span>
       ${bloccata ? `<span class="u-pill">🔒 si apre dopo ${u.prerequisiti.join(", ")}</span>` : ""}
     </div>
-    <dl class="u-fields">
+    <p>${u.obiettivo}</p><details class="u-legacy-details"><summary>Contenuti, abilità e criteri</summary><dl class="u-fields">
       ${field("So che cosa?", u.obiettivo)}
       ${field("Prima serve", u.prerequisiti.length ? u.prerequisiti.map(p => { const x = UA.unita(p); return `${p} ${x ? x.titolo : ""}`; }).join(" · ") : "Nessun prerequisito")}
       ${field("Contenuti", contenuti.join("<br>"))}
       ${field("Abilità", `<div class="u-ablist">${abilitaHtml}</div>`)}
       ${field("Padronanza", `≥ ${Math.round((unitaImpostazioni().soglia || 0.8) * 100)}% di risposte corrette senza aiuto, in 2 sessioni diverse, con almeno una prova riuscita per ogni abilità e una frase letta correttamente.<br><b>${statoTesto}</b>`)}
       ${field("Prossima", next ? `${next.id} ${next.titolo}${unitaMastery(u.id).solida ? "" : " (dopo questa)"}` : "Fine del percorso: U20 si riapre sempre.")}
-    </dl>
+    </dl></details>
     ${capInfo ? `<h3 class="u-subtitle">Il Capitolo · ${capInfo.luogo} ${capInfo.icona}</h3>
     <div id="uCapitolo" class="u-capitolo"></div>` : ""}
     <div class="row u-card-actions">
@@ -697,7 +699,7 @@ function renderScheda(box, u) {
       ${giochiDiUnita(u.id).length ? `<h3 class="u-subtitle">Giochi del Viaggio</h3><div class="u-games-list" id="uCardGames"></div>` : ""}
     </details>`;
   box.appendChild(card);
-  $("#uCardBack").onclick = () => { US.view = "map"; US.unitId = null; renderUnita(); };
+  $("#uCardBack").onclick = () => { US.view = "map"; US.unitId = null; renderUnita(); box.querySelector(`[data-scheda="${u.id}"]`)?.focus(); };
   $("#uCardStart").onclick = () => {
     fx("click");
     if (window.AvventuraPercorso && AvventuraPercorso.apriMissione(u.id, mom)) return;
@@ -1068,7 +1070,9 @@ function buildLeggo(body, u, mom) {
 /* 4b. U18 · Storie illustrate: scene, completa, riordina, racconta. */
 function buildStoria(body, u, mom) {
   const rec = unitaRec(u.id);
-  const st = STORYBOOKS[(rec.sessioni.length + (rec.frasiLette || 0)) % STORYBOOKS.length];
+  const scelte = u.contenuti.storie.map(i=>STORYBOOKS[i]).filter(Boolean);
+  const storie = scelte.length ? scelte : STORYBOOKS;
+  const st = storie[(rec.sessioni.length + (rec.frasiLette || 0)) % storie.length];
   const base = LEVELS[st.fillLevel - 1];
   const order = LEVELS[st.orderLevel - 1];
   let fillDone = false, ordinata = false, raccontata = false;
@@ -1123,7 +1127,9 @@ function buildStoria(body, u, mom) {
   if (missingAt >= 0) blank[missingAt] = "______";
   $("#uStoryFill").textContent = blank.join(" ") + ".";
   const opts = $("#uStoryOpts");
-  const distract = ["gatto", "fiore", "scuola", "palla"].filter(w => w !== st.missing).slice(0, 3);
+  const alternative = [...new Set([...unitaParole(u.id).map(w=>w.testo), ...storie.map(s=>s.missing),
+    ...STORYBOOKS.map(s=>s.missing)].map(w=>w.toLowerCase()))].filter(w=>!parole.some(p=>p.toLowerCase()===w) && w!==st.missing);
+  const distract = shuffleArr(alternative).slice(0, 3);
   const fillFb = $("#uStoryFillFb");
   shuffleArr([st.missing, ...distract]).forEach(w => {
     const b = el("button", "u-opt", w);

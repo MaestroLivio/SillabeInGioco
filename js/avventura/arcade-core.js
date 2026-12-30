@@ -178,13 +178,13 @@
 
   function clearTimers() {
     if (!S) return;
-    S.timers.forEach(t => clearTimeout(t));
+    S.timers.forEach(S.host.orologio.annulla);
     S.timers = [];
   }
 
   function setTimer(fn, ms) {
     if (!S) return null;
-    const t = setTimeout(() => { if (S) { S.timers = S.timers.filter(x => x !== t); fn(); } }, ms);
+    const t = S.host.orologio.dopo(() => { if (S) { S.timers = S.timers.filter(x => x !== t); fn(); } }, ms);
     S.timers.push(t);
     return t;
   }
@@ -315,6 +315,7 @@
 
   function fine() {
     if (!S) return;
+    if (S.finished) return;
     S.finished = true;
     clearTimers();
     const total = S.total;
@@ -359,6 +360,7 @@
     S.host.innerHTML = `<div class="av-results" role="status" aria-live="polite">
       <div style="font-size:3rem;line-height:1">🎉</div>
       <h2>${stelle === 3 ? "Che festa!" : stelle === 2 ? "Bel gioco!" : "Abbiamo giocato insieme"}</h2>
+      <p class="av-pagina">${LibroValle.pagina(S.unit)}</p>
       <div class="av-stars-big" aria-label="${stelle} stelle su 3">${"⭐".repeat(stelle)}${"☆".repeat(3 - stelle)}</div>
       <p>${S.corrette}/${total} al primo colpo${S.aiuti ? " · " + S.aiuti + " aiuti" : ""}</p>
       <div class="av-reward"><span>🌱 +${semi} semi</span><span>${world.icona} ${world.breve}</span><span>🏅 nuovo adesivo</span></div>
@@ -381,6 +383,7 @@
   function riprendiDopoPausa() {
     if (!S || !S.paused) return;
     S.paused = false;
+    S.overlay.inert = false; S.host.orologio.riprendi();
     try { if (typeof closeSheet === "function") closeSheet(); } catch (e) { /* niente */ }
     try { if (S.scenaMode && S.scenaControllo && S.scenaControllo.riprendi) S.scenaControllo.riprendi(); } catch (e) { /* niente */ }
     if (S.pausedClassico) { S.pausedClassico = false; try { renderRound(); } catch (e) { /* niente */ } return; }
@@ -390,6 +393,7 @@
   function apriPausa() {
     if (!S || S.paused) return;
     S.paused = true;
+    S.host.orologio.pausa(); S.overlay.inert = true;
     try { if (S.scenaControllo && S.scenaControllo.pausa) S.scenaControllo.pausa(); } catch (e) { /* niente */ }
     try { if (typeof stopAudio === "function") stopAudio(); } catch (e) { /* niente */ }
     if (typeof openSheet === "function") {
@@ -417,6 +421,7 @@
 
   function onKey(e) {
     if (!S) return;
+    if (e.isComposing || e.ctrlKey || e.metaKey || e.altKey || (e.key!=="Escape" && e.target.closest?.("input,textarea,select"))) return;
     if (S.paused) {
       if (e.key === "Escape") { e.preventDefault(); e.stopPropagation(); riprendiDopoPausa(); }
       else if (e.key !== "Tab") e.stopPropagation();
@@ -484,6 +489,7 @@
     </div>`;
     document.body.appendChild(overlay);
     S.overlay = overlay;
+    S.scollega = VoloDita.collega(overlay, id, o, () => S?.scenaControllo);
     S.host = overlay.querySelector("#avGameHost");
     const btnPause = overlay.querySelector("#avPauseBtn");
     const btnExit = overlay.querySelector("#avExitBtn");
@@ -515,7 +521,7 @@
       answer(ok, opts) { return answer(ok, opts); },
       feedback(text, gentle) { setFeedback(text, gentle); },
       timer(fn, ms) { return setTimer(fn, ms); },
-      clearTimer(t) { if (t) clearTimeout(t); if (S) S.timers = S.timers.filter(x => x !== t); },
+      clearTimer(t) { if (t && S) S.host.orologio.annulla(t); if (S) S.timers = S.timers.filter(x => x !== t); },
       shuffle, sample, uniq,
       fill(container, html) { if (container) container.innerHTML = html; },
       prompt(html) { const host = S.host; if (host) host.innerHTML = html; },
@@ -547,6 +553,8 @@
     clearTimers();
     try { if (S.scenaControllo && S.scenaControllo.smonta) S.scenaControllo.smonta(); } catch (e) { /* niente */ }
     try { if (S.scenaPulizia) S.scenaPulizia(); } catch (e) { /* niente */ }
+    S.overlay.inert=false;
+    S.scollega();
     window.removeEventListener("keydown", S.keyHandler, true);
     try { if (typeof stopAudio === "function") stopAudio(); } catch (e) { /* niente */ }
     if (window.AvventuraAudio) AvventuraAudio.stopMusic();

@@ -35,6 +35,7 @@
     const W = 960, H = 380;
     const X = [0.24, 0.5, 0.76];
 
+    const daRivedere=new Set();
     let round = 0, target = null, opts = [], ultimo = null;
     let tries = 0, aiutoRound = false, bloccato = false, finita = false, fineTimer = null;
     let corrette = 0, aiuti = 0;
@@ -69,7 +70,7 @@
     function lanciaOnda() { if (!prefs.ridotto) onda = { t: 0 }; }
 
     function dopo(ms, fn) {
-      const t = setTimeout(() => { timers = timers.filter(x => x !== t); if (!distrutto) fn(); }, ms);
+      const t = host.orologio.dopo(() => { timers = timers.filter(x => x !== t); if (!distrutto) fn(); }, ms);
       timers.push(t);
     }
 
@@ -78,6 +79,10 @@
     }
 
     function scegliTarget() {
+      if(ricordo && base.length) {
+        const t=base[round%base.length];
+        return {target:t,opts:mescola([t,...[...new Set([...pool,"MA","ME","MI"])].filter(x=>x!==t).slice(0,2)])};
+      }
       let cand = pool.filter(s => s !== ultimo);
       if (!cand.length) cand = pool.slice();
       const t = cand[Math.floor(Math.random() * cand.length)];
@@ -114,7 +119,8 @@
       disegnaBottoni();
       aggiornaProg();
       ctx.aggiornaHud(round, total);
-      ctx.feedback("");
+      aiutoRound=settings.volume===0;
+      ctx.feedback(aiutoRound ? "Confronto visivo · Cerca "+target : "");
       if (A11Y) A11Y.annuncia(host, "Ascolta l'eco del Gufo, poi scegli la lanterna.");
     }
 
@@ -136,10 +142,10 @@
       if (val === target) {
         bloccato = true; ultimaScelta = i; lanternaAccesa = i; linoStato = "festa";
         const esito = ctx.evidenzia(AvventuraEvidenze.daTentativi(tries + 1, {
-          abilita: ["AS", "GR"],
+          aiuto:aiutoRound, abilita: aiutoRound ? ["GR"] : ["AS", "GR"],
           contenuto: { testo: val, parola: (ctx.content.sillaba && ctx.content.sillaba(val).parola) || null }
         }));
-        if (tries === 0) corrette++; else aiuti++;
+        if (tries === 0 && !aiutoRound) corrette++; else {aiuti++;daRivedere.add(target)}
         ctx.riproduci("av-lantern");
         if (window.AvventuraMotoreFeedback) AvventuraMotoreFeedback.emetti(wrap, "medio", { x: X[i], y: 0.6, colore: pal.accento, suono: false });
         ctx.feedback(`Sì! L'eco di ${target} riaccende la lanterna ✨`, false);
@@ -166,7 +172,12 @@
         if (ricordo) {
           try {
             const p = window.AvventuraStore && AvventuraStore.profilo ? AvventuraStore.profilo() : null;
-            if (p && p.capsula) { p.capsula.fatta = true; AvventuraStore.salva(); }
+            if (p && p.capsula && ctx.review) {
+              base.slice(total).forEach(t=>daRivedere.add(t));
+              p.capsula.fatta = !daRivedere.size;
+              if(daRivedere.size)p.capsula.contenuti=[...daRivedere];
+              AvventuraStore.salva();
+            }
           } catch (e) { /* niente */ }
           ctx.apriRisultato({ icona: "🏮", titolo: "La Lanterna brilla di nuovo!", corrette, total, aiuti, unita: ctx.unit, momento: "ascolto" });
           return;
@@ -257,7 +268,7 @@
     function smonta() {
       if (distrutto) return;
       distrutto = true;
-      timers.forEach(t => clearTimeout(t)); timers = [];
+      timers.forEach(host.orologio.annulla); timers = [];
       if (loop) loop.stop();
       document.removeEventListener("keydown", onKey, true);
     }

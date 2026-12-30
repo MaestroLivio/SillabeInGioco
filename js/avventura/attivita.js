@@ -358,17 +358,17 @@
       let inizio = Number.isFinite(o.index) ? Math.max(0, Math.min(SYLL_ITEMS.length - 1, o.index | 0)) : 0;
       if (!Number.isFinite(o.index)) {
         let n = -1;
-        try { progress.syll = progress.syll || {}; n = SYLL_ITEMS.findIndex(it => it.kind === "word" && !progress.syll[it.key]); } catch (e) { n = -1; }
-        if (n < 0) { try { n = SYLL_ITEMS.findIndex(it => it.kind === "word"); } catch (e) { n = 0; } }
+        try { progress.syll = progress.syll || {}; n = SYLL_ITEMS.findIndex(it => !progress.syll[it.key]); } catch (e) { n = -1; }
+        if (n < 0) n = 0;
         inizio = Math.max(0, n);
       }
       for (let i = inizio; i < SYLL_ITEMS.length && prove.length < 3; i++) {
         const it = SYLL_ITEMS[i];
-        if (it.kind !== "word") continue;
+        if (it.step !== SYLL_ITEMS[inizio].step) break;
         const chiave = "write:syll:" + it.key;
         mapTelaio[chiave] = { area: "syll", key: it.key };
         const emo = it.emoji || (typeof SYLL_WORD_EMO !== "undefined" && SYLL_WORD_EMO[it.say]) || null;
-        prove.push({ testo: it.say, say: it.say, emo, chiave, abilita: ["SC", "GR"] });
+        prove.push({ testo: it.say, say: it.say, gruppo: it.group, emo, chiave, abilita: ["SC", "GR"] });
       }
       unit = SYLL_UNITA[(SYLL_ITEMS[inizio] || {}).step || 0] || unitaCorrente();
     } else if (typeof LEVELS !== "undefined") {
@@ -387,6 +387,11 @@
       titolo = "Il Telaio delle Lettere · Scrivo";
     }
     if (!prove.length) return false;
+    const start = area === "syll" ? SYLL_ITEMS.findIndex(it=>"write:syll:"+it.key===prove[0].chiave)
+      : area === "words" ? WORDS.findIndex(w=>"write:word:"+w.id===prove[0].chiave)
+      : LEVELS.findIndex(l=>"write:level:"+l.id===prove[0].chiave);
+    let offset=0;
+    AvventuraStore.pratica(area,start);
     S.avvia("telaio", {
       unit, momento, titolo,
       sottotitolo: "Volpe Fiamma cuce le parole sul telaio: scrivi con la tastiera o con i tasti di legno.",
@@ -394,6 +399,10 @@
       onEvidenza(ev) {
         const chiave = ev && ev.contenuto && ev.contenuto.chiave;
         const rec = mapTelaio[chiave];
+        if (rec && okEsito(ev)) {
+          offset++;
+          AvventuraStore.pratica(offset<prove.length ? area : null,start+offset);
+        }
         if (!rec) return;
         try {
           const stelle = stelleDa(ev.tentativi);
@@ -439,6 +448,11 @@
       chiave: "viaggio:" + ex.id, consegna: ex.consegna || "Scegli la risposta giusta.",
       abilita, modello: ex.modello
     };
+    if (ex.interazione==="multipla" && ex.modello==="caccia-finale") {
+      const soluzioni=ex.opzioni.filter(o=>o.corretta).map(o=>o.testo);
+      return {...base,tipo:"multipla",opzioni:ex.opzioni.map(o=>o.testo),soluzioni,
+        scelteIllustrate:true,gruppo:"syl",say:st.testo,target:st.testo};
+    }
     if (ex.interazione === "scelta") {
       if (ex.modello === "segmenta") {
         const sill = (st.sillabe || []).map(String);
@@ -469,7 +483,8 @@
       const emo = st.immagine && st.immagine.emoji ? st.immagine.emoji : null;
       const say = st.testo || (st.parola ? String(st.parola).toLowerCase() : (audio.testo || ""));
       return Object.assign({}, base, {
-        tipo: "scelta", target: ex.soluzione, opzioni,
+        tipo: "scelta", target: ex.opzioni.find(o=>o.corretta)?.testo || ex.soluzione, opzioni,
+        famiglia:st.tipo==="famiglia"?st.mostra:null,
         scelteIllustrate: !!ex.opzioni?.length && ex.opzioni.every(o => o.tipo === "parola" && o.immagine),
         say: String(say).toLowerCase(), gruppo: audio.gruppo || "syl",
         parola: st.parola ? String(st.parola).toLowerCase() : null,
@@ -537,7 +552,8 @@
     const id = unitId || (D.UNITA[0] && D.UNITA[0].id);
     if (!id) return false;
     let esercizi = [];
-    try { esercizi = D.generaEsercizi(id, { alternative: 3 }) || []; } catch (e) { esercizi = []; }
+    if(Array.isArray(o.esercizi)) esercizi=o.esercizi.filter(ex=>ex.unitId===id);
+    else try { esercizi = D.generaEsercizi(id, { alternative: 3 }) || []; } catch (e) { esercizi = []; }
     if (o.modelli && o.modelli.length) {
       const set = new Set(o.modelli);
       esercizi = esercizi.filter(ex => set.has(String(ex.modello || "").replace(/-\d+$/, "")) || o.modelli.some(m => String(ex.modello || "").startsWith(m)));
@@ -563,7 +579,7 @@
     if (!S.get("sfida")) return false;
     const unitViaggio = id;
     S.avvia("sfida", {
-      unit, momento: "verifica", titolo: "Il Viaggio delle Sillabe",
+      unit, variante:o.variante, momento: "verifica", titolo: "Il Viaggio delle Sillabe",
       sottotitolo: `Le attività di ${id} diventano una sfida: ascolta, conta, completa e componi.`,
       prove,
       onEvidenza(ev) {
@@ -806,15 +822,15 @@
       unit, momento: "occhio",
       titolo: "Il Proiettore del Castello",
       sottotitolo: "Guarda il fotogramma, poi ritrovalo nella luce. Il tempo lo decidi tu.",
-      tachy: { kind, activity: attivita, audio: cfg.audio !== false, preset: cfg.preset || "" },
+      tachy: { ...cfg, kind, activity: attivita, audio: cfg.audio !== false && settings.soundOn !== false },
       prove,
       onFine(esito) { esitoFinale = esito; },
       onEvidenza(ev) { /* le VE vengono già registrate dal curricolo con ctx.evidenzia */ },
       onChiudi() {
         try {
-          if (typeof saveJSON === "function" && typeof TACHY_PROGRESS_KEY !== "undefined") {
+          if (esitoFinale?.total && typeof saveJSON === "function" && typeof TACHY_PROGRESS_KEY !== "undefined") {
             const saved = loadJSONSafe(TACHY_PROGRESS_KEY, { sessions: 0, trials: 0, firstTryCorrect: 0, best: 0 });
-            const trials = prove.length;
+            const trials = esitoFinale.total;
             const firstTry = esitoFinale && esitoFinale.corrette != null ? Number(esitoFinale.corrette) : 0;
             saved.sessions = (saved.sessions || 0) + 1;
             saved.trials = (saved.trials || 0) + trials;
@@ -905,7 +921,7 @@
     const cond = proveCapitolo(uid);
     if (!cond.length) return false;
     S.avvia("sfida", {
-      unit: uid, momento: "verifica", titolo: "La Prova del Capitolo",
+      unit: uid, standard:true, momento: "verifica", titolo: "La Prova del Capitolo",
       sottotitolo: "Un'unica avventura attraverso i momenti del capitolo: ascolta, conta, completa, componi. Con calma.",
       prove: cond,
       onFine() { rifresca(); },

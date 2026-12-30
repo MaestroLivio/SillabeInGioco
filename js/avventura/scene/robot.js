@@ -71,7 +71,7 @@
     if (riprova) riprova.onclick = () => { if (word) api.sayTarget({ kind: "word", word: word.testo }); };
 
     function dopo(ms, fn) {
-      const t = setTimeout(() => { timers = timers.filter(x => x !== t); if (!distrutto) fn(); }, ms);
+      const t = host.orologio.dopo(() => { timers = timers.filter(x => x !== t); if (!distrutto) fn(); }, ms);
       timers.push(t);
       return t;
     }
@@ -121,7 +121,7 @@
       disegnaBottoni();
       aggiornaProg();
       api.aggiornaHud(round, total);
-      api.feedback("");
+      api.feedback(settings.volume===0 ? "Modello visivo · "+(word.testo) : "");
       if (A11Y) A11Y.annuncia(host, `Robotto vuole la parola ${word.testo}. Tocca i pezzi nell'ordine giusto.`);
     }
 
@@ -145,12 +145,15 @@
     function scegli(i) {
       if (bloccato || finita || fase !== "gioco") return;
       const t = tray[i];
-      if (t == null) return;
+      if (t == null || bottoni[i]?.disabled) return;
       if (t === pieces[placed]) {
+        bottoni.forEach(b=>b.classList.remove("av-wrong"));
         const pos = placed;
         slotFill[pos] = t;
         slotAnim[pos] = 1;
         placed++;
+        if(placed===pieces.length)api.sayTarget({kind:"word",word:word.testo});
+        else speak(t.toLowerCase(),{group:"syl"});
         robotSalto = 1;
         api.play("av-gear");
         if (bottoni[i]) { bottoni[i].disabled = true; bottoni[i].classList.add("av-correct"); }
@@ -158,7 +161,7 @@
         if (FX) FX.emetti(wrap, "piccolo", { x: 0.62, y: 0.5, colore: COLORI[pos % COLORI.length], suono: false });
         if (placed >= pieces.length) {
           bloccato = true; fase = "festa"; robotStato = "festa"; lampada = 1;
-          const esito = api.esitoScena(true, { suono: "av-bell", messaggio: `Parola montata: ${word.testo}!` });
+          const esito = api.esitoScena(true, { aiuto:settings.volume===0, suono: "av-bell", messaggio: `Parola montata: ${word.testo}!` });
           api.evidenza({ esito: esito.esito, tentativi: esito.tentativi, aiuto: esito.aiuto, contenuto: { testo: word.testo, sillabe: pieces } });
           if (esito.esito === "corretto") corrette++; else aiuti++;
           bottoni.forEach(b => { b.disabled = true; });
@@ -170,7 +173,7 @@
         }
       } else {
         const r = api.esitoScena(false, { suono: "av-softno", messaggio: "Questo pezzo non entra adesso: guarda la prossima casella." });
-        if (bottoni[i]) { bottoni[i].classList.add("av-wrong"); bottoni[i].disabled = true; }
+        if (bottoni[i]) { bottoni[i].classList.add("av-wrong"); }
         robotStato = "pensa";
         if (!r.ritenta) {
           bloccato = true; fase = "fine";
@@ -381,7 +384,7 @@
     function smonta() {
       if (distrutto) return;
       distrutto = true;
-      timers.forEach(t => clearTimeout(t)); timers = [];
+      timers.forEach(host.orologio.annulla); timers = [];
       if (loop) loop.stop();
       document.removeEventListener("keydown", onKey, true);
     }

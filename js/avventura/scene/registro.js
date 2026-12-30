@@ -134,7 +134,8 @@
   function avvia(id, opts) {
     const def = SCENE[id];
     if (!def) { if (typeof toast === "function") toast("Scena non disponibile."); return null; }
-    const o = opts || {};
+    const o = Object.assign({},opts);
+    if(id==="ricordo")o.review=true;
     const unit = o.unit || (window.AvventuraArcade ? AvventuraArcade.unitCorrente() : "U01");
     const u = unitaDi(unit);
     const momento = o.momento || (u && u.momenti && u.momenti[0]) || "ascolto";
@@ -162,13 +163,14 @@
       </div>
     </div>`;
     document.body.appendChild(overlay);
+    const scollega = VoloDita.collega(overlay, id, o, () => controllo);
     const host = overlay.querySelector("#avGameHost");
     const feedbackEl = overlay.querySelector("#avFeedback");
     const hudRound = overlay.querySelector("#avHudRound");
     let controllo = null;
     let chiuso = false;
     let pannelloPausa = null;
-    let inPausa = false;
+    let inPausa = false, conclusa = false, focusPrima = null;
     /* Contenuti su cui la scena ha sbagliato: diventano la capsula del
        ripasso (La Lanterna del Ricordo) se la run non è perfetta. */
     const erroriCapsula = [];
@@ -179,6 +181,7 @@
     function chiudi() {
       if (chiuso) return;
       chiuso = true;
+      scollega();
       window.removeEventListener("keydown", onKey, true);
       try { if (controllo && controllo.smonta) controllo.smonta(); } catch (e) { /* niente */ }
       try { if (typeof stopAudio === "function") stopAudio(); } catch (e) { /* niente */ }
@@ -188,6 +191,10 @@
     function mostraPausa() {
       if (pannelloPausa || chiuso) return;
       inPausa = true;
+      focusPrima = document.activeElement;
+      host.orologio.pausa();
+      overlay.firstElementChild.inert = true;
+      if (typeof stopAudio === "function") stopAudio();
       try { if (controllo && controllo.pausa) controllo.pausa(); } catch (e) { /* niente */ }
       pannelloPausa = document.createElement("div");
       pannelloPausa.className = "av-pause-sheet";
@@ -200,14 +207,17 @@
       overlay.appendChild(pannelloPausa);
       const r = pannelloPausa.querySelector("[data-riprendi]");
       const e = pannelloPausa.querySelector("[data-esci]");
-      if (r) { r.onclick = () => { pannelloPausa.remove(); pannelloPausa = null; inPausa = false; try { if (controllo && controllo.riprendi) controllo.riprendi(); } catch (err) { /* niente */ } }; r.focus(); }
+      if (r) { r.onclick = riprendiPausa; r.focus(); }
       if (e) e.onclick = () => { inPausa = false; chiudi(); };
     }
     function riprendiPausa() {
       if (!pannelloPausa) return;
       pannelloPausa.remove(); pannelloPausa = null; inPausa = false;
+      overlay.firstElementChild.inert = false;
+      host.orologio.riprendi();
+      (overlay.contains(focusPrima) ? focusPrima : overlay.querySelector("#avPauseBtn")).focus();
       try { if (controllo && controllo.riprendi) controllo.riprendi(); } catch (err) { /* niente */ }
-      if (ctx.target && window.AvventuraArcade && AvventuraArcade.sayTarget) { try { AvventuraArcade.sayTarget(ctx, ctx.target); } catch (err) { /* niente */ } }
+
     }
     function onKey(e) {
       if (chiuso) return;
@@ -312,8 +322,10 @@
         }
       },
       apriRisultato(r) {
+        if (conclusa || chiuso) return;
+        conclusa = true;
         const e = r || {};
-        const stelle = e.stelle != null ? e.stelle : (e.corrette / Math.max(1, e.total) >= 0.9 ? 3 : e.corrette / Math.max(1, e.total) >= 0.5 ? 2 : 1);
+        const stelle = e.total===0 ? 0 : e.stelle != null ? e.stelle : (e.corrette / Math.max(1, e.total) >= 0.9 ? 3 : e.corrette / Math.max(1, e.total) >= 0.5 ? 2 : 1);
         /* La capsula del ripasso riprende solo sillabe dell'unità: le parole
            o le frasi sbagliate vengono ricondotte a una loro sillaba. */
         const poolUnit = ((content && content.sillabe) || []).map(x => String(x).toUpperCase());
@@ -327,14 +339,16 @@
         const esito = Object.assign({}, e, { stelle, unita: ctx.unit, momento: ctx.momento, errori: o.review ? [] : errori.slice(0, 5) });
         const reazione = reazionePer(world, esito);
         try { if (AvventuraStore.segnaReazione) AvventuraStore.segnaReazione(def.id + ":" + stelle); } catch (err) { /* niente */ }
-        ctx.premia(esito);
+        if (e.total !== 0) ctx.premia(esito);
         if (typeof o.onFine === "function") { try { o.onFine(esito); } catch (err) { /* niente */ } }
         host.innerHTML = `<div class="av-results" role="status" aria-live="polite">
           <div style="font-size:3rem;line-height:1">${e.icona || "✨"}</div>
           <h2>${pulisci(e.titolo || "Bel gioco!")}</h2>
+          ${e.total===0?"":`<p class="av-pagina">${LibroValle.pagina(unit)}</p>`}
           <div class="av-stars-big" aria-label="${stelle} stelle su 3">${"⭐".repeat(stelle)}${"☆".repeat(3 - stelle)}</div>
           <p>${e.corrette != null ? `${e.corrette}/${e.total} al primo colpo` : ""}${e.aiuti ? ` · ${e.aiuti} aiuti` : ""}</p>
-          <p class="av-reaction">${pulisci(reazione)}</p>
+          ${e.saltate ? `<p>Saltate · ${e.saltate}</p>` : ""}
+          ${e.total===0 ? "" : `<p class="av-reaction">${pulisci(reazione)}</p>`}
           <div class="row" style="margin-top:12px;justify-content:center">
             <button class="btn primary" type="button" id="avSceneAgain">🔁 Rigioca</button>
             <button class="btn ghost" type="button" id="avSceneClose">Chiudi</button>

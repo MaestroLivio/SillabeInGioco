@@ -49,7 +49,7 @@
     return keys.slice(0, 18).map(k => {
       const st = p.fiori[k] || 1;
       const e = st >= 3 ? "🌼" : st === 2 ? "🌱" : "•";
-      return `<span class="av-fiore st${Math.min(3, st)}" title="${k}: stadio ${st} di 3">${e} ${k}</span>`;
+      return `<button type="button" class="av-fiore st${Math.min(3, st)}" data-suono="${escUi(k)}" aria-label="Ascolta ${escUi(k)}, stadio ${st} di 3">${e} ${escUi(k)}</button>`;
     }).join("");
   }
 
@@ -140,6 +140,9 @@
     const lanterna = P && P.lanterna ? P.lanterna(uid) : null;
     const sigilli = P && P.sigilli ? P.sigilli(uid) : null;
     const racconto = raccontoCapitolo(p, uid, capInfo, sigilli, m.solida);
+    const pratica=p.pratica;
+    const attivo=window.ViaggioDebug?.store;
+    const persona=attivo?.profili?.find(x=>x.id===attivo.attivo);
     box.setAttribute("data-av-world", world.id);
     box.innerHTML = `
       <div class="av-scene av-world-host" data-av-world="${world.id}">
@@ -147,12 +150,14 @@
         <div class="av-nido-inner">
           <div class="av-lino-big av-lino" aria-hidden="true">${window.AvventuraSprite ? AvventuraSprite.lino("saluto") : "🐻"}</div>
           <div class="av-nido-copy">
-            <span class="av-nido-kicker">${world.icona} Mondo ${world.id} · ${world.nome}</span>
+            <span class="av-nido-kicker">${world.icona} Mondo ${world.id} · ${world.nome} · ${escUi(persona?.nome || "Profilo locale")}</span>
             <h2 id="avNidoTitle">Ciao! Oggi giochiamo con ${u ? u.titolo.toLowerCase() : "le sillabe"}?</h2>
-            <p id="avNidoSub">${capInfo ? `<b>${capInfo.icona} ${capInfo.luogo}</b> — ${capInfo.battutaCompleta} ` : ""}${world.intro} ${u ? `${u.id}: ${u.obiettivo}` : ""}</p>
+            <p id="avNidoSub">${capInfo ? `<b>${capInfo.icona} ${capInfo.luogo}</b> — ${LibroValle.pagina(uid)} ` : world.intro} ${u ? `${u.id}: ${u.obiettivo}` : ""}</p>
             <div class="av-nido-actions">
               <button class="btn primary" id="avContinueBtn" type="button">▶ Continua · ${prossima ? prossima.nome : nomeMomento(mom)}${prossima && prossima.scena ? " · " + prossima.scena.icona + " " + prossima.scena.nome : ""}</button>
+              ${pratica ? '<button class="btn av-world-btn" id="avPracticeBtn"></button>' : ""}
               <button class="btn av-world-btn" id="avPercorsiBtn" type="button" aria-label="Apri Percorsi: tutti i percorsi e i giochi">🧭 Percorsi</button>
+              <button class="btn av-world-btn" id="avPaginaBtn" type="button">🔊 Ascolta la pagina</button>
               <button class="btn av-world-btn" id="avDiaryBtn" type="button" aria-label="Apri il Diario di Lino">📔 Diario</button>
               ${scene.slice(0, 2).map(s => `<button class="btn av-world-btn" type="button" data-av-scene="${s.id}" aria-label="Apri la scena ${s.nome}">${s.icona || "✨"} ${s.nome}</button>`).join("")}
               ${lanterna ? `<button class="btn av-world-btn" id="avCapsulaBtn" type="button" aria-label="La Lanterna del Ricordo">🏮 Lanterna del Ricordo: ${lanterna.contenuti.join(" · ")}</button>` : cap ? `<button class="btn av-world-btn" id="avCapsulaBtn" type="button" aria-label="Capsula del ripasso">🔄 Capsula del ripasso: ${cap.contenuti.join(" · ")}</button>` : ""}
@@ -173,6 +178,18 @@
           </div>
         </div>
       </div>`;
+    box.querySelector("#avPaginaBtn").onclick=()=>LibroValle.ascolta(uid);
+    const riprendi=box.querySelector("#avPracticeBtn");
+    if (riprendi) {
+      const {area,index,modo}=pratica;
+      const label=area==="dita" ? "Dita · tappa "+(index+1) : area==="words" ? WORDS[index]?.word : area==="syll" ? SYLL_ITEMS[index]?.say : "Frase "+(index+1);
+      riprendi.textContent="Riprendi la pratica · "+(label || "Scrivi");
+      riprendi.onclick=()=>{
+        if (area==="dita") VoloDita.apri(index,modo);
+        else if(area==="level"){startLevel(index);enterWriteMode();}
+        else AvventuraAttivita.apriScrittura(area,{index});
+      };
+    }
     const cont = box.querySelector("#avContinueBtn");
     if (cont) cont.onclick = () => {
       if (typeof fx === "function") fx("click");
@@ -283,6 +300,16 @@
     box.querySelectorAll("[data-world]").forEach(b => {
       b.onclick = () => { mondoScelto = b.dataset.world; renderMap(); };
     });
+    const elenco=document.createElement("details");
+    elenco.innerHTML="<summary>Elenco delle tappe</summary>";
+    box.querySelectorAll("[data-unit]").forEach(b=>{
+      const riga=document.createElement("button");
+      riga.className="btn ghost small";
+      riga.dataset.unit=b.dataset.unit;
+      riga.textContent=b.dataset.unit+" · "+unitaInfo(b.dataset.unit).titolo+" · "+b.querySelector(".av-tappa-state").textContent;
+      elenco.append(riga,document.createElement("br"));
+    });
+    box.querySelector("[data-unit]")?.parentElement.before(elenco);
     box.querySelectorAll("[data-unit]").forEach(b => {
       const id = b.dataset.unit;
       b.onclick = () => {
@@ -351,7 +378,7 @@
     voci.forEach(v => { if (!visti.has(v.id)) { visti.add(v.id); uniche.push(v); } });
     return uniche.map(v => {
       const presa = album.includes(v.id);
-      return `<span class="av-badge-pill${presa ? "" : " off"}" title="${escUi(v.cond)}" aria-label="${escUi(v.nome)}: ${presa ? "nel tuo album" : "da scoprire"}">${presa ? v.icona : "🔒"} ${escUi(v.nome)}</span>`;
+      return `<button type="button" data-album-id="${escUi(v.id)}" class="av-badge-pill${presa ? "" : " off"}" title="${escUi(v.cond)}" aria-label="${escUi(v.nome)}: ${presa ? "nel tuo album" : "da scoprire"}">${presa ? v.icona : "🔒"} ${escUi(v.nome)} · ${escUi(v.cond)}</button>`;
     }).join("");
   }
 
@@ -393,12 +420,31 @@
       <p class="muted" style="font-size:.72rem;margin-top:8px">I progressi restano su questo dispositivo. Nessun dato esce dall'app.</p>`;
     const body = box.querySelector("#avDiaryBody");
     const tabs = box.querySelectorAll("[data-tab]");
+    box.onclick=e=>{
+      const pagina=e.target.closest("[data-pagina]");
+      if(pagina)return LibroValle.ascolta(pagina.dataset.pagina);
+      const b=e.target.closest("[data-suono],[data-album-id]");
+      if(!b)return;
+      if(b.dataset.suono) return speak(b.dataset.suono.toLowerCase(),{group:"syl"});
+      const id=b.dataset.albumId;
+      if(id.startsWith("luogo-"))return openMap(id.slice(6));
+      const scena=id.slice(6);
+      const opts={unit:b.dataset.unita || corrente()};
+      if(AvventuraArcade.GIOCHI[scena]) AvventuraArcade.avvia(scena,opts);
+      else if(AvventuraScene.get(scena)) AvventuraScene.avvia(scena,opts);
+    };
     const show = tab => {
       tabs.forEach(t => t.setAttribute("aria-selected", t.dataset.tab === tab ? "true" : "false"));
       if (tab === "fiori") body.innerHTML = `<div class="av-fiori">${fioriHtml(p)}</div>`;
       else if (tab === "album") {
         body.innerHTML = `<h3 class="av-album-h">Album delle Avventure</h3>
           <div class="av-badges">${albumHtml(p)}</div>
+          <details class="av-libro"><summary>Il libro disperso · ${Object.keys(p.capitoli||{}).length} di 20 pagine ritrovate</summary>
+          ${LibroValle.pagine.map((testo,i)=>{
+            const id="U"+String(i+1).padStart(2,"0");
+            const cap=AvventuraPercorso.capitolo(id);
+            return p.capitoli[id]||id===corrente()? `<article><b>${cap.icona} ${cap.luogo}</b><p>${testo}</p><button class="btn ghost small" data-pagina="${id}">Ascolta la pagina ${i+1}</button></article>`:"";
+          }).join("")}</details>
           <h3 class="av-album-h" style="margin-top:12px">Imprese del Nido <span style="font-weight:600;text-transform:none;letter-spacing:0">(facoltative)</span></h3>
           <div class="av-badges">${impreseHtml(p)}</div>`;
       }
@@ -408,11 +454,28 @@
           <div style="margin-top:10px"><h3 style="font-size:.78rem;letter-spacing:.8px;text-transform:uppercase;color:var(--ink-soft);margin-bottom:6px">Compagni di viaggio</h3>
           <div class="av-badges">${["gufo", "pippo", "pungo", "fiamma", "rina"].map(id => `<span class="av-badge-pill${(p.compagni || []).includes(id) ? "" : " off"}">${(p.compagni || []).includes(id) ? "✓" : "🔒"} ${nomi[id] || id}</span>`).join("")}</div></div>`;
       }
-      else body.innerHTML = diario.length
-        ? `<ul class="av-diary-list">${diario.map(x => `<li><span>${x.tipo === "gioco" ? "🎮 " + ((window.AvventuraArcade && AvventuraArcade.GIOCHI[x.id] && AvventuraArcade.GIOCHI[x.id].nome) || x.id) : "⭐ " + (x.tipo || "attività")} · ${x.unita || ""}</span><span>${x.corretti != null ? x.corretti + "/" + x.round : ""}</span></li>`).join("")}</ul>`
-        : `<p class="muted" style="font-size:.8rem">Ancora nessun gioco: comincia quando vuoi.</p>`;
+      else {
+        const units=[...new Set(diario.map(x=>x.unita).filter(Boolean))];
+        body.innerHTML=`<label>Unità <select><option value="">Tutte</option>${units.map(id=>`<option>${escUi(id)}</option>`).join("")}</select></label><ul class="av-diary-list"></ul>`;
+        const select=body.querySelector("select");
+        select.onchange=()=>{
+          body.querySelector("ul").innerHTML=diario.filter(x=>!select.value||x.unita===select.value).map(x=>{
+            const def=AvventuraArcade.GIOCHI[x.id] || AvventuraScene.get(x.id);
+            return `<li><span>${escUi(def?.nome||x.tipo)} · ${escUi(x.unita)} · ${new Date(x.t || 0).getTime()>0 ? new Date(x.t).toLocaleDateString("it-IT") : ""} · ${Number(x.aiuti)||0} aiuti</span>${def?`<button class="btn ghost small" data-album-id="scena-${escUi(x.id)}" data-unita="${escUi(x.unita)}">Rigioca</button>`:""}</li>`;
+          }).join("") || "<li>Ancora nessun gioco. Scegli un’attività in Percorsi.</li>";
+        };
+        select.onchange();
+      }
     };
-    tabs.forEach(t => { t.onclick = () => show(t.dataset.tab); });
+    tabs.forEach((t,i) => {
+      t.onclick = () => show(t.dataset.tab);
+      t.onkeydown=e=>{
+        if(!["ArrowLeft","ArrowRight"].includes(e.key))return;
+        e.preventDefault();
+        const b=tabs[(i+(e.key==="ArrowLeft"?-1:1)+tabs.length)%tabs.length];
+        b.focus();b.click();
+      };
+    });
   }
 
   function renderDiaryInNido() {

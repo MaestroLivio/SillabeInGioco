@@ -61,8 +61,34 @@
 
   let store = carica();
 
+  // Una chiave per profilo, indipendente dall'azzeramento dei premi.
+  const chiaveDita = id => "sillabe.dita.v1." + id;
+  function scrivi(key, data) {
+    const raw = JSON.stringify(data);
+    localStorage.setItem(key, raw);
+    if (localStorage.getItem(key) !== raw) throw Error("Salvataggio incompleto");
+  }
+  function collegaDita(p,id) {
+    if (Object.getOwnPropertyDescriptor(p,"dita")?.enumerable === false) return;
+    try {
+      const key = chiaveDita(id);
+      const raw = localStorage.getItem(key);
+      const data = raw ? JSON.parse(raw) : p.dita;
+      if (data) {
+        if (!data.record || typeof data.record !== "object" || Array.isArray(data.record)) throw Error("Record non validi");
+        if (!Number.isInteger(data.velocita) || data.velocita<0 || data.velocita>4) data.velocita=0;
+        if (!raw) scrivi(key,data);
+      }
+      Object.defineProperty(p,"dita",{writable:true,configurable:true,enumerable:false,value:data});
+    } catch (e) { window.avvisaArchivio?.(); }
+  }
   function salva() {
-    try { localStorage.setItem(KEY, JSON.stringify(store)); } catch (e) { /* storage pieno o negato */ }
+    try {
+      const id = profiloId(), p = store.profili[id];
+      if (p?.dita) scrivi(chiaveDita(id),p.dita);
+      scrivi(KEY,store);
+      return true;
+    } catch (e) { window.avvisaArchivio?.(); return false; }
   }
 
   function profilo() {
@@ -73,6 +99,7 @@
       salva();
     }
     const p = store.profili[id];
+    collegaDita(p,id);
     p.fiori = p.fiori || {};
     p.adesivi = p.adesivi || [];
     p.compagni = p.compagni || [];
@@ -91,7 +118,7 @@
   function migraDaStore(p, id) {
     try {
       const units = JSON.parse(localStorage.getItem("sillabe.units.v1") || "null");
-      const up = units && units.profili && (units.profili[id] || units.profili.p1);
+      const up = units && units.profili && units.profili[id];
       if (up && up.unita) {
         const ids = Object.keys(up.unita).filter(k => up.unita[k] && up.unita[k].ultima);
         if (ids.length) {
@@ -114,6 +141,12 @@
       profiloId,
       profilo,
       stato: () => store,
+      pratica(area,index,modo) {
+        const p=profilo();
+        if (area) p.pratica={area,index,modo};
+        else delete p.pratica;
+        salva();
+      },
       salva,
       impostaMondo(id) { const p = profilo(); p.mondo = id; salva(); },
       impostaUnita(uid) {
@@ -184,9 +217,12 @@
       },
       resetAvventura() {
         const id = profiloId();
-        store.profili[id] = profiloNuovo();
-        migraDaStore(store.profili[id], id);
-        salva();
+        const p = profilo();
+        const prima = { semi:p.semi, fiori:p.fiori, adesivi:p.adesivi, diario:p.diario };
+        Object.assign(p,{semi:0,fiori:{},adesivi:[],diario:[]});
+        if (salva()) return true;
+        Object.assign(p,prima);
+        return false;
       }
     };
   }

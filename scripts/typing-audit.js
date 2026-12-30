@@ -5,7 +5,7 @@
  * Verifica, a dimensione desktop e tablet (orizzontale e verticale):
  *  · dopo la composizione compare il pannello di scrittura;
  *  · la tastiera si apre, sta dentro lo schermo e non copre le caselle;
- *  · i 28 tasti ci sono e sono grandi abbastanza;
+ *  · i 36 tasti ci sono e sono grandi abbastanza;
  *  · una lettera sbagliata viene segnalata e si può correggere;
  *  · la parola giusta chiude l'esercizio e salva il progresso;
  *  · la tastiera si riduce, si trascina e resta dentro lo schermo.
@@ -89,6 +89,7 @@ app.whenReady().then(async () => {
       target: TYPE.target,
       oskOpen: !osk.hidden,
       keys: keys.length,
+      accenti: [..."àèéìòù"].every(ch => keys.some(b=>b.dataset.key===ch)),
       small: small.length,
       inside: ore.left >= -1 && ore.right <= innerWidth + 1 && ore.top >= -1 && ore.bottom <= innerHeight + 1,
       overlap: Math.round(ore.top - disp.bottom),
@@ -107,7 +108,7 @@ app.whenReady().then(async () => {
     check(r.visible, `${label}: il pannello di scrittura compare`);
     check(r.typingMode, `${label}: modalità scrittura attiva`);
     check(r.oskOpen, `${label}: la tastiera si apre`);
-    check(r.keys === 30, `${label}: lettere, spazio, apostrofo e comandi (${r.keys})`);
+    check(r.keys === 36 && r.accenti, `${label}: lettere, spazio, apostrofo e comandi (${r.keys})`);
     check(r.small === 0, `${label}: nessun tasto sotto 34×38 px`);
     check(r.inside, `${label}: tastiera dentro lo schermo`);
     check(r.overlap >= -2, `${label}: la tastiera non copre le caselle (${r.overlap}px)`);

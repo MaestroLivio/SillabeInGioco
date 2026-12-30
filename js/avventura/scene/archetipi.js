@@ -40,18 +40,18 @@
     try { return window.AvventuraMotoreScena ? AvventuraMotoreScena.preferenze() : { ridotto: false }; }
     catch (e) { return { ridotto: false }; }
   }
-  function dopoLista() {
+  function dopoLista(host) {
     const ids = [];
     return {
       push(fn, ms) {
-        const id = setTimeout(() => {
+        const id = host.orologio.dopo(() => {
           const i = ids.indexOf(id); if (i >= 0) ids.splice(i, 1);
           try { fn(); } catch (e) { /* niente */ }
         }, ms);
         ids.push(id);
         return id;
       },
-      clear() { ids.forEach(clearTimeout); ids.length = 0; }
+      clear() { ids.forEach(host.orologio.annulla); ids.length = 0; }
     };
   }
 
@@ -95,7 +95,7 @@
     return Object.assign({
       testo,
       parola: p.parola || p.say || p.target || null,
-      chiave: p.chiave || null,
+      chiave: p.chiave || null, modello:p.modello||null,
       tipo: p.tipo || null
     }, extra || {});
   }
@@ -203,7 +203,7 @@
     let luce = -1, tempo = 0, particelle = [], bottoni = [], linoStato = "ascolta";
     let canvas = null, wrap = null, progEl = null, promptEl = null, lanesBox = null;
     let loop = null, distrutto = false;
-    const timers = dopoLista();
+    const timers = dopoLista(ctx.host);
 
     host.innerHTML = `<div class="av-scene-archetipo av-scene-lanterna">
       <div class="av-corsa-head">
@@ -465,7 +465,7 @@
     let bancarella = [], messi = [], tempo = 0, partenza = 0, particelle = [], linoStato = "ascolta";
     let canvas = null, wrap = null, progEl = null, promptEl = null, slotsBox = null, bankBox = null, bottoni = [];
     let loop = null, distrutto = false;
-    const timers = dopoLista();
+    const timers = dopoLista(ctx.host);
 
     host.innerHTML = `<div class="av-scene-archetipo av-scene-treno">
       <div class="av-corsa-head">
@@ -512,7 +512,12 @@
         b.setAttribute("aria-label", i < messi.length ? `Vagone ${i + 1}: ${messi[i]}` : `Vagone ${i + 1} vuoto`);
         slotsBox.appendChild(b);
       }
+      slotsBox.querySelector(".current")?.scrollIntoView({block:"nearest",inline:"nearest"});
     }
+    const ascoltaPezzi=document.createElement("button");
+    ascoltaPezzi.className="btn ghost small";ascoltaPezzi.textContent="Riascolta i vagoni";
+    ascoltaPezzi.onclick=()=>speakSequence(messi.map(t=>({text:t.toLowerCase(),group:"syl"})));
+    slotsBox.after(ascoltaPezzi);
     function disegnaBanca() {
       bankBox.innerHTML = "";
       bottoni = [];
@@ -551,6 +556,7 @@
       if (norm(b.testo) === norm(atteso)) {
         b.usato = true;
         messi.push(String(atteso));
+        if(total===1)host.passoVariante?.(true,contenutoDi(p));
         ctx.riproduci("av-pick");
         ctx.parla(String(atteso).toLowerCase(), { group: "syl" });
         disegnaSlots();
@@ -559,6 +565,7 @@
       } else {
         tries++;
         ctx.riproduci("av-softno");
+        if(total===1)host.passoVariante?.(false);
         if (bottoni[indice]) shake(bottoni[indice]);
         ctx.feedback("Quasi! Questo pezzo non sta qui: guarda il vagone vuoto e riprova.", true);
         annuncia(ctx, "Quasi! Prova con un altro pezzo.");
@@ -706,7 +713,7 @@
       const giusta = parole[idx];
       let opzioni = Array.isArray(o.opzioni) ? o.opzioni.map(String) : [];
       if (!opzioni.length) {
-        const pool = ["gatto", "cane", "sole", "luna", "pane", "casa", "fiore", "palla", "latte", "scuola"].filter(x => norm(x) !== norm(giusta));
+        const pool = uniq([...(c.parole||[]).map(x=>x.testo), ...parole].filter(x=>x && norm(x)!==norm(giusta)));
         opzioni = mescola([giusta].concat(mescola(pool).slice(0, 3)));
       } else if (!opzioni.some(x => norm(x) === norm(giusta))) opzioni.push(giusta);
       return {
@@ -775,7 +782,7 @@
     let posata = false, attraversa = 0, tempo = 0, bottoni = [], particelle = [], linoX = 0.12;
     let canvas = null, wrap = null, progEl = null, promptEl = null, bankBox = null;
     let loop = null, distrutto = false;
-    const timers = dopoLista();
+    const timers = dopoLista(ctx.host);
 
     host.innerHTML = `<div class="av-scene-archetipo av-scene-ponte">
       <div class="av-corsa-head">
@@ -834,12 +841,27 @@
       parlaProva(ctx, p);
       annuncia(ctx, "Quale pezzo manca? Scegli quello giusto.");
     }
-    function scegli(i) {
-      if (bloccato || finita) return;
+    function scegli(i,confermato=false) {
+      if (bloccato || finita || bottoni[i]?.disabled) return;
       const val = p.opzioni[i];
       if (val == null) return;
+      let conferma=host.querySelector("[data-posa]");
+      if(host.manuale && !confermato){
+        if(!conferma){
+          conferma=document.createElement("button");
+          conferma.className="btn primary small";
+          conferma.dataset.posa="";
+          bankBox.append(conferma);
+        }
+        conferma.textContent="Posa "+val;
+        conferma.onclick=()=>scegli(i,true);
+        conferma.focus();
+        ctx.feedback("Puoi cambiare pezzo prima di posarlo.");
+        return;
+      }
+      conferma?.remove();
       const giusta = p.tipo === "frase" ? p.target : p.targetPezzo;
-      if (norm(val) === norm(giusta) && (p.tipo === "frase" ? maiusc(val) === maiusc(giusta) || norm(val) === norm(giusta) : true)) {
+      if (norm(val) === norm(giusta)) {
         bloccato = true; posata = true; attraversa = 0.001;
         ctx.evidenzia(AvventuraEvidenze.daTentativi(tries + 1, { abilita: p.abilita || ["GR", "PA"], contenuto: contenutoDi(p, { mancante: giusta }) }));
         if (tries === 0) corrette++; else aiuti++;
@@ -1019,7 +1041,7 @@
     let colpi = 0, rimbalzo = 0, tempo = 0, bottoni = [], numeroBottoni = [], particelle = [], linoStato = "ascolta";
     let canvas = null, wrap = null, progEl = null, promptEl = null, dotsEl = null, drumBtn = null, fineBtn = null, numsBox = null;
     let loop = null, distrutto = false;
-    const timers = dopoLista();
+    const timers = dopoLista(ctx.host);
 
     host.innerHTML = `<div class="av-scene-archetipo av-scene-tamburo">
       <div class="av-corsa-head">
@@ -1035,6 +1057,7 @@
         <div class="av-tamburo-row">
           <button class="av-drum-btn" type="button" data-drum aria-label="Batti un colpo di tamburo">🥁 Batti</button>
           <span class="av-tamburo-dots" data-dots aria-live="polite" aria-label="Colpi battuti: 0"></span>
+          <button class="btn ghost small" type="button" data-meno>⌫ Togli</button>
           <button class="btn primary small" type="button" data-fine>✔ Ho finito</button>
         </div>
         <div class="av-corsa-lanes" data-nums></div>
@@ -1186,6 +1209,7 @@
       const n = Number(e.key);
       if (n >= 1 && n <= 5) { e.preventDefault(); controlla(n); }
     }
+    host.querySelector("[data-meno]").onclick=()=>{if(!bloccato && colpi){colpi--;disegnaDots()}};
     if (drumBtn) drumBtn.onclick = batti;
     if (fineBtn) fineBtn.onclick = () => { if (!bloccato && !finita) controlla(colpi); };
     function smonta() {
@@ -1273,7 +1297,7 @@
     let carte = [], scoperte = [], coppieFatte = 0, attesa = null, tempo = 0, farfalle = [], linoStato = "ascolta";
     let canvas = null, wrap = null, progEl = null, promptEl = null, grid = null, bottoni = [];
     let loop = null, distrutto = false;
-    const timers = dopoLista();
+    const timers = dopoLista(ctx.host);
 
     host.innerHTML = `<div class="av-scene-archetipo av-scene-memory">
       <div class="av-corsa-head">
@@ -1293,10 +1317,18 @@
     canvas = host.querySelector(".av-memory-canvas");
     promptEl = host.querySelector("[data-prompt]");
     grid = host.querySelector("[data-grid]");
+    grid.onkeydown=e=>{
+      if(!["ArrowRight","ArrowLeft","ArrowUp","ArrowDown"].includes(e.key))return;
+      const attivi=bottoni.filter(b=>!b.classList.contains("matched"));
+      if(!attivi.length)return;
+      e.preventDefault();
+      const delta=e.key==="ArrowLeft"||e.key==="ArrowUp"?-1:1;
+      attivi[(attivi.indexOf(e.target)+delta+attivi.length)%attivi.length].focus();
+    };
     progEl = host.querySelector("[data-prog]");
     const riprova = host.querySelector("[data-riprova]");
     if (riprova) riprova.onclick = () => {
-      if (p && scoperte.length) { const c = p.coppie[scoperte[0]]; if (c) ctx.parla(c.parola.toLowerCase(), { group: "parole" }); }
+      if (p && scoperte.length) { const c = carte[scoperte[0]]; if (c) ctx.parla(c.parola.toLowerCase(), { group: "parole" }); }
     };
 
     function aggiornaProg() { if (progEl) progEl.textContent = `Coppie ${coppieFatte}/${p ? p.coppie.length : 0} · 🦋 ${corrette}`; }
@@ -1356,6 +1388,7 @@
       const a = carte[scoperte[0]], b = carte[scoperte[1]];
       if (a.coppia === b.coppia && a.tipo !== b.tipo) {
         a.trovata = true; b.trovata = true; a.scoperta = false; b.scoperta = false;
+        host.passoVariante?.(true);
         coppieFatte++; scoperte = [];
         ctx.riproduci("av-bloom");
         if (FX) FX.emetti(wrap, "piccolo", { x: Math.random(), y: 0.5, colore: pal.accento, suono: false });
@@ -1369,10 +1402,16 @@
         bloccato = true;
         ctx.riproduci("av-softno");
         ctx.feedback("Non sono la stessa cosa: guarda bene e riprova.", true);
-        attesa = timers.push(() => {
-          a.scoperta = false; b.scoperta = false; scoperte = []; attesa = null; bloccato = false;
+        host.passoVariante?.(false);
+        function ricopri(){
+          a.scoperta=false;b.scoperta=false;scoperte=[];attesa=null;bloccato=false;
           disegnaGriglia();
-        }, 900);
+        }
+        if(host.manuale){
+          const b=document.createElement("button");
+          b.className="btn primary";b.textContent="Ricopri";grid.after(b);b.focus();
+          b.onclick=()=>{b.remove();ricopri()};
+        }else attesa=timers.push(ricopri,900);
       }
     }
     function completaBoard() {
@@ -1452,7 +1491,7 @@
     ctx.impostaControllo({
       pausa() { if (loop) loop.pausa(); },
       riprendi() { if (loop) loop.riprendi(); },
-      ripeti() { if (p && scoperte.length) { const c = p.coppie[scoperte[0]]; if (c) ctx.parla(c.parola.toLowerCase(), { group: "parole" }); } },
+      ripeti() { if (p && scoperte.length) { const c = carte[scoperte[0]]; if (c) ctx.parla(c.parola.toLowerCase(), { group: "parole" }); } },
       smonta
     });
     nuovoRound();
@@ -1481,13 +1520,13 @@
       testo: pulito,
       say: String(o.say || pulito),
       frase,
-      gruppo: frase ? "frasi" : "parole",
+      gruppo: frase ? "frasi" : o.gruppo === "syl" ? "syl" : "parole",
       img: o.img || null,
       emo: o.emo || null,
       etichetta: o.etichetta || (frase ? "frase" : "parola"),
       abilita: o.abilita || (frase ? ["SC", "FR"] : ["SC", "GR"]),
       chiave: o.chiave || null,
-      consegna: o.consegna || (frase ? "Scrivi la frase una lettera dopo l'altra: ogni lettera giusta cuce un filo." : "Scrivi la parola una lettera dopo l'altra: ogni lettera giusta cuce un filo.")
+      consegna: o.consegna || (frase ? "Scrivi la frase una lettera dopo l'altra: ogni lettera giusta cuce un filo." : o.gruppo === "syl" ? "Ascolta e scrivi il suono." : "Scrivi la parola una lettera dopo l'altra: ogni lettera giusta cuce un filo.")
     };
   }
   function proveTelaio(ctx) {
@@ -1522,9 +1561,7 @@
     let scritte = [], tempo = 0, cucitura = 0, particelle = [], linoStato = "ascolta";
     let canvas = null, wrap = null, progEl = null, promptEl = null, slotsBox = null, tastieraBox = null;
     let loop = null, distrutto = false;
-    const timers = dopoLista();
-    const TASTI = ["a", "b", "c", "d", "e", "f", "g", "h", "i", "l", "m", "n", "o", "p", "q", "r", "s", "t", "u", "v", "z", "à", "è", "é", "ì", "ò", "ù", "'", " "];
-
+    const timers = dopoLista(ctx.host);
     host.innerHTML = `<div class="av-scene-archetipo av-scene-telaio">
       <div class="av-corsa-head">
         <p class="av-corsa-story">${esc(ctx.sottotitolo || "Scrivi sul telaio di Volpe Fiamma: ogni lettera giusta cuce un filo luminoso.")}</p>
@@ -1537,7 +1574,7 @@
         <canvas class="av-arch-canvas av-telaio-canvas" role="img" aria-label="Un telaio di legno con fili luminosi"></canvas>
         <div class="av-arch-prompt" data-prompt></div>
         <div class="av-telaio-slots" data-slots aria-label="Lettere da scrivere"></div>
-        <div class="av-telaio-keys" data-keys role="group" aria-label="Tastiera sullo schermo"></div>
+        <button class="btn ghost small" data-toggle-keys aria-expanded="true">⌨ Nascondi tastiera</button><div class="av-telaio-keys" data-keys role="group" aria-label="Tastiera sullo schermo"></div>
         <div class="av-arch-row">
           <button class="btn ghost small" type="button" data-indietro>⌫ Cancella</button>
           <span class="av-telaio-note">Puoi usare anche la tastiera del computer.</span>
@@ -1549,13 +1586,19 @@
     promptEl = host.querySelector("[data-prompt]");
     slotsBox = host.querySelector("[data-slots]");
     tastieraBox = host.querySelector("[data-keys]");
+    const toggle = host.querySelector("[data-toggle-keys]");
+    toggle.onclick = () => {
+      tastieraBox.hidden = !tastieraBox.hidden;
+      toggle.setAttribute("aria-expanded", String(!tastieraBox.hidden));
+      toggle.textContent = tastieraBox.hidden ? "⌨ Mostra tastiera" : "⌨ Nascondi tastiera";
+    };
     progEl = host.querySelector("[data-prog]");
     const riprova = host.querySelector("[data-riprova]");
     const indietro = host.querySelector("[data-indietro]");
-    if (riprova) riprova.onclick = () => { if (p && !bloccato) parlaProva(ctx, { tipo: p.frase ? "frase" : "parola", frase: p.frase ? p.testo : null, say: p.say, parole: p.testo.split(/\s+/) }); };
+    if (riprova) riprova.onclick = () => { if (p && !bloccato) parlaProva(ctx, { tipo: p.frase ? "frase" : p.gruppo === "syl" ? "sillaba" : "parola", frase: p.frase ? p.testo : null, say: p.say, parole: p.testo.split(/\s+/) }); };
     if (indietro) indietro.onclick = () => { if (!bloccato && !finita && scritte.length) { scritte.pop(); disegnaSlots(); } };
 
-    function aggiornaProg() { if (progEl) progEl.textContent = `${p && p.frase ? "Frase" : "Parola"} ${Math.min(total, round + 1)}/${total} · ✨ ${corrette}`; }
+    function aggiornaProg() { if (progEl) progEl.textContent = `${p && p.frase ? "Frase" : p?.gruppo === "syl" ? "Suono" : "Parola"} ${Math.min(total, round + 1)}/${total} · ✨ ${corrette}`; }
     function disegnaPrompt() {
       if (!promptEl) return;
       const corpo = FigureCAA.prova(p);
@@ -1568,7 +1611,9 @@
         const ch = target[i];
         if (ch === " ") {
           const sp = document.createElement("span");
-          sp.className = "av-telaio-space"; sp.setAttribute("aria-hidden", "true");
+          sp.className = "av-slot-box" + (i < scritte.length ? " filled" : i === scritte.length ? " current" : "");
+          sp.textContent = "␣";
+          sp.setAttribute("aria-label", "Spazio");
           slotsBox.appendChild(sp);
           continue;
         }
@@ -1582,15 +1627,7 @@
     }
     function disegnaTastiera() {
       tastieraBox.innerHTML = "";
-      TASTI.forEach(ch => {
-        const b = document.createElement("button");
-        b.type = "button";
-        b.className = "av-telaio-key" + (ch === " " ? " wide" : "");
-        b.textContent = ch === " " ? "␣" : maiusc(ch);
-        b.setAttribute("aria-label", ch === " " ? "Spazio" : `Lettera ${ch}`);
-        b.onclick = () => digita(ch);
-        tastieraBox.appendChild(b);
-      });
+      VoloDita.tastiera(tastieraBox, digita, p.testo.replace(/[’‘]/g, "'"));
     }
     function nuovoRound() {
       tries = 0; bloccato = false; scritte = []; cucitura = 0; linoStato = "ascolta";
@@ -1601,7 +1638,7 @@
       aggiornaProg();
       ctx.aggiornaHud(round, total);
       ctx.feedback("");
-      parlaProva(ctx, { tipo: p.frase ? "frase" : "parola", frase: p.frase ? p.testo : null, say: p.say, parole: p.testo.split(/\s+/) });
+      parlaProva(ctx, { tipo: p.frase ? "frase" : p.gruppo === "syl" ? "sillaba" : "parola", frase: p.frase ? p.testo : null, say: p.say, parole: p.testo.split(/\s+/) });
       annuncia(ctx, p.consegna);
     }
     function digita(ch) {
@@ -1611,6 +1648,7 @@
       if (atteso == null) return;
       if (norm(ch) === norm(atteso)) {
         scritte.push(atteso);
+        if(total===1)host.passoVariante?.(true,{testo:p.testo});
         ctx.riproduci("av-pop");
         if (atteso !== " ") ctx.parla(atteso.toLowerCase(), { group: "syl" });
         disegnaSlots();
@@ -1618,6 +1656,7 @@
       } else {
         tries++;
         ctx.riproduci("av-softno");
+        if(total===1)host.passoVariante?.(false);
         const cur = slotsBox.querySelector(".current");
         if (cur) shake(cur);
         ctx.feedback("Quasi! Questa lettera non è quella giusta: ascolta di nuovo e riprova.", true);
@@ -1632,7 +1671,7 @@
       if (FX) FX.emetti(wrap, "medio", { x: 0.5, y: 0.4, colore: pal.accento, suono: false });
       ctx.feedback(`Filo d'oro completato: ${p.testo} ✨`, false);
       if (p.frase) ctx.parlaFrase(p.testo, p.testo.split(/\s+/));
-      else ctx.parla(p.say.toLowerCase(), { group: "parole" });
+      else ctx.parla(p.say.toLowerCase(), { group: p.gruppo });
       aggiornaProg();
       timers.push(avanza, 1500);
     }
@@ -1699,7 +1738,7 @@
     function onKey(e) {
       if (distrutto || finita) return;
       if (ctx.inPausa && ctx.inPausa()) return;
-      if (e.key === "Escape" || e.key === "Tab") return;
+      if (e.key === "Escape" || e.key === "Tab" || e.isComposing || (e.key === " " && e.target.matches?.("button:focus-visible"))) return;
       if (e.ctrlKey || e.metaKey || e.altKey) return;
       if (e.target && e.target.closest && e.target.closest("input, textarea, select")) return;
       if (e.key === "Backspace") { e.preventDefault(); e.stopPropagation(); if (!bloccato && scritte.length) { scritte.pop(); disegnaSlots(); } return; }
@@ -1707,7 +1746,7 @@
       if (e.key.length !== 1) return;
       e.preventDefault();
       e.stopPropagation();
-      digita(e.key);
+      if (!e.repeat) digita(e.key);
     }
     document.addEventListener("keydown", onKey, true);
     if (MS) loop = MS.creaLoop({ aggiorna, disegna, autoAvvia: true });
@@ -1722,7 +1761,7 @@
     ctx.impostaControllo({
       pausa() { if (loop) loop.pausa(); },
       riprendi() { if (loop) loop.riprendi(); },
-      ripeti() { if (p && !bloccato) parlaProva(ctx, { tipo: p.frase ? "frase" : "parola", frase: p.frase ? p.testo : null, say: p.say, parole: p.testo.split(/\s+/) }); },
+      ripeti() { if (p && !bloccato) parlaProva(ctx, { tipo: p.frase ? "frase" : p.gruppo === "syl" ? "sillaba" : "parola", frase: p.frase ? p.testo : null, say: p.say, parole: p.testo.split(/\s+/) }); },
       smonta
     });
     nuovoRound();
@@ -1834,7 +1873,7 @@
     let sipario = 0, tempo = 0, messi = [], paroleUsate = [], bottoni = [];
     let canvas = null, wrap = null, progEl = null, promptEl = null, panelBox = null;
     let loop = null, distrutto = false;
-    const timers = dopoLista();
+    const timers = dopoLista(ctx.host);
 
     host.innerHTML = `<div class="av-scene-archetipo av-scene-teatro">
       <div class="av-corsa-head">
@@ -1956,6 +1995,7 @@
       } else {
         tries++;
         ctx.riproduci("av-softno");
+        if(total===1)host.passoVariante?.(false);
         if (bottoni[indice]) shake(bottoni[indice]);
         ctx.feedback("Quasi! Questa parola viene dopo: ascolta la frase e riprova.", true);
       }
@@ -2172,7 +2212,7 @@
     let colpi = 0, messi = [], banco = [], bottoni = [], tempo = 0, rimbalzo = 0, particelle = [], linoStato = "ascolta";
     let canvas = null, wrap = null, progEl = null, panelBox = null, promptEl = null;
     let loop = null, distrutto = false;
-    const timers = dopoLista();
+    const timers = dopoLista(ctx.host);
 
     host.innerHTML = `<div class="av-scene-archetipo av-scene-sfida">
       <div class="av-corsa-head">
@@ -2199,6 +2239,7 @@
     function aggiornaProg() { if (progEl) progEl.textContent = `Prova ${Math.min(total, round + 1)}/${total} · ✨ ${corrette}`; }
     function parlaSfida() {
       if (!p) return;
+      if(p.famiglia){speakSequence(p.famiglia.map(text=>({text:text.toLowerCase(),group:"syl"})));return}
       if (p.tipo === "frase") { ctx.sayTarget({ kind: "phrase", frase: { testo: p.frase || p.target } }); return; }
       if (p.tipo === "suono") { ctx.parla(String(p.parola || p.word || p.say || "").toLowerCase(), { group: "parole" }); return; }
       if (p.tipo === "conta" || p.tipo === "componi" || p.tipo === "immagine") { ctx.sayTarget({ kind: "word", word: p.say || p.parola || p.target }); return; }
@@ -2209,7 +2250,8 @@
     function disegnaPrompt() {
       if (!promptEl) return;
       const corpo = p.gruppo === "syl" && !p.parola && !p.img ? "" : FigureCAA.prova(p);
-      let extra = "";
+      let extra = p.famiglia ? '<p class="av-ponte-phrase">'+p.famiglia.map(esc).join(" · ")+"</p>" :
+        (settings.volume===0 && p.gruppo==="syl" && p.say ? '<p class="av-ponte-phrase">'+esc(maiusc(p.say))+"</p>" : "");
       if (p.tipo === "lacuna") {
         if (p.lacunaFrase) extra = `<p class="av-ponte-phrase">${p.parole.map((w, i) => i === p.mancanteIndice ? `<span class="av-ponte-blank">______</span>` : esc(w)).join(" ")}</p>`;
         else extra = `<p class="av-ponte-phrase">${p.parti.map((s, i) => i === p.mancanteIndice ? `<span class="av-ponte-blank">?</span>` : esc(maiusc(s))).join("-")}</p>`;
@@ -2229,7 +2271,23 @@
     }
     function disegnaPanel() {
       svuotaPanel();
-      if (p.tipo === "scelta" || p.tipo === "suono" || p.tipo === "immagine" || p.tipo === "ascolta") {
+      if(p.tipo==="multipla"){
+        const rimaste=new Set(p.soluzioni.map(norm));
+        const opzioni=mescola(p.opzioni);
+        gruppoScelte("Trova tutte le parole",opzioni.map((testo,i)=>({val:i,testo,aria:testo,classe:"av-lane-btn"})),i=>{
+          if(bloccato||finita||bottoni[i].disabled)return;
+          if(!rimaste.delete(norm(opzioni[i]))){sbaglia("Riascolta la sillaba finale.");return}
+          bottoni[i].classList.add("av-correct");
+          bottoni[i].disabled=true;
+          if(rimaste.size){
+            ctx.feedback("Ancora da trovare · "+rimaste.size);
+            bottoni.find(b=>!b.disabled)?.focus();
+          }else{
+            bottoni.forEach(b=>b.disabled=true);
+            risolvi({});
+          }
+        },"av-four");
+      } else if (p.tipo === "scelta" || p.tipo === "suono" || p.tipo === "immagine" || p.tipo === "ascolta") {
         const opts = (p.opzioni || []).map(x => typeof x === "object" ? String(x.testo || x.parola || x.target || "") : String(x));
         p.opzioni = mescola(uniq(opts));
         gruppoScelte("Scegli la risposta", p.opzioni.map((o, i) => ({ val: i, testo: o, aria: `Risposta ${i + 1}: ${o}`, classe: "av-lane-btn" })), i => {
@@ -2268,6 +2326,7 @@
         riga.className = "av-tamburo-row";
         riga.innerHTML = `<button class="av-drum-btn" type="button" data-drum aria-label="Batti un colpo di tamburo">🥁 Batti</button>
           <span class="av-tamburo-dots" data-dots aria-live="polite" aria-label="Colpi battuti: 0"></span>
+          <button class="btn ghost small" type="button" data-meno>⌫ Togli</button>
           <button class="btn primary small" type="button" data-fine>✔ Ho finito</button>`;
         panelBox.appendChild(riga);
         const drum = riga.querySelector("[data-drum]");
@@ -2280,6 +2339,7 @@
           dots.setAttribute("aria-label", `Colpi battuti: ${colpi}`);
         }
         aggiornaDots();
+        riga.querySelector("[data-meno]").onclick=()=>{if(!bloccato && colpi){colpi--;aggiornaDots()}};
         if (drum) drum.onclick = () => {
           if (bloccato || finita || colpi >= 8) return;
           colpi++; rimbalzo = 1;
@@ -2378,6 +2438,18 @@
     function nuovoRound() {
       tries = 0; bloccato = false; colpi = 0; messi = []; banco = []; linoStato = "ascolta";
       p = prove[round];
+      if(round && prove[round-1].tipo!==p.tipo && !ctx.opts?.standard){
+        const esempio=LibroValle.esempio(ctx.unit);
+        bloccato=true;bottoni=[];panelBox.replaceChildren();
+        promptEl.textContent="Esempio · "+esempio;
+        const pronto=document.createElement("button");
+        pronto.className="btn primary";pronto.textContent="Pronto";
+        pronto.onclick=()=>{bloccato=false;presenta()};
+        panelBox.append(pronto);pronto.focus();ctx.feedback("");return;
+      }
+      presenta();
+    }
+    function presenta(){
       disegnaPrompt();
       disegnaPanel();
       aggiornaProg();

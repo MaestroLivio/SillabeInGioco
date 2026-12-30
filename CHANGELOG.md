@@ -4,6 +4,14 @@ Tutte le modifiche rilevanti di questo progetto sono documentate in questo file.
 Il formato segue [Keep a Changelog](https://keepachangelog.com/it/1.1.0/) e il progetto
 usa il [Versionamento Semantico](https://semver.org/lang/it/).
 
+## [2.18.0] — 30 dicembre 2026
+
+- Aggiunto Il volo delle dita con 15 tappe, tre giochi, guida alla posizione delle mani e velocità regolabile.
+- Introdotti allenamenti adattivi e sfide facoltative nei 28 giochi della Valle e del Viaggio.
+- Aggiunte le 20 pagine del Libro disperso e 67 registrazioni di Serena per consegne, conteggi e parole.
+- Resa flottante e minimizzabile la tastiera a schermo, con icona più grande e comando per ricentrarla. Le schermate di gioco si adattano allo spazio disponibile.
+- Aggiornati testi e illustrazioni di cinque livelli. Corretti il completamento di Fotogramma e il rientro dal Viaggio nella Valle.
+
 ## [2.17.2] — 27 dicembre 2026
 
 - Mantenute le figure sugli stimoli e nelle scelte visive. Le alternative di lettura, ortografia e riordino mostrano solo il testo. Nel Memory la figura si abbina alla parola; in «Inventa» le tessere restano illustrate.

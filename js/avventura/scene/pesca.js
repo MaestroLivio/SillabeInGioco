@@ -71,7 +71,7 @@
     if (riprova) riprova.onclick = () => { if (target) api.sayTarget({ kind: "syllable", text: target }); };
 
     function dopo(ms, fn) {
-      const t = setTimeout(() => { timers = timers.filter(x => x !== t); if (!distrutto) fn(); }, ms);
+      const t = host.orologio.dopo(() => { timers = timers.filter(x => x !== t); if (!distrutto) fn(); }, ms);
       timers.push(t);
       return t;
     }
@@ -130,7 +130,7 @@
       api.sayTarget({ kind: "syllable", text: target });
       disegnaBottoni();
       aggiornaProg();
-      api.feedback("");
+      api.feedback(settings.volume===0 ? "Cerca "+target : "");
       if (A11Y) A11Y.annuncia(host, "Ascolta la sillaba e tocca il pesce giusto.");
     }
 
@@ -154,7 +154,8 @@
         pesci[i].preso = true;
         api.play("av-jump");
         api.play("av-collect");
-        const esito = api.esitoScena(true, { suono: false, messaggio: `Abbocca! ${target} è nel cesto 🫧` });
+        api.sayTarget({kind:"syllable",text:target});
+        const esito = api.esitoScena(true, { aiuto:settings.volume===0, suono: false, messaggio: `Abbocca! ${target} è nel cesto 🫧` });
         api.evidenza({ esito: esito.esito, tentativi: esito.tentativi, aiuto: esito.aiuto, contenuto: { testo: val, sillaba: target } });
         if (esito.esito === "corretto") corrette++; else aiuti++;
         schizza(pesci[i].x, pesci[i].y, pesci[i].colore);
@@ -196,10 +197,11 @@
       tempo += dt;
       if (fase === "gioco" || fase === "presa") {
         pesci.forEach(p => {
-          const t = tempo * p.vel + p.fase;
+          const t = host.manuale ? 0 : tempo * p.vel + p.fase;
           const nx = p.baseX + Math.sin(t) * p.amp;
           p.dir = Math.cos(t) >= 0 ? 1 : -1;
-          if (!p.preso) { p.x = nx; p.y = p.baseY + Math.sin(t * 1.7 + p.i) * 9; }
+          if (!p.preso && host.manuale) {p.x=p.baseX; p.y=p.baseY;}
+          else if (!p.preso) { p.x = nx; p.y = p.baseY + Math.sin(t * 1.7 + p.i) * 9; }
           if (p.scatto > 0) p.scatto = Math.max(0, p.scatto - dt * 1.6);
         });
       }
@@ -390,7 +392,7 @@
     function smonta() {
       if (distrutto) return;
       distrutto = true;
-      timers.forEach(t => clearTimeout(t)); timers = [];
+      timers.forEach(host.orologio.annulla); timers = [];
       if (loop) loop.stop();
       document.removeEventListener("keydown", onKey, true);
       if (canvas) canvas.removeEventListener("click", onCanvasClick);

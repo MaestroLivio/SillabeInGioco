@@ -1,5 +1,5 @@
 /* Service worker — cache offline per l'app Sillabe in Gioco */
-const CACHE = "sillabe-v2.17.2-1";
+const CACHE = "sillabe-v2.18.0-1";
 /* 40 frasi + 20 parole + 7 gruppi del percorso sillabico */
 const ILLUSTRATIONS = Array.from({ length: 67 }, (_, i) => `./illustrations/${String(i + 1).padStart(2, "0")}.png`);
 // Solo l'indice audio si precarica: i singoli clip sono centinaia e vengono
@@ -22,6 +22,14 @@ const ASSETS = [
   "./css/viaggio.css",
   "./css/avventura.css",
   "./css/percorsi.css",
+  "./css/tasti.css",
+  "./js/avventura/missioni.js",
+  ...Array.from({length:36},(_,i)=>"./audio/missioni/voce-"+(i+1)+".mp3"),
+  ..."corsa pesca giardino bolle mercato labirinto robot astronave officina fotogramma eco ricordo lanterna treno ponte tamburo memory telaio teatro sfida proiettore v-mercato v-bosco v-trenino v-pesca v-ponte v-detective v-famiglie stelle razzo lucciole".split(" ").map(id=>"./audio/missioni/"+id+".mp3"),
+  "./js/avventura/libro.js",
+  ...Array.from({length:20},(_,i)=>"./audio/valle/U"+String(i+1).padStart(2,"0")+".mp3"),
+  "./js/avventura/varianti.js",
+  "./js/avventura/tasti.js",
   "./js/fonemi.js",
   "./js/app/00-avvio-zoom.js",
   "./js/app/00-util.js",
@@ -122,7 +130,7 @@ self.addEventListener("install", event => {
 self.addEventListener("activate", event => {
   event.waitUntil(
     caches.keys()
-      .then(keys => Promise.all(keys.filter(k => k !== CACHE).map(k => caches.delete(k))))
+      .then(keys => Promise.all(keys.filter(k => /^sillabe-v[0-9]/.test(k) && k !== CACHE).map(k => caches.delete(k))))
       .then(() => self.clients.claim())
   );
 });
@@ -132,11 +140,12 @@ self.addEventListener("activate", event => {
    ascolto è istantaneo e non consuma rete. */
 self.addEventListener("fetch", event => {
   const req = event.request;
-  if (req.method !== "GET" || !req.url.startsWith(self.location.origin)) return;
+  if (req.method !== "GET" || !req.url.startsWith(self.registration.scope)) return;
 
   if (isAudio(req.url)) {
     event.respondWith(
       caches.match(req).then(hit => hit || fetch(req).then(res => {
+        if (!res.ok || res.status === 206) return res;
         const copy = res.clone();
         caches.open(CACHE).then(cache => cache.put(req, copy)).catch(() => {});
         return res;
@@ -148,10 +157,11 @@ self.addEventListener("fetch", event => {
   event.respondWith(
     fetch(req)
       .then(res => {
+        if (!res.ok || res.status === 206) return res;
         const copy = res.clone();
         caches.open(CACHE).then(cache => cache.put(req, copy)).catch(() => {});
         return res;
       })
-      .catch(() => caches.match(req).then(hit => hit || caches.match("./index.html")))
+      .catch(() => caches.match(req).then(hit => hit || (req.mode === "navigate" ? caches.match("./index.html") : Response.error())))
   );
 });

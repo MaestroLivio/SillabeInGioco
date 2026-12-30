@@ -70,7 +70,7 @@
     if (riprova) riprova.onclick = () => { if (said) api.sayTarget(said); };
 
     function dopo(ms, fn) {
-      const t = setTimeout(() => { timers = timers.filter(x => x !== t); if (!distrutto) fn(); }, ms);
+      const t = host.orologio.dopo(() => { timers = timers.filter(x => x !== t); if (!distrutto) fn(); }, ms);
       timers.push(t);
       return t;
     }
@@ -154,7 +154,7 @@
       disegnaBottoni();
       aggiornaProg();
       api.aggiornaHud(round, total);
-      api.feedback("");
+      api.feedback(settings.volume===0 ? "Modello visivo · "+(usaFrase ? frase.testo : target) : "");
       if (A11Y) A11Y.annuncia(host, usaFrase ? "Ascolta la frase e scegli la parola che è nella frase." : "Ascolta la parola e scegli la porta giusta.");
     }
 
@@ -182,7 +182,7 @@
       if (val === target) {
         bloccato = true; pungoStato = "festa";
         apri(i);
-        const esito = api.esitoScena(true, { suono: "av-door", messaggio: usaFrase ? "Porta aperta! La parola è nella frase." : `Porta aperta! ${val.toUpperCase()}` });
+        const esito = api.esitoScena(true, { aiuto:settings.volume===0, suono: "av-door", messaggio: usaFrase ? "Porta aperta! La parola è nella frase." : `Porta aperta! ${val.toUpperCase()}` });
         api.evidenza({
           esito: esito.esito, tentativi: esito.tentativi, aiuto: esito.aiuto,
           contenuto: { testo: val, frase: usaFrase && frase ? frase.testo : null, tipo: usaFrase ? "frase" : "parola" }
@@ -394,7 +394,7 @@
     function smonta() {
       if (distrutto) return;
       distrutto = true;
-      timers.forEach(t => clearTimeout(t)); timers = [];
+      timers.forEach(host.orologio.annulla); timers = [];
       if (loop) loop.stop();
       document.removeEventListener("keydown", onKey, true);
       if (canvas) canvas.removeEventListener("click", onCanvasClick);

@@ -89,8 +89,7 @@ const MODEL_NAME = "it_IT-serena-high";
 const ENGINE = "Piper TTS (VITS, ONNX)";
 const LANGUAGE = "Italian";
 const VOICE_LICENSE = "CC BY 4.0 (committa/it_IT-serena-high)";
-const PYTHON = process.env.PIPER_PYTHON || path.join(ROOT, "cache", "voce", "venv", "bin", "python");
-const MODEL = process.env.PIPER_MODEL || path.join(ROOT, "cache", "voce", "model", MODEL_NAME + ".onnx");
+const { python: PYTHON, model: MODEL } = require("../voce/percorsi");
 const WORKER = path.join(__dirname, "..", "voce", "piper_worker.py");
 
 const MP3_KBPS = 96;            // mono 22,05 kHz: fricative chiare (48 kbps aggiungeva ronzio)

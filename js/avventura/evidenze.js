@@ -34,8 +34,21 @@
    * chiama unitaRecord(unità, abilità, ok, aiuto) per ogni abilità dichiarata.
    * Restituisce l'evento normalizzato.
    */
+  // Conserviamo categorie ed esito, senza testo digitato o soluzioni.
+  function annota(ev) {
+    if (!window.AvventuraStore) return;
+    const p=AvventuraStore.profilo();
+    const evento={data:Date.now(),unita:ev.unita,scena:ev.scenaId,
+      abilita:(ev.abilita||[]).join(" · ") || "Pratica", esito:ev.esito,
+      modello:ev.contenuto?.modello||null,
+      esercizio:ev.contenuto?.chiave?.startsWith("viaggio:")?ev.contenuto.chiave.slice(8):null,
+      aiuto:!!ev.aiuto, tentativi:ev.tentativi || 0};
+    p.prove=[...(p.prove||[]).slice(-399),evento];
+    AvventuraStore.salva();
+  }
   function registra(ev) {
     const e = normalizza(ev);
+    annota(e);
     storico.push(e);
     if (storico.length > 400) storico = storico.slice(-400);
     ascoltatori.forEach(fn => { try { fn(e); } catch (err) { /* un ascoltatore non blocca la scena */ } });
@@ -53,7 +66,7 @@
     const o = opts || {};
     const n = Math.max(1, Number(tentativi) || 1);
     return Object.assign({}, o, {
-      esito: n === 1 ? "corretto" : "corretto-con-aiuto",
+      esito: n === 1 && !o.aiuto ? "corretto" : "corretto-con-aiuto",
       tentativi: n,
       aiuto: n > 1 || !!o.aiuto
     });
@@ -80,5 +93,5 @@
   function ultimi(n) { return storico.slice(-Math.max(1, n || 5)); }
   function reset() { storico = []; }
 
-  window.AvventuraEvidenze = { registra, daTentativi, su, riepilogo, ultimi, reset, ESITI };
+  window.AvventuraEvidenze = { annota, registra, daTentativi, su, riepilogo, ultimi, reset, ESITI };
 })();

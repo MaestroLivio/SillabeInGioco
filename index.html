@@ -15,6 +15,7 @@
 <link rel="stylesheet" href="css/viaggio.css">
 <link rel="stylesheet" href="css/avventura.css">
 <link rel="stylesheet" href="css/percorsi.css">
+<link rel="stylesheet" href="css/tasti.css">
 </head>
 <body>
 <div class="skydecor" aria-hidden="true">
@@ -184,7 +185,8 @@
       </div>
       <p class="tachy-note" id="tachyActivityNote" role="status">La parola appare brevemente, poi la riconosci fra alcune scelte.</p>
       <p class="tachy-safety">Nessun lampeggio. Il tempo riguarda solo l’esposizione: per rispondere puoi prenderti tutto il tempo che vuoi.</p>
-      <button class="btn primary tachy-start" id="tachyStartBtn">▶ Inizia il percorso</button>
+      <button class="btn ghost" id="tachySceneBtn">Apri nel Proiettore</button>
+        <button class="btn primary tachy-start" id="tachyStartBtn">▶ Inizia il percorso</button>
       <button class="btn ghost" id="tachyDefaultsBtn">Ripristina impostazioni iniziali</button>
     </section>
     <section class="tachy-session card" id="tachySession" hidden aria-labelledby="tachySessionHeading">
@@ -212,7 +214,7 @@
     </section>
     <section class="tachy-summary card" id="tachySummary" hidden aria-labelledby="tachySummaryTitle">
       <h2 id="tachySummaryTitle" tabindex="-1">Riepilogo dell’attività</h2>
-      <p id="tachySummaryText"></p>
+      <p id="tachySummaryText"></p><button id="tachyReview" class="btn ghost" hidden>Ripeti le prove da consolidare</button>
       <button class="btn primary" id="tachyAgainBtn">Fai un altro percorso</button>
     </section>
   </main>
@@ -477,6 +479,7 @@
       <div class="big" id="resultsEmoji" aria-hidden="true">🌟</div>
       <div class="stars" id="resultsStars" aria-label="Valutazione in stelle">☆☆☆</div>
       <h2 id="resultsTitle">Livello completato!</h2>
+      <button id="resultsListen" class="btn ghost small">Riascolta la frase</button>
       <p id="resultsText">Hai composto la frase correttamente.</p>
       <div class="stat-grid" id="resultsStats"></div>
       <div class="row" style="justify-content:center">
@@ -491,7 +494,7 @@
 
 <section id="screen-trophies" class="screen" aria-label="Trofei e progressi">
   <header class="topbar">
-    <div class="titlewrap"><span class="badge">I tuoi trofei</span><h1>Medagliere</h1></div>
+    <div class="titlewrap"><span class="badge">I tuoi trofei</span><h1>Medagliere</h1><p>Laboratorio condiviso su questo dispositivo · Valle per profilo</p></div>
     <div class="topActions">
       <button class="icon-btn" id="trophyHomeBtn" aria-label="Torna alla home">🏠</button>
       <button class="btn-close" id="trophyCloseBtn" aria-label="Chiudi">✕</button>
@@ -507,7 +510,7 @@
     <div id="diaryAvventura" style="margin-top:16px"></div>
     <div class="row" style="margin-top:16px">
       <button class="btn ghost small" id="avMetricsBtn" type="button">📊 Indicatori locali (CSV)</button>
-      <button class="btn ghost small" id="resetProgressBtn">🗑️ Azzera i progressi</button>
+      <button class="btn ghost small" id="resetProgressBtn">🗑️ Azzera il laboratorio condiviso</button>
     </div>
   </div>
 </section>
@@ -597,6 +600,7 @@
   <div class="osk-head" id="oskHead">
     <span class="grip" aria-hidden="true">⠿</span>
     <span class="osk-title" id="oskTitle">Tastiera</span>
+    <button class="osk-btn" id="oskCenter" aria-label="Rimetti la tastiera al centro">◎</button>
     <button class="osk-btn" id="oskMinBtn" aria-label="Riduci la tastiera" aria-expanded="true">▾</button>
   </div>
   <div class="osk-body" id="oskBody"></div>
@@ -660,6 +664,10 @@
 <script src="js/avventura/motore/a11y.js"></script>
 <script src="js/avventura/motore/disegno.js"></script>
 <script src="js/avventura/evidenze.js"></script>
+<script src="js/avventura/missioni.js"></script>
+<script src="js/avventura/libro.js"></script>
+<script src="js/avventura/varianti.js"></script>
+<script src="js/avventura/tasti.js"></script>
 <script src="js/avventura/arcade-core.js"></script>
 <!-- Scene: registro + vertical slice (Corsa dei Semi di Luce, Eco del Gufo, Proiettore del Castello) -->
 <script src="js/avventura/scene/registro.js"></script>

@@ -165,12 +165,14 @@ function tachyApplySettings(config) {
   tachyActivityChanged();
 }
 
-function tachyStart() {
+function tachyStart(selezione) {
   tachyActivityChanged();
   TACHY.config = tachyReadSettings();
   const { kind, wordSet, count } = TACHY.config;
   const allItems = tachyDataset(kind).filter(item => kind !== "words" || wordSet === "all" || item.wordSet === wordSet);
-  TACHY.items = shuffleArr(allItems).slice(0, Number(count));
+  TACHY.items = Array.isArray(selezione) ? selezione.slice() : shuffleArr(allItems).slice(0, Number(count));
+  if (window.AvventuraStore?.profilo().calma || window.AvventuraStore?.profilo().bloccoTempo) TACHY.config.timing="manual";
+  TACHY.ripasso=[];
   if (!TACHY.items.length) return;
   TACHY.index = 0;
   TACHY.correct = 0;
@@ -439,6 +441,7 @@ function tachyStopTrial() {
 }
 
 function tachyNextTrial() {
+  if (TACHY.mistakes || TACHY.helped || !TACHY.answered) (TACHY.ripasso ||= []).push(TACHY.items[TACHY.index]);
   tachyStopTrial();
   TACHY.index++;
   if (TACHY.index >= TACHY.items.length) tachyFinish();
@@ -479,6 +482,9 @@ function tachyFinish() {
   } else {
     $("#tachyAgainBtn").textContent = "Fai un altro percorso";
   }
+  const ripeti=$("#tachyReview");
+  ripeti.hidden=!!TACHY.unitId || !TACHY.ripasso?.length;
+  ripeti.onclick=()=>tachyStart(TACHY.ripasso);
   $("#tachySummaryTitle").focus();
 }
 
@@ -571,6 +577,12 @@ function initTachitoscopio() {
     announce("Impostazioni iniziali ripristinate.");
   });
   $("#tachyStartBtn").addEventListener("click", tachyStart);
+  $("#tachySceneBtn").onclick=()=>AvventuraAttivita.apriTachitoscopio(tachyReadSettings());
+  document.addEventListener("visibilitychange",()=>{
+    if(document.hidden && L.screen==="tachy" && TACHY.exposed && !TACHY.answered) {
+      tachyStopTrial(); tachyShowResponse();
+    }
+  });
   $("#tachyContinueBtn").addEventListener("click", tachyAdvance);
   $("#tachyListenBtn").addEventListener("click", tachySpeak);
   $("#tachyRepeatBtn").addEventListener("click", () => {

@@ -68,7 +68,7 @@
     if (riprova) riprova.onclick = () => { if (said) api.sayTarget(said); };
 
     function dopo(ms, fn) {
-      const t = setTimeout(() => { timers = timers.filter(x => x !== t); if (!distrutto) fn(); }, ms);
+      const t = host.orologio.dopo(() => { timers = timers.filter(x => x !== t); if (!distrutto) fn(); }, ms);
       timers.push(t);
       return t;
     }
@@ -117,6 +117,7 @@
     }
 
     function nuovoRound() {
+      parti.disabled=true;
       bloccato = false; fase = "gioco"; pos = 0; lancio = 0; spinta = 0; usati = new Set();
       const sc = scegliFrase();
       frase = sc.f; words = sc.ws; bank = sc.bank;
@@ -129,7 +130,7 @@
       disegnaBottoni();
       aggiornaProg();
       api.aggiornaHud(round, total);
-      api.feedback("");
+      api.feedback(settings.volume===0 ? "Modello visivo · "+(words.join(" ")) : "");
       if (A11Y) A11Y.annuncia(host, "Ascolta la frase e tocca le parole nell'ordine giusto.");
     }
 
@@ -142,35 +143,52 @@
       }
     }
 
+    const annulla=document.createElement("button"),parti=document.createElement("button");
+    annulla.className="btn ghost small";parti.className="btn primary small";
+    annulla.textContent="⌫ Ultimo modulo";parti.textContent="Decolla";
+    btnsBox.after(annulla,parti);
+    annulla.onclick=()=>{
+      if(bloccato||!pos)return;
+      const i=Array.from(usati).pop();
+      usati.delete(i);pos--;slotFill[pos]=null;slotAnim[pos]=0;
+      bottoni[i].disabled=false;bottoni[i].classList.remove("av-correct");
+      bottoni[i].focus();parti.disabled=true;
+    };
     function scegli(i) {
       if (bloccato || finita || fase !== "gioco") return;
       if (usati.has(i)) return;
       const w = bank[i];
       if (w == null) return;
       if (w === words[pos]) {
+        bottoni.forEach(b=>b.classList.remove("av-wrong"));
         slotFill[pos] = w; slotAnim[pos] = 1;
         usati.add(i);
         if (bottoni[i]) { bottoni[i].disabled = true; bottoni[i].classList.add("av-correct"); }
         pos++; spinta = 1;
         api.play("av-thrust");
         schizza(slotX(pos - 1), 236, ["#FFD23F", "#8FE3FF", "#FFB3BE"][pos % 3]);
-        setTimeout(() => { if (!distrutto) spinta = 0; }, 260);
+        host.orologio.dopo(() => { if (!distrutto) spinta = 0; }, 260);
         if (pos >= words.length) {
+          parti.disabled=false;parti.focus();
+          parti.onclick=()=>{
+          if(bloccato||pos!==words.length)return;
+          parti.disabled=true;
           bloccato = true; fase = "lancio";
           api.sayTarget(said);
-          const esito = api.esitoScena(true, { suono: "av-thrust", messaggio: `Frase pronta! ${words.join(" ")}` });
+          const esito = api.esitoScena(true, { aiuto:settings.volume===0, suono: "av-thrust", messaggio: `Frase pronta! ${words.join(" ")}` });
           api.evidenza({ esito: esito.esito, tentativi: esito.tentativi, aiuto: esito.aiuto, contenuto: { testo: frase.testo, parole: words.slice() } });
           if (esito.esito === "corretto") corrette++; else aiuti++;
           bottoni.forEach(b => { b.disabled = true; });
           aggiornaProg();
           if (FX) FX.emetti(wrap, "grande", { x: 0.5, y: 0.3, colore: "#8FE3FF", suono: false });
           dopo(1550, avanza);
+          };
         } else if (A11Y) {
           A11Y.annuncia(host, `Giusto! Ora la parola ${pos + 1} di ${words.length}.`);
         }
       } else {
         const r = api.esitoScena(false, { suono: "av-softno", messaggio: "Non è la prossima parola: riascolta la frase." });
-        if (bottoni[i]) { bottoni[i].classList.add("av-wrong"); bottoni[i].disabled = true; }
+        if (bottoni[i]) { bottoni[i].classList.add("av-wrong"); }
         if (!r.ritenta) {
           bloccato = true; fase = "fine";
           for (let k = pos; k < words.length; k++) { slotFill[k] = words[k]; slotAnim[k] = 0.001; }
@@ -324,7 +342,7 @@
     function smonta() {
       if (distrutto) return;
       distrutto = true;
-      timers.forEach(t => clearTimeout(t)); timers = [];
+      timers.forEach(host.orologio.annulla); timers = [];
       if (loop) loop.stop();
       document.removeEventListener("keydown", onKey, true);
     }

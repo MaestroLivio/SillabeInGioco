@@ -221,6 +221,10 @@
   function apriLanterna(unit) {
     const l = lanterna(unit);
     const contenuti = l ? l.contenuti : null;
+    if (!contenuti?.length) {
+      if (typeof toast==="function") toast("Ripasso completato. Scegli un gioco.");
+      return true;
+    }
     try {
       if (window.AvventuraScene && AvventuraScene.get("ricordo")) {
         AvventuraScene.avvia("ricordo", { unit, momento: "ascolto", review: true, contenuti, onChiudi: rifresca });

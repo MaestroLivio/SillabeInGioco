@@ -82,11 +82,11 @@ function continueLabel() {
    dei quattro percorsi. Ogni storia usa parole e strutture già incontrate
    nel gruppo; il completamento e il riordino riprendono quelle stesse frasi. */
 const STORYBOOKS = [
-  { title:"La mattina in casa", intro:"La casa si sveglia: c’è latte, la mamma riordina e la nonna prepara una torta.",
+  { title:"La mattina in casa", intro:"Il gatto beve il latte. Luca lava i piatti e il papà prepara una torta.",
     levels:[1,2,5], fillLevel:1, missing:"latte", orderLevel:5 },
-  { title:"Pioggia e fiori", intro:"La pioggia bagna il giardino. Poi una bambina disegna un fiore e una farfalla vola sul prato.",
+  { title:"Pioggia e fiori", intro:"La pioggia bagna il giardino. Poi un bambino disegna un fiore e una farfalla vola sul prato.",
     levels:[18,12,20], fillLevel:18, missing:"fiori", orderLevel:12 },
-  { title:"Una casa piena di vita", intro:"In casa ognuno fa qualcosa: la mamma cucina, il papà apparecchia e il gatto riposa.",
+  { title:"Una casa piena di vita", intro:"Si prepara la cena insieme. Il gatto dorme, il cane abbaia e fuori si alza il vento.",
     levels:[22,21,26], fillLevel:22, missing:"cucina", orderLevel:26 },
   { title:"Una giornata di scuola", intro:"La campanella suona. Se piove, il bambino apre l’ombrello; dopo la scuola si gioca al parco.",
     levels:[39,31,34], fillLevel:31, missing:"ombrello", orderLevel:34 }
@@ -119,7 +119,9 @@ function renderStory() {
     img.alt = `Scena ${i + 1}: ${level.sentence}`;
     img.loading = "eager";
     const caption = el("figcaption", "", level.sentence + ".");
-    frame.append(img, caption);
+    const ascolta=el("button","btn ghost small", "Riascolta la scena "+(i+1));
+    ascolta.onclick=()=>speakSentence(level);
+    frame.append(img, caption, ascolta);
     scenes.appendChild(frame);
   });
 

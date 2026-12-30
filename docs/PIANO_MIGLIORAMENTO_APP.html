@@ -1,0 +1,610 @@
+<!doctype html>
+<html lang="it"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sillabe in Gioco · Piano di miglioramento</title>
+<style>
+*{box-sizing:border-box}body{margin:0;color:#183541;background:#f8f7f2;font:16px/1.6 system-ui,sans-serif}
+main{max-width:1530px;margin:auto;display:grid;grid-template-columns:244px minmax(0,1fr);gap:clamp(20px,4vw,70px);padding:0 4vw 100px}
+aside{position:sticky;top:0;align-self:start;max-height:100vh;overflow:auto;padding:34px 3px}
+nav{display:grid;gap:2px;margin:20px auto}a{color:#145c58;text-decoration:none}nav a{display:block;padding:7px 10px;border-radius:8px;font-weight:650;font-size:15px}nav span{font-size:13px;font-variant-numeric:tabular-nums;margin-right:10px}
+nav a:hover,nav a.active{background:#d6eae4;color:#123e40}button,input{font:inherit;border:1px solid #76968f;background:white;color:inherit;border-radius:8px;padding:8px 10px}input{width:100%}button{cursor:pointer}button:hover{background:#d6eae4}
+small,label{display:block;font-weight:680;letter-spacing:.04em;font-size:13px;margin:4px 0 7px}article{min-width:0}header{margin-top:30px;background:#113d42;border-radius:20px;color:#fff;padding:clamp(22px,4vw,60px);border-bottom:7px solid #f0bf6c}
+header small{color:#b4e6d9;text-transform:uppercase;letter-spacing:.13em}h1,h2,h3{line-height:1.16;letter-spacing:-.03em}h1{font-size:clamp(32px,4.2vw,65px);margin:18px 0}header p{margin:0;color:#e3f2f0}
+section{padding:32px 0 10px;border-bottom:1px solid #becec8;scroll-margin-top:8px}
+h2{font-size:clamp(25px,3vw,40px);margin:10px 0 24px;color:#124c49}h3{font-size:23px;margin-top:36px}
+p,li{max-width:88ch}ol{list-style:none;padding:0;counter-reset:d}ol li{counter-increment:d;position:relative;padding:16px 18px 16px 60px;background:white;border-radius:12px;margin:10px 0;max-width:none}ol li:before{content:counter(d);position:absolute;left:15px;top:18px;color:#fff;background:#166762;width:30px;line-height:30px;text-align:center;border-radius:50%;font-weight:750}
+ul li{margin:11px 0}.scroll{border-radius:12px;border:1px solid #c9d6d2;overflow:auto;margin:22px 0 28px}
+table{width:100%;border-collapse:collapse;line-height:1.45;font-size:15px;background:white}td,th{padding:14px;text-align:left;vertical-align:top;overflow-wrap:anywhere;hyphens:auto}th{background:#184e50;color:white}td:first-child{color:#104c49;font-weight:680;min-width:110px}tr:nth-child(even){background:#edf4f1}tr+tr{border-top:1px solid #d5e0dc}
+pre{background:#153942;color:#f2fffc;padding:22px;overflow:auto;border-radius:12px}output{display:block;font-size:14px}mark{background:#ffe5a0;color:#132c36}#top{position:fixed;right:12px;bottom:12px;padding:8px 15px;background:#124c49;color:#fff;border-radius:24px}
+@media(max-width:1050px){main{display:block}aside{position:static;max-height:none;padding:14px 0 0}nav{grid-template-columns:repeat(auto-fit,minmax(170px,1fr));margin:10px 0}header{margin-top:16px}}
+@media screen and (max-width:740px){nav{grid-template-columns:1fr 1fr}nav a{padding:4px;font-size:14px}table,tbody,tr,td{display:block}thead{position:absolute;clip-path:inset(100%);height:1px;overflow:hidden}td{padding:5px 12px}td:first-child{font-size:17px;padding-top:15px}td:last-child{padding-bottom:15px}td:before{content:attr(data-label);display:block;font-size:12px;color:#416661;font-weight:680}ol li{padding-left:50px}ol li:before{left:10px}}
+@media print{@page{size:A4 landscape;margin:12mm}aside,#top{display:none}main{display:block;padding:0}header{margin:0;padding:0;color:#163b3b;background:none}header p,header small{color:#163b3b}body{font-size:10pt;background:white}h1{font-size:25pt}h2{font-size:20pt}h3{font-size:14pt}section{break-before:page;padding-top:0}#s1{break-before:auto}tr,li{break-inside:avoid}h2,h3{break-after:avoid}.scroll{overflow:visible}table{font-size:9pt}th,td{padding:6px;border:1px solid #99b5b0;color:#122f39}th{background:#eff6f5}pre{color:black;background:white}}
+</style>
+<body id="inizio"><main><aside><label for="find">Cerca nel piano</label><input id="find" type="search" placeholder="Es. Telaio, A3, T10"><output aria-live="polite"></output><nav aria-label="Indice"><a href="#s1"><span>01</span> Decisioni</a><a href="#s2"><span>02</span> Riscontri e misure</a><a href="#s3"><span>03</span> Esperienza comune</a><a href="#s4"><span>04</span> Schermate</a><a href="#s5"><span>05</span> Scrittura e dita</a><a href="#s6"><span>06</span> Giochi</a><a href="#s7"><span>07</span> Contenuti e voce</a><a href="#s8"><span>08</span> Architettura</a><a href="#s9"><span>09</span> Tre rilasci</a><a href="#s10"><span>10</span> Verifiche</a><a href="#s11"><span>11</span> Prova in classe</a></nav><button id="print">Stampa il piano</button></aside>
+<article><header><small>Sillabe in Gioco · Base 2.17.2</small><h1>Piano di miglioramento</h1><p>13 schermate principali · 15 tappe di scrittura · 3 rilasci</p></header><section id="s1"><h2>1. Cinque decisioni da prendere subito</h2><ol>
+<li><strong>Proteggere il lavoro del bambino.</strong> Separare i progressi delle dita dalle ricompense della Valle. Nel collaudo, azzerare l’Avventura ha cancellato anche il record di scrittura. Correggere questo comportamento prima di introdurre nuovi premi.</li>
+<li><strong>Far rispettare la scelta del ritmo.</strong> Il Profilo calmo deve sospendere le scadenze anche se l’ultima partita era in Turbo. Mantenere separati ritmo, movimento, suoni e difficoltà. Offrire sempre una prova manuale.</li>
+<li><strong>Rendere prevedibile la scrittura.</strong> Un solo insieme di regole per tastiera fisica, virtuale e combinata. Far vedere se si sta scrivendo una sillaba, una parola o una frase intera. Aggiungere una tastiera ingrandita per chi fatica a selezionare i tasti stretti.</li>
+<li><strong>Dare un significato preciso a Continua.</strong> Nel Nido mostrare la prossima missione e, se presente, una seconda azione esplicita per riprendere la pratica interrotta. Nel menu conservare modalità, posizione e focus.</li>
+<li><strong>Far dipendere la varietà dal compito.</strong> In ogni gioco il gesto corretto trasforma la scena. Dopo tre successi offrire una sola variazione facoltativa. Punteggio, rapidità e raccolta dei semi rimangono separati dalla padronanza didattica.</li>
+</ol>
+<p><strong>Base esaminata</strong> · Versione dichiarata 2.17.2, con le modifiche locali al Volo delle dita e alle tastiere. Documento di progetto per i prossimi tre rilasci. Nessuna delle nuove proposte va considerata già distribuita.</p>
+<p><strong>Come leggere il piano</strong> · Il §2 raccoglie i riscontri. I §§3–8 descrivono il progetto e le verifiche di ogni componente. Le sigle A–C rinviano ai pacchetti di lavoro del §9, dove si trovano impegno, responsabili, dipendenze e rischi. Il §10 definisce le prove di rilascio. Il §11 serve per la prova in classe.</p>
+</section><section id="s2"><h2>2. Che cosa sappiamo oggi</h2><h3>2.1 Prove eseguite</h3>
+<p>Ho aperto index.html in Electron 32.2.0 su macOS con un profilo temporaneo, audio di sistema dell’app di prova silenziato e richieste HTTP e HTTPS bloccate. Ho generato eventi da tastiera e attivazioni dei pulsanti nel DOM. Le misure sono in pixel CSS. Le prove descrivono il funzionamento del software, senza valutare la capacità di un bambino di usarlo.</p>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>Riscontro diretto</th>
+<th>Conseguenza progettuale</th>
+<th>Lavoro</th>
+</tr>
+</thead>
+<tbody>
+<tr><td data-label="Riscontro diretto">Con il profilo nuovo il Nido offriva «Continua · Ascolto · L’Eco del Gufo». Dopo la prima parola e le 15 tappe, alla riapertura della finestra con lo stesso archivio, l’invito era ancora Ascolto. La parola e i 15 record erano presenti.</td><td data-label="Conseguenza progettuale">La missione curricolare e la pratica libera hanno progressi distinti. Esporre entrambi senza far avanzare una missione per errore.</td><td data-label="Lavoro">B1</td></tr>
+<tr><td data-label="Riscontro diretto">Dopo aver completato tutte le tappe, la mappa riaperta proponeva «Riparti dalla tappa 1».</td><td data-label="Conseguenza progettuale">Distinguere prima visita, percorso in corso e percorso concluso. Al termine proporre «Scegli cosa ripassare».</td><td data-label="Lavoro">B3</td></tr>
+<tr><td data-label="Riscontro diretto">Dopo la memorizzazione di Turbo, attivando Profilo calmo, il selettore rimaneva su Turbo e la barra continuava a scendere.</td><td data-label="Conseguenza progettuale">Conservare la preferenza personale, applicare una modalità effettiva senza scadenza e mostrarla.</td><td data-label="Lavoro">A2</td></tr>
+<tr><td data-label="Riscontro diretto">In un profilo sintetico con un record, chiamare la funzione di azzeramento dell’Avventura rimuoveva anche i dati delle dita. La conferma menziona soltanto le ricompense e il diario.</td><td data-label="Conseguenza progettuale">Definire esattamente il perimetro di ogni comando distruttivo e verificarlo prima e dopo la riapertura.</td><td data-label="Lavoro">A1</td></tr>
+<tr><td data-label="Riscontro diretto">Nel laboratorio parole, con bersaglio sintetico accentato, È non entrava. Una R seguita da un evento di ripetizione produceva due R. Cancella ne toglieva una.</td><td data-label="Conseguenza progettuale">Uniformare la gestione degli accenti e della ripetizione. Confermare i casi con contenuti didattici reali prima di estendere il lessico.</td><td data-label="Lavoro">A3</td></tr>
+<tr><td data-label="Riscontro diretto">Nel Telaio, sulla parola APE, il tasto ripetuto è stato ignorato. Cancella ha svuotato la casella. A e E da tastiera con P virtuale hanno attivato il bonus.</td><td data-label="Conseguenza progettuale">Conservare la possibilità di cambiare dispositivo a metà parola.</td><td data-label="Lavoro">A3</td></tr>
+<tr><td data-label="Riscontro diretto">La risposta libera del Proiettore riceveva il focus. Partendo da una L predisposta nel campo, apostrofo ed È virtuali hanno prodotto L’È. Cancella ha tolto È.</td><td data-label="Conseguenza progettuale">Verificare anche la selezione interna, la tastiera di sistema e l’invio senza duplicazioni su Android.</td><td data-label="Lavoro">A3, B4</td></tr>
+<tr><td data-label="Riscontro diretto">I due accessi «Tessere e poi tastiera» hanno aperto le sezioni sillabe e parole. Scrivi in Frasi ha aperto il livello con le prime caselle già compilate.</td><td data-label="Conseguenza progettuale">Nei livelli guidati il test deve partire dalla prima casella effettivamente vuota. Una casella già piena non dimostra l’inserimento.</td><td data-label="Lavoro">A3</td></tr>
+</tbody>
+</table></div>
+<h3>2.2 Dimensioni e copertura del Volo delle dita</h3>
+<p>Per ciascuna configurazione ho completato 15 tappe × 3 giochi × 5 ritmi alternando eventi di tastiera e clic virtuali. Dopo la riduzione degli aiuti ho richiesto l’indizio per identificare il bersaglio. Il test esegue rapidamente le sequenze e misura il contenitore di gioco. Non genera una sessione realistica di memorizzazione o di gara.</p>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>Finestra e zoom</th>
+<th style="text-align:right">Esiti raggiunti</th>
+<th style="text-align:right">Eccesso orizzontale massimo</th>
+<th style="text-align:right">Eccesso verticale massimo</th>
+<th style="text-align:right">Larghezza del tasto campione</th>
+</tr>
+</thead>
+<tbody>
+<tr><td data-label="Finestra e zoom">390 × 760 al 100%</td><td data-label="Esiti raggiunti">225/225</td><td data-label="Eccesso orizzontale massimo">0</td><td data-label="Eccesso verticale massimo">0</td><td data-label="Larghezza del tasto campione">29</td></tr>
+<tr><td data-label="Finestra e zoom">768 × 1024 al 100%</td><td data-label="Esiti raggiunti">225/225</td><td data-label="Eccesso orizzontale massimo">0</td><td data-label="Eccesso verticale massimo">0</td><td data-label="Larghezza del tasto campione">58</td></tr>
+<tr><td data-label="Finestra e zoom">1366 × 768 al 100%</td><td data-label="Esiti raggiunti">225/225</td><td data-label="Eccesso orizzontale massimo">0</td><td data-label="Eccesso verticale massimo">0</td><td data-label="Larghezza del tasto campione">66</td></tr>
+<tr><td data-label="Finestra e zoom">1366 × 768 al 200%, area utile 683 × 384</td><td data-label="Esiti raggiunti">225/225</td><td data-label="Eccesso orizzontale massimo">0</td><td data-label="Eccesso verticale massimo">232</td><td data-label="Larghezza del tasto campione">51</td></tr>
+</tbody>
+</table></div>
+<p><strong>Interpretazione.</strong> A 390 px tutta la tastiera entra, ma 29 px di larghezza sono pochi per chi ha bisogno di bersagli ampi. Al 200% occorre scorrere in verticale. La prova successiva deve verificare se si perde di vista la consegna durante lo scorrimento. Il test campiona il primo tasto alfabetico e non misura ogni tasto né ogni riquadro dell’app.</p>
+<p><strong>Limiti.</strong> Il collaudo ha ricreato la finestra nella stessa sessione Electron. Restano da provare il riavvio completo del processo, l’aggiornamento della PWA, la cache dei file audio, il tocco reale, i lettori di schermo e l’uso in classe. I 900 completamenti automatici misurano la raggiungibilità del risultato. Le decisioni sulla difficoltà richiedono osservazione umana.</p>
+<h3>2.3 Lettura del codice e incongruenze da risolvere</h3>
+<ul>
+<li><strong>Archivi.</strong> In js/app/02-stato.js i progressi storici usano una chiave comune. Unità e Avventura risolvono un profilo. Prima di mostrare un report individuale verificare quali dati sono davvero attribuibili al profilo selezionato.</li>
+<li><strong>Ritmo.</strong> Il Volo conserva un indice di velocità. La preferenza per il movimento ridotto modifica la scena, mentre il tempo dei bersagli continua a essere calcolato. Il bonus della Valle dispone di un secondo ritmo.</li>
+<li><strong>Esposizione.</strong> Il Tachitoscopio classico legge la durata configurata. Il passaggio al Proiettore in js/avventura/attivita.js trasferisce tipo, attività, audio e preset. Non trasferisce tutte le impostazioni di esposizione. La guida va precisata.</li>
+<li><strong>Ritorno.</strong> Il menu ricostruisce le schede. Le caselle Scrivi sono create prive di selezione. Le due pause usano finestre diverse. Riprodurre il ritorno dopo chiusura, rigioco e cambio di profilo.</li>
+<li><strong>Accessi.</strong> Le schede Storie ed Esercizi aprono normalmente scene della Valle. Le viste storiche sono percorsi alternativi o di riserva. Evitare di progettare un secondo menu completo per raggiungerle.</li>
+<li><strong>Rete.</strong> sw.js precarica il nucleo dell’app e parte dei media. Le registrazioni caricate su richiesta possono mancare a una prima sessione offline. L’attivazione elimina le cache con nome diverso da quello corrente. Restringere la pulizia alle cache dell’app.</li>
+</ul>
+</section><section id="s3"><h2>3. Progetto dell’esperienza comune</h2><h3>3.1 Tre percorsi di riferimento</h3>
+<p><strong>Prima esperienza di lettura.</strong> Nido → «Ascolta con Lino» → una consegna «Ascolta MA. Trova MA» → scelta → parola illustrata → «Ancora» o «Torna al Nido». Prima dell’avvio offrire la ripetizione della consegna. Per una prova esclusivamente uditiva il testo del bersaglio compare dopo la risposta. Se manca la voce, offrire una variante visiva dichiarata e registrare l’abilità effettivamente esercitata.</p>
+<p><strong>Pratica di scrittura.</strong> Nido → Percorsi → Parole → «Scrivi» → APE → A fisica, P virtuale, E fisica → lettura della parola → «Prossima parola». Se il bambino esce dopo P, salvare solo il riferimento all’esercizio. Al ritorno dire «Ripartiamo da APE». Durante la sola pausa, conservare anche la risposta parziale in memoria.</p>
+<p><strong>Lezione preparata dall’adulto.</strong> Seleziona profilo → scegli unità e obiettivo → controlla anteprima, audio e ritmo → avvia una prova dimostrativa esclusa dai risultati → consegna il dispositivo → leggi il riepilogo → scegli al massimo tre stimoli per il ripasso. Se cambia profilo, annullare eventuali timer e richieste vocali prima di caricare il nuovo contesto.</p>
+<h3>3.2 Gerarchia visiva e comandi</h3>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>Zona</th>
+<th>Progetto su schermo ampio</th>
+<th>Adattamento su telefono e con zoom</th>
+</tr>
+</thead>
+<tbody>
+<tr><td data-label="Zona">Testata</td><td data-label="Progetto su schermo ampio">Titolo breve, progresso «2 di 5», Pausa, Esci. Il bonus resta secondario.</td><td data-label="Adattamento su telefono e con zoom">Conservare Pausa ed Esci sulla prima riga. Spostare i dettagli dei premi nel riepilogo quando manca spazio.</td></tr>
+<tr><td data-label="Zona">Consegna</td><td data-label="Progetto su schermo ampio">Un verbo, una figura necessaria al compito, Riascolta nello stesso punto.</td><td data-label="Adattamento su telefono e con zoom">Mantenere una riga di contesto vicino alla risposta. A testo ingrandito consentire più righe e scorrimento verso il comando attivo.</td></tr>
+<tr><td data-label="Zona">Gioco</td><td data-label="Progetto su schermo ampio">Lino ai margini, sfondo illustrato a basso contrasto, tessere su superfici uniformi.</td><td data-label="Adattamento su telefono e con zoom">Ridurre prima il paesaggio. Conservare grandezza della risposta e spazio per il dito.</td></tr>
+<tr><td data-label="Zona">Azione</td><td data-label="Progetto su schermo ampio">Lettere, scelte o campo nella zona inferiore. Una sola azione primaria per fase.</td><td data-label="Adattamento su telefono e con zoom">Su tastiera ingrandita mostrare per gruppi i tasti e una miniatura della posizione completa. Nessun trascinamento obbligatorio.</td></tr>
+<tr><td data-label="Zona">Esito</td><td data-label="Progetto su schermo ampio">Una frase su ciò che è riuscito, esempio audio, Continua, Ripeti.</td><td data-label="Adattamento su telefono e con zoom">Evitare finestre sovrapposte. Portare il focus al titolo e mantenere le azioni successive vicine.</td></tr>
+</tbody>
+</table></div>
+<p>Adottare i riferimenti già descritti in DIREZIONE_ARTISTICA.md. Nel piano si propongono bersagli di almeno 44 × 44 px per i comandi e per la tastiera ingrandita, contorno di focus di 3 px, testo con contrasto almeno 4,5 a 1 e controllo al 200%. Nella scena a 960 px riservare al bersaglio principale almeno 32 px di corpo. Sono criteri di progetto da misurare anche nei temi notte, prato e mare. Evidenziare la selezione con bordo e simbolo oltre al colore.</p>
+<p><strong>Riduzione del carico.</strong> All’inizio di ogni fase mostrare una sola consegna. Muovere soltanto l’oggetto coinvolto. Lasciare fermi testo, comandi e figure CAA durante la lettura. Con movimento ridotto sostituire tragitti e particelle con due stati statici. Un segnale sonoro breve deve lasciare spazio alla voce. Riascolta interrompe la riproduzione precedente e riparte una sola volta.</p>
+<h3>3.3 Stati obbligatori per ogni scheda, scena e finestra</h3>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>Stato</th>
+<th>Comportamento</th>
+<th>Prova di accettazione</th>
+</tr>
+</thead>
+<tbody>
+<tr><td data-label="Stato">Primo ingresso o vuoto</td><td data-label="Comportamento">Una proposta accessibile. Per il ripasso vuoto «Hai finito. Scegli un gioco».</td><td data-label="Prova di accettazione">Nessun pulsante senza azione. Non inventare errori da ripassare.</td></tr>
+<tr><td data-label="Stato">Pronto</td><td data-label="Comportamento">Mostrare un esempio facoltativo e il comando di avvio.</td><td data-label="Prova di accettazione">La dimostrazione non crea evidenze, premi o tempi personali.</td></tr>
+<tr><td data-label="Stato">Risposta</td><td data-label="Comportamento">Una fonte di input attiva per evento. Selezione e cancellazione disponibili.</td><td data-label="Prova di accettazione">Un gesto produce una sola modifica anche dopo tre riaperture.</td></tr>
+<tr><td data-label="Stato">Errore</td><td data-label="Comportamento">Conservare la parte corretta, dire dove riprovare, fare una proposta dopo il secondo tentativo.</td><td data-label="Prova di accettazione">Sbagliare due volte non cambia bersaglio e non sottrae punti già raccolti.</td></tr>
+<tr><td data-label="Stato">Aiuto</td><td data-label="Comportamento">Prima ripetere la consegna, poi evidenziare la zona, infine mostrare un esempio.</td><td data-label="Prova di accettazione">Il report distingue il riascolto ordinario dall’indizio che rivela la risposta.</td></tr>
+<tr><td data-label="Stato">Pausa</td><td data-label="Comportamento">Bloccare input, suono, animazioni, timer di avanzamento e conteggio. Oscurare gli stimoli di memoria.</td><td data-label="Prova di accettazione">Attendere più della durata della prova. Indice, risposta e premio restano invariati.</td></tr>
+<tr><td data-label="Stato">Ripresa</td><td data-label="Comportamento">Ripristinare il focus utile. Per la memoria offrire «Rivedi» o «Rispondi».</td><td data-label="Prova di accettazione">Nessuna lettura della soluzione prima della scelta. Nessun salto automatico.</td></tr>
+<tr><td data-label="Stato">Fine</td><td data-label="Comportamento">Salvare una sola volta, comunicare l’esito e dare una prossima azione.</td><td data-label="Prova di accettazione">Doppio Invio o doppio tocco non duplica progressi né premi.</td></tr>
+<tr><td data-label="Stato">Interruzione tecnica</td><td data-label="Comportamento">Se manca un file, mostrare la variante disponibile. Se il salvataggio fallisce, avvisare l’adulto e consentire la sessione corrente.</td><td data-label="Prova di accettazione">Il contenuto mancante non diventa errore del bambino. Al rientro si può riprovare.</td></tr>
+</tbody>
+</table></div>
+</section><section id="s4"><h2>4. Progettazione schermata per schermata</h2><p>Le righe seguenti sono specifiche proposte a partire dal codice e dalla revisione. La prima colonna identifica la vista e il pacchetto del §9. Il punto focale è quello desiderato. Gli ostacoli visivi sono ipotesi da confrontare con l’uso reale. I criteri della tabella degli stati si applicano a tutte le righe.</p>
+<h3>4.1 Dal Nido all’attività</h3>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>Vista e pacchetto</th>
+<th>Compito e punto focale</th>
+<th>Ostacolo e intervento</th>
+<th>Verifica specifica</th>
+</tr>
+</thead>
+<tbody>
+<tr><td data-label="Vista e pacchetto">Home · B1</td><td data-label="Compito e punto focale">Orientarsi. Carta grande della prossima missione.</td><td data-label="Ostacolo e intervento">Eventi e collezioni dividono l’attenzione. Tenere sotto la carta «Riprendi la pratica», poi Percorsi e Diario. Spostare i dettagli nella parte espandibile.</td><td data-label="Verifica specifica">Profilo nuovo con una proposta. Dopo una pratica interrotta due inviti con destinazioni distinte.</td></tr>
+<tr><td data-label="Vista e pacchetto">Percorsi · A4</td><td data-label="Compito e punto focale">Scegliere fra sei aree. Scheda attiva e titolo.</td><td data-label="Ostacolo e intervento">Schede lontane e ricostruzione del contenuto. Aggiungere sottolineatura, scorrimento in vista e salvataggio del comando di origine.</td><td data-label="Verifica specifica">Frecce, Home e Fine attraversano le sei schede. Dopo Esci il focus ritorna sulla carta usata.</td></tr>
+<tr><td data-label="Vista e pacchetto">Frasi · B1</td><td data-label="Compito e punto focale">Scegliere la frase e il metodo. Prima riga del gruppo.</td><td data-label="Ostacolo e intervento">I quattro gruppi nascondono dieci livelli ciascuno. Aggiungere «Scegli frase», anteprima audio e indicatore del metodo attivo.</td><td data-label="Verifica specifica">Si può riscrivere il livello 3 e riprendere il 9 senza perdere stelle.</td></tr>
+<tr><td data-label="Vista e pacchetto">Parole · B1</td><td data-label="Compito e punto focale">Trovare una tappa o una parola. Selettore «Suoni e sillabe / Parole».</td><td data-label="Ostacolo e intervento">Elenco lungo e due azioni simili. Usare un selettore unico «Gioca / Scrivi / Tessere e poi tastiera» sopra la raccolta.</td><td data-label="Verifica specifica">APE è apribile in tre modalità. Il passaggio tra raccolte conserva la scelta e torna all’elemento corretto.</td></tr>
+<tr><td data-label="Vista e pacchetto">Unità in Percorsi · B1</td><td data-label="Compito e punto focale">Trovare il proprio capitolo. Nome e suono.</td><td data-label="Ostacolo e intervento">Codici, percentuali e prerequisiti affollano le carte. Tenere il codice in piccolo e mostrare il prossimo verbo.</td><td data-label="Verifica specifica">Una tappa bloccata spiega il requisito e porta al passo utile. Il docente conserva la possibilità di rivedere quelle concluse.</td></tr>
+<tr><td data-label="Vista e pacchetto">Viaggio in Percorsi · B1</td><td data-label="Compito e punto focale">Scegliere una famiglia. Un esempio di sillaba per livello.</td><td data-label="Ostacolo e intervento">Gli accessi a mappa, sfida e ripasso hanno destinazioni diverse. Usare «Esplora la mappa», «Gioca con MA», «Ripassa».</td><td data-label="Verifica specifica">Ciascun invito apre il contesto dichiarato. Il ripasso vuoto non avvia una prova casuale.</td></tr>
+<tr><td data-label="Vista e pacchetto">Giochi · B1</td><td data-label="Compito e punto focale">Scegliere un gesto. Icona più verbo, come «Pesca» o «Monta».</td><td data-label="Ostacolo e intervento">Titoli simili fra Viaggio e Valle. Mostrare una riga di esempio e l’unità. Lasciare in vista il filtro.</td><td data-label="Verifica specifica">Distinguere le due Pesche e ritornare allo stesso filtro dopo una partita.</td></tr>
+<tr><td data-label="Vista e pacchetto">Allenamento · B1</td><td data-label="Compito e punto focale">Scegliere un obiettivo. «Impara i tasti», «Scrivi», «Guarda e ricorda».</td><td data-label="Ostacolo e intervento">Strumenti didattici e comandi di gestione hanno peso simile. Separare le attività dai collegamenti per adulti.</td><td data-label="Verifica specifica">Dal menu raggiungere il Volo e il Telaio con una sola attivazione ciascuno.</td></tr>
+<tr><td data-label="Vista e pacchetto">Mappa Avventura · B2</td><td data-label="Compito e punto focale">Esplorare sei mondi. Sagoma del mondo attivo e percorso.</td><td data-label="Ostacolo e intervento">Troppi indicatori sovrapposti. Offrire un elenco parallelo e una legenda breve.</td><td data-label="Verifica specifica">Mappa ed elenco aprono la stessa unità. Ogni mondo ha un nome accessibile anche senza colore.</td></tr>
+<tr><td data-label="Vista e pacchetto">Unità, mappa interna · B2</td><td data-label="Compito e punto focale">Riprendere il percorso. Carta dell’unità corrente.</td><td data-label="Ostacolo e intervento">Due mappe possono confondersi. Titoli «Le mie unità» e «I mondi di Lino», con ritorno esplicito.</td><td data-label="Verifica specifica">Da una scheda unità si torna alla sua posizione nella mappa e da lì alla scheda di Percorsi.</td></tr>
+<tr><td data-label="Vista e pacchetto">Unità, capitolo · B2</td><td data-label="Compito e punto focale">Scegliere una missione. Primo momento da svolgere.</td><td data-label="Ostacolo e intervento">Descrizioni e sigilli possono oscurare la prossima azione. Mostrare una riga per momento e dettagli su richiesta.</td><td data-label="Verifica specifica">Ripetere una missione conclusa non completa un’altra missione.</td></tr>
+<tr><td data-label="Vista e pacchetto">Unità, sessione · B2</td><td data-label="Compito e punto focale">Passare dalla consegna al gioco. Oggetto dell’esercizio.</td><td data-label="Ostacolo e intervento">Uscita e completamento possono sembrare equivalenti. Distinguere «Fermati» da «Finito».</td><td data-label="Verifica specifica">Entrare e uscire senza risposta non genera evidenza di padronanza.</td></tr>
+</tbody>
+</table></div>
+<h3>4.2 Laboratori, lettura e risultati</h3>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>Vista e pacchetto</th>
+<th>Compito e punto focale</th>
+<th>Ostacolo e intervento</th>
+<th>Verifica specifica</th>
+</tr>
+</thead>
+<tbody>
+<tr><td data-label="Vista e pacchetto">Livello, frase · A3</td><td data-label="Compito e punto focale">Comporre la sillaba mancante. Casella attiva.</td><td data-label="Ostacolo e intervento">Il modello guidato contiene già sillabe. Evidenziare il primo vuoto, dire «Scrivi GAT» soltanto in copia e rendere espliciti gli spazi automatici.</td><td data-label="Verifica specifica">Digitare e cancellare nella prima casella libera senza toccare quelle predisposte. Cambiare metodo mantiene i pezzi validi.</td></tr>
+<tr><td data-label="Vista e pacchetto">Formazione di parole · A3</td><td data-label="Compito e punto focale">Comporre, ascoltare, riscrivere. Modello accanto alla risposta.</td><td data-label="Ostacolo e intervento">La tastiera flottante può coprire il contenuto. Riservare un’area, offrire ancoraggio e «Rimetti al centro».</td><td data-label="Verifica specifica">Dopo l’ultima tessera attendere la fine della lettura. Provare Scrivi, tastiera a schermo e «No, grazie».</td></tr>
+<tr><td data-label="Vista e pacchetto">Prima parola · A3</td><td data-label="Compito e punto focale">Passare da vocale a sillaba. Unità sonora e posizione nella tappa.</td><td data-label="Ostacolo e intervento">Suono, nome della lettera e parola richiedono voci diverse. Separare le consegne «Ascolta», «Trova», «Scrivi».</td><td data-label="Verifica specifica">Provare A, MA, CHI e una parola. Il riascolto conserva la risposta e usa il gruppo audio corretto.</td></tr>
+<tr><td data-label="Vista e pacchetto">Esercizi e suoni difficili · B2</td><td data-label="Compito e punto focale">Capire la regola del turno. Esempio sopra le opzioni.</td><td data-label="Ostacolo e intervento">La regola può cambiare senza preavviso. Annunciare «Ora cerca il suono finale» e offrire una prova guidata.</td><td data-label="Verifica specifica">Il giro conserva il totale previsto. Una dimostrazione non entra nel denominatore.</td></tr>
+<tr><td data-label="Vista e pacchetto">Storie illustrate · B2</td><td data-label="Compito e punto focale">Leggere, completare e ordinare. Illustrazione numerata corrente.</td><td data-label="Ostacolo e intervento">Tre scene e due consegne insieme allungano la pagina. Separare lettura e pratica con un ritorno alla vignetta.</td><td data-label="Verifica specifica">Riascoltare il secondo quadro conserva la parola scelta e l’ordine parziale.</td></tr>
+<tr><td data-label="Vista e pacchetto">Tachitoscopio, preparazione · B4</td><td data-label="Compito e punto focale">Preparare l’esposizione. Anteprima con durata effettiva.</td><td data-label="Ostacolo e intervento">Opzioni avanzate visibili insieme e differenze col Proiettore. Mostrare tre configurazioni iniziali e una scheda con le opzioni compatibili.</td><td data-label="Verifica specifica">Modificare durata e stimolo, verificare anteprima, riapertura e ripristino. Nessun parametro ignorato in silenzio.</td></tr>
+<tr><td data-label="Vista e pacchetto">Tachitoscopio, sessione · B4</td><td data-label="Compito e punto focale">Osservare, poi rispondere. Fotogramma isolato.</td><td data-label="Ostacolo e intervento">La soluzione può emergere da testo alternativo, audio o figura. Verificare fase per fase cosa viene esposto e stabilizzare Mostra e Nascondi.</td><td data-label="Verifica specifica">Rivedi usa lo stesso stimolo. Salta non conta come errore. Verificare i quattro tipi di attività.</td></tr>
+<tr><td data-label="Vista e pacchetto">Tachitoscopio, riepilogo · B4</td><td data-label="Compito e punto focale">Scegliere cosa ripetere. Elenco per esito.</td><td data-label="Ostacolo e intervento">Il totale nasconde i tipi di aiuto. Raggruppare autonome, assistite, saltate e da riprovare.</td><td data-label="Verifica specifica">Ripetere solo quelle selezionate conserva il riepilogo originario e genera una nuova sessione.</td></tr>
+<tr><td data-label="Vista e pacchetto">Risultato classico · B5</td><td data-label="Compito e punto focale">Riconoscere il progresso. «Hai scritto MELA».</td><td data-label="Ostacolo e intervento">Stelle e tempo possono dominare la parola. Mostrare prima l’esempio da riascoltare, poi le azioni.</td><td data-label="Verifica specifica">Ripeti, Continua, Home portano a tre destinazioni coerenti senza raddoppiare il punteggio.</td></tr>
+<tr><td data-label="Vista e pacchetto">Medagliere · B5</td><td data-label="Compito e punto focale">Rivedere i traguardi. Ultimo apprendimento riconoscibile.</td><td data-label="Ostacolo e intervento">Trofei storici e Sala della Valle mescolano ambiti diversi. Separare i progressi delle attività dai premi.</td><td data-label="Verifica specifica">Il riepilogo dichiara a quale profilo o dispositivo appartengono i dati.</td></tr>
+<tr><td data-label="Vista e pacchetto">Diario, fiori e adesivi · B5</td><td data-label="Compito e punto focale">Riconoscere un suono. Nome sotto ogni figura.</td><td data-label="Ostacolo e intervento">Le miniature senza testo sono ambigue. Aggiungere comando di ascolto e nome del luogo.</td><td data-label="Verifica specifica">Se la collezione è vuota, offrire un’attività che produce il primo elemento.</td></tr>
+<tr><td data-label="Vista e pacchetto">Diario, album e imprese · B5</td><td data-label="Compito e punto focale">Scegliere una piccola sfida. Condizione accanto alla figurina.</td><td data-label="Ostacolo e intervento">Il legame premio–attività può essere poco chiaro. Mostrare «Gioca una volta al Ponte».</td><td data-label="Verifica specifica">La scheda apre il gioco corrispondente e l’impresa viene registrata una sola volta.</td></tr>
+<tr><td data-label="Vista e pacchetto">Diario, ultimi giochi · B5</td><td data-label="Compito e punto focale">Ripetere una partita. Nome e data.</td><td data-label="Ostacolo e intervento">Righe simili e tecniche. Mostrare prima il gioco e un esempio, con unità e aiuti nei dettagli.</td><td data-label="Verifica specifica">Filtrare, rigiocare e tornare allo stesso punto.</td></tr>
+</tbody>
+</table></div>
+<h3>4.3 Viaggio e strumenti per adulti</h3>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>Vista e pacchetto</th>
+<th>Compito e punto focale</th>
+<th>Ostacolo e intervento</th>
+<th>Verifica specifica</th>
+</tr>
+</thead>
+<tbody>
+<tr><td data-label="Vista e pacchetto">Profilo e mappa · A1</td><td data-label="Compito e punto focale">Riconoscere il proprio percorso. Avatar e nome.</td><td data-label="Ostacolo e intervento">Il profilo è meno evidente fuori dal Viaggio. Ripetere l’identità attiva su Nido, pratica e riepilogo senza occupare il centro della scena.</td><td data-label="Verifica specifica">Cambiare da A a B e tornare ad A. Nessun record delle dita o ripasso di A compare in B.</td></tr>
+<tr><td data-label="Vista e pacchetto">Unità e ripasso · B2</td><td data-label="Compito e punto focale">Scegliere una famiglia o recuperare un errore. Una carta per stimolo.</td><td data-label="Ostacolo e intervento">Molti esercizi simili. Mostrare il motivo del ripasso e una scelta breve.</td><td data-label="Verifica specifica">Un ripasso vuoto torna alla mappa. Un errore reale ripropone uno stimolo pertinente.</td></tr>
+<tr><td data-label="Vista e pacchetto">Prova e ordinamento · B2</td><td data-label="Compito e punto focale">Collocare una parte. Prossimo spazio libero.</td><td data-label="Ostacolo e intervento">Le parti usate possono confondersi con quelle disponibili. Usare contorno, testo e posizione fissa.</td><td data-label="Verifica specifica">Completare con selezione e posa, annullare l’ultima parte e completare da tastiera.</td></tr>
+<tr><td data-label="Vista e pacchetto">Memory e invenzione · B2</td><td data-label="Compito e punto focale">Ritrovare una coppia o creare una frase. Griglia numerata o frase in costruzione.</td><td data-label="Ostacolo e intervento">La memoria visiva e la produzione libera richiedono regole diverse. Separare i comandi e ammettere più frasi valide.</td><td data-label="Verifica specifica">In Memory le carte coperte restano segrete anche al lettore di schermo. In Inventa si può riascoltare e correggere senza voto automatico.</td></tr>
+<tr><td data-label="Vista e pacchetto">Riepilogo · B5</td><td data-label="Compito e punto focale">Capire il prossimo passo. Un esempio riuscito e uno da ripetere.</td><td data-label="Ostacolo e intervento">Un’unica percentuale confonde esercizi eterogenei. Mostrare conteggi per obiettivo e aiuto.</td><td data-label="Verifica specifica">Se tutte le prove sono saltate mostrare «Nessuna risposta registrata».</td></tr>
+<tr><td data-label="Vista e pacchetto">Cataloghi giochi e frasi · B1</td><td data-label="Compito e punto focale">Ritrovare una proposta. Esempio della regola o della frase.</td><td data-label="Ostacolo e intervento">Doppioni rispetto a Percorsi. Condividere descrizioni e identificatori mantenendo la provenienza.</td><td data-label="Verifica specifica">Una frase aperta dal Viaggio ritorna al Viaggio. La stessa aperta da Frasi ritorna a Frasi.</td></tr>
+<tr><td data-label="Vista e pacchetto">Docente, Unità · B5</td><td data-label="Compito e punto focale">Leggere la progressione. Unità corrente e abilità osservata.</td><td data-label="Ostacolo e intervento">Percentuali senza numerosità. Mostrare tentativi e data dell’ultima osservazione.</td><td data-label="Verifica specifica">Distinguere assenza di dati, attività iniziata e consolidata.</td></tr>
+<tr><td data-label="Vista e pacchetto">Docente, Unità del Viaggio · B5</td><td data-label="Compito e punto focale">Personalizzare le famiglie. Esempio di stimolo.</td><td data-label="Ostacolo e intervento">I due tipi di unità hanno nomi simili. Mostrare il collegamento al capitolo e il profilo destinatario.</td><td data-label="Verifica specifica">La modifica di una famiglia non altera il percorso degli altri profili.</td></tr>
+<tr><td data-label="Vista e pacchetto">Docente, Percorso e attività · B5</td><td data-label="Compito e punto focale">Riordinare o escludere. Anteprima prima e dopo.</td><td data-label="Ostacolo e intervento">Un ordine lungo rende difficile vedere l’effetto. Aggiungere Sposta su, Sposta giù e annullamento.</td><td data-label="Verifica specifica">Salvare, ricaricare e ripristinare senza perdere le risposte storiche.</td></tr>
+<tr><td data-label="Vista e pacchetto">Docente, Parole e immagini · B5</td><td data-label="Compito e punto focale">Preparare una carta. Immagine, parola e sillabe affiancate.</td><td data-label="Ostacolo e intervento">Errori di segmentazione difficili da notare. Ricomporre la parola in anteprima e segnalare la prima divergenza.</td><td data-label="Verifica specifica">MELA con ME + LA passa. ME + LO richiama la correzione prima del salvataggio.</td></tr>
+<tr><td data-label="Vista e pacchetto">Docente, Frasi · B5</td><td data-label="Compito e punto focale">Preparare una lettura. Frase completa sopra i pezzi.</td><td data-label="Ostacolo e intervento">Apostrofi e ordine ripetuto rendono ambigue le tessere. Mostrare punteggiatura e verificare occorrenze duplicate.</td><td data-label="Verifica specifica">«La mamma lava la mela» mantiene le due occorrenze di LA distinte durante il riordino.</td></tr>
+<tr><td data-label="Vista e pacchetto">Docente, Risultati e report · B5</td><td data-label="Compito e punto focale">Condividere solo ciò che serve. Profilo e intervallo temporale.</td><td data-label="Ostacolo e intervento">Indicatori e premi hanno significati differenti. Separare dati didattici, pratica e collezioni.</td><td data-label="Verifica specifica">Il totale a video coincide con CSV e PDF per lo stesso filtro. Un profilo vuoto non eredita dati del dispositivo.</td></tr>
+</tbody>
+</table></div>
+<h3>4.4 Finestre e componenti trasversali</h3>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>Finestra e pacchetto</th>
+<th>Progetto e punto focale</th>
+<th>Verifica specifica</th>
+</tr>
+</thead>
+<tbody>
+<tr><td data-label="Finestra e pacchetto">Strumenti e Come funziona · A4</td><td data-label="Progetto e punto focale">Dividere aiuto per il bambino e strumenti per l’adulto. Aprire sul titolo della funzione corrente.</td><td data-label="Verifica specifica">Raggiungere l’aiuto da una scheda e ritrovare il pulsante Strumenti alla chiusura.</td></tr>
+<tr><td data-label="Finestra e pacchetto">Impostazioni · A2</td><td data-label="Progetto e punto focale">Mostrare una piccola anteprima con carattere, tema, animazione e ritmo effettivo. Raggruppare i comandi distruttivi in fondo.</td><td data-label="Verifica specifica">Il Profilo calmo mostra immediatamente le impostazioni risultanti. Uscendo si ritrova il punto di partenza.</td></tr>
+<tr><td data-label="Finestra e pacchetto">Le tappe del percorso e tastiera flottante · A3</td><td data-label="Progetto e punto focale">Evidenziare tappa corrente, Riduci, Espandi e Riposiziona. Distinguere la tastiera chiusa dalla modalità conclusa.</td><td data-label="Verifica specifica">Recuperare una tastiera spostata dopo rotazione e riduzione della finestra, anche senza trascinare.</td></tr>
+<tr><td data-label="Finestra e pacchetto">Abilità, Per l’insegnante e Indicatori locali · B5</td><td data-label="Progetto e punto focale">Titolo con soggetto e periodo, intestazioni stabili, dettaglio apribile di una singola abilità.</td><td data-label="Verifica specifica">Dopo l’esportazione il focus ritorna sul comando. I conteggi tornano con il diario delle prove.</td></tr>
+<tr><td data-label="Finestra e pacchetto">PIN, creazione e modifica profilo · A1</td><td data-label="Progetto e punto focale">Una richiesta per volta, nome del profilo attivo e annullamento. Spiegare che il PIN evita modifiche accidentali.</td><td data-label="Verifica specifica">Annullare la creazione, inserire un nome vuoto e rinominare senza cambiare l’identificatore.</td></tr>
+<tr><td data-label="Finestra e pacchetto">Conferme di azzeramento · A1</td><td data-label="Progetto e punto focale">Elencare cosa cambia e cosa resta. Evidenziare il profilo e offrire Annulla come prima scelta.</td><td data-label="Verifica specifica">Provare distintamente Avventura, laboratorio, singola unità e profilo. Confrontare gli archivi prima e dopo.</td></tr>
+<tr><td data-label="Finestra e pacchetto">Pausa dei due motori e risultato di scena · A4</td><td data-label="Progetto e punto focale">Una sola convenzione per Riprendi, Ascolta ed Esci. Titolo dell’attività e prossimo passo.</td><td data-label="Verifica specifica">Esc, pulsante e chiusura di sistema producono stati equivalenti. Nessuna finestra invisibile intercetta i tasti.</td></tr>
+<tr><td data-label="Finestra e pacchetto">Stampa · B5</td><td data-label="Progetto e punto focale">Anteprima A4 con titolo, consegna, figura e spazi per rispondere. Escludere pulsanti e dati personali facoltativi.</td><td data-label="Verifica specifica">Verificare prima e ultima riga, stampa in scala di grigi e annullamento senza cambio di esercizio.</td></tr>
+</tbody>
+</table></div>
+</section><section id="s5"><h2>5. Tastiere e percorso motorio</h2><h3>5.1 Regole di scrittura condivise · A3</h3>
+<ul>
+<li><strong>Proprietà dell’input.</strong> Assegnare ogni evento alla finestra attiva e poi al controllo con focus. Un campo di testo conserva modifica, selezione, composizione e scorciatoie di sistema. In gioco chiuso nessun gestore della scena resta attivo. Un tasto mantenuto premuto produce una sola lettera. Due pressioni distinte possono scrivere una doppia.</li>
+<li><strong>Testo italiano.</strong> Normalizzare Unicode in NFC e trattare apostrofo diritto e tipografico come equivalenti. Conservare il testo originale per lettura e correzione. Nella copia guidata permettere un suggerimento sull’accento. Nella verifica ortografica distinguere E, È ed É. Rendere esplicito il criterio prima della prova.</li>
+<li><strong>Spazi.</strong> Nella composizione sillabica l’app passa alla parola successiva. Nella frase libera e nel Volo il bambino inserisce lo spazio, rappresentato da ␣. Se il focus è su un comando, Spazio deve attivarlo. Dopo un tocco sul tasto virtuale restituire la digitazione al campo o alla scena.</li>
+<li><strong>Scelte con prefisso.</strong> Con MA e MARE, M evidenzia entrambe. MA mostra «Invio per MA, oppure continua». R ed E completano MARE. Cancella da MAR ritorna a MA. Usare il comando Riascolta quando R può essere una risposta.</li>
+<li><strong>Supporto motorio.</strong> Mappa completa nella vista ordinaria. In modalità «Tasti grandi» mantenere in alto una miniatura con la zona attiva e sotto un gruppo di massimo sei tasti per riga. Comandi «Sinistra», «Destra», «Accenti» e Spazio sempre identificabili. Offrire «Una mano» con la stessa sequenza e senza vincolo di alternanza.</li>
+<li><strong>Correzione.</strong> Cancella agisce sul carattere o sulla selezione. «Ricomincia la parola» è separato e conserva la prova corrente. Un tentativo di correzione non sottrae altri punti e non genera una seconda registrazione della stessa risposta.</li>
+</ul>
+<p><strong>Prova di riferimento.</strong> Scrivere «L’APE È GIÀ QUI» con apostrofo da tastiera fisica, P su schermo e spazio fisico, correggere una vocale, aprire Pausa e riprendere. Ripetere con tastiera sola, tasti virtuali e comandi di accessibilità. Verificare il testo, il numero di risposte e l’assenza di doppie attivazioni. Per il laboratorio parole usare unità singole, per esempio «CITTÀ». Sono casi di collaudo proposti.</p>
+<h3>5.2 Quattro viste del Volo · B3</h3>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>Vista</th>
+<th>Focus, disposizione e azione</th>
+<th>Caso da collaudare</th>
+</tr>
+</thead>
+<tbody>
+<tr><td data-label="Vista">Mappa</td><td data-label="Focus, disposizione e azione">Raggruppare in «Posa le mani», «Esplora le file», «Scrivi». Mostrare prima «Continua dalla tappa 6», quindi traguardi e ripasso.</td><td data-label="Caso da collaudare">Senza record si parte dagli indici. Con tutte le tappe svolte compare un riepilogo, con rigioco libero.</td></tr>
+<tr><td data-label="Vista">Preparazione</td><td data-label="Focus, disposizione e azione">Mostrare tastiera italiana, mano sinistra e destra viste dall’alto, lettere sotto ciascun dito, prova libera di quattro battute. Selezionare gioco e ritmo con anteprima.</td><td data-label="Caso da collaudare">Toccare F illumina indice sinistro e tasto di ritorno. Il primo esempio non assegna punti.</td></tr>
+<tr><td data-label="Vista">Partita e pausa</td><td data-label="Focus, disposizione e azione">Posizione costante di consegna, mani, bersaglio e tastiera. In pausa mostrare il nome della tappa e il comando Riprendi.</td><td data-label="Caso da collaudare">Cambiare ritmo durante un gruppo conserva i caratteri completati. La pausa non permette di leggere la soluzione di memoria.</td></tr>
+<tr><td data-label="Vista">Esito</td><td data-label="Focus, disposizione e azione">Mostrare «Hai trovato F e J», una lettera da riprovare, Ripeti e Prossima. Separare il miglior punteggio per gioco, aiuto e ritmo.</td><td data-label="Caso da collaudare">Un record storico senza modalità resta visibile come «Record precedente». Una sessione assistita non sovrascrive quella autonoma.</td></tr>
+</tbody>
+</table></div>
+<h3>5.3 Progressione delle 15 tappe · B3</h3>
+<p>Le sequenze sono esempi per la nuova pratica guidata. I gruppi meccanici di lettere non vanno pronunciati come parole. Dopo ogni spostamento la guida mostra il ritorno alla fila di base. La disposizione segue la tastiera italiana usata nel progetto. Per altri layout prevedere una scelta esplicita. Il programma può sapere quale tasto è stato attivato. La postura e il dito reale richiedono osservazione.</p>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>Tappa</th>
+<th>Gesto e consegna</th>
+<th>Prova breve</th>
+<th>Difficoltà da isolare e ripasso</th>
+</tr>
+</thead>
+<tbody>
+<tr><td data-label="Tappa">1 · F J</td><td data-label="Gesto e consegna">«Trova i due rilievi. Appoggia gli indici.»</td><td data-label="Prova breve">F J F J, poi J F</td><td data-label="Difficoltà da isolare e ripasso">Se confonde i lati, provare un solo indice e poi alternare.</td></tr>
+<tr><td data-label="Tappa">2 · D K</td><td data-label="Gesto e consegna">«Posa i medi accanto agli indici.»</td><td data-label="Prova breve">D F, J K, D K</td><td data-label="Difficoltà da isolare e ripasso">Ripetere la coppia vicina senza spostare la mano intera.</td></tr>
+<tr><td data-label="Tappa">3 · S L</td><td data-label="Gesto e consegna">«Apri gli anulari.»</td><td data-label="Prova breve">S D F, J K L</td><td data-label="Difficoltà da isolare e ripasso">Accorciare a due tasti sul lato meno familiare.</td></tr>
+<tr><td data-label="Tappa">4 · A Ò</td><td data-label="Gesto e consegna">«Appoggia i mignoli alle estremità.»</td><td data-label="Prova breve">A S D F, J K L Ò</td><td data-label="Difficoltà da isolare e ripasso">Evidenziare la fila di riposo e distinguere Ò dalla O superiore.</td></tr>
+<tr><td data-label="Tappa">5 · G H</td><td data-label="Gesto e consegna">«Vai al centro e torna.»</td><td data-label="Prova breve">F G F, J H J</td><td data-label="Difficoltà da isolare e ripasso">Se supera il centro, mostrare la linea tra G e H.</td></tr>
+<tr><td data-label="Tappa">6 · Spazio</td><td data-label="Gesto e consegna">«Lascia un piccolo spazio con il pollice.»</td><td data-label="Prova breve">FA LA, DA SA</td><td data-label="Difficoltà da isolare e ripasso">Riproporre due gruppi separati da un solo spazio.</td></tr>
+<tr><td data-label="Tappa">7 · R T Y U</td><td data-label="Gesto e consegna">«Sali con un indice e torna alla base.»</td><td data-label="Prova breve">F R F, F T F, J U J, J Y J</td><td data-label="Difficoltà da isolare e ripasso">Separare i due tragitti dello stesso dito.</td></tr>
+<tr><td data-label="Tappa">8 · E I O</td><td data-label="Gesto e consegna">«Cerca le vocali nella fila in alto.»</td><td data-label="Prova breve">D E D, K I K, L O L</td><td data-label="Difficoltà da isolare e ripasso">Alternare I e O con il riferimento di ritorno.</td></tr>
+<tr><td data-label="Tappa">9 · Q W P</td><td data-label="Gesto e consegna">«Raggiungi gli angoli in alto.»</td><td data-label="Prova breve">A Q A, S W S, Ò P Ò</td><td data-label="Difficoltà da isolare e ripasso">Allenare prima una sola estremità.</td></tr>
+<tr><td data-label="Tappa">10 · V B N M</td><td data-label="Gesto e consegna">«Scendi con gli indici.»</td><td data-label="Prova breve">F V F, F B F, J N J, J M J</td><td data-label="Difficoltà da isolare e ripasso">Separare B e N con la linea centrale.</td></tr>
+<tr><td data-label="Tappa">11 · Z X C</td><td data-label="Gesto e consegna">«Scendi con tre dita della sinistra.»</td><td data-label="Prova breve">A Z A, S X S, D C D</td><td data-label="Difficoltà da isolare e ripasso">Presentare un dito alla volta e poi la sequenza.</td></tr>
+<tr><td data-label="Tappa">12 · Sillabe</td><td data-label="Gesto e consegna">«Scrivi MA. Poi prova LE.»</td><td data-label="Prova breve">MA LE SO PI TU</td><td data-label="Difficoltà da isolare e ripasso">Ritirare un aiuto per volta. Se necessario ripristinare il dito guida.</td></tr>
+<tr><td data-label="Tappa">13 · Parole</td><td data-label="Gesto e consegna">«Leggi e scrivi la parola intera.»</td><td data-label="Prova breve">SOLE, LUNA, MARE</td><td data-label="Difficoltà da isolare e ripasso">Ricostruire una sillaba, poi riprovare la parola senza evidenziazione.</td></tr>
+<tr><td data-label="Tappa">14 · Frase</td><td data-label="Gesto e consegna">«Separa le parole e cerca la doppia.»</td><td data-label="Prova breve">LA MELA ROSSA</td><td data-label="Difficoltà da isolare e ripasso">Isolare SS con due pressioni e uno spazio fra parole.</td></tr>
+<tr><td data-label="Tappa">15 · Accenti</td><td data-label="Gesto e consegna">«Trova È e À. Torna alla base.»</td><td data-label="Prova breve">È GIÀ SERA</td><td data-label="Difficoltà da isolare e ripasso">Prima È ed À isolate, poi la frase. Estensione facoltativa con È, É, Ì, Ù e apostrofo.</td></tr>
+</tbody>
+</table></div>
+<p><strong>Regola proposta di avanzamento.</strong> Consentire sempre la scelta libera. Per il suggerimento automatico partire da due brevi serie con almeno 8 risposte autonome su 10 e almeno una risposta autonoma per ciascun nuovo tasto. Se una parola ha meno di dieci battute, completare il campione con la serie seguente. Esporre «Hai finito la tappa» e «Ti consiglio un’altra prova» come informazioni distinte. La soglia è un’ipotesi da calibrare con i docenti, senza promozioni o blocchi basati sulla velocità.</p>
+<p><strong>Ripasso mirato.</strong> Per ciascun tasto del repertorio didattico contare occasioni, prime risposte corrette, correzioni e aiuti nelle ultime due sessioni aggregate. Fra i tasti presentati almeno tre volte, proporre fino a tre con più errori iniziali in proporzione alle occasioni. A pari frequenza preferire il meno praticato. Alternare un tasto familiare, uno fragile e il ritorno alla base. Se mancano dati, offrire una serie a scelta. Non memorizzare testo libero, sequenza cronologica delle pressioni, audio o immagini delle mani.</p>
+<h3>5.4 Ritmo e tre giochi · A2 e B3</h3>
+<p>I valori iniziali derivano dal codice. L’unità è il secondo per battuta. Per il Razzo il tempo totale è il valore moltiplicato per la lunghezza della sequenza. Per Eco si moltiplica per la lunghezza del gruppo. Oggi la sequenza si nasconde al 35% di quel tempo. Provare separatamente il tempo necessario per osservare e quello per rispondere.</p>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>Ritmo</th>
+<th style="text-align:right">Senza tempo</th>
+<th style="text-align:right">Lenta</th>
+<th style="text-align:right">Media</th>
+<th style="text-align:right">Veloce</th>
+<th style="text-align:right">Turbo</th>
+</tr>
+</thead>
+<tbody>
+<tr><td data-label="Ritmo">Secondi per battuta</td><td data-label="Senza tempo">Manuale</td><td data-label="Lenta">4</td><td data-label="Media">2,4</td><td data-label="Veloce">1,4</td><td data-label="Turbo">0,8</td></tr>
+<tr><td data-label="Ritmo">Esempio Razzo, 10 battute</td><td data-label="Senza tempo">Manuale</td><td data-label="Lenta">40</td><td data-label="Media">24</td><td data-label="Veloce">14</td><td data-label="Turbo">8</td></tr>
+<tr><td data-label="Ritmo">Esempio Eco, 2 battute, visibilità attuale</td><td data-label="Senza tempo">Continuativa</td><td data-label="Lenta">2,8</td><td data-label="Media">1,68</td><td data-label="Veloce">0,98</td><td data-label="Turbo">0,56</td></tr>
+</tbody>
+</table></div>
+<p><strong>Regole comuni.</strong> Prima visita con prova libera senza tempo. Memorizzare la scelta successiva per profilo. Il comando calmo prevale sulla preferenza memorizzata. Con «Riduci movimento» mostrare una barra statica a segmenti e consentire la scelta indipendente del ritmo. Un cambio di velocità si applica al bersaglio seguente, con annuncio «Dal prossimo tasto». Allo scadere si può ancora rispondere e avanzare.</p>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>Gioco</th>
+<th>Gesto e risposta audiovisiva</th>
+<th>Dopo tre successi autonomi</th>
+<th>Errore e versione manuale</th>
+<th>Prova specifica</th>
+</tr>
+</thead>
+<tbody>
+<tr><td data-label="Gioco">Pioggia di stelle</td><td data-label="Gesto e risposta audiovisiva">Premere la lettera della stella. La stella si posa sulla fila corretta, con un suono breve.</td><td data-label="Dopo tre successi autonomi">Offrire un’anteprima della prossima lettera.</td><td data-label="Errore e versione manuale">La stella si ferma e indica la fila. Senza tempo resta sul posto fino alla risposta.</td><td data-label="Prova specifica">La lettera da leggere non viene coperta dalla successiva.</td></tr>
+<tr><td data-label="Gioco">Razzo in gara</td><td data-label="Gesto e risposta audiovisiva">Ogni battuta copre una frazione uguale del percorso. Un impulso breve accompagna il sorpasso.</td><td data-label="Dopo tre successi autonomi">Proporre la stessa distanza con una parola nuova già conosciuta.</td><td data-label="Errore e versione manuale">Il razzo aspetta. Nascondere la cometa quando si gioca senza tempo.</td><td data-label="Prova specifica">L’ultima battuta porta visibilmente al traguardo anche se la cometa è arrivata prima.</td></tr>
+<tr><td data-label="Gioco">Eco delle lucciole</td><td data-label="Gesto e risposta audiovisiva">Osservare, nascondere e riprodurre da due a tre tasti. Le luci si riaccendono nell’ordine scritto con un breve richiamo.</td><td data-label="Dopo tre successi autonomi">Proporre di aggiungere un tasto, a ritmo invariato.</td><td data-label="Errore e versione manuale">Rivedi ripresenta lo stesso gruppo. Senza tempo aggiungere «Ho guardato» per nascondere su richiesta.</td><td data-label="Prova specifica">Prima della risposta né dito, né etichetta, né lettore di schermo anticipano il gruppo nascosto.</td></tr>
+</tbody>
+</table></div>
+</section><section id="s6"><h2>6. Progetto dei giochi della Valle</h2><h3>6.1 Regola comune del turno · C1–C3</h3>
+<ol>
+<li><strong>Presenta.</strong> Mostrare l’obiettivo e far partire il suono solo quando il comando e la figura sono pronti. In un riconoscimento uditivo evitare qualsiasi indizio scritto involontario.</li>
+<li><strong>Lascia agire.</strong> Clic, tocco, tasti o selezione e conferma devono produrre lo stesso evento. Una scelta reversibile può essere esplorata senza registrare un errore.</li>
+<li><strong>Rispondi.</strong> Rendere evidente la conseguenza sulla scena. In caso di difficoltà mantenere le posizioni e indicare un solo passo successivo. Una correzione assistita completa la prova.</li>
+<li><strong>Varia.</strong> Tre successi autonomi consecutivi rendono disponibile una variante. Il bambino può scegliere «Ancora così». Una correzione interrompe il conteggio della variante, conserva i premi e non rallenta il percorso. Per i giochi con una sola prova contare le azioni significative corrette, come coppie o parti ordinate. Nessuna variante durante una verifica standardizzata.</li>
+<li><strong>Concludi.</strong> Riascoltare il risultato, poi scegliere Ripeti o Continua. I semi possono essere raccolti in un secondo momento. In modalità senza tempo omettere il moltiplicatore di velocità e mantenere il premio base.</li>
+</ol>
+<h3>6.2 Dieci arcade · C1 e C2</h3>
+<p>Le scene condividono la regola del turno. Ogni ultima colonna è una prova di regressione da trasformare in uno scenario eseguibile. Provare anche un errore alla prima azione e l’uso senza suono.</p>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>Gioco</th>
+<th>Azione e risposta visiva e sonora</th>
+<th>Variazione dopo tre successi</th>
+<th>Errore e pratica senza timer</th>
+<th>Criterio di completamento</th>
+</tr>
+</thead>
+<tbody>
+<tr><td data-label="Gioco">Corsa delle sillabe · C1</td><td data-label="Azione e risposta visiva e sonora">Ascoltare e scegliere la corsia. Lino attraversa il cartello e si risente la sillaba.</td><td data-label="Variazione dopo tre successi">Offrire due sillabe con la stessa consonante e vocali diverse.</td><td data-label="Errore e pratica senza timer">Lino attende al bivio. Riascolta mantiene le corsie ferme.</td><td data-label="Criterio di completamento">Frecce e conferma, numero e digitazione portano alla stessa corsia.</td></tr>
+<tr><td data-label="Gioco">Pesca delle sillabe · C1</td><td data-label="Azione e risposta visiva e sonora">Selezionare il pesce e lanciare l’amo. La sillaba sale sulla riva con un suono d’acqua.</td><td data-label="Variazione dopo tre successi">Cercare la sillaba iniziale di una parola conosciuta.</td><td data-label="Errore e pratica senza timer">Il pesce resta selezionabile. In manuale i pesci si fermano davanti al molo.</td><td data-label="Criterio di completamento">Spostare il focus non conta come lancio. Nessun pesce si sottrae al tocco.</td></tr>
+<tr><td data-label="Gioco">Prato dei quattro semi · C1</td><td data-label="Azione e risposta visiva e sonora">Toccare il seme associato al suono. Sboccia il fiore e si ascolta una parola guida.</td><td data-label="Variazione dopo tre successi">Proporre due fiori da ascoltare in successione.</td><td data-label="Errore e pratica senza timer">Un seme errato resta nel vaso. Confronto manuale tra due suoni.</td><td data-label="Criterio di completamento">Il fiore conserva il suono associato quando lo si riascolta.</td></tr>
+<tr><td data-label="Gioco">Radura delle bolle · C1</td><td data-label="Azione e risposta visiva e sonora">Individuare la grafia corretta. La bolla si apre e la grafia entra nella parola.</td><td data-label="Variazione dopo tre successi">Confrontare due grafie vicine dentro parole già note.</td><td data-label="Errore e pratica senza timer">Mostrare il punto di differenza dopo il tentativo. Bolle ferme e senza scadenza.</td><td data-label="Criterio di completamento">L’etichetta resta leggibile a zoom alto. Non proporre due soluzioni equivalenti.</td></tr>
+<tr><td data-label="Gioco">Mercato delle ceste · C1</td><td data-label="Azione e risposta visiva e sonora">Ascoltare l’ordine e consegnare la parola al cliente. La cesta mostra figura e parola letta.</td><td data-label="Variazione dopo tre successi">Aggiungere un secondo prodotto, con ordine riascoltabile.</td><td data-label="Errore e pratica senza timer">Conservare il primo prodotto corretto. Il cliente aspetta la conferma.</td><td data-label="Criterio di completamento">Ripetere l’ordine non svuota la cesta e non assegna due premi.</td></tr>
+<tr><td data-label="Gioco">Rifugio di Pungo · C2</td><td data-label="Azione e risposta visiva e sonora">Aprire la porta con la parola o frase richiesta. Appare una traccia con un passo sonoro.</td><td data-label="Variazione dopo tre successi">Scegliere la porta a partire da una breve frase descrittiva.</td><td data-label="Errore e pratica senza timer">Tornare all’ultimo bivio con traccia intatta. Nessuna porta si chiude da sola.</td><td data-label="Criterio di completamento">Tornare indietro non altera le risposte già registrate.</td></tr>
+<tr><td data-label="Gioco">Laboratorio di Robotto · C2</td><td data-label="Azione e risposta visiva e sonora">Agganciare le sillabe al telaio. Ogni pezzo si anima e pronuncia la propria parte.</td><td data-label="Variazione dopo tre successi">Offrire una parola con una sillaba ripetuta.</td><td data-label="Errore e pratica senza timer">Evidenziare il prossimo incastro. In manuale si può ascoltare prima di montare.</td><td data-label="Criterio di completamento">Due pezzi uguali restano selezionabili singolarmente. La parola finale si legge una volta.</td></tr>
+<tr><td data-label="Gioco">Astronave delle frasi · C2</td><td data-label="Azione e risposta visiva e sonora">Disporre le parole sui moduli. Il razzo si accende mentre si rilegge la frase.</td><td data-label="Variazione dopo tre successi">Aggiungere una parola descrittiva compatibile con la frase.</td><td data-label="Errore e pratica senza timer">Rimuovere solo l’ultimo modulo. Decollo su conferma.</td><td data-label="Criterio di completamento">Verificare frasi con articoli ripetuti e apostrofo. Le varianti ammesse sono definite dall’autore.</td></tr>
+<tr><td data-label="Gioco">Macchina dei suoni · C2</td><td data-label="Azione e risposta visiva e sonora">Inserire il gruppo ortografico. Gli ingranaggi evidenziano il gruppo e si sente la parola completa.</td><td data-label="Variazione dopo tre successi">Confrontare due contesti, per esempio CHE in OCHE e CE in CENA.</td><td data-label="Errore e pratica senza timer">Riascoltare i due esempi separatamente. La macchina si avvia solo alla scelta.</td><td data-label="Criterio di completamento">Un esempio nuovo usa un gruppo già presentato. Il confronto non assegna un secondo tentativo.</td></tr>
+<tr><td data-label="Gioco">Fotogramma arcade · C2</td><td data-label="Azione e risposta visiva e sonora">Mostrare, nascondere e riconoscere. La cornice si riapre e la parola viene letta dopo la scelta.</td><td data-label="Variazione dopo tre successi">Proporre un distrattore di lunghezza simile, a esposizione invariata.</td><td data-label="Errore e pratica senza timer">Rivedi mostra la stessa carta. Manuale con due comandi espliciti.</td><td data-label="Criterio di completamento">Nessun suggerimento vocale anticipa la scelta. L’ultima prova conduce al riepilogo.</td></tr>
+</tbody>
+</table></div>
+<h3>6.3 Altre scene, attività e ripasso · C3</h3>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>Scena</th>
+<th>Gesto e risposta audiovisiva</th>
+<th>Dopo tre successi</th>
+<th>Errore e modalità manuale</th>
+<th>Verifica</th>
+</tr>
+</thead>
+<tbody>
+<tr><td data-label="Scena">Eco del Gufo</td><td data-label="Gesto e risposta audiovisiva">Ascoltare, selezionare l’eco. La lanterna si accende e ripete il suono.</td><td data-label="Dopo tre successi">Affiancare un suono vicino, già studiato.</td><td data-label="Errore e modalità manuale">Riascolto a richiesta con luci statiche.</td><td data-label="Verifica">La risposta corretta non è evidenziata prima della scelta.</td></tr>
+<tr><td data-label="Scena">Lanterna del Ricordo</td><td data-label="Gesto e risposta audiovisiva">Riconoscere un elemento della capsula. Una tacca si illumina e il suono viene ripetuto.</td><td data-label="Dopo tre successi">Riprovare il primo elemento in una nuova parola.</td><td data-label="Errore e modalità manuale">Lasciare lo stimolo fra quelli da rivedere. Passo successivo manuale.</td><td data-label="Verifica">Una capsula di A non appare in B. La sessione di ripasso non chiude un capitolo.</td></tr>
+<tr><td data-label="Scena">Lanterne del Bosco</td><td data-label="Gesto e risposta audiovisiva">Scegliere il segno corrispondente. Una luce evidenzia il contorno e ripete la lettura.</td><td data-label="Dopo tre successi">Passare dalla sillaba isolata a una parola illustrata.</td><td data-label="Errore e modalità manuale">Indicare il gruppo da confrontare. Luci ferme fino alla scelta.</td><td data-label="Verifica">La figura non contiene la soluzione scritta prima del tempo.</td></tr>
+<tr><td data-label="Scena">Treno dei Vagoni</td><td data-label="Gesto e risposta audiovisiva">Agganciare i pezzi nell’ordine. Il vagone si avvicina e si sente la sillaba.</td><td data-label="Dopo tre successi">Offrire una parola con un pezzo in più.</td><td data-label="Errore e modalità manuale">Lasciare il convoglio intatto. Riprodurre la sequenza parziale su richiesta.</td><td data-label="Verifica">Una parola lunga conserva il vagone attivo in vista.</td></tr>
+<tr><td data-label="Scena">Ponte Rotto</td><td data-label="Gesto e risposta audiovisiva">Inserire la parte mancante. L’asse si posa e la parola viene riletta.</td><td data-label="Dopo tre successi">Spostare la lacuna da iniziale a interna.</td><td data-label="Errore e modalità manuale">Anteprima dell’incastro, poi conferma. Il ponte aspetta.</td><td data-label="Verifica">Una sola parte completa la parola prevista nel contesto.</td></tr>
+<tr><td data-label="Scena">Tamburo delle Sillabe</td><td data-label="Gesto e risposta audiovisiva">Battere una volta per sillaba. Ogni colpo aggiunge un segno e un suono.</td><td data-label="Dopo tre successi">Alternare parole di due e tre sillabe.</td><td data-label="Errore e modalità manuale">Togliere l’ultimo colpo. Chiudere con «Ho finito», senza intervallo massimo.</td><td data-label="Verifica">La barra spaziatrice mantenuta premuta genera un colpo solo.</td></tr>
+<tr><td data-label="Scena">Memory del Prato</td><td data-label="Gesto e risposta audiovisiva">Scoprire una coppia. Le carte si uniscono e la parola viene letta.</td><td data-label="Dopo tre successi">Offrire una coppia immagine–parola.</td><td data-label="Errore e modalità manuale">In manuale «Ricopri» solo dopo aver osservato.</td><td data-label="Verifica">Nessuna etichetta rivela una carta coperta. Il focus torna alla griglia.</td></tr>
+<tr><td data-label="Scena">Telaio delle Lettere</td><td data-label="Gesto e risposta audiovisiva">Scrivere ogni lettera. Un filo collega la casella e si sente la parte composta.</td><td data-label="Dopo tre successi">Proporre copia differita con modello rivedibile.</td><td data-label="Errore e modalità manuale">Preservare il prefisso. Senza tempo si può riascoltare ogni parte.</td><td data-label="Verifica">Spazio, apostrofo, accento e cancellazione funzionano anche alternando dispositivi.</td></tr>
+<tr><td data-label="Scena">Teatro delle Storie</td><td data-label="Gesto e risposta audiovisiva">Scegliere o ordinare una battuta. Il personaggio reagisce e pronuncia la frase.</td><td data-label="Dopo tre successi">Chiedere di scegliere quale evento viene dopo.</td><td data-label="Errore e modalità manuale">Tornare alla vignetta senza azzerare le parole. Passaggio di scena manuale.</td><td data-label="Verifica">La battuta corrisponde al quadro e l’ordine corretto è recuperabile.</td></tr>
+<tr><td data-label="Scena">Sfida dei quattro giochi</td><td data-label="Gesto e risposta audiovisiva">Completare una prova per regola. Un simbolo mostra il giro concluso con un breve segnale.</td><td data-label="Dopo tre successi">Lasciare scegliere quale abilità ripetere nel quarto giro.</td><td data-label="Errore e modalità manuale">Prima del cambio di regola offrire un esempio e «Pronto».</td><td data-label="Verifica">Ogni esito conserva abilità e modalità di aiuto originarie.</td></tr>
+<tr><td data-label="Scena">Proiettore del Castello</td><td data-label="Gesto e risposta audiovisiva">Guardare lo stimolo, poi riconoscere, scrivere, comporre o associare. Rivelazione e lettura finale.</td><td data-label="Dopo tre successi">Suggerire una seconda modalità sullo stesso insieme di parole.</td><td data-label="Errore e modalità manuale">Ripetizione dichiarata, esposizione manuale e risposta sempre libera.</td><td data-label="Verifica">Le quattro modalità rispettano il contratto di esposizione del §7.</td></tr>
+</tbody>
+</table></div>
+<h3>6.4 Sette giochi del Viaggio · C3</h3>
+<p>Il catalogo in js/viaggio.js definisce sette famiglie di esercizi. Riutilizzare le scene compatibili tramite js/avventura/attivita.js. Preservare modello, identificatore dell’esercizio e obiettivo originale anche quando cambia la veste grafica.</p>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>Famiglia</th>
+<th>Azione e risposta audiovisiva</th>
+<th>Dopo tre successi</th>
+<th>Errore e manuale</th>
+<th>Prova</th>
+</tr>
+</thead>
+<tbody>
+<tr><td data-label="Famiglia">Mercato delle sillabe</td><td data-label="Azione e risposta audiovisiva">Portare la figura al banco iniziale. Il banco evidenzia MA e ripete MANO.</td><td data-label="Dopo tre successi">Aggiungere una parola della stessa famiglia.</td><td data-label="Errore e manuale">Confrontare due inizi, senza limite.</td><td data-label="Prova">MANO si classifica con MA e non con NO.</td></tr>
+<tr><td data-label="Famiglia">Bosco delle immagini</td><td data-label="Azione e risposta audiovisiva">Scoprire una figura e scegliere la sillaba richiesta. La figura mostra il segmento letto.</td><td data-label="Dopo tre successi">Alternare inizio e fine con una consegna esplicita.</td><td data-label="Errore e manuale">Riascoltare la parola prima di riprovare.</td><td data-label="Prova">In MELA la richiesta di finale accetta LA.</td></tr>
+<tr><td data-label="Famiglia">Trenino delle parole</td><td data-label="Azione e risposta audiovisiva">Ordinare i vagoni e confermare. Si ascolta la parola ricomposta.</td><td data-label="Dopo tre successi">Aggiungere un vagone ripetuto.</td><td data-label="Errore e manuale">Staccare l’ultimo vagone. Partenza manuale.</td><td data-label="Prova">PA + PA mantiene due pezzi distinti.</td></tr>
+<tr><td data-label="Famiglia">Pesca delle sillabe</td><td data-label="Azione e risposta audiovisiva">Pescare solo il suono ascoltato. Il secchio ripete il bersaglio.</td><td data-label="Dopo tre successi">Proporre una coppia di suoni simili.</td><td data-label="Errore e manuale">Riascoltare senza movimento obbligatorio.</td><td data-label="Prova">La prova uditiva resta distinta da una scelta visiva assistita.</td></tr>
+<tr><td data-label="Famiglia">Ponte delle frasi</td><td data-label="Azione e risposta audiovisiva">Ordinare parole o colmare la lacuna. Lino attraversa e legge la frase.</td><td data-label="Dopo tre successi">Spostare la lacuna in una frase familiare.</td><td data-label="Errore e manuale">Ricontrollare la frase, poi confermare.</td><td data-label="Prova">L’autore può riconoscere più soluzioni quando il testo lo consente.</td></tr>
+<tr><td data-label="Famiglia">Detective delle finali</td><td data-label="Azione e risposta audiovisiva">Accostare parole con la stessa finale. La lente isola e legge le due finali.</td><td data-label="Dopo tre successi">Passare dalla figura alla parola.</td><td data-label="Errore e manuale">Evidenziare l’ultima parte solo su richiesta.</td><td data-label="Prova">MELA e VELA condividono LA. Il confronto non usa la sola ultima lettera.</td></tr>
+<tr><td data-label="Famiglia">Famiglie delle sillabe</td><td data-label="Azione e risposta audiovisiva">Completare la famiglia. Ogni tessera entra nella fila con lettura del suono.</td><td data-label="Dopo tre successi">Nascondere una diversa posizione della stessa famiglia.</td><td data-label="Errore e manuale">Riascoltare la fila e riempire un vuoto alla volta.</td><td data-label="Prova">La vocale mancante viene riconosciuta anche con le opzioni rimescolate.</td></tr>
+</tbody>
+</table></div>
+</section><section id="s7"><h2>7. Contenuti, CAA, voce e strumenti didattici</h2><p><strong>Scheda contenuto · B2.</strong> Ogni stimolo deve avere un identificatore stabile, testo da mostrare, pronuncia, suddivisione, figura eventuale con descrizione, obiettivo, risposte ammesse, distrattori motivati e variante accessibile. Per MELA l’obiettivo «iniziale» richiede ME, «finale» richiede LA, «composizione» richiede ME + LA. Non riusare lo stesso esito per abilità diverse. Prima di proporre distrattori verificare che la risposta corretta sia presente una volta e che nessun’altra sia corretta per il medesimo contesto.</p>
+<p><strong>CAA e canali sensoriali · B2.</strong> Nella fase di comprensione associare immagine, parola e voce quando aiutano. Nella verifica immagine–parola l’alternativa testuale deve comunicare lo stimolo a chi non vede. Se tale descrizione rivela la risposta, offrire una prova equivalente di ascolto dichiarandone la modalità. Per una prova puramente uditiva con audio disattivato offrire Riattiva voce o Variante visiva. Conservare il silenzio scelto fino a un’azione esplicita. Ogni tasto con icona ha un nome e una funzione verificabili.</p>
+<p><strong>Contratto di esposizione · B4.</strong> Prima di avviare Proiettore o Tachitoscopio mostrare tipo di contenuto, consegna, figura, audio, durata e numero di prove effettive. In manuale Mostra espone e Nascondi apre la risposta. Con durata numerica avviare il conteggio solo dopo il caricamento dello stimolo. Interrompere il conteggio su pausa o finestra nascosta. In riconoscimento usare scelte bilanciate, in richiamo il campo libero, in composizione parti ordinate, in associazione la figura. Rinviare la lettura della soluzione all’esito. Se un’opzione manca nella scena proporre «Apri nel Tachitoscopio» prima dell’avvio.</p>
+<p><strong>Pannello docente · B5.</strong> Progettare la sequenza «Scegli profilo → Scegli abilità → Anteprima → Avvia → Riepilogo». Nel riepilogo visualizzare per esempio «5 presentate, 2 autonome, 1 con aiuto, 1 da riprovare, 1 saltata». È un esempio di formato. Le quattro categorie finali devono sommare il numero delle prove presentate e concluse. Tenere separati abbandoni, eventi tecnici e dimostrazioni. In esportazione aggiungere la definizione delle colonne, includere solo il profilo e il periodo scelti, verificare apostrofi, virgole e accenti.</p>
+</section><section id="s8"><h2>8. Architettura, continuità e distribuzione</h2><h3>8.1 Chi gestisce ogni stato</h3>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>Stato</th>
+<th>Responsabilità proposta</th>
+<th>Durata e recupero</th>
+</tr>
+</thead>
+<tbody>
+<tr><td data-label="Stato">Percorso e punto di ritorno</td><td data-label="Responsabilità proposta">js/app/06-schermate.js e 19-percorsi.js conservano sezione, scheda, filtro, ID dell’elemento, scorrimento e modalità.</td><td data-label="Durata e recupero">Ripristinare dopo il rendering. Se la carta è sparita, usare il titolo della sezione e annunciare l’aggiornamento.</td></tr>
+<tr><td data-label="Stato">Risposta attiva</td><td data-label="Responsabilità proposta">Il motore attivo gestisce una sola sessione con fasi pronto, esposto, risposta, esito, pausa e chiuso.</td><td data-label="Durata e recupero">In memoria fino alla chiusura. Annullare callback, timer, voce e osservatori quando cambia sessione.</td></tr>
+<tr><td data-label="Stato">Evidenze</td><td data-label="Responsabilità proposta">js/avventura/evidenze.js e gli adattatori registrano un solo esito didattico per prova identificata.</td><td data-label="Durata e recupero">Conservare origine, obiettivo, esito e livello di aiuto. Nessuna chiave di premio può aggiornare da sola la padronanza.</td></tr>
+<tr><td data-label="Stato">Pratica delle dita</td><td data-label="Responsabilità proposta">Separare il sottoinsieme didattico per profilo dalle collezioni. Leggere i record precedenti con una migrazione ripetibile.</td><td data-label="Durata e recupero">Conservare tappe, modalità, velocità scelta e conteggi aggregati. Se un vecchio record manca di dettagli preservarlo come storico.</td></tr>
+<tr><td data-label="Stato">Premi e diario</td><td data-label="Responsabilità proposta">js/avventura/store.js gestisce semi, fiori, adesivi, album e cronologia ludica.</td><td data-label="Durata e recupero">L’azzeramento dei premi non modifica la pratica. Anteprima chiara prima di qualsiasi cancellazione.</td></tr>
+<tr><td data-label="Stato">Supporti</td><td data-label="Responsabilità proposta">Preferenze sensoriali e modalità effettiva lette all’ingresso e dopo ogni variazione.</td><td data-label="Durata e recupero">Separare preferenze del dispositivo da quelle del profilo. Un override temporaneo non sovrascrive le scelte precedenti.</td></tr>
+</tbody>
+</table></div>
+<p><strong>Migrazione e recupero · A1.</strong> Inventariare le chiavi, creare una copia di lavoro in memoria, validare tipo e intervalli, scrivere il nuovo archivio in una chiave distinta e rileggerlo. Solo dopo un confronto riuscito rendere attiva la nuova struttura. Se la scrittura fallisce mantenere leggibili i dati precedenti e mostrare un avviso. Ripetendo la migrazione si devono ottenere gli stessi conteggi. Un archivio storico condiviso rimane etichettato «Su questo dispositivo» finché l’adulto non ne sceglie l’attribuzione. Il reset esplicito deve evitare che una successiva migrazione reintroduca dati cancellati.</p>
+<p><strong>Ordine degli eventi · A3 e A4.</strong> Prima dialogo o campo con focus, poi risposta del gioco, infine scorciatoie della schermata. Centralizzare il controllo di modificatori, composizione, ripetizioni e tasti di attivazione. Un identificatore di sessione invalida i callback precedenti. Per evitare il doppio premio marcare l’esito come acquisito prima di riprodurre animazioni o salvare i progressi. Un’interruzione del salvataggio va segnalata e resa recuperabile.</p>
+<h3>8.2 Offline e piattaforme · A5 e C4</h3>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>Canale</th>
+<th>Progetto</th>
+<th>Prova prima del rilascio</th>
+</tr>
+</thead>
+<tbody>
+<tr><td data-label="Canale">Browser locale</td><td data-label="Progetto">Conservare l’apertura da index.html e le risorse relative.</td><td data-label="Prova prima del rilascio">Aprire da file senza rete, provare una parola, una scena e il Volo. Verificare il comportamento quando lo storage è indisponibile.</td></tr>
+<tr><td data-label="Canale">PWA e Chromebook</td><td data-label="Progetto">Versionare il nucleo, distinguere «Pronto offline» da «Audio ancora da preparare», pulire solo le cache di Sillabe in Gioco.</td><td data-label="Prova prima del rilascio">Installare la versione precedente, completare una tappa, aggiornare, chiudere tutte le finestre e riaprire offline. Verificare anche la permanenza di una cache di prova estranea all’app.</td></tr>
+<tr><td data-label="Canale">Electron macOS e Windows</td><td data-label="Progetto">Mantenere i salvataggi del profilo durante aggiornamento e riavvio. Tenere separato il controllo aggiornamenti dalla lezione.</td><td data-label="Prova prima del rilascio">Avviare il pacchetto installato, disconnettere, riaprire il processo, controllare tastiera italiana, zoom, stampa e audio.</td></tr>
+<tr><td data-label="Canale">Android</td><td data-label="Progetto">Coordinare tastiera di sistema, pannello interno, tasto Indietro e rotazione.</td><td data-label="Prova prima del rilascio">Con e senza tastiera Bluetooth, passare da verticale a orizzontale durante una parola. Il primo Indietro chiude il pannello attivo, il successivo propone l’uscita.</td></tr>
+<tr><td data-label="Canale">Tutti i canali</td><td data-label="Progetto">Condividere gli stessi identificatori didattici e una lista di contenuti di riferimento.</td><td data-label="Prova prima del rilascio">Eseguire la medesima prova e confrontare esiti e contatori. Nessuna sincronizzazione fra dispositivi è presupposta.</td></tr>
+</tbody>
+</table></div>
+</section><section id="s9"><h2>9. Piano di consegna in tre rilasci</h2><p>Le stime sono relative e riferite a una persona che conosce il progetto. <strong>P</strong> indica una modifica locale con test mirato, <strong>M</strong> un flusso che attraversa più componenti, <strong>G</strong> un intervento su più flussi o archivi. Non rappresentano un calendario. Per ogni riga valgono anche i criteri delle viste e dei giochi con la stessa sigla. Il referente indicato è un ruolo proposto.</p>
+<h3>Rilascio A · Proteggere dati e accesso</h3>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>Ordine e referente</th>
+<th>File principali</th>
+<th>Impegno e dipendenze</th>
+<th>Rischio da contenere</th>
+<th>Verifica per chiudere</th>
+</tr>
+</thead>
+<tbody>
+<tr><td data-label="Ordine e referente">A1 · Dati e profili, sviluppo</td><td data-label="File principali">js/avventura/store.js, tasti.js, js/app/02-stato.js, 15-impostazioni.js, 16-eventi.js, 18-unita.js, js/viaggio.js</td><td data-label="Impegno e dipendenze">G · primo intervento</td><td data-label="Rischio da contenere">Perdita o duplicazione di progressi preesistenti</td><td data-label="Verifica per chiudere">T1, T2. Due migrazioni danno gli stessi totali. Tutti gli azzeramenti rispettano l’ambito dichiarato.</td></tr>
+<tr><td data-label="Ordine e referente">A2 · Ritmo e calma, sviluppo e accessibilità</td><td data-label="File principali">js/avventura/tasti.js, motore/scena.js, js/app/15-impostazioni.js</td><td data-label="Impegno e dipendenze">M · A1 per persistenza</td><td data-label="Rischio da contenere">Timer nascosto ma ancora attivo</td><td data-label="Verifica per chiudere">T3. Profilo calmo da Turbo in tre giochi senza scadenza né perdita del ritmo scelto.</td></tr>
+<tr><td data-label="Ordine e referente">A3 · Input italiano, interfaccia</td><td data-label="File principali">js/app/08-livello.js, 16-eventi.js, js/avventura/tasti.js, scene/archetipi.js, scene/proiettore.js, css/tasti.css</td><td data-label="Impegno e dipendenze">G · casi di prova T4 prima del refactoring</td><td data-label="Rischio da contenere">Scorciatoie intercettate, doppie lettere, tasti piccoli</td><td data-label="Verifica per chiudere">T4, T5. Stesso testo su tre modalità. Tasti grandi raggiungibili a 390 px.</td></tr>
+<tr><td data-label="Ordine e referente">A4 · Pausa e ritorno, interfaccia</td><td data-label="File principali">js/app/06-schermate.js, 19-percorsi.js, js/avventura/arcade-core.js, scene/registro.js, motore/a11y.js</td><td data-label="Impegno e dipendenze">G · A3 per precedenza degli eventi</td><td data-label="Rischio da contenere">Doppio gestore o focus perso dopo la chiusura</td><td data-label="Verifica per chiudere">T6. Tre aperture consecutive per motore, nessun salto, comando di origine raggiunto.</td></tr>
+<tr><td data-label="Ordine e referente">A5 · Cache e recupero, distribuzione</td><td data-label="File principali">sw.js, scripts/package-web.js, js/app/03-voce.js</td><td data-label="Impegno e dipendenze">M · A1 per i dati storici</td><td data-label="Rischio da contenere">Aggiornamento incompleto o pulizia di risorse estranee</td><td data-label="Verifica per chiudere">T7. Riavvio offline controllato, messaggio chiaro sui media mancanti, cache estranea conservata.</td></tr>
+</tbody>
+</table></div>
+<p><strong>Condizione di uscita.</strong> Bloccare la distribuzione se si perde un dato, se una risposta valida non può essere inserita o se la prova richiede velocità dopo la scelta senza tempo. In caso di regressione mantenere leggibile il formato precedente e disattivare il nuovo componente interessato.</p>
+<h3>Rilascio B · Rendere leggibile l’apprendimento</h3>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>Ordine e referente</th>
+<th>File principali</th>
+<th>Impegno e dipendenze</th>
+<th>Rischio da contenere</th>
+<th>Verifica per chiudere</th>
+</tr>
+</thead>
+<tbody>
+<tr><td data-label="Ordine e referente">B1 · Nido e sei schede, progettazione e interfaccia</td><td data-label="File principali">js/avventura/ui.js, js/app/07-home.js, 19-percorsi.js, css/percorsi.css</td><td data-label="Impegno e dipendenze">M · A1, A4</td><td data-label="Rischio da contenere">Inviti duplicati o ripresa errata</td><td data-label="Verifica per chiudere">T8. Provare profilo nuovo, interrotto e concluso. Il bambino sceglie tra missione e pratica.</td></tr>
+<tr><td data-label="Ordine e referente">B2 · Capitoli, storie e contenuti, didattica</td><td data-label="File principali">js/app/01-dati.js, 05-illustrazioni.js, 07-home.js, 12-esercizi.js, 18-unita.js, js/avventura/percorso.js, attivita.js, js/viaggio.js</td><td data-label="Impegno e dipendenze">G · A3, A4, B1</td><td data-label="Rischio da contenere">Figura o voce rivelano la risposta</td><td data-label="Verifica per chiudere">T9. Una prova per ogni tipo di stimolo e verifica dell’abilità effettivamente esercitata.</td></tr>
+<tr><td data-label="Ordine e referente">B3 · Percorso delle dita, didattica e sviluppo</td><td data-label="File principali">js/avventura/tasti.js, css/tasti.css, scripts/volo-audit.js</td><td data-label="Impegno e dipendenze">G · A1–A4</td><td data-label="Rischio da contenere">Guida ritirata troppo presto o risultati incomparabili</td><td data-label="Verifica per chiudere">T10. Tutte le combinazioni, tre prove a tempo reale, ripasso con dati sintetici e completamento senza timer.</td></tr>
+<tr><td data-label="Ordine e referente">B4 · Esposizione e richiamo, sviluppo e didattica</td><td data-label="File principali">js/app/17-tachitoscopio.js, js/avventura/attivita.js, scene/proiettore.js</td><td data-label="Impegno e dipendenze">M · A2–A4</td><td data-label="Rischio da contenere">Impostazioni applicate solo in un ingresso</td><td data-label="Verifica per chiudere">T11. Quattro attività, due tipi di esposizione, confronto fra laboratorio e scena.</td></tr>
+<tr><td data-label="Ordine e referente">B5 · Riepiloghi e docente, interfaccia e dati</td><td data-label="File principali">js/app/11-risultati.js, 13-stampa.js, 14-trofei.js, 18-unita.js, js/viaggio.js, js/avventura/ui.js, evidenze.js</td><td data-label="Impegno e dipendenze">G · A1, B2–B4</td><td data-label="Rischio da contenere">Somma di risultati non omogenei o report di altro profilo</td><td data-label="Verifica per chiudere">T12. Confrontare schermata, esportazioni, scheda stampata e archivi del profilo scelto.</td></tr>
+</tbody>
+</table></div>
+<p><strong>Condizione di uscita.</strong> Una persona che prepara la lezione deve poter indicare, per ogni voce del riepilogo, quale compito è stato svolto, con quale supporto e da quale profilo. Se manca questo collegamento, mostrare il dato come pratica senza attribuzione didattica.</p>
+<h3>Rilascio C · Variare i giochi e validare in classe</h3>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>Ordine e referente</th>
+<th>File principali</th>
+<th>Impegno e dipendenze</th>
+<th>Rischio da contenere</th>
+<th>Verifica per chiudere</th>
+</tr>
+</thead>
+<tbody>
+<tr><td data-label="Ordine e referente">C1 · Cinque giochi di riconoscimento, progettazione giochi</td><td data-label="File principali">js/avventura/scene/ con corsa.js, pesca.js, giardino.js, bolle.js, mercato.js e corrispondenti giochi/</td><td data-label="Impegno e dipendenze">G · A2–A4, B2</td><td data-label="Rischio da contenere">Movimento distraente o bersagli mobili irraggiungibili</td><td data-label="Verifica per chiudere">T13. Iniziare dalla Corsa. Estendere agli altri quattro dopo la prova con movimento ridotto.</td></tr>
+<tr><td data-label="Ordine e referente">C2 · Costruzione, linguaggio e memoria, progettazione giochi</td><td data-label="File principali">js/avventura/scene/ con labirinto.js, robot.js, astronave.js, officina.js, proiettore.js</td><td data-label="Impegno e dipendenze">G · B2, B4, C1 per le regole comuni</td><td data-label="Rischio da contenere">Ordine ambiguo, pezzi ripetuti persi o aiuto anticipato</td><td data-label="Verifica per chiudere">T13. Iniziare da Robotto e Fotogramma. Verificare un caso con doppioni e uno con richiamo assistito.</td></tr>
+<tr><td data-label="Ordine e referente">C3 · Altre scene e Viaggio, sviluppo e didattica</td><td data-label="File principali">js/avventura/scene/archetipi.js, eco.js, registro.js, proiettore.js, js/avventura/attivita.js, js/viaggio.js</td><td data-label="Impegno e dipendenze">G · B2, B5, C1</td><td data-label="Rischio da contenere">Una variante altera il modello o assegna premi doppi</td><td data-label="Verifica per chiudere">T13, T14. Confrontare esito della stessa attività dai due ingressi. Ripetere il ciclo per tutte le famiglie del §6.</td></tr>
+<tr><td data-label="Ordine e referente">C4 · Controllo finale, collaudo e scuola</td><td data-label="File principali">scripts/, Istruzioni.md, README.md, PRIVACY.md, distribuzioni web, desktop e Android</td><td data-label="Impegno e dipendenze">M · A5, B5, C1–C3</td><td data-label="Rischio da contenere">Successo solo in simulazione</td><td data-label="Verifica per chiudere">T7, T15 e prova in classe. Registrare per ogni piattaforma esito, limite e decisione.</td></tr>
+</tbody>
+</table></div>
+<p><strong>Condizione di uscita.</strong> Accettare una variante quando conserva la stessa abilità verificata, ha una versione senza tempo e può essere completata con i metodi di input previsti. Se una variante ostacola la lettura, mantenere il gioco base e riprovare la variante separatamente.</p>
+</section><section id="s10"><h2>10. Piano di verifica</h2><h3>10.1 Casi riproducibili</h3>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>ID</th>
+<th>Preparazione e azione</th>
+<th>Risultato atteso</th>
+</tr>
+</thead>
+<tbody>
+<tr><td data-label="ID">T1</td><td data-label="Preparazione e azione">Preparare A con risultati storici, B vuoto e un archivio condiviso. Migrare due volte, cambiare profilo e riavviare.</td><td data-label="Risultato atteso">Valori identici fra le migrazioni. Nessuna assegnazione implicita dei dati comuni.</td></tr>
+<tr><td data-label="ID">T2</td><td data-label="Preparazione e azione">Su copie temporanee, azzerare separatamente premi, unità e progressi. Ripetere con Annulla e salvataggio indisponibile.</td><td data-label="Risultato atteso">Cambiano solo gli ambiti confermati. Il record delle dita sopravvive al reset dei premi.</td></tr>
+<tr><td data-label="ID">T3</td><td data-label="Preparazione e azione">Selezionare Turbo e poi Profilo calmo. Attendere oltre la durata ordinaria, cambiare finestra e riprendere.</td><td data-label="Risultato atteso">Nessun guadagno o perdita legato al tempo. Uscendo dalla modalità calma si recupera la scelta iniziale.</td></tr>
+<tr><td data-label="ID">T4</td><td data-label="Preparazione e azione">Scrivere accenti, apostrofi, doppie e spazio. Inviare una ripetizione automatica e due pressioni volontarie. Cancellare una selezione.</td><td data-label="Risultato atteso">Un carattere per pressione fisica, due per la doppia volontaria. La selezione è rispettata.</td></tr>
+<tr><td data-label="ID">T5</td><td data-label="Preparazione e azione">Percorrere Scrivi in Frasi e Parole, due laboratori con tessere, Telaio, risposta libera e MA/MARE. Cambiare metodo a metà.</td><td data-label="Risultato atteso">Il prefisso resta, la risposta si registra una volta, il comando selezionato resta visibile o raggiungibile.</td></tr>
+<tr><td data-label="ID">T6</td><td data-label="Preparazione e azione">Aprire, mettere in pausa e chiudere ciascun motore durante una risposta, una transizione e un audio. Ripetere tre volte.</td><td data-label="Risultato atteso">Nessun movimento o passaggio di turno sotto la pausa. Focus coerente e voce interrotta alla chiusura.</td></tr>
+<tr><td data-label="ID">T7</td><td data-label="Preparazione e azione">Partire da versione installata con dati. Aggiornare, riavviare senza rete, provare un media già usato e uno assente.</td><td data-label="Risultato atteso">Le attività disponibili si aprono, quelle prive di media offrono una scelta utile. Nessun dato perso.</td></tr>
+<tr><td data-label="ID">T8</td><td data-label="Preparazione e azione">Dal Nido entrare in ciascuna scheda, applicare un filtro, giocare, interrompere e tornare.</td><td data-label="Risultato atteso">Destinazione, filtro, focus, modalità e posizione coerenti. Nessuna falsa missione completata.</td></tr>
+<tr><td data-label="ID">T9</td><td data-label="Preparazione e azione">Provare figura, parola, suono, sillaba e frase con e senza audio, con CAA e lettore di schermo.</td><td data-label="Risultato atteso">Il bersaglio è comprensibile. Eventuali aiuti o cambi di abilità sono espliciti.</td></tr>
+<tr><td data-label="ID">T10</td><td data-label="Preparazione e azione">Eseguire 15 × 3 × 5 combinazioni. Poi attendere realmente una scadenza per gioco, fare un errore, chiedere aiuto e finire.</td><td data-label="Risultato atteso">Passaggio all’esito in ogni combinazione. Il ritardo non impedisce di terminare. Il ripasso seleziona i tasti previsti.</td></tr>
+<tr><td data-label="ID">T11</td><td data-label="Preparazione e azione">Per ciascuna modalità del Proiettore, provare esposizione manuale e numerica, Rivedi, pausa, Salta e uscita.</td><td data-label="Risultato atteso">Durata effettiva conforme all’anteprima oppure rinvio esplicito al laboratorio compatibile.</td></tr>
+<tr><td data-label="ID">T12</td><td data-label="Preparazione e azione">Preparare cinque prove con risultati noti. Filtrare, esportare, stampare e annullare la stampa.</td><td data-label="Risultato atteso">Totali riconciliati, appartenenza corretta al profilo, nessun testo libero imprevisto.</td></tr>
+<tr><td data-label="ID">T13</td><td data-label="Preparazione e azione">Per ogni riga del §6 riprodurre tre successi, rifiutare la variante, accettarla al giro seguente e sbagliare.</td><td data-label="Risultato atteso">La variante è facoltativa. Il gesto di recupero è pertinente e la modalità manuale conserva l’obiettivo.</td></tr>
+<tr><td data-label="ID">T14</td><td data-label="Preparazione e azione">Aprire lo stesso contenuto da Percorsi e dal Viaggio, completarlo e rigiocarlo.</td><td data-label="Risultato atteso">Un esito per prova, modello e contenuto originali riconoscibili, nessuna duplicazione alla chiusura.</td></tr>
+<tr><td data-label="ID">T15</td><td data-label="Preparazione e azione">Navigare con Tab, Maiusc+Tab, frecce, Invio, Spazio ed Esc. Ripetere con lettore di schermo e tocco.</td><td data-label="Risultato atteso">Tutti i comandi necessari sono identificabili, raggiungibili e attivabili. Il focus esce dal dialogo solo alla chiusura.</td></tr>
+</tbody>
+</table></div>
+<h3>10.2 Matrice di collaudo</h3>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>Ambiente</th>
+<th>Modalità da provare</th>
+<th>Priorità</th>
+<th>Copertura effettiva attuale</th>
+</tr>
+</thead>
+<tbody>
+<tr><td data-label="Ambiente">390 × 760</td><td data-label="Modalità da provare">Touch a una mano, accenti, rotazione, tastiera ingrandita e audio spento</td><td data-label="Priorità">T3–T6, T10, T15</td><td data-label="Copertura effettiva attuale">Misure automatiche e clic simulati nel Volo. Touch reale aperto.</td></tr>
+<tr><td data-label="Ambiente">768 × 1024</td><td data-label="Modalità da provare">Tablet verticale, tastiera Bluetooth, passaggio al touch, movimento ridotto</td><td data-label="Priorità">T4–T6, T9–T11</td><td data-label="Copertura effettiva attuale">Flussi rapidi del Volo simulati. Tablet e Bluetooth aperti.</td></tr>
+<tr><td data-label="Ambiente">1366 × 768</td><td data-label="Modalità da provare">Solo tastiera, mouse, zoom 100%, profilo nuovo e con progressi</td><td data-label="Priorità">T1–T15</td><td data-label="Copertura effettiva attuale">Volo e controlli mirati del §2 in Electron. Percorso completo da tastiera sola aperto.</td></tr>
+<tr><td data-label="Ambiente">1366 × 768 al 200%</td><td data-label="Modalità da provare">Scorrimento, focus, controlli raggiungibili e stato di pausa</td><td data-label="Priorità">T5, T6, T10, T15</td><td data-label="Copertura effettiva attuale">Volo simulato, scorrimento verticale rilevato. Usabilità da osservare.</td></tr>
+<tr><td data-label="Ambiente">Lettore di schermo</td><td data-label="Modalità da provare">VoiceOver su macOS o iOS, TalkBack su Android, NVDA su Windows</td><td data-label="Priorità">T6, T9, T11, T15</td><td data-label="Copertura effettiva attuale">Da eseguire con tecnologie reali.</td></tr>
+<tr><td data-label="Ambiente">Sessione senza rete</td><td data-label="Modalità da provare">File locale, PWA installata, desktop impacchettato, Android</td><td data-label="Priorità">T1, T2, T7</td><td data-label="Copertura effettiva attuale">Finestra Electron ricreata con rete web bloccata. Prove degli altri canali aperte.</td></tr>
+</tbody>
+</table></div>
+<p><strong>Automazione esistente da conservare.</strong> Eseguire i comandi seguenti con Electron installato correttamente e profili di prova dedicati. Il test volo attuale attraversa le 15 tappe. La matrice incrociata del §2 è una prova separata da incorporare in T10. Aggiungere i test sui dati prima di cambiare gli archivi.</p>
+<pre><code class="language-sh">npm run validate
+npm run test:menu
+npm run test:avventura
+npm run test:avventura:contratto
+npm run test:avventura:offline
+npm run test:avventura:scene
+npm run test:typing
+npm run test:volo
+npm run test:viaggio:ui
+npm run test:layout
+npm run test:visual
+npm run test:caa
+npm run test:smoke
+</code></pre>
+<p>Per ogni difetto registrare versione, dispositivo, profilo sintetico, percorso, gesto, esito atteso, osservazione e prova che dovrà impedirne il ritorno. Distinguere gli errori che impediscono il completamento, gli ostacoli risolvibili con aiuto e i problemi di sola presentazione.</p>
+</section><section id="s11"><h2>11. Prova in classe</h2><p><strong>Scopo.</strong> Capire se il bambino trova il prossimo passo, riesce a cambiare tipo di tastiera e riconosce le lettere anche quando diminuiscono gli aiuti. Le durate servono all’organizzazione dell’adulto. La sessione può terminare prima, senza penalità.</p>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>Tempo indicativo</th>
+<th>Consegna al bambino</th>
+<th>Che cosa osservare</th>
+</tr>
+</thead>
+<tbody>
+<tr><td data-label="Tempo indicativo">2 minuti</td><td data-label="Consegna al bambino">«Scegli un gioco per imparare i tasti.»</td><td data-label="Che cosa osservare">Primo comando scelto, richieste di spiegazione, eventuali passaggi a vuoto.</td></tr>
+<tr><td data-label="Tempo indicativo">3 minuti</td><td data-label="Consegna al bambino">«Trova F e J. Ora prova con l’altra mano, se vuoi.»</td><td data-label="Che cosa osservare">Localizzazione dei tasti e ritorno alla base. Annotare la mano solo se osservata direttamente.</td></tr>
+<tr><td data-label="Tempo indicativo">3 minuti</td><td data-label="Consegna al bambino">«Scrivi APE. Per la P puoi toccare lo schermo.»</td><td data-label="Che cosa osservare">Cambio di input, tasti adiacenti attivati, capacità di correggersi.</td></tr>
+<tr><td data-label="Tempo indicativo">2 minuti</td><td data-label="Consegna al bambino">«Scegli il ritmo. Puoi fermarti e ripartire.»</td><td data-label="Che cosa osservare">Scelta consapevole, comprensione di Pausa e ripresa, eventuale distrazione causata dal bonus.</td></tr>
+<tr><td data-label="Tempo indicativo">2 minuti</td><td data-label="Consegna al bambino">«Quale lettera vorresti riprovare? Fammi vedere come torni lì.»</td><td data-label="Che cosa osservare">Comprensione del risultato e facilità di ritorno.</td></tr>
+</tbody>
+</table></div>
+<p><strong>Scheda di osservazione.</strong> Usare un codice temporaneo, dispositivo, modalità, numero di compiti proposti e conclusi, prime risposte autonome, risposte con aiuto, correzioni riuscite, errori di tocco vicino, richieste di pausa, ostacolo descritto e una modifica da provare. Non raccogliere nomi, registrazioni o testo libero del bambino per questo collaudo.</p>
+<p><strong>Lettura dei risultati.</strong> Calcolare i compiti conclusi sui proposti, le prime risposte autonome sulle prove risposte e le correzioni riuscite sui tentativi che richiedevano una correzione. Riportare sempre numeratore e denominatore. Segnare «dato assente» se il denominatore è zero. Confrontare le modalità a parità di compito e aiuto. Se lo stesso ostacolo impedisce di proseguire, correggerlo prima di aumentare la difficoltà. Alla sessione successiva ripetere una prova nota e una nuova con gli stessi tasti.</p>
+</section></article></main>
+<a id="top" href="#inizio" aria-label="Torna all’indice">↑</a>
+<script>
+const find=document.getElementById('find'),sections=[...document.querySelectorAll('section')],links=[...document.querySelectorAll('nav a')];
+const original=sections.map(s=>s.innerHTML);
+function filter(){
+ const term=find.value.trim().toLocaleLowerCase('it');
+ let hits=0;
+ sections.forEach((s,i)=>{
+ s.innerHTML=original[i];
+ const ok=!term||s.textContent.toLocaleLowerCase('it').includes(term);
+ s.hidden=links[i].hidden=!ok;
+ links[i].style.display=ok?'':'none';
+ if(!ok||!term)return;
+ const walk=document.createTreeWalker(s,NodeFilter.SHOW_TEXT),nodes=[];
+ while(walk.nextNode())nodes.push(walk.currentNode);
+ for(const node of nodes){
+ const value=node.textContent,low=value.toLocaleLowerCase('it');let pos=0,at=low.indexOf(term);
+ if(at<0)continue;
+ const f=document.createDocumentFragment();
+ while(at>=0){f.append(value.slice(pos,at));const mark=document.createElement('mark');mark.textContent=value.slice(at,at+term.length);f.append(mark);hits++;pos=at+term.length;at=low.indexOf(term,pos)}
+ f.append(value.slice(pos));node.replaceWith(f)
+ }
+ });
+ document.querySelector('output').textContent=term?hits+' corrispondenze · Invio per avanzare':'';
+}
+let timer,current=-1;
+find.oninput=()=>{clearTimeout(timer);current=-1;timer=setTimeout(filter,150)};
+find.onkeydown=e=>{if(e.key==='Enter'){clearTimeout(timer);filter();const all=document.querySelectorAll('mark');if(all.length){current=(current+1)%all.length;all[current].scrollIntoView({block:'center'})}}};
+document.getElementById('print').onclick=()=>{find.value='';filter();window.print()};
+addEventListener('scroll',()=>{let idx=sections.findLastIndex(s=>!s.hidden&&s.getBoundingClientRect().top<=100);links.forEach((a,i)=>a.classList.toggle('active',i===idx))},{passive:true});
+</script></body></html>

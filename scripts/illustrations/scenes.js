@@ -64,7 +64,7 @@ SCENES.push(() => {
   };
 });
 
-/* 2 · La mamma lava i piatti */
+/* 2 · Luca lava i piatti */
 SCENES.push(() => {
   const b = indoor("#eaf4fb", "#dfe6ee");
   return {
@@ -81,8 +81,8 @@ SCENES.push(() => {
       circ(252, 224, 4.4, "#e4f5fc", { opacity: 0.75 }) +
       circ(176, 186, 5, "#d8f0fa", { opacity: 0.7 }) +
       person({
-        x: 402, y: 302, s: 1.02, hairStyle: "bun", hair: C.hair.brown,
-        shirt: C.cloth.pink, pants: C.cloth.blue, pose: "hold"
+        x: 402, y: 302, s: 1.02, hairStyle: "short", hair: C.hair.brown,
+        shirt: C.cloth.purple, pants: C.cloth.blue, pose: "hold"
       }) +
       P.counter(496, 300, 116, 1) +
       P.plate(552, 292, 1) +
@@ -131,7 +131,7 @@ SCENES.push(() => {
   };
 });
 
-/* 5 · La nonna cucina la torta */
+/* 5 · Il papà cucina la torta */
 SCENES.push(() => {
   const b = indoor("#fdf0e2", "#e9d0ae");
   return {
@@ -141,8 +141,8 @@ SCENES.push(() => {
       P.window(72, 50, 96, 80, { curtain: "#f58ba8" }) +
       P.stove(430, 302, 1.26) +
       person({
-        x: 300, y: 304, s: 1.06, hairStyle: "bun", hair: C.hair.grey,
-        shirt: C.cloth.purple, pants: C.cloth.navy, skirt: true,
+        x: 300, y: 304, s: 1.06, hairStyle: "short", hair: C.hair.black,
+        shirt: C.cloth.purple, pants: C.cloth.navy, skirt: false,
         pose: "cook", glasses: true
       }) +
       // torta sul tavolo
@@ -304,7 +304,7 @@ SCENES.push(() => {
   };
 });
 
-/* 12 · La bambina disegna un fiore */
+/* 12 · Il bambino disegna un fiore */
 SCENES.push(() => {
   const b = outdoor(1, { sunX: 560, sunY: 58, sunR: 26 });
   return {
@@ -313,8 +313,8 @@ SCENES.push(() => {
       b.body +
       P.easel(316, 296, 1.34) +
       person({
-        x: 200, y: 302, s: 1.0, hairStyle: "long", hair: C.hair.blond,
-        shirt: C.cloth.pink, pants: C.cloth.blue, skirt: true, pose: "hold"
+        x: 200, y: 302, s: 1.0, hairStyle: "short", hair: C.hair.blond,
+        shirt: C.cloth.purple, pants: C.cloth.blue, pose: "hold"
       }) +
       // matita in mano
       line(`M${n(232)} ${n(268)} l${n(16)} ${n(-14)}`, "#f6bf4a", 4) +
@@ -323,7 +323,7 @@ SCENES.push(() => {
   };
 });
 
-/* 13 · Il papà guida la macchina rossa */
+/* 13 · La nonna guida la macchina rossa */
 SCENES.push(() => {
   return {
     sky: ["#cfe8fb", "#eaf4ff"],
@@ -346,9 +346,10 @@ SCENES.push(() => {
       rect(124, 160, 12, 14, 2, "#a9bccf") +
       street(282) +
       P.car(206, 292, 1.03, "#ee5f5f") +
-      // papà al volante
+      // nonna al volante
+      circ(277, 244, 5, C.hair.grey) +
       circ(288, 250, 12, C.skin.a) +
-      path(`M${n(276)} ${n(250)} a${n(12)} ${n(12)} 0 0 1 ${n(24)} 0 Z`, C.hair.brown) +
+      path(`M${n(276)} ${n(250)} a${n(12)} ${n(12)} 0 0 1 ${n(24)} 0 Z`, C.hair.grey) +
       circ(284, 250, 2, C.ink) +
       circ(292, 250, 2, C.ink) +
       line(`M${n(284)} ${n(256)} q${n(4)} ${n(3)} ${n(8)} 0`, C.ink, 2) +
@@ -879,7 +880,7 @@ SCENES.push(() => {
   };
 });
 
-/* 35 · Mentre la mamma cucina il papà legge il giornale */
+/* 35 · Mentre il papà cucina la mamma legge il giornale */
 SCENES.push(() => {
   const b = indoor("#fdf2e6", "#e9d0ae");
   return {
@@ -888,13 +889,13 @@ SCENES.push(() => {
       b.body +
       P.stove(48, 302, 1.06) +
       person({
-        x: 190, y: 304, s: 0.98, hairStyle: "bun", hair: C.hair.brown,
-        shirt: C.cloth.pink, pants: C.cloth.navy, skirt: true, pose: "cook"
+        x: 190, y: 304, s: 0.98, hairStyle: "short", hair: C.hair.brown,
+        shirt: C.cloth.purple, pants: C.cloth.navy, pose: "cook"
       }) +
       // divisorio: la stessa stanza ma due attività
       P.armchair(452, 302, 1.16, "#8fb8d8") +
       person({
-        x: 452, y: 300, s: 1, hairStyle: "short", hair: C.hair.black,
+        x: 452, y: 300, s: 1, hairStyle: "long", hair: C.hair.black,
         shirt: C.cloth.blue, pants: C.cloth.navy, pose: "hold"
       }) +
       P.newspaper(492, 240, 1.08, -5) +

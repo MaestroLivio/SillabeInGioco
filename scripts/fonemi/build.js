@@ -45,9 +45,8 @@ const { execFileSync, spawnSync } = require("child_process");
 
 const ROOT = path.join(__dirname, "..", "..");
 const OUT = path.join(ROOT, "audio", "fonemi");
-const PYTHON = process.env.PIPER_PYTHON || path.join(ROOT, "cache", "voce", "venv", "bin", "python");
+const { python: PYTHON, model: MODEL } = require("../voce/percorsi");
 const MODEL_NAME = "it_IT-serena-high";
-const MODEL = process.env.PIPER_MODEL || path.join(ROOT, "cache", "voce", "model", MODEL_NAME + ".onnx");
 const WORKER = path.join(__dirname, "..", "voce", "piper_worker.py");
 const VOICE_NAME = "Piper · Serena (it_IT-serena-high)";
 const VOICE_LICENSE = "CC BY 4.0 (committa/it_IT-serena-high)";

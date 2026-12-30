@@ -155,6 +155,7 @@
         p.config = cfg;
       }
       localStorage.setItem(VKEY, JSON.stringify(store));
+      return true;
     } catch (e) { toast("Spazio del browser pieno: le personalizzazioni più grandi non sono state salvate."); }
   }
 
@@ -449,19 +450,22 @@
     if (!sel) return;
     sel.innerHTML = store.profili.map(p => `<option value="${escapeHTML(p.id)}" ${p.id === store.attivo ? "selected" : ""}>${escapeHTML(p.avatar || "👤")} ${escapeHTML(p.nome)}</option>`).join("");
     sel.onchange = () => {
-      const old = store.attivo;
+      if (typeof stopAudio === "function") stopAudio();
       persistActiveConfig();
       store.attivo = sel.value;
       // Ogni profilo ha il suo percorso: si ripristina la configurazione
       // didattica del profilo scelto, non quella del profilo precedente.
       loadProfileConfig(store.attivo);
       saveStore();
+      applySettings();
       renderViaggio();
       renderHomeCard();
     };
   }
 
+  let extraGioco;
   function renderViaggio() {
+    extraGioco?.chiudi();extraGioco=null;
     const box = $("#viaggioView");
     if (!box) return;
     // Una clip aperta appartiene alla schermata che la conteneva: cambiando
@@ -904,9 +908,12 @@
     V.screen = "play";
     renderViaggio();
     announce(V.current.consegna);
+    const corrente=V.current;
+    const inCorso=()=>L.screen==="viaggio" && V.screen==="play" && V.current===corrente && !V.answered;
     if (settings.autoRead) setTimeout(() => {
-      playPrompt(V.current);
-      setTimeout(() => playExerciseAudio(V.current), 900);
+      if(!inCorso())return;
+      playPrompt(corrente);
+      setTimeout(() => {if(inCorso())playExerciseAudio(corrente)}, 900);
     }, 350);
   }
 
@@ -1152,7 +1159,7 @@
     $("#vRepeat").onclick = () => { playPrompt(ex); setTimeout(() => playExerciseAudio(ex), 700); };
     $("#vSegmented").onclick = () => speakSegmented(ex);
     $("#vHintBtn").onclick = () => giveHint(ex);
-    $("#vSkipBtn").onclick = () => { V.answered = true; V.readingDone = true; nextExercise(); };
+    $("#vSkipBtn").onclick = () => { if(!V.answered)esitoGioco(V.current,"saltato"); V.answered = true; V.readingDone = true; nextExercise(); };
     $("#vNextBtn").onclick = () => nextExercise();
     const wrap = $("#vAnswerWrap");
     wrap.appendChild(renderAnswer(ex));
@@ -1220,10 +1227,20 @@
     }
   }
 
+  function esitoGioco(ex,esito){
+    if(!V.game||!V.session)return;
+    const aiuto=V.helpUsed || (esito==="corretto" && V.wrongCount>0);
+    V.session.serie=esito==="corretto"&&!aiuto ? (V.session.serie||0)+1 : 0;
+    AvventuraEvidenze.annota({unita:ex.unitId,scenaId:V.game.nome,
+      contenuto:{modello:ex.modello,chiave:"viaggio:"+ex.id},
+      abilita:[ex.competenza],esito:aiuto&&esito==="corretto"?"corretto-con-aiuto":esito,
+      aiuto,tentativi:V.wrongCount+Number(esito==="corretto")});
+  }
   function answerCorrect(ex, preRead) {
     if (V.answered) return;
     V.answered = true;
     V.readingDone = false;
+    esitoGioco(ex,"corretto");
     if (V.session) {
       V.session.corrette++;
       V.session.tentativi++;
@@ -1240,8 +1257,16 @@
     announce("Risposta corretta. " + ex.feedback.corretto);
     const next = $("#vNextBtn");
     const showNext = () => {
+      if (!next?.isConnected || V.current!==ex || V.readingDone) return;
       V.readingDone = true;
-      if (!next || !next.isConnected) return;
+      if(V.game && !extraGioco){
+        const serie=V.session?.serie>=3;
+        if(serie)V.session.serie=0;
+        const host=$("#vAnswerWrap");
+        host.orologio=AvventuraMotoreScena.orologio();
+        extraGioco=VariantiValle.collega(host,next.parentElement,"viaggio",{unit:UnitaApprendimento.unitaDiFamiglia(D.unita(ex.unitId)?.famiglia)||AvventuraArcade.unitCorrente(),variante:"v-"+V.game.id,serie:2},()=>null);
+        if(serie)host.passoVariante(true);
+      }
       next.disabled = false;
       next.textContent = V.index >= V.exercises.length - 1 ? "Fine sessione →" : "Prossimo →";
       next.focus({ preventScroll: true });
@@ -1249,12 +1274,14 @@
     /* Prima si sente la scelta fatta (se è una sillaba o una parola), poi
        l'elogio e la lettura della risposta; il pulsante per andare avanti
        compare solo a lettura finita. */
+    setTimeout(showNext,8000);
     const startAudio = () => {
+      if(!next?.isConnected || V.current!==ex || V.readingDone)return;
       speakV("Bravo!", { group: "ui" });
       playCorrectSound(ex, showNext);
     };
     if (preRead && preRead.text) {
-      speakV(preRead.text, { group: preRead.group, rate: Math.max(0.6, settings.rate - 0.15), onend: startAudio });
+      speakV(preRead.text, { ...preRead, rate: Math.max(0.6, settings.rate - 0.15), onend: startAudio });
     } else {
       startAudio();
     }
@@ -1268,6 +1295,7 @@
     if (V.wrongCount >= 2) {
       V.answered = true;
       V.readingDone = true;
+      esitoGioco(ex,"errore");
       revealCorrect(ex);
       updateFeedback(`<b>${ex.feedback.errato}</b> ${ex.aiuto || ""}`, "no");
       const next = $("#vNextBtn");
@@ -1437,11 +1465,6 @@
     if (!tile || tile.used) return;
     let idx = typeof slotIndex === "number" ? slotIndex : V.slots.findIndex(s => !s);
     if (idx < 0) { vToast("Tutte le caselle sono piene: togli una tessera per cambiarla."); return; }
-    if (V.slots[idx]) {
-      const old = V.slots[idx];
-      const oldTile = V.tiles.find(t => t.id === old.tileId);
-      if (oldTile) oldTile.used = false;
-    }
     const expected = V.order.expected[idx];
     const read = orderTileRead(tile.testo, idx);
     if (tile.testo !== expected) {
@@ -1453,6 +1476,8 @@
       answerWrong(V.current, { read });
       return;
     }
+    const oldTile=V.tiles.find(t=>t.id===V.slots[idx]?.tileId);
+    if(oldTile)oldTile.used=false;
     const exNow = V.current;
     V.slots[idx] = { testo: tile.testo, tileId: tile.id };
     tile.used = true;
@@ -1461,13 +1486,9 @@
       const seq = V.slots.map(s => s.testo);
       const ok = seq.length === V.order.expected.length && seq.every((x, i) => x === V.order.expected[i]);
       if (ok) {
-        /* La tessera appena inserita si sente per intera; poi si chiude
-           l'esercizio. L'avanti si abilita solo a lettura finita. */
-        speakOrderRead(read, () => {
-          if (V.answered || V.current !== exNow || !V.order) return;
-          answerCorrect(exNow);
-          if (!V.order.isFrase && exNow.stimolo && exNow.stimolo.parolaId) offerWordTyping(exNow);
-        });
+        // L’esito è acquisito subito, anche se la voce viene interrotta.
+        answerCorrect(exNow,read);
+        if (!V.order.isFrase && exNow.stimolo?.parolaId) offerWordTyping(exNow);
       } else {
         speakOrderRead(read);
         updateFeedback("Quasi: l'ordine non è ancora giusto.", "no");
@@ -1599,7 +1620,7 @@
     const box = $("#vMemory");
     if (!box || !V.memory) return;
     box.innerHTML = "";
-    V.memory.cards.forEach(c => {
+    V.memory.cards.forEach((c,i) => {
       const b = document.createElement("button");
       b.type = "button";
       b.className = "v-mcard " + (V.memory.matched.has(c.id) ? "matched" : (V.memory.open.includes(c.id) ? "flipped" : "hidden-card"));
@@ -1610,7 +1631,7 @@
         b.setAttribute("aria-label", (c.kind === "img" ? "Immagine: " + (c.alt || c.parola) : "Sillaba " + c.testo));
       } else {
         b.textContent = "";
-        b.setAttribute("aria-label", "Tessera coperta. Tocca per girarla.");
+        b.setAttribute("aria-label", "Tessera "+(i+1)+" coperta. Tocca per girarla.");
       }
       b.onclick = () => flipMemory(c.id);
       box.appendChild(b);
@@ -1653,11 +1674,16 @@
         /* La seconda tessera si sente prima del «Riprova»: il suono non
            viene tagliato. */
         answerWrong(V.current, { read: cardRead(b) });
-        setTimeout(() => {
-          V.memory.open = [];
-          V.memory.busy = false;
-          renderMemory();
-        }, 900);
+        if(V.answered)return;
+        const memoria=V.memory;
+        const ricopri=document.createElement("button");
+        ricopri.textContent="Ricopri";ricopri.className="btn primary";
+        $("#vAnswerWrap").append(ricopri);ricopri.focus();
+        ricopri.onclick=()=>{
+          if(memoria!==V.memory)return;
+          ricopri.remove();memoria.open=[];memoria.busy=false;renderMemory();
+          document.querySelector(".v-mcard.hidden-card")?.focus();
+        };
       }
     } else {
       const r = cardRead(card);
@@ -1776,6 +1802,7 @@
           </div>
           <p class="muted" style="font-size:.78rem">La soglia di acquisizione è una regola di gioco, non una valutazione clinica. Puoi sempre riprovare.</p>
           <div class="v-actions" style="justify-content:center">
+            ${V.game && V.current ? '<button class="btn ghost" id="vSummaryScene">Rigioca l’ultima unità nella Valle</button>' : ""}
             <button class="btn primary" id="vSummaryRetry">🔁 Ripeti</button>
             ${V.returnTo ? `<button class="btn ghost" id="vSummaryFrasi">💬 Torna alle frasi</button>` : V.game && V.game.unit ? `<button class="btn primary" id="vSummaryUnita">📚 Torna all'unità</button>` : V.game ? `<button class="btn ghost" id="vSummaryGames">🎲 Giochi</button>` : `<button class="btn ghost" id="vSummaryUnit">📚 Torna alle attività</button>`}
             ${next && !V.game ? `<button class="btn ghost" id="vSummaryNext">➡ ${next.testo}</button>` : ""}
@@ -1784,6 +1811,10 @@
           </div>
         </div>
       </div>`;
+    if($("#vSummaryScene")) $("#vSummaryScene").onclick=()=>{
+      const id=V.current.unitId;
+      AvventuraAttivita.apriViaggioUnita(id,{esercizi:V.exercises,variante:"v-"+V.game.id,onChiudi:()=>$("#vSummaryScene")?.focus()});
+    };
     $("#vSummaryRetry").onclick = () => {
       V.session = { unitId: V.unitId, corrette: 0, tentativi: 0, aiuti: 0, started: Date.now(), done: new Set() };
       startExercise(0);
@@ -2175,6 +2206,7 @@
     };
   }
 
+  const ordinePrecedente=new Map();
   function renderDocOrdine(body) {
     const fams = D.FAMIGLIE.slice();
     const ord = store.config.ordineFamiglie && store.config.ordineFamiglie.length
@@ -2220,7 +2252,18 @@
       <div class="v-check-grid" id="vDocTypes"></div>
     </div>`;
     const order = $("#vDocOrder");
-    const saveOrder = list => { store.config.ordineFamiglie = list; saveStore(); renderViaggio(); };
+    const saveOrder = list => {
+      ordinePrecedente.set(store.attivo,[...(store.config.ordineFamiglie||[])]);
+      store.config.ordineFamiglie = list; saveStore(); renderViaggio();
+    };
+    const undo=document.createElement("button");
+    undo.className="btn ghost small";undo.textContent="Annulla ultimo riordino";
+    undo.disabled=!ordinePrecedente.has(store.attivo);
+    undo.onclick=()=>{
+      store.config.ordineFamiglie=ordinePrecedente.get(store.attivo);
+      ordinePrecedente.delete(store.attivo);saveStore();renderViaggio();
+    };
+    order.before(undo);
     ordered.forEach((f, i) => {
       const row = document.createElement("div");
       row.className = "v-order-row";
@@ -2237,7 +2280,7 @@
       const ids = ordered.map(f => f.id); const i = ids.indexOf(b.dataset.down);
       if (i >= 0 && i < ids.length - 1) { [ids[i + 1], ids[i]] = [ids[i], ids[i + 1]]; saveOrder(ids); }
     });
-    $("#vDocOrderReset").onclick = () => { store.config.ordineFamiglie = []; saveStore(); renderViaggio(); };
+    $("#vDocOrderReset").onclick = () => saveOrder([]);
     const bind = (id, key, transform) => {
       const node = $("#" + id); if (!node) return;
       node.oninput = node.onchange = () => { store.config[key] = transform(node); saveStore(); applyLowStim(); };
@@ -2321,6 +2364,15 @@
     const status = $("#vWordStatus");
     $("#vWordImg").onchange = e => readFile(e.target.files[0], "image", d => { imgData = d; status.textContent = "Immagine pronta."; });
     $("#vWordAudio").onchange = e => readFile(e.target.files[0], "audio", d => { audioData = d; status.textContent = "Audio pronto."; });
+    const preview=document.createElement("output");
+    $("#vWordStatus").before(preview);
+    function ricomponi() {
+      const dato=$("#vWordSyll").value.toUpperCase().replace(/[- ]/g,"");
+      const parola=$("#vWordText").value.trim().toUpperCase();
+      const indice=[...parola].findIndex((c,i)=>dato[i]!==c);
+      preview.textContent=dato ? dato+(dato===parola ? " ✓" : " · Controlla la lettera "+(indice<0?parola.length+1:indice+1)) : "";
+    }
+    $("#vWordSyll").oninput=$("#vWordText").oninput=ricomponi;
     $("#vWordAdd").onclick = () => {
       const testo = $("#vWordText").value.trim().toUpperCase();
       const sill = $("#vWordSyll").value.trim();
@@ -2480,6 +2532,45 @@
     };
   }
 
+  function reportValle(body,p) {
+    const box=document.createElement("section");
+    box.className="v-panel";
+    box.innerHTML=`<h3>Prove della Valle · ${escapeHTML(p.nome)}</h3>
+      <p>Ultime 400 prove del profilo. Le attività del laboratorio condiviso sono escluse.</p>
+      <label>Periodo <select id="vPeriodo"><option value="0">Tutto</option><option value="1">Ultime 24 ore</option><option value="7">Ultimi 7 giorni</option><option value="30">Ultimi 30 giorni</option></select></label>
+      <button class="btn ghost small" data-csv>CSV delle prove</button>
+      <button class="btn ghost small" data-print>Stampa o PDF delle prove</button>
+      <div data-report style="overflow:auto;max-height:42vh"></div>`;
+    body.prepend(box);
+    const periodo=box.querySelector("select"), report=box.querySelector("[data-report]");
+    const titoli=["Profilo","Data","Unità","Gioco","Modello","Esercizio","Abilità","Esito","Tentativi"];
+    let righe=[];
+    periodo.onchange=()=>{
+      const da=periodo.value==="0"?0:Date.now()-86400000*Number(periodo.value);
+      const prove=(AvventuraStore.profilo().prove||[]).filter(r=>r.data>=da).reverse();
+      const totali={Autonoma:0,Assistita:0,Saltata:0,"Da riprovare":0};
+      righe=prove.map(r=>{
+        const stato=r.esito==="saltato"?"Saltata":r.esito==="errore"?"Da riprovare":
+          r.aiuto || r.esito==="corretto-con-aiuto"?"Assistita":"Autonoma";
+        totali[stato]++;
+        const nome=window.AvventuraScene?.get(r.scena)?.nome || window.AvventuraArcade?.GIOCHI[r.scena]?.nome || r.scena;
+        return [p.nome,new Date(r.data).toLocaleString("it-IT"),r.unita||"–",nome,r.modello||"–",r.esercizio||"–",r.abilita,stato,r.tentativi];
+      });
+      const riga=(r,tag)=>"<tr>"+r.map(x=>"<"+tag+">"+escapeHTML(String(x))+"</"+tag+">").join("")+"</tr>";
+      report.innerHTML=`<p>${righe.length?righe.length+" prove · "+Object.entries(totali).map(([k,v])=>k+" "+v).join(" · "):"Nessuna risposta registrata"}</p><table class="v-table"><thead>${riga(titoli,"th")}</thead><tbody>${righe.map(r=>riga(r,"td")).join("")}</tbody></table>`;
+    };
+    periodo.onchange();
+    box.querySelector("[data-csv]").onclick=()=>{
+      const csv=[titoli,...righe].map(r=>r.map(x=>'"'+String(x).replace(/^[=+@-]/,"'$&").replaceAll('"','""')+'"').join(";")).join("\r\n");
+      const a=document.createElement("a");
+      a.href=URL.createObjectURL(new Blob(["\ufeff"+csv],{type:"text/csv;charset=utf-8"}));
+      a.download="prove-valle.csv"; a.click(); setTimeout(()=>URL.revokeObjectURL(a.href),3000);
+    };
+    box.querySelector("[data-print]").onclick=()=>{
+      $("#printSheet").innerHTML="<h1>Prove della Valle</h1>"+report.innerHTML;
+      window.print();
+    };
+  }
   function renderDocRisultati(body) {
     const p = activeProfile();
     const all = store.progressi[p.id] || {};
@@ -2489,7 +2580,7 @@
       <div class="v-actions" style="margin-bottom:8px">
         <button class="btn ghost small" id="vExportCsv">⬇ Esporta CSV</button>
         <button class="btn ghost small" id="vExportPdf">🖨️ Esporta PDF / stampa</button>
-        <button class="btn danger small" id="vResetProfile">🗑️ Azzera tutti i progressi del profilo</button>
+        <button class="btn danger small" id="vResetProfile">🗑️ Azzera solo il Viaggio</button>
       </div>
       <div style="overflow:auto"><table class="v-table">
         <thead><tr><th>Unità</th><th>Livello</th><th>Tentativi</th><th>Corrette</th><th>%</th><th>Stato</th><th></th></tr></thead>
@@ -2501,20 +2592,25 @@
       <p class="muted" style="font-size:.76rem">Con il ripasso attivo, la mappa propone prima le unità con più errori. La soglia di acquisizione è ${Math.round((store.config.soglia || .8) * 100)}%.</p>
       <button class="btn ghost small" id="vDocReviewNow">🔁 Apri il ripasso consigliato</button>
     </div>`;
+    if (window.AvventuraStore) reportValle(body,p);
     $("#vExportCsv").onclick = () => exportCSV(rows, p);
     $("#vExportPdf").onclick = () => exportPDF(rows, p);
     $("#vDocReviewNow").onclick = () => { V.screen = "review"; renderViaggio(); };
     $("#vResetProfile").onclick = () => {
-      if (!confirm(`Azzerare tutti i progressi di ${p.nome}?`)) return;
+      if (!confirm(`Azzerare solo il Viaggio di ${p.nome}? Restano laboratorio, unità della Valle e pratica delle dita.`)) return;
+      const prima = store.progressi[p.id];
       store.progressi[p.id] = {};
-      saveStore(); renderViaggio(); renderHomeCard();
+      if (!saveStore()) {store.progressi[p.id]=prima;return;}
+      renderViaggio(); renderHomeCard();
     };
     body.querySelectorAll("[data-reset]").forEach(b => b.onclick = () => {
       const id = b.dataset.reset;
       const u = D.unita(id);
-      if (!confirm(`Azzerare i progressi di ${u ? u.testo : id}?`)) return;
+      if (!confirm(`Azzerare soltanto ${u ? u.testo : id} nel Viaggio di ${p.nome}?`)) return;
+      const prima = store.progressi[p.id][id];
       delete store.progressi[p.id][id];
-      saveStore(); renderViaggio(); renderHomeCard();
+      if (!saveStore()) {store.progressi[p.id][id]=prima;return;}
+      renderViaggio(); renderHomeCard();
     });
   }
 
@@ -2524,7 +2620,7 @@
     const lines = [head.join(sep)].concat(rows.map(({u, rec, m}) => [
       p.nome, u.testo, u.tipo, u.livello, rec.tentativi, rec.corrette, m.pct + "%", rec.aiuti,
       m.ok ? "sì" : "no", rec.ultimo ? new Date(rec.ultimo).toLocaleDateString("it-IT") : ""
-    ].join(sep)));
+    ].map(c=>'"'+String(c??"").replaceAll('"','""')+'"').join(sep)));
     const blob = new Blob(["\ufeff" + lines.join("\r\n")], { type: "text/csv;charset=utf-8" });
     const a = document.createElement("a");
     a.href = URL.createObjectURL(blob);
@@ -2538,7 +2634,7 @@
     const sheet = $("#printSheet");
     if (!sheet) { window.print(); return; }
     sheet.innerHTML = `<div class="ps-head"><h1>Il viaggio delle sillabe — report</h1>
-      <p>Profilo: ${p.nome} · ${new Date().toLocaleDateString("it-IT")} · soglia ${Math.round((store.config.soglia || .8) * 100)}%</p></div>
+      <p>Profilo: ${escapeHTML(p.nome)} · ${new Date().toLocaleDateString("it-IT")} · soglia ${Math.round((store.config.soglia || .8) * 100)}%</p></div>
       <table style="width:100%;border-collapse:collapse;font-size:10pt">
         <thead><tr><th style="text-align:left;border-bottom:2px solid #000">Unità</th><th>Livello</th><th>Tentativi</th><th>Corrette</th><th>%</th><th>Stato</th></tr></thead>
         <tbody>${rows.map(({u, rec, m}) => `<tr><td style="border-bottom:1px solid #ccc">${u.testo}</td><td style="text-align:center;border-bottom:1px solid #ccc">${u.livello}</td><td style="text-align:center;border-bottom:1px solid #ccc">${rec.tentativi}</td><td style="text-align:center;border-bottom:1px solid #ccc">${rec.corrette}</td><td style="text-align:center;border-bottom:1px solid #ccc">${m.pct}%</td><td style="text-align:center;border-bottom:1px solid #ccc">${m.ok ? "acquisita" : "da consolidare"}</td></tr>`).join("")}</tbody>

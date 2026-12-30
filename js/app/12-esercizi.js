@@ -148,6 +148,10 @@ function renderQuestion() {
   radio.setAttribute("aria-label", "Ascolta di nuovo");
   radio.onclick = () => speak(item.speak, { group: ["parole", "syl"], parola: item.parola, posizione: item.posizione, rate: Math.max(0.65, settings.rate - 0.1) });
   audioWrap.appendChild(radio);
+  const esempio=el("details","quiz-example");
+  esempio.innerHTML="<summary>Come si gioca?</summary><p></p>";
+  esempio.querySelector("p").textContent="Esempio fuori punteggio. "+LibroValle.esempio(AvventuraArcade.unitCorrente());
+  audioWrap.append(esempio);
 
   const box = $("#quizOptions");
   box.innerHTML = "";
@@ -158,7 +162,7 @@ function renderQuestion() {
     box.appendChild(b);
   });
 
-  if (settings.autoRead) setTimeout(() => speak(item.speak, { group: ["parole", "syl"], parola: item.parola, posizione: item.posizione, rate: Math.max(0.65, settings.rate - 0.1) }), 320);
+  if (settings.autoRead) setTimeout(() => { if(radio.isConnected && radio.getClientRects().length && !quiz.answered)radio.click() },320);
   announce(item.prompt);
 }
 

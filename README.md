@@ -1,5 +1,14 @@
 # Sillabe in Gioco · Laboratorio di Letto‑Scrittura
 
+
+## Miglioramenti A, B e C
+
+Il Nido distingue missione e pratica. Il percorso **Il volo delle dita** comprende 15 tappe, tre giochi e cinque ritmi. Le scene propongono sfide facoltative senza valutazione aggiuntiva. Per il funzionamento consulta le [istruzioni](Istruzioni.md) e il [verbale di collaudo](docs/COLLAUDO_RILASCI_ABC.md).
+
+Con Electron installato, esegui `npm run test:rilasci`, `npm run test:varianti` e `npm run test:offline:rilasci`. Le prove usano profili temporanei. Il test offline avvia un server locale su 127.0.0.1 e lo arresta prima della seconda navigazione.
+
+## Laboratorio
+
 App didattica per l'apprendimento della letto‑scrittura in italiano: si compongono frasi
 trascinando tessere sillabiche, con voce italiana registrata, illustrazioni generate al volo,
 esercizi, schede stampabili e trofei.
@@ -453,7 +462,13 @@ non `file://`.
 | `npm run validate` | Verifica i 40 livelli: unicità frasi, sillabe, distrattori, gruppi |
 | `npm run illustrations` | Rigenera le 67 illustrazioni (SVG + PNG) dal generatore vettoriale |
 | `npm run test:illustrations` | Valida le illustrazioni: dimensione, soggetti attesi, nessun duplicato |
-| `bash scripts/voce/setup.sh` | Installa la voce Piper «Serena» in `cache/voce/` (una volta sola; serve `espeak-ng`) |
+| `bash scripts/voce/setup.sh` | Prepara la voce Piper «Serena». Per l’IPA delle sillabe serve espeak-ng. |
+| `npm run voce -- "Segui le luci fino al ponte."` | Crea una nuova registrazione WAV in `dist/voce/` |
+| `npm run voce:libro` | Rigenera i 20 MP3 da `js/avventura/libro.js` con Piper e FFmpeg |
+| `npm run voce:missioni` | Rigenera con Piper Serena le 31 guide e 36 letture di supporto in `audio/missioni` |
+| `npm run test:partite` | Esegue in ordine i 31 giochi e si ferma al primo errore. Verifica le guide e il rientro dal Viaggio. |
+| `npm run test:catalogo` | Controlla dieci turni per ciascuna delle 28 varianti nelle 20 unità |
+| `npm run test:varianti` | Verifica le proposte su 20 unità e tre profili |
 | `npm run audio` | Rigenera tutti i clip vocali (sillabe, frasi, parole, interfaccia) con la voce Piper «Serena» |
 | `npm run audio -- --only=syl` | Rigenera solo un gruppo (`syl`, `frasi`, `frasiViaggio`, `parole`, `ui`) |
 | `npm run illustrations:parole` | Genera le schede SVG delle parole del viaggio (emoji + cornice) |
@@ -647,3 +662,9 @@ Progetto didattico senza scopo di lucro: l'uso in classe, in studio logopedico e
 scaricarlo e usarlo è a proprio rischio.
 
 Copyright © 2026 Livio Luppino
+
+## Il libro disperso e la voce locale
+
+Vedi il [piano di miglioramento e collaudo](docs/PIANO_LIBRO_DISPERSO.md). Su macOS la nuova installazione di Serena usa `~/Library/Application Support/SillabeInGioco/voce`. Il progetto riconosce anche l’installazione in `cache/voce`. Per indicare un'altra cartella impostare `VOICE_CACHE`. La cartella deve contenere `venv` e `model`.
+
+La generazione avviene sul computer di sviluppo. I pacchetti per chi gioca contengono le registrazioni. Per distribuire nuovi contenuti includere i file nel catalogo e nella cache offline, verificare la lettura e mantenere i crediti del [modello Serena](https://huggingface.co/committa/it_IT-serena-high) con licenza CC BY 4.0.

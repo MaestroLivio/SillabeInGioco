@@ -202,6 +202,18 @@ app.whenReady().then(async () => {
     showScreen("home"); await sleep(260);
     check("Nido: Piccola Impresa illustrata", !!document.querySelector("#av-nido .av-nido-missione .av-nido-missione-ico svg, #av-nido .av-nido-missione .av-nido-missione-ico"), "");
     check("Nido: eventi del Nido visibili", !!document.querySelector("#av-nido .av-nido-eventi"), document.querySelector("#av-nido .av-nido-eventi")?.textContent?.slice(0, 80));
+    document.querySelector("#avPaginaBtn")?.click();
+    const paginaNido = currentClip?.src;
+    check("Nido: lettura della pagina", !!paginaNido?.includes("audio/valle/U"), paginaNido);
+    stopAudio();
+    document.querySelector("#avDiaryBtn")?.click();
+    await sleep(260);
+    document.querySelector('#diaryAvventura [data-tab="album"]')?.click();
+    document.querySelector("#diaryAvventura .av-libro summary")?.click();
+    const paginaLibro = document.querySelector("#diaryAvventura .av-libro [data-pagina]");
+    paginaLibro?.click();
+    check("Diario: riascolto della pagina", !!paginaLibro && currentClip?.src.endsWith("audio/valle/"+paginaLibro.dataset.pagina+".mp3"), currentClip?.src);
+    stopAudio();
     stopEv();
     return out;
   })()`);

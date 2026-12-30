@@ -109,7 +109,7 @@ function hexToRgb(h) {
 }
 
 (async () => {
-  const files = fs.readdirSync(DIR).filter(f => f.endsWith(".png")).sort();
+  const files = fs.readdirSync(DIR).filter(f => !f.startsWith("._") && f.endsWith(".png")).sort();
   const expected = SCENES.length;
   if (files.length !== expected) {
     console.error(`✖ Attesi ${expected} PNG, trovati ${files.length}`);

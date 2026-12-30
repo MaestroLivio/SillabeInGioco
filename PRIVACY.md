@@ -1,19 +1,14 @@
 # Informativa sulla privacy · Sillabe in Gioco
 
-**Ultimo aggiornamento:** 20 dicembre 2026
-**Versione applicazione:** 2.17.0
+**Ultimo aggiornamento:** 30 dicembre 2026
+**Versione applicazione:** 2.18.0
 **Titolare:** Livio Luppino
 
 ## In sintesi
 
-Sillabe in Gioco **non raccoglie alcun dato personale**. Non ci sono account, server,
-analytics, pubblicità o tracciamenti. L'applicazione funziona interamente sul dispositivo
-dell'utente.
+L’app conserva sul dispositivo profili, preferenze, materiali personalizzati e progressi. Per variare gli esercizi facoltativi usa le prove recenti e salva un contatore locale per gioco e unità. Le pagine della storia sono preregistrate e il loro ascolto non richiede il microfono. Non richiede un account online. Chi usa lo stesso dispositivo e lo stesso archivio può accedere ai dati dei profili.
 
-L'unica connessione di rete è il **controllo degli aggiornamenti** della versione desktop:
-all'avvio l'app chiede a GitHub se esiste una versione più recente. È una richiesta
-anonima, senza dati dell'utente, e si può disattivare dalle impostazioni. Dettagli nella
-sezione [Controllo aggiornamenti](#controllo-aggiornamenti).
+La versione web e l’app Android scaricano l’interfaccia e le risorse dal sito che le ospita. Il browser può conservarle per l’uso offline. L’app desktop può contattare GitHub per verificare gli aggiornamenti. I risultati didattici non fanno parte di queste richieste.
 
 ## Controllo aggiornamenti
 
@@ -36,15 +31,11 @@ browser o il sistema che ospita l'app.
 
 ## Immagini e asset
 
-Le 67 illustrazioni (40 frasi + 27 parole) sono **disegni vettoriali originali inclusi nel
-pacchetto dell'app** (`illustrations/`). Vengono caricate dal disco del
-dispositivo: nessuna immagine è richiesta a un server, a un CDN o a un servizio
-di intelligenza artificiale, e nessun dato dell'utente viene inviato altrove per
-generarle.
+Le illustrazioni sono incluse nel pacchetto desktop. Nella versione web le risorse vengono richieste al sito dell’app e possono essere salvate nella cache locale.
 
 ## Quali dati vengono trattati
 
-L'app salva **solo sul dispositivo** due categorie di informazioni:
+L'app salva **solo sul dispositivo** i dati indicati nella tabella.
 
 | Dato | Dove | Perché | Chi può vederlo |
 |---|---|---|---|
@@ -53,15 +44,15 @@ L'app salva **solo sul dispositivo** due categorie di informazioni:
 | Progressi del Tachitoscopio (sessioni, prove, risposte autonome, miglior risultato descrittivo) | `localStorage` del browser o cartella dati dell'app | Mostrare un riepilogo non diagnostico e conservare le impostazioni scelte | Solo chi usa quel dispositivo |
 | Profili del «Viaggio delle sillabe», progressi per competenza, percorsi personalizzati, immagini/audio aggiunti dal docente | `localStorage` del browser o cartella dati dell'app | Conservare il percorso individuale e i materiali caricati | Solo chi usa quel dispositivo |
 | Posizione, dimensione e stato della finestra desktop | File `window-state.json` nella cartella dati dell'app | Riaprire la finestra come l'utente l'aveva lasciata | Solo chi usa quel dispositivo |
+| Volo delle dita | Archivio locale distinto per profilo | Ripresa, ritmo, record, campioni di dieci risposte e conteggi per tasto delle ultime due sessioni | Chi usa questo archivio |
+| Registro delle prove | Ultimi 400 esiti per profilo | Data, attività, unità, abilità, aiuto, tentativi e, quando disponibili, modello e identificatore dell’esercizio | Chi usa questo archivio |
 
-Non vengono salvati nomi, età, email, indirizzi, foto, testi digitati liberamente né
-identificatori del dispositivo. Non esiste alcun campo che raccolga dati del bambino.
+Il nome scelto per il profilo resta sul dispositivo. Il percorso di dattilografia conserva conteggi aggregati e non registra il testo libero, una cronologia delle pressioni o immagini delle mani. La stampa e il CSV possono contenere il nome del profilo. Le copie esportate restano dove l’utente decide di salvarle.
 
 ## Cosa NON viene fatto
 
-- Nessun invio di dati a server propri o di terzi. L'unica richiesta in uscita è il file
-  `aggiornamento.json` per il controllo delle nuove versioni (vedi [Controllo aggiornamenti](#controllo-aggiornamenti)):
-  non trasporta alcun dato dell'utente e si può disattivare.
+- Nessuna trasmissione automatica dei progressi didattici.
+
 - Nessun servizio di analytics (Google Analytics, Firebase, Sentry, ecc.).
 - Nessuna pubblicità, nessun SDK pubblicitario, nessun profilo pubblicitario.
 - Nessun cookie di tracciamento (l'app non usa cookie).
@@ -86,16 +77,14 @@ contengono dati dell'utente.
 
 ## Minori
 
-L'applicazione è progettata per l'uso da parte di bambini, anche in contesti scolastici e
-sanitari. Poiché non raccoglie alcun dato, non tratta dati personali di minori e non
-richiede il consenso dei genitori ai sensi del GDPR (Reg. UE 2016/679) per il trattamento
-di dati personali: non vi è trattamento.
+Per l’uso condiviso si consiglia un soprannome per ciascun profilo. Prima di stampare o esportare, verificare il profilo selezionato e il periodo. Custodire separatamente le copie prodotte.
 
 ## Dati salvati localmente: come cancellarli
 
 - **Web / PWA:** impostazioni del browser → dati dei siti → elimina i dati del sito.
 - **App desktop:** menu *Aiuto → Apri la cartella dei dati*, poi elimina la cartella.
-- **In-app:** schermata *Trofei* → **Azzera i progressi** (cancella livelli, stelle e trofei).
+- **Nell’app** il comando dei Trofei riguarda il laboratorio condiviso. L’azzeramento dei premi della Valle riguarda semi, fiori, adesivi e diario del profilo attivo. Entrambi conservano i record delle dita.
+- La cancellazione completa dei dati del sito o della cartella dati dell’app coinvolge tutti i profili locali. I file esportati si eliminano separatamente.
 
 ## Permessi richiesti
 
@@ -103,7 +92,7 @@ di dati personali: non vi è trattamento.
 |---|---|---|
 | Web / PWA | Nessuno (solo storage locale) | Salvare i progressi |
 | Estensione ChromeOS | `storage` | Salvare i progressi |
-| App desktop | Nessun permesso di rete | Riproduzione dei clip audio inclusi nel pacchetto |
+| App desktop | Accesso alla rete per gli aggiornamenti facoltativi | Controllare le nuove versioni |
 
 ## Sicurezza
 

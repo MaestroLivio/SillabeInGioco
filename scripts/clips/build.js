@@ -34,8 +34,7 @@ const MODEL_NAME = "it_IT-serena-high";
 const LANGUAGE = "Italian";
 const LENGTH_SCALE = 1.2;
 const SENTENCE_SILENCE = 0.35;
-const PYTHON = process.env.PIPER_PYTHON || path.join(ROOT, "cache", "voce", "venv", "bin", "python");
-const MODEL = process.env.PIPER_MODEL || path.join(ROOT, "cache", "voce", "model", MODEL_NAME + ".onnx");
+const { python: PYTHON, model: MODEL } = require("../voce/percorsi");
 const WORKER = path.join(__dirname, "..", "voce", "piper_worker.py");
 
 const args = process.argv.slice(2);

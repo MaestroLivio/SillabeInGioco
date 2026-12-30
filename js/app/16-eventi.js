@@ -156,9 +156,10 @@ $("#quizSkipBtn").onclick = () => { quiz.i++; if (quiz.i < quiz.items.length) re
 $("#trophyHomeBtn").onclick = () => showScreen("home");
 $("#trophyCloseBtn").onclick = () => showScreen("home");
 $("#resetProgressBtn").onclick = () => {
-  if (confirm("Vuoi azzerare tutti i progressi e i trofei?")) {
-    progress = { levels: {}, exercises: { sessions: 0, best: 0 }, listens: 0, lastLevel: 1, words: {}, syll: {} };
-    saveJSON(STORE_KEY, progress);
+  if (confirm("Azzerare il laboratorio condiviso su questo dispositivo? Restano Viaggio, unità, dita e premi della Valle.")) {
+    const vuoto = { levels: {}, exercises: { sessions: 0, best: 0 }, listens: 0, lastLevel: 1, words: {}, syll: {} };
+    if (!saveJSON(STORE_KEY, vuoto)) return;
+    progress = vuoto;
     renderTrophies();
     toast("Progressi azzerati");
   }
@@ -177,6 +178,7 @@ document.addEventListener("pointerdown", e => {
 });
 
 document.addEventListener("keydown", e => {
+  if (document.querySelector("#av-arcade, .vd[open]")) return;
   if ($("#overlay").classList.contains("open")) {
     if (e.key === "Escape") { e.preventDefault(); closeSheet(); }
     if (e.key === "Tab") {
@@ -193,6 +195,9 @@ document.addEventListener("keydown", e => {
   }
   /* durante l'esercizio di scrittura la tastiera fisica scrive la parola */
   if (TYPE.active) {
+    if (e.isComposing || e.ctrlKey || e.metaKey || e.altKey || e.target.closest?.("input,textarea,select,[contenteditable=true]")) return;
+    if (e.repeat && (e.key.length === 1 || e.key === "Enter")) { e.preventDefault(); return; }
+    if ((e.key === " " || e.key === "Enter") && e.target.matches?.("button:focus-visible")) return;
     if (e.key === "Escape") {
       if (typeof WRITE !== "undefined" && WRITE.on && L.screen === "level") exitWriteMode();
       else stopTyping(true);
@@ -200,7 +205,7 @@ document.addEventListener("keydown", e => {
     }
     if (e.key === "Backspace") { e.preventDefault(); typeBackspace(); return; }
     if (e.key === "Enter") { e.preventDefault(); if (TYPE.done) advanceTyping(); return; }
-    if (!e.ctrlKey && !e.metaKey && !e.altKey && /^[a-zA-Zàèéìòù'.,!?]$/.test(e.key)) {
+    if (!e.ctrlKey && !e.metaKey && !e.altKey && /^[a-zA-ZàèéìòùÀÈÉÌÒÙ’‘' .,!?]$/.test(e.key)) {
       e.preventDefault();
       typeChar(e.key);
       return;
@@ -258,6 +263,9 @@ if (window.desktopAPI && window.desktopAPI.updaterPrefs) {
 /* Registrazione del service worker (PWA: ChromeOS, desktop, tablet) */
 if ("serviceWorker" in navigator && location.protocol.startsWith("http")) {
   window.addEventListener("load", () => {
-    navigator.serviceWorker.register("sw.js").catch(() => { /* offline non disponibile */ });
+    navigator.serviceWorker.register("sw.js")
+      .then(() => navigator.serviceWorker.ready)
+      .then(() => { document.body.dataset.offline = "pronto"; })
+      .catch(() => { document.body.dataset.offline = "assente"; });
   });
 }

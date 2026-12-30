@@ -1,7 +1,7 @@
 {
   "name": "sillabe-in-gioco",
   "productName": "Sillabe in Gioco",
-  "version": "2.17.2",
+  "version": "2.18.0",
   "description": "Laboratorio di letto-scrittura: impara a leggere e scrivere componendo frasi con le sillabe, con voce italiana registrata.",
   "author": {
     "name": "Livio Luppino",
@@ -20,6 +20,9 @@
     "italiano"
   ],
   "scripts": {
+    "voce:missioni": "node scripts/voce/libro.js --missioni",
+    "voce:libro": "node scripts/voce/libro.js",
+    "voce": "node scripts/voce/crea.js",
     "start": "electron .",
     "icons": "node build/make-icons.js",
     "icons:native": "node build/make-native-icons.js",
@@ -47,9 +50,16 @@
     "test:layout": "electron scripts/layout-audit.js",
     "test:visual": "electron scripts/visual-audit.js",
     "test:caa": "electron scripts/caa-audit.js",
+    "test:catalogo": "electron scripts/check-catalogo.js",
+    "test:schermi": "electron scripts/schermi-audit.js && electron scripts/tastiera-flottante-audit.js",
+    "test:partite": "electron scripts/partite-audit.js",
+    "test:varianti": "electron scripts/varianti-audit.js",
+    "test:offline:rilasci": "electron scripts/offline-rilasci.js",
+    "test:rilasci": "electron scripts/rilasci-audit.js",
+    "test:volo": "electron scripts/volo-audit.js",
     "test:typing": "electron scripts/typing-audit.js",
     "test:levels": "electron scripts/levels-audit.js",
-    "test": "npm run validate && npm run test:viaggio && npm run test:unita && npm run test:clips && npm run test:viaggio:ui && npm run test:illustrations && npm run test:audio && npm run test:avventura && npm run test:avventura:contratto && npm run test:avventura:offline && npm run test:avventura:budget && npm run test:avventura:scene && npm run test:menu && npm run test:voce && npm run test:fonemi && npm run test:pronuncia && npm run test:updater && npm run test:updater:integration && npm run test:desktop && npm run test:smoke && npm run test:typing && npm run test:levels && npm run test:layout && npm run test:visual",
+    "test": "npm run validate && npm run test:viaggio && npm run test:unita && npm run test:clips && npm run test:viaggio:ui && npm run test:illustrations && npm run test:audio && npm run test:avventura && npm run test:avventura:contratto && npm run test:avventura:offline && npm run test:avventura:budget && npm run test:avventura:scene && npm run test:menu && npm run test:voce && npm run test:fonemi && npm run test:pronuncia && npm run test:updater && npm run test:updater:integration && npm run test:desktop && npm run test:smoke && npm run test:typing && npm run test:volo && npm run test:rilasci && npm run test:varianti && npm run test:partite && npm run test:schermi && npm run test:catalogo && npm run test:offline:rilasci && npm run test:caa && npm run test:levels && npm run test:layout && npm run test:visual",
     "clean:volumes": "node scripts/clean-volumes.js",
     "make:dmg": "node scripts/make-dmg.js arm64",
     "screenshots": "electron scripts/screenshots.js",
@@ -89,6 +99,7 @@
       "buildResources": "build"
     },
     "files": [
+      "!**/._*",
       "desktop/**/*",
       "index.html",
       "manifest.webmanifest",

@@ -5,6 +5,21 @@ Per l'installazione tecnica vedi [README.md](README.md).
 
 ---
 
+## Il libro disperso
+
+Nel Nido premi **Ascolta la pagina**. Nel Diario scegli **Album e imprese**, poi apri **Il libro disperso** per rileggere o ascoltare di nuovo le pagine ritrovate e quella corrente. Puoi scegliere un gioco direttamente. La pratica extra cambia con l’unità e i progressi. Puoi lasciarla senza perdere il premio della partita.
+
+### Tastiera flottante
+
+Tocca l’icona della tastiera per aprirla. Trascina la barra **⠿ Tastiera** per spostarla e usa **◎** per ricentrarla. Premi **−** per ridurla e tocca l’icona grande per riaprirla. La tastiera fisica resta disponibile. Nel Volo delle dita il tasto da premere resta indicato anche nelle attività guidate. Puoi usare **Tasti grandi** per cambiare la disposizione dei tasti.
+
+### Come usare le nuove missioni
+
+- Negli arcade e nelle scene libere scegli **Allenati**. Nel Viaggio il comando compare dopo la lettura della risposta corretta. Dopo tre successi puoi trovare **★ Sfida** al suo posto. Le verifiche standard restano separate.
+- Premi **Ascolta** per sentire la consegna di Serena. **Riascolta** ripete il bersaglio. Corsa, Pesca, Eco e la pesca del Viaggio offrono **Più lento**. Con il volume a zero puoi leggere la consegna e usare **Aiuto visivo** dove disponibile.
+- Nelle sequenze usa **Pausa**, **Riprendi** o **Annulla**. Puoi tornare alla partita con Esc. Una volta concluso l’allenamento premi **Continua**.
+- Nel Volo delle dita scegli una tappa e una delle tre modalità. Ascolta la guida prima di giocare. Puoi scegliere il ritmo anche durante la partita. Se è attivo il profilo calmo il gioco resta senza tempo.
+
 ## 1. Avviare l'app
 
 | Piattaforma | Come |
@@ -32,8 +47,7 @@ breve e facoltativo, stabile nella giornata).
   Valle. Se c'è una **Lanterna del Ricordo** (capsula del ripasso), il Nido la
   propone con il pulsante dedicato.
 - **Percorsi** apre l'unico menu a sei schede: **Frasi · Parole · Unità ·
-  Viaggio · Giochi · Allenamento**. Tutte le voci principali aprono una scena
-  della Valle; le schede sono accessibili da tastiera (frecce, Home/Fine).
+  Viaggio · Giochi · Allenamento**. Le schede sono accessibili da tastiera (frecce, Home/Fine).
   - *Frasi*: i 4 percorsi delle frasi (Sentiero delle Frasi) e le 4 storie
     illustrate (Teatro delle Storie).
   - *Parole*: La prima parola (12 tappe) e Formazione di parole (20 parole).
@@ -52,6 +66,40 @@ breve e facoltativo, stabile nella giornata).
   storie, tachitoscopio, viaggio) restano come **indice per l'adulto** con il
   pulsante **«Gioca nella Valle»**.
 - L'ingranaggio in alto a destra apre le **impostazioni**; la ✕ chiude l'app (nel browser torna alla scheda precedente).
+
+### Scrivi con la tastiera
+
+Apri **Percorsi → Frasi** oppure **Parole**, attiva **Scrivi con tastiera fisica o a schermo** e scegli un gruppo, una tappa o una parola. In Parole puoi anche scegliere **Tessere e poi tastiera** per comporre prima con le tessere e poi passare alla scrittura. Il Telaio si apre anche da Allenamento. Il simbolo ␣ indica lo spazio.
+
+Nelle scene con risposte testuali, digita oppure tocca ⌨. Quando più risposte iniziano allo stesso modo, continua a scrivere o seleziona quella evidenziata. Per raccogliere i semi tocca ★ o premi `+`. Il comando ∞ lascia il bonus senza tempo. Premilo per scegliere fra quattro ritmi. Con il segno al centro della barra i semi del bonus raddoppiano. La velocità del bonus non cambia la valutazione.
+
+### Il volo delle dita
+
+In **Percorsi → Giochi** o **Allenamento** apri **Il volo delle dita**. Scegli una delle 15 tappe, appoggia gli indici sui rilievi di F e J e scegli una partita.
+
+- **Pioggia di stelle** fa scendere una lettera per volta.
+- **Razzo in gara** fa avanzare il razzo a ogni battuta corretta.
+- **Eco delle lucciole** mostra brevi gruppi di lettere da ricordare. Con **Indizio** puoi rivedere il tasto e il dito.
+
+La velocità può cambiare anche durante la partita. Scegli **Senza tempo**, **Lenta**, **Media**, **Veloce** o **Turbo**. Il tempo assegna punti extra e non interrompe la prova. Premi **Pausa** o Esc per fermarti. Le tappe e i record si salvano sul dispositivo per il profilo attivo. Il gioco indica quale dito usare, ma non rileva le mani.
+
+### Come preparare una sessione
+
+1. Scegli il profilo nel Viaggio e controlla il nome nel Nido. Puoi continuare la missione o riprendere la pratica salvata.
+2. Nelle impostazioni attiva **Profilo calmo** per ridurre il movimento e togliere la scadenza. Disattivalo per ritrovare il ritmo scelto. **Volume voce** controlla il parlato. **Effetti sonori** controlla i segnali di gioco.
+3. Prova prima l’esempio della tappa. Per passare dalla tastiera fisica a quella a schermo continua dalla lettera successiva. Su schermi piccoli scegli **Tasti grandi**. In Eco senza tempo usa **Ho guardato** per nascondere la sequenza.
+4. Cambia la velocità quando vuoi. Il nuovo ritmo parte dalla battuta successiva. Due gruppi da dieci con almeno otto risposte senza indizio ciascuno e una risposta autonoma per ogni tasto nuovo suggeriscono di avanzare. Tutte le tappe restano accessibili.
+5. Se ci sono abbastanza prove, **Ripasso** propone fino a tre tasti su cui hai avuto difficoltà. I record distinguono gioco, ritmo e richiesta di aiuto.
+
+### Sfide, ripetizioni e risultati
+
+Dopo tre successi consecutivi senza aiuto, cerca **★ Sfida** nella barra della scena. Con **Prova** apri un esercizio breve senza scadenza. Con **Ancora così** continui la partita. La sfida extra non aggiunge premi o valutazioni. Nel Memory a ritmo manuale premi **Ricopri** dopo aver confrontato le carte. Nell’Astronave puoi togliere l’ultimo modulo prima di **Decolla**.
+
+Al termine di un gioco del Viaggio, **Rigioca l’ultima unità nella Valle** ripropone gli esercizi compatibili dell’ultima unità. Ogni nuova risposta conta come una nuova prova. La semplice apertura o chiusura non conta come risposta.
+
+Nel Tachitoscopio scegli attività, esposizione e aiuti prima di aprire il Proiettore. **Rivedi** è un aiuto. **Salta** resta distinto da una risposta errata. Nell’area docente seleziona **Risultati**, controlla il nome, scegli il periodo e verifica la tabella prima di stamparla o esportarla. Il registro conserva fino a 400 esiti per profilo. I progressi del laboratorio condiviso restano separati.
+
+Per l’uso offline apri prima il sito con la rete disponibile e prova i contenuti che ti servono. I file audio mai aperti possono richiedere la connessione. Se manca la voce, ricollegati e riprova con **Riascolta**.
 
 ## 2b. Il viaggio delle sillabe (novità 2.3.0)
 

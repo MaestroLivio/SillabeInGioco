@@ -22,8 +22,8 @@
 
   let state = loadState();
   let current = TAB_IDS.includes(state.ultimaTab) ? state.ultimaTab : "frasi";
-  let filtroFase = "tutte";
-  let filtroGiochi = "tutti";
+  let filtroFase = state.filtroFase || "tutte";
+  let filtroGiochi = state.filtroGiochi || "tutti";
   let scrollTimer = null;
 
   function loadState() {
@@ -57,7 +57,7 @@
     const emoji = typeof GROUP_EMOJI !== "undefined" ? GROUP_EMOJI : ["🌱", "🌿", "🌳", "🏔️"];
     panel.innerHTML = `<div class="p-head">
         <div><h2>Le frasi</h2><p>${groups.length} percorsi, ${totale} livelli. Hai completato ${done}/${totale} livelli. Scegli un percorso e continua da dove eri rimasto.</p></div>
-        <div class="p-head-actions"><button class="btn primary" id="pFrasiContinue" type="button">▶ Continua dalle frasi</button></div>
+        <div class="p-head-actions"><label class="p-write"><input type="checkbox" data-write> ⌨ Scrivi con tastiera fisica o a schermo</label><button class="btn primary" id="pFrasiContinue" type="button">▶ Continua dalle frasi</button></div>
       </div>
       <div class="p-grid" id="groupList"></div>
       <section class="p-section">
@@ -65,6 +65,15 @@
         <div class="p-grid p-grid-4" id="pStories"></div>
       </section>`;
     const list = panel.querySelector("#groupList");
+    list.insertAdjacentHTML("beforebegin",`<details class="p-pick"><summary>Scegli una frase fra i ${totale} livelli</summary>
+      <label>Frase <select>${LEVELS.map((l,i)=>`<option value="${i}">${i+1} · ${esc(l.sentence)}</option>`).join("")}</select></label>
+      <button class="btn ghost small" data-preview>Ascolta</button> <button class="btn primary small" data-open>Apri</button></details>`);
+    const pick=panel.querySelector(".p-pick select");
+    panel.querySelector("[data-preview]").onclick=()=>speakSentence(LEVELS[+pick.value]);
+    panel.querySelector("[data-open]").onclick=()=>{
+      if(panel.querySelector("[data-write]").checked) {startLevel(+pick.value);enterWriteMode();}
+      else AvventuraAttivita.apriFrasi(+pick.value);
+    };
     groups.forEach((title, g) => {
       const st = typeof groupStats === "function" ? groupStats(g) : { done: 0, stars: 0, total: 10 };
       const b = document.createElement("button");
@@ -83,6 +92,7 @@
           if (!progress.levels[id]) { target = id - 1; break; }
           target = id - 1;
         }
+        if (panel.querySelector("[data-write]").checked) { startLevel(target); enterWriteMode(); return; }
         if (window.AvventuraAttivita && AvventuraAttivita.apriFrasi(target)) return;
         startLevel(target);
       });
@@ -112,6 +122,7 @@
       if (typeof fx === "function") fx("click");
       let next = 0;
       for (let i = 0; i < totale; i++) { if (!progress.levels[i + 1]) { next = i; break; } next = i; }
+      if (panel.querySelector("[data-write]").checked) { startLevel(next); enterWriteMode(); return; }
       if (window.AvventuraAttivita && AvventuraAttivita.apriFrasi(next)) return;
       startLevel(next);
     };
@@ -129,7 +140,7 @@
     const wordsDone = words.filter(w => progress.words[w.id]).length;
     panel.innerHTML = `<div class="p-head">
         <div><h2>Parole</h2><p>Dai suoni alle prime sillabe, dalle sillabe alle parole vere. Due laboratori, un solo posto.</p></div>
-        <div class="p-head-actions"><button class="btn primary" id="pSyllContinue" type="button">▶ Continua: La prima parola</button></div>
+        <div class="p-head-actions"><label class="p-write"><input type="checkbox" data-write> ⌨ Scrivi con tastiera fisica o a schermo</label><button class="btn primary" id="pSyllContinue" type="button">▶ Continua: La prima parola</button></div>
       </div>
       <section class="p-section" style="margin-top:0">
         <div class="p-section-head"><h3>La prima parola</h3><span class="p-section-sub">${syllDone}/${syllTotal} esercizi completati · ${syllSteps.length} tappe</span></div>
@@ -139,7 +150,7 @@
             <div class="p-card-title">Dal suono alla sillaba, dalla sillaba alla parola</div>
             <p class="p-card-desc">Si parte dalle vocali, si aggiunge una consonante alla volta, poi i digrammi e i gruppi difficili fino alle prime parole da comporre.</p>
             <div class="p-card-bar"><i style="width:${syllTotal ? Math.round(syllDone / syllTotal * 100) : 0}%"></i></div>
-            <div class="p-actions" style="margin-top:6px"><button class="btn ghost small" id="pSyllOpen" type="button">Apri le 12 tappe →</button></div>
+            <div class="p-actions" style="margin-top:6px"><button class="btn ghost small" id="pSyllOpen" type="button">Apri le 12 tappe →</button><button class="btn ghost small" id="pClassicSyll" type="button">Tessere e poi tastiera</button></div>
           </div>
         </div>
         <div class="p-step-list" id="pSyllSteps" style="margin-top:10px">
@@ -150,19 +161,29 @@
         <div class="p-section-head">
           <h3>Formazione di parole</h3>
           <span class="p-section-sub">${wordsDone}/${words.length} parole completate</span>
-          <div class="p-actions"><button class="btn ghost small" id="toolWords" type="button">▶ Continua dal laboratorio</button></div>
+          <div class="p-actions"><button class="btn ghost small" id="toolWords" type="button">▶ Continua dal laboratorio</button><button class="btn ghost small" id="pClassicWords" type="button">Tessere e poi tastiera</button></div>
         </div>
         <div class="p-word-grid" id="wordList"></div>
       </section>`;
+    const gruppi=panel.querySelectorAll(".p-section");
+    gruppi[0].insertAdjacentHTML("beforebegin",`<div class="p-actions" role="group" aria-label="Vai alla raccolta"><button class="p-filter" data-jump="0">Suoni e sillabe</button><button class="p-filter" data-jump="1">Parole</button></div>`);
+    panel.querySelectorAll("[data-jump]").forEach(b=>b.onclick=()=>{
+      const sezione=gruppi[+b.dataset.jump];
+      sezione.tabIndex=-1;sezione.focus();sezione.scrollIntoView({block:"start"});
+    });
+    panel.querySelector("#pClassicSyll").onclick = () => startSyllPath();
+    panel.querySelector("#pClassicWords").onclick = () => startWord((words.find(w => !progress.words[w.id]) || words[0]).index);
     const cont = panel.querySelector("#pSyllContinue");
     if (cont) cont.onclick = () => {
       if (typeof fx === "function") fx("click");
+      if (panel.querySelector("[data-write]").checked) return AvventuraAttivita.apriScrittura("syll");
       if (window.AvventuraAttivita && AvventuraAttivita.apriPrimaParola({})) return;
       if (typeof startSyllPath === "function") startSyllPath();
     };
     const openSteps = panel.querySelector("#pSyllOpen");
     if (openSteps) openSteps.onclick = () => {
       if (typeof fx === "function") fx("click");
+      if (panel.querySelector("[data-write]").checked) return AvventuraAttivita.apriScrittura("syll");
       if (window.AvventuraAttivita && AvventuraAttivita.apriPrimaParola({})) return;
       if (typeof startSyllPath === "function") startSyllPath();
     };
@@ -171,6 +192,7 @@
         if (typeof fx === "function") fx("click");
         const i = Number(btn.dataset.step);
         const before = syllSteps.slice(0, i).reduce((n, s) => n + (s.items ? s.items.length : 0), 0);
+        if (panel.querySelector("[data-write]").checked) return AvventuraAttivita.apriScrittura("syll", { index: before });
         if (window.AvventuraAttivita && AvventuraAttivita.apriPrimaParola({ tappa: i })) return;
         if (typeof startSyll === "function") startSyll(before);
       });
@@ -179,6 +201,7 @@
     if (toolWords) toolWords.onclick = () => {
       if (typeof fx === "function") fx("click");
       const next = words.find(w => !progress.words[w.id]) || words[0];
+      if (next && panel.querySelector("[data-write]").checked) return AvventuraAttivita.apriScrittura("words", { index: next.index });
       if (next && window.AvventuraAttivita && AvventuraAttivita.apriParola(next.index)) return;
       if (next && typeof startWord === "function") startWord(next.index);
     };
@@ -200,6 +223,7 @@
       b.setAttribute("aria-label", `${w.word}, ${w.stage === "letters" ? "lettere" : "sillabe"}${rec ? ", completata" : ""}. Apri la scena.`);
       b.addEventListener("click", () => {
         if (typeof fx === "function") fx("click");
+        if (panel.querySelector("[data-write]").checked) return AvventuraAttivita.apriScrittura("words", { index: w.index });
         if (window.AvventuraAttivita && AvventuraAttivita.apriParola(w.index)) return;
         if (typeof startWord === "function") startWord(w.index);
       });
@@ -250,7 +274,7 @@
         <span class="p-card-meta">Prossimo: ${prossimo && typeof nomeMomento === "function" ? esc(nomeMomento(prossimo)) : "—"}</span>`;
       b.setAttribute("aria-label", `${x.id} ${x.titolo}. ${stato}. ${x.obiettivo}`);
       b.addEventListener("click", () => {
-        if (!aperta) { if (typeof toast === "function") toast("Questa unità si apre dopo " + (x.prerequisiti || []).join(", ")); return; }
+        if (!aperta) { if (typeof toast === "function") toast("Apri prima " + (x.prerequisiti || []).join(", ")); return; }
         if (typeof fx === "function") fx("click");
         if (window.AvventuraStore) { try { AvventuraStore.impostaUnita(x.id); } catch (e) { /* niente */ } }
         if (typeof apriUnita === "function") apriUnita(x.id);
@@ -258,7 +282,7 @@
       grid.appendChild(b);
     });
     panel.querySelectorAll("[data-fase]").forEach(btn => {
-      btn.addEventListener("click", () => { filtroFase = btn.dataset.fase; state.filtroFase = filtroFase; saveState(); buildUnita(panel); });
+      btn.addEventListener("click", () => { filtroFase = btn.dataset.fase; state.filtroFase = filtroFase; saveState(); buildUnita(panel); panel.querySelector("[aria-pressed=true]")?.focus(); });
     });
     const cont = panel.querySelector("#pUnitaContinue");
     if (cont) cont.onclick = () => {
@@ -288,7 +312,7 @@
         <div class="p-card-top"><span class="p-card-icon" aria-hidden="true">🗺️</span><span class="p-card-star">Percorso completo</span></div>
         <div class="p-card-title">La mappa del viaggio</div>
         <p class="p-card-desc">Scegli un livello, una famiglia o una sillaba. Il Viaggio si apre a schermo intero e si torna qui con un tocco.</p>
-        <div class="p-actions" style="margin-top:6px"><button class="btn primary" id="vHomeEntra" type="button">▶ Continua il percorso</button></div>
+        <div class="p-actions" style="margin-top:6px"><button class="btn primary" id="vHomeEntra" type="button">Esplora la mappa</button></div>
       </div>
       <section class="p-section">
         <div class="p-section-head"><h3>I livelli del viaggio</h3><span class="p-section-sub">${livelli.length} livelli</span></div>
@@ -386,6 +410,7 @@
       grid.appendChild(b);
     };
     if (filtroGiochi === "tutti" || filtroGiochi === "arcade") {
+      addCard("⌨️", "Il volo delle dita", "Trova le lettere, guida il razzo e ricorda le sequenze.", "Tastiera · Velocità regolabile", () => VoloDita.apri());
       arcade.forEach(g => addCard(g.icona || "🎮", g.nome, g.desc || "", (g.momenti || []).join(" · "),
         () => { if (typeof fx === "function") fx("click"); AvventuraArcade.avvia(g.id, { unit, momento: (g.momenti && g.momenti[0]) || "riconosco" }); },
         `${g.nome}: ${g.desc || ""}. Apre il gioco con i contenuti dell'unità ${unit}.`));
@@ -407,7 +432,7 @@
         () => {
           if (typeof fx === "function") fx("click");
           const uid = unitaPerModelli(g.modelli);
-          if (uid && window.AvventuraAttivita && AvventuraAttivita.apriViaggioUnita(uid, { modelli: g.modelli, quanti: 6 })) return;
+          if (uid && window.AvventuraAttivita && AvventuraAttivita.apriViaggioUnita(uid, { modelli: g.modelli, variante:"v-"+g.id, quanti: 6 })) return;
           if (typeof showScreen === "function") showScreen("viaggio");
           if (window.ViaggioDebug) ViaggioDebug.startGame(g.id, {});
         },
@@ -436,7 +461,7 @@
      ------------------------------------------------------------------ */
   function buildAllenamento(panel) {
     panel.innerHTML = `<div class="p-head">
-        <div><h2>Allenamento</h2><p>Attività libere e strumenti: Tachitoscopio, esercizi, suoni difficili, ripasso. Nessuna fretta.</p></div>
+        <div class="p-head-actions"><button class="btn primary" id="pTyping">⌨ Il volo delle dita</button></div><div><h2>Allenamento</h2><p>Attività libere e strumenti: Tachitoscopio, esercizi, suoni difficili, ripasso. Nessuna fretta.</p></div>
       </div>
       <div class="p-grid p-grid-4">
         <div class="p-card">
@@ -477,6 +502,10 @@
           <button class="p-step" id="pSettingsBtn" type="button"><span class="p-step-name">⚙️ Impostazioni</span></button>
         </div>
       </section>`;
+    const record = window.AvventuraStore?.profilo().dita?.record || {};
+    const n=Array.from({length:15},(_,i)=>i).find(i=>!record[i]);
+    panel.querySelector("#pTyping").textContent += n===undefined?" · Ripasso":" · Tappa "+(n+1);
+    panel.querySelector("#pTyping").onclick = () => VoloDita.apri();
     const tachy = panel.querySelector("#tachyOpenBtn");
     if (tachy) tachy.onclick = () => {
       if (typeof fx === "function") fx("click");
@@ -517,7 +546,7 @@
       if (window.AvventuraAttivita && AvventuraAttivita.apriScrittura("frasi")) return;
     };
     const pr = panel.querySelector("#toolPrint");
-    if (pr) pr.onclick = () => { if (typeof buildPrintSheet === "function") buildPrintSheet(LEVELS[Math.max(0, (progress.lastLevel || 1) - 1)]); setTimeout(() => window.print(), 120); };
+    if (pr) pr.onclick = () => { if (typeof buildPrintSheet === "function") anteprimaScheda(LEVELS[Math.max(0, (progress.lastLevel || 1) - 1)]); };
     const tr = panel.querySelector("#toolTrophies");
     if (tr) tr.onclick = () => { if (typeof showScreen === "function") showScreen("trophies"); };
     const he = panel.querySelector("#toolHelp");
@@ -542,6 +571,11 @@
       const panel = view.querySelector("#p-panel-" + t.id);
       if (panel && BUILDERS[t.id]) BUILDERS[t.id](panel);
     });
+    view.querySelectorAll("[data-write]").forEach(input=>{
+      const key=input.closest("[role=tabpanel]").id;
+      input.checked=!!state[key];
+      input.onchange=()=>{state[key]=input.checked;saveState();};
+    });
     bindTabs(view);
     setTab(current, { focus: false, scroll: false, rerender: false });
   }
@@ -549,7 +583,7 @@
   function bindTabs(view) {
     const tabs = Array.from(view.querySelectorAll('[role="tab"]'));
     tabs.forEach(tab => {
-      tab.addEventListener("click", () => setTab(tab.id.replace("p-tab-", ""), { focus: false, scroll: false }));
+      tab.addEventListener("click", () => setTab(tab.id.replace("p-tab-", ""), { focus: false }));
       tab.addEventListener("keydown", e => {
         const i = tabs.indexOf(tab);
         let next = null;
@@ -611,7 +645,7 @@
       <button class="btn ghost" id="pToolsSettings" type="button">⚙️ Impostazioni</button>
     </div>`);
     const q = id => document.getElementById(id);
-    if (q("pToolsPrint")) q("pToolsPrint").onclick = () => { closeSheet(); buildPrintSheet(LEVELS[Math.max(0, (progress.lastLevel || 1) - 1)]); setTimeout(() => window.print(), 120); };
+    if (q("pToolsPrint")) q("pToolsPrint").onclick = () => { closeSheet(); anteprimaScheda(LEVELS[Math.max(0, (progress.lastLevel || 1) - 1)]); };
     if (q("pToolsDiary")) q("pToolsDiary").onclick = () => { closeSheet(); showScreen("trophies"); };
     if (q("pToolsHelp")) q("pToolsHelp").onclick = () => { closeSheet(); openHelp(); };
     if (q("pToolsSettings")) q("pToolsSettings").onclick = () => { closeSheet(); openSettings(); };

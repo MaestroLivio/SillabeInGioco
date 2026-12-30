@@ -83,7 +83,7 @@
     if (riprova) riprova.onclick = () => { if (said) api.sayTarget(said); };
 
     function dopo(ms, fn) {
-      const t = setTimeout(() => { timers = timers.filter(x => x !== t); if (!distrutto) fn(); }, ms);
+      const t = host.orologio.dopo(() => { timers = timers.filter(x => x !== t); if (!distrutto) fn(); }, ms);
       timers.push(t);
       return t;
     }
@@ -146,7 +146,7 @@
       disegnaBottoni();
       aggiornaProg();
       api.aggiornaHud(round, total);
-      api.feedback("");
+      api.feedback(settings.volume===0 ? "Cerca "+target : "");
       if (A11Y) A11Y.annuncia(host, "Ascolta il suono e scegli il fiore giusto.");
     }
 
@@ -174,7 +174,8 @@
       if (val === target) {
         bloccato = true; linoStato = "festa";
         fiorisci(i);
-        const esito = api.esitoScena(true, { suono: "av-bloom", messaggio: `Sbocciato! ${target}` });
+        api.sayTarget(said.word ? {kind:"word",word:said.word} : said);
+        const esito = api.esitoScena(true, { aiuto:settings.volume===0, suono: "av-bloom", messaggio: `Sbocciato! ${target}` });
         api.evidenza({ esito: esito.esito, tentativi: esito.tentativi, aiuto: esito.aiuto, contenuto: { testo: val, parola: said && said.word || null } });
         if (esito.esito === "corretto") corrette++; else aiuti++;
         bottoni.forEach((b, k) => { b.disabled = true; if (k === i) b.classList.add("av-correct"); });
@@ -351,7 +352,7 @@
     function smonta() {
       if (distrutto) return;
       distrutto = true;
-      timers.forEach(t => clearTimeout(t)); timers = [];
+      timers.forEach(host.orologio.annulla); timers = [];
       if (loop) loop.stop();
       document.removeEventListener("keydown", onKey, true);
       if (canvas) canvas.removeEventListener("click", onCanvasClick);

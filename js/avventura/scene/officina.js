@@ -71,7 +71,7 @@
     if (riprova) riprova.onclick = () => { if (said) api.sayTarget(said); };
 
     function dopo(ms, fn) {
-      const t = setTimeout(() => { timers = timers.filter(x => x !== t); if (!distrutto) fn(); }, ms);
+      const t = host.orologio.dopo(() => { timers = timers.filter(x => x !== t); if (!distrutto) fn(); }, ms);
       timers.push(t);
       return t;
     }
@@ -118,7 +118,7 @@
       disegnaBottoni();
       aggiornaProg();
       api.aggiornaHud(round, total);
-      api.feedback("");
+      api.feedback(settings.volume===0 ? "Modello visivo · "+(item.word) : "");
       if (A11Y) A11Y.annuncia(host, "Ascolta la parola e scegli il pezzo giusto per la macchina.");
     }
 
@@ -150,7 +150,8 @@
       if (val === target) {
         bloccato = true;
         avviaMacchina(i);
-        const esito = api.esitoScena(true, { suono: "av-gear", messaggio: `Macchinario acceso! ${target}` });
+        api.sayTarget(said);
+        const esito = api.esitoScena(true, { aiuto:settings.volume===0, suono: "av-gear", messaggio: `Macchinario acceso! ${target}` });
         api.play("av-bell");
         api.evidenza({ esito: esito.esito, tentativi: esito.tentativi, aiuto: esito.aiuto, contenuto: { testo: val, parola: item && item.word || null } });
         if (esito.esito === "corretto") corrette++; else aiuti++;
@@ -345,7 +346,7 @@
     function smonta() {
       if (distrutto) return;
       distrutto = true;
-      timers.forEach(t => clearTimeout(t)); timers = [];
+      timers.forEach(host.orologio.annulla); timers = [];
       if (loop) loop.stop();
       document.removeEventListener("keydown", onKey, true);
       if (canvas) canvas.removeEventListener("click", onCanvasClick);

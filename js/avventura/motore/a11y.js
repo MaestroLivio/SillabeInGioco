@@ -41,6 +41,8 @@
       b.type = "button";
       b.className = "av-choice" + (v.classe ? " " + v.classe : "");
       b.dataset.avVal = String(v.val);
+      const risposta = String(v.testo || "").trim().toUpperCase().replace(/’/g, "'");
+      if (/^[A-ZÀÈÉÌÒÙ' ]+$/.test(risposta)) b.dataset.risposta = risposta;
       if (v.aria) b.setAttribute("aria-label", v.aria);
       if (v.disabilitato) b.disabled = true;
       b.textContent = v.testo == null ? String(v.val) : String(v.testo);

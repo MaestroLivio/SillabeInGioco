@@ -147,11 +147,11 @@ async function verifica() {
       assert(!box.querySelector(".av-choice img"), "Scelta testuale illustrata: " + id);
     }
     if (id === "mercato") assert(box.querySelector(".av-choice img"), "Mercato senza ceste illustrate");
+    controlla(box);
+    box.querySelector("[data-nascondi]")?.click();
     if (["bolle","officina","mercato","robot","labirinto","astronave","treno","tamburo","ponte","teatro","telaio","proiettore","fotogramma"].includes(id)) {
       assert(box.querySelector(".caa-figure img"), "Scena senza figura: " + id);
     }
-    controlla(box);
-    box.querySelector("[data-nascondi]")?.click();
     controlla(box);
     box.querySelector("#avExitBtn")?.click();
     await pausa(40);

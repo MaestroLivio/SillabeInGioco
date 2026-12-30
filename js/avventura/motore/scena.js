@@ -106,5 +106,41 @@
   /** Da usare nei test Node: restituisce true se il motore è caricato. */
   function pronta() { return true; }
 
-  window.AvventuraMotoreScena = { creaLoop, preferenze, dimensiona, pronta };
+  // Le transizioni didattiche condividono la pausa del disegno.
+  function orologio() {
+    const pendenti = new Set();
+    let fermo = false, chiuso = false;
+    function programma(t) {
+      t.inizio = performance.now();
+      t.id = setTimeout(() => {
+        if (fermo || chiuso || !pendenti.delete(t)) return;
+        t.fn();
+      },t.ms);
+    }
+    function dopo(fn,ms) {
+      if (chiuso) return;
+      const t = { fn, ms };
+      pendenti.add(t);
+      if (!fermo) programma(t);
+      return t;
+    }
+    function annulla(t) { if (pendenti.delete(t)) clearTimeout(t.id); }
+    return { dopo, annulla,
+      pausa() {
+        if (fermo) return;
+        fermo = true;
+        for (const t of pendenti) {
+          clearTimeout(t.id);
+          t.ms = Math.max(0,t.ms - (performance.now()-t.inizio));
+        }
+      },
+      riprendi() {
+        if (!fermo || chiuso) return;
+        fermo = false;
+        pendenti.forEach(programma);
+      },
+      chiudi() { chiuso=true; pendenti.forEach(annulla); }
+    };
+  }
+  window.AvventuraMotoreScena = { orologio, creaLoop, preferenze, dimensiona, pronta };
 })();
